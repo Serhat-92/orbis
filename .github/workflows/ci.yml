@@ -29,17 +29,32 @@ jobs:
           uvx pip-audit -r requirements-audit.txt --disable-pip --require-hashes
 
   integration:
+    # Gerçek araçlar YALNIZCA lab ortamına (docker compose, 127.0.0.1) karşı çalışır.
     runs-on: ubuntu-latest
     needs: test
+    env:
+      ARACIM_LAB_URL: http://127.0.0.1:18080/
+      ARACIM_LAB_REQUIRED: "1"
     steps:
       - uses: actions/checkout@v5
-      - run: sudo apt-get update && sudo apt-get install -y nmap gobuster ffuf whatweb
-      - name: Laboratuvarı başlat (yalnızca 127.0.0.1)
-        run: docker compose -f lab/docker-compose.yml up -d --wait web-static
+      - name: Araçlar (nmap, gobuster, whatweb)
+        run: sudo apt-get update && sudo apt-get install -y nmap gobuster whatweb
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: Araçlar (ffuf, ProjectDiscovery httpx)
+        run: |
+          go install github.com/ffuf/ffuf/v2@v2.3.0
+          go install github.com/projectdiscovery/httpx/cmd/httpx@v1.13.0
+          echo "ARACIM_TOOLS_HTTPX_EXECUTABLE=$(go env GOPATH)/bin/httpx" >> "$GITHUB_ENV"
+          echo "ARACIM_TOOLS_FFUF_EXECUTABLE=$(go env GOPATH)/bin/ffuf" >> "$GITHUB_ENV"
+      - name: Laboratuvarı başlat
+        run: docker compose -f lab/docker-compose.yml up -d --wait
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --python 3.12 --extra dev --frozen
-      - run: uv run pytest -m integration
-        env:
-          ARACIM_LAB_URL: http://127.0.0.1:18080/
+      - name: Araç sağlığı
+        run: uv run aracim doctor || true
+      - run: uv run pytest -m integration -v
       - if: always()
-        run: docker compose -f lab/docker-compose.yml down
+        run: docker compose -f lab/docker-compose.yml down -v

@@ -11,7 +11,8 @@ from aracim.parsers.nmap_xml import NmapXmlParser
 from tests.conftest import FIXTURES
 from tests.golden.update_golden import golden_path, render
 
-NMAP = FIXTURES / "nmap"
+NMAP = FIXTURES / "nmap"  # gerçek lab çıktıları
+SYN = FIXTURES / "synthetic" / "nmap"  # elle hazırlanmış sürüm/kenar durumları
 ALL = sorted(NMAP.rglob("*.xml"))
 
 
@@ -22,7 +23,7 @@ def test_golden(fixture: Path) -> None:
 
 
 def parse(rel: str):  # type: ignore[no-untyped-def]
-    return NmapXmlParser().parse(NMAP / rel, ParseContext("t"))
+    return NmapXmlParser().parse(SYN / rel, ParseContext("t"))
 
 
 def test_registry() -> None:
@@ -80,7 +81,7 @@ def test_not_xml(tmp_path: Path) -> None:
 
 
 def test_unsupported_version_is_partial(tmp_path: Path) -> None:
-    src = (NMAP / "7.95/basic_services.xml").read_text().replace('version="7.95"', 'version="6.40"')
+    src = (SYN / "7.95/basic_services.xml").read_text().replace('version="7.95"', 'version="6.40"')
     p = tmp_path / "old.xml"
     p.write_text(src)
     r = NmapXmlParser().parse(p, ParseContext("t"))
@@ -89,9 +90,29 @@ def test_unsupported_version_is_partial(tmp_path: Path) -> None:
 
 
 def test_bad_records_skipped(tmp_path: Path) -> None:
-    src = (NMAP / "7.95/basic_services.xml").read_text().replace('portid="3306"', 'portid="99999"')
+    src = (SYN / "7.95/basic_services.xml").read_text().replace('portid="3306"', 'portid="99999"')
     p = tmp_path / "bad.xml"
     p.write_text(src)
     r = NmapXmlParser().parse(p, ParseContext("t"))
     assert r.status is ParseStatus.PARTIAL
     assert not any(o.subject_key.endswith("/99999") for o in r.observations)
+
+
+def test_real_lab_services() -> None:
+    r = NmapXmlParser().parse(NMAP / "7.993/lab_services.xml", ParseContext("t"))
+    assert r.status is ParseStatus.OK and r.tool_version == "7.993"
+    svcs = {o.subject_key: o.attributes for o in r.observations if o.type == "service"}
+    assert svcs["192.0.2.10:tcp/18080"]["product"] == "nginx"
+    assert svcs["192.0.2.10:tcp/12222"]["name"] == "ssh"
+
+
+def test_real_no_open_ports() -> None:
+    r = NmapXmlParser().parse(NMAP / "7.993/no_open_ports.xml", ParseContext("t"))
+    assert r.status is ParseStatus.OK
+    states = {o.attributes["state"] for o in r.observations if o.type == "service"}
+    assert states == {"closed"}
+
+
+def test_real_truncated() -> None:
+    r = NmapXmlParser().parse(NMAP / "7.993/lab_services_truncated.xml", ParseContext("t"))
+    assert r.status in (ParseStatus.PARTIAL, ParseStatus.FAILED)

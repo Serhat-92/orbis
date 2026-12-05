@@ -1,0 +1,23 @@
+tool: ffuf
+tool_version: 2.1.0
+variant: normal
+source: lab (lab/docker-compose.yml)
+argv:
+- ffuf
+- -u
+- http://192.0.2.10:18080/FUZZ
+- -w
+- REPO/lab/wordlist-small.txt
+- -t
+- '40'
+- -rate
+- '50'
+- -mc
+- 200,204,301,302,307,401,403
+- -of
+- json
+- -o
+- WORKSPACE/scans/0002/raw.json
+- -noninteractive
+captured_at: '2026-12-05T21:54:40Z'
+sanitized: 127.0.0.1→192.0.2.10, localhost→lab.example.com, mutlak yollar kaldırıldı

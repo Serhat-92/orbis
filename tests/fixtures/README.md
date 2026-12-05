@@ -1,13 +1,39 @@
-# Fixture'lar
+# Fixture'lar (spec 17.2)
 
-| Araç | Dosya | Kaynak |
-|---|---|---|
-| Nmap | `nmap/**` | bkz. `nmap/README.md` |
-| FFUF | `ffuf/2.1/basic.json`, `empty.json`, `truncated.json` | Elle hazırlandı (ffuf 2.1 `-of json` biçimi); `basic` bilinçli bir `javascript:` URL'si içerir |
-| WhatWeb | `whatweb/0.5/basic.json`, `truncated.json` | Elle hazırlandı (0.5.5 `--log-json`); başlıkta bilinçli `<script>` |
-| httpx | `httpx/1.6/basic.jsonl` | Elle hazırlandı (ProjectDiscovery 1.6); `failed`, eski alan adları ve bozuk satır içerir |
-| Gobuster | `gobuster/3.8/basic.txt` | **Gerçek** gobuster 3.8.2 çıktısı (`lab/web-static`, 127.0.0.1) |
-| Gobuster | `gobuster/3.6/basic.txt` | Elle hazırlandı (3.6 biçimi: baştaki `/`, mutlak yönlendirme) + tanınmayan satır |
+## Gerçek araç çıktıları — `tests/fixtures/<araç>/<sürüm>/`
 
-Tüm IP'ler `192.0.2.0/24` (RFC 5737), adlar `example.com` altındadır. Golden dosyalar:
-`python -m tests.golden.update_golden` (farklar kod incelemesinde gözle kontrol edilir).
+Lab ortamında (`lab/docker-compose.yml`, yalnızca 127.0.0.1) platformun kendisiyle çalıştırılıp
+`scripts/capture_fixtures.py` ile yakalanmıştır. Her fixture'ın yanındaki `<ad>.meta.yaml`
+araç sürümünü, tam komut satırını, varyantı ve yakalama zamanını içerir.
+
+| Araç | Sürüm | normal | boş | kısmi/bozuk |
+|---|---|---|---|---|
+| Nmap | 7.993 | `lab_services.xml` | `no_open_ports.xml` (lab web konteynerinde kapalı 1-10) | `lab_services_truncated.xml` |
+| FFUF | 2.1 (modül v2.3.0) | `basic.json` | `empty.json` (bulunmayan kelimeler) | `truncated.json` |
+| WhatWeb | 0.6.4 | `basic.json` | `empty.json` (HTTP olmayan lab portu) | `truncated.json` |
+| httpx (ProjectDiscovery) | 1.13.0 | `basic.jsonl` | `empty.jsonl` (`-mc 599`) | `truncated.jsonl` |
+| Gobuster | 3.8.2 | `basic.txt` | `empty.txt` | `truncated.txt` |
+
+- "Kısmi" varyant, normal çıktının ilk %60'ıdır (yarıda kalan çalıştırma); diğerleri doğrudan gerçektir.
+- Temizleme: `127.0.0.1` → `192.0.2.10`, lab konteyner IP'si → `192.0.2.20`, `localhost` →
+  `lab.example.com`, mutlak yollar → `WORKSPACE` / `REPO` / `HOME`.
+- Golden dosyalar: `python -m tests.golden.update_golden` (farklar kod incelemesinde gözle kontrol edilir).
+- Yeniden yakalama:
+
+  ```bash
+  docker compose -f lab/docker-compose.yml up -d --wait
+  ARACIM_LAB_URL=http://127.0.0.1:18080/ python scripts/capture_fixtures.py
+  ```
+
+## Sentetik fixture'lar — `tests/fixtures/synthetic/`
+
+Elle hazırlanmıştır; gerçek çıktıyla kolayca üretilemeyen durumlar için tutulur ve golden
+testlerine dahil değildir. Bkz. `synthetic/nmap/README.md`.
+
+| Dosya | Amaç |
+|---|---|
+| `synthetic/nmap/7.94`, `7.95` | Eski sürüm biçimi (`hosthint` yok), script çıktısı, OS tahmini, iki host |
+| `synthetic/ffuf/2.1/basic.json` | `javascript:` URL'si (geçersiz kayıt atlanmalı), sorgu parametresi |
+| `synthetic/whatweb/0.5/*` | Eski sürüm, birden çok eklenti, kesilmiş JSON dizisi kurtarma |
+| `synthetic/httpx/1.6/basic.jsonl` | `failed: true`, eski alan adları (`status-code`), bozuk satır |
+| `synthetic/gobuster/3.6/basic.txt` | 3.6 biçimi (baştaki `/`, mutlak yönlendirme), tanınmayan satır |

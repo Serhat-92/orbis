@@ -1,0 +1,255 @@
+{
+  "status": "OK",
+  "tool_version": "7.993",
+  "warnings": [],
+  "observations": [
+    {
+      "type": "scaninfo",
+      "subject_key": "tcp:connect",
+      "attributes": {
+        "scan_type": "connect",
+        "protocol": "tcp",
+        "numservices": 10,
+        "services": "1-10"
+      },
+      "locator": "/nmaprun/scaninfo[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:47+00:00"
+    },
+    {
+      "type": "host",
+      "subject_key": "192.0.2.20",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "ip_version": 4,
+        "state": "up",
+        "reason": "syn-ack",
+        "mac": null,
+        "hostnames": []
+      },
+      "locator": "/nmaprun/host[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/1",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 1,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": "tcpmux",
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": "table",
+        "conf": 3,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/2",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 2,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": "compressnet",
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": "table",
+        "conf": 3,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[2]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/3",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 3,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": "compressnet",
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": "table",
+        "conf": 3,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[3]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/4",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 4,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": null,
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": null,
+        "conf": null,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[4]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/5",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 5,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": "rje",
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": "table",
+        "conf": 3,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[5]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/6",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 6,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": null,
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": null,
+        "conf": null,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[6]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/7",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 7,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": "echo",
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": "table",
+        "conf": 3,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[7]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/8",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 8,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": null,
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": null,
+        "conf": null,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[8]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/9",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 9,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": "discard",
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": "table",
+        "conf": 3,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[9]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.20:tcp/10",
+      "attributes": {
+        "ip": "192.0.2.20",
+        "transport": "tcp",
+        "port": 10,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": null,
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": null,
+        "conf": null,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[10]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:48+00:00"
+    }
+  ]
+}

@@ -27,18 +27,18 @@ def parse(ref: str, rel: str, hint: tuple[str, ...] = ()):  # type: ignore[no-un
 
 
 def test_ffuf() -> None:
-    r = parse("ffuf_json@1", "ffuf/2.1/basic.json")
+    r = parse("ffuf_json@1", "synthetic/ffuf/2.1/basic.json")
     assert r.status is ParseStatus.PARTIAL  # javascript: URL'si atlandı
     eps = {o.subject_key: o.attributes for o in r.observations}
     assert eps["http://192.0.2.10/admin"]["redirect_to"] == "http://192.0.2.10/admin/"
     assert eps["http://192.0.2.10/index.php"]["params"] == ["x"]  # sorgu dizesi anahtara girmez
     assert eps["http://192.0.2.10/backup"]["status_code"] == 403
-    assert parse("ffuf_json@1", "ffuf/2.1/empty.json").status is ParseStatus.OK
-    assert parse("ffuf_json@1", "ffuf/2.1/truncated.json").status is ParseStatus.FAILED
+    assert parse("ffuf_json@1", "synthetic/ffuf/2.1/empty.json").status is ParseStatus.OK
+    assert parse("ffuf_json@1", "synthetic/ffuf/2.1/truncated.json").status is ParseStatus.FAILED
 
 
 def test_whatweb() -> None:
-    r = parse("whatweb_json@1", "whatweb/0.5/basic.json")
+    r = parse("whatweb_json@1", "synthetic/whatweb/0.5/basic.json")
     techs = {
         (o.attributes["url"], o.attributes["name"], o.attributes["version"])
         for o in r.observations
@@ -53,12 +53,12 @@ def test_whatweb() -> None:
     assert ep.attributes["ip"] == "192.0.2.10"
     redirect = next(o for o in r.observations if o.subject_key == "https://192.0.2.11/")
     assert redirect.attributes["redirect_to"] == "https://192.0.2.11/login"
-    t = parse("whatweb_json@1", "whatweb/0.5/truncated.json")
+    t = parse("whatweb_json@1", "synthetic/whatweb/0.5/truncated.json")
     assert t.status is ParseStatus.PARTIAL and t.observations
 
 
 def test_httpx() -> None:
-    r = parse("httpx_jsonl@1", "httpx/1.6/basic.jsonl")
+    r = parse("httpx_jsonl@1", "synthetic/httpx/1.6/basic.jsonl")
     assert r.status is ParseStatus.PARTIAL
     eps = {o.subject_key: o.attributes for o in r.observations if o.type == "endpoint"}
     assert "http://192.0.2.99/" not in eps  # failed: true atlanır
@@ -68,14 +68,20 @@ def test_httpx() -> None:
     assert {"apache-httpd", "php", "grafana"} <= names
 
 
-@pytest.mark.parametrize("version", ["3.6", "3.8"])
-def test_gobuster_formats(version: str) -> None:
-    r = parse("gobuster_text@1", f"gobuster/{version}/basic.txt", ("http://192.0.2.10/",))
+@pytest.mark.parametrize(
+    ("rel", "base"),
+    [
+        ("synthetic/gobuster/3.6/basic.txt", "http://192.0.2.10/"),
+        ("gobuster/3.8/basic.txt", "http://192.0.2.10:18080/"),  # gerçek lab çıktısı
+    ],
+)
+def test_gobuster_formats(rel: str, base: str) -> None:
+    r = parse("gobuster_text@1", rel, (base,))
     urls = {o.subject_key for o in r.observations}
-    assert "http://192.0.2.10/admin" in urls
+    assert base + "admin" in urls
     assert all(o.attributes["text_fallback"] for o in r.observations)
-    admin = next(o for o in r.observations if o.subject_key == "http://192.0.2.10/admin")
-    assert admin.attributes["redirect_to"] == "http://192.0.2.10/admin/"
+    admin = next(o for o in r.observations if o.subject_key == base + "admin")
+    assert admin.attributes["redirect_to"] == base + "admin/"
 
 
 def test_gobuster_edge_cases(tmp_path: Path) -> None:
@@ -114,3 +120,51 @@ def test_technology_names(raw: str, canon: str) -> None:
 def test_server_header() -> None:
     assert split_server_header("Apache/2.4.41 (Ubuntu)") == ("Apache", "2.4.41")
     assert split_server_header("nginx") == ("nginx", None)
+
+
+# ------------------------------------------------------------ gerçek lab çıktıları
+
+
+def test_real_ffuf() -> None:
+    r = parse("ffuf_json@1", "ffuf/2.1/basic.json")
+    assert r.status is ParseStatus.OK
+    eps = {o.subject_key: o.attributes for o in r.observations}
+    assert eps["http://192.0.2.10:18080/admin"]["redirect_to"] == "http://192.0.2.10:18080/admin/"
+    assert eps["http://192.0.2.10:18080/robots.txt"]["status_code"] == 200
+    assert parse("ffuf_json@1", "ffuf/2.1/empty.json").observations == []
+
+
+def test_real_whatweb() -> None:
+    r = parse("whatweb_json@1", "whatweb/0.6/basic.json")
+    assert r.status is ParseStatus.OK
+    techs = {
+        o.attributes["name"]: o.attributes["version"]
+        for o in r.observations
+        if o.type == "technology"
+    }
+    assert techs == {"nginx": "1.27.5"}  # Vulnerable-To-XSS teknoloji sayılmaz
+    assert parse("whatweb_json@1", "whatweb/0.6/empty.json").status is ParseStatus.OK
+
+
+def test_real_httpx() -> None:
+    r = parse("httpx_jsonl@1", "httpx/1.13/basic.jsonl")
+    assert r.status is ParseStatus.OK
+    ep = next(o for o in r.observations if o.type == "endpoint")
+    assert (
+        ep.attributes["title"] == "aracim lab <script>alert(1)</script>"
+    )  # ham; gösterimde kaçışlanır
+    assert ep.attributes["ip"] == "192.0.2.10"
+    assert {o.attributes["name"] for o in r.observations if o.type == "technology"} == {"nginx"}
+    empty = parse("httpx_jsonl@1", "httpx/1.13/empty.jsonl")
+    assert empty.status is ParseStatus.OK and empty.observations == []
+
+
+@pytest.mark.parametrize(
+    "rel",
+    ["ffuf/2.1/truncated.json", "whatweb/0.6/truncated.json", "httpx/1.13/truncated.jsonl"],
+)
+def test_real_truncated_never_ok(rel: str) -> None:
+    ref = {"ffuf": "ffuf_json@1", "whatweb": "whatweb_json@1", "httpx": "httpx_jsonl@1"}[
+        rel.split("/", maxsplit=1)[0]
+    ]
+    assert parse(ref, rel).status in (ParseStatus.PARTIAL, ParseStatus.FAILED)

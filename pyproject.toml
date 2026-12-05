@@ -79,6 +79,8 @@ extend-immutable-calls = ["typer.Option", "typer.Argument"]
 "tests/**" = ["S101", "S105", "E501", "S603", "S607", "PLR2004", "S108", "TID251", "PLC0415"]
 "tests/fake_tools/**" = ["S", "T20", "INP001"]
 "scripts/**" = ["E501", "S108", "T201", "INP001"]
+# Yalnızca `docker inspect` (lab konteyner IP'si); taramalar platform yürütücüsünden geçer.
+"scripts/capture_fixtures.py" = ["E501", "S108", "T201", "INP001", "TID251"]
 "src/aracim/execution/process.py" = ["S603", "TID251"]
 "src/aracim/execution/runner.py" = ["S603", "TID251"]
 

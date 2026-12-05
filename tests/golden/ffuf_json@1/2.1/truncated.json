@@ -2,7 +2,7 @@
   "status": "FAILED",
   "tool_version": null,
   "warnings": [
-    "FFUF JSON okunamadı: Expecting ',' delimiter: line 1 column 62 (char 61)"
+    "FFUF JSON okunamadı: Unterminated string starting at: line 1 column 2100 (char 2099)"
   ],
   "observations": []
 }

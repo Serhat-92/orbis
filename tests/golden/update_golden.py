@@ -19,7 +19,7 @@ PARSERS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     "ffuf": ("ffuf_json@1", (".json",), ()),
     "whatweb": ("whatweb_json@1", (".json",), ()),
     "httpx": ("httpx_jsonl@1", (".jsonl",), ()),
-    "gobuster": ("gobuster_text@1", (".txt",), ("http://192.0.2.10/",)),
+    "gobuster": ("gobuster_text@1", (".txt",), ("http://192.0.2.10:18080/",)),
 }
 
 

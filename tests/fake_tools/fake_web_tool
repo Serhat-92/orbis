@@ -32,14 +32,14 @@ if args == flag:
     sys.exit(0)
 
 if name == "ffuf":
-    out, fixture = args[args.index("-o") + 1], "ffuf/2.1/basic.json"
+    out, fixture = args[args.index("-o") + 1], "ffuf/2.1/basic.json"  # gerçek lab
 elif name == "whatweb":
     out = next(a.split("=", 1)[1] for a in args if a.startswith("--log-json="))
-    fixture = "whatweb/0.5/basic.json"
+    fixture = "whatweb/0.6/basic.json"
 elif name == "httpx":
-    out, fixture = args[args.index("-o") + 1], "httpx/1.6/basic.jsonl"
+    out, fixture = args[args.index("-o") + 1], "httpx/1.13/basic.jsonl"
 else:
-    out, fixture = args[args.index("-o") + 1], "gobuster/3.6/basic.txt"
+    out, fixture = args[args.index("-o") + 1], "gobuster/3.8/basic.txt"
 shutil.copyfile(os.path.join(fixtures, fixture), out)
 with open(out + ".argv", "w") as f:
     f.write("\x00".join(sys.argv))

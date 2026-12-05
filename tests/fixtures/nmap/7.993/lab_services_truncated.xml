@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE nmaprun>
+<?xml-stylesheet href="file:///usr/bin/../share/nmap/nmap.xsl" type="text/xsl"?>
+<!-- Nmap 7.993 scan initiated Sun Dec  6 00:54:28 2026 as: nmap -sV -&#45;max-rate 300 -p 12222,18080 -oX WORKSPACE/scans/0001/raw.xml -&#45;stats-every 10s -&#45; 192.0.2.10 -->
+<nmaprun scanner="nmap" args="nmap -sV -&#45;max-rate 300 -p 12222,18080 -oX WORKSPACE/scans/0001/raw.xml -&#45;stats-every 10s -&#45; 192.0.2.10" start="1796507668" startstr="Sun Dec  6 00:54:28 2026" version="7.993" xmloutputversion="1.05">
+<scaninfo type="connect" protocol="tcp" numservices="2" services="12222,18080"/>
+<verbose level="0"/>
+<debugging level="0"/>
+<hosthint><status state="up" reason="unknown-response" reason_ttl="0"/>
+<address addr="192.0.2.10" addrtype="ipv4"/>
+<hostnames>
+</hostnames>
+</hosthint>
+<taskprogress task="Service scan" time="1796507679" percent="50.00" remaining="11" etc="1796507690"/>
+<host starttime="1796507668" endtime="1796507679"><status state="up" reason="conn-refused" reason_ttl="0"/>
+<address addr="192.0.2.10" addrtype="ipv4"/>
+<hostnames>
+<hostname name="lab.example.com" type="PTR"/>
+</hostnam

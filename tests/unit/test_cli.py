@@ -95,17 +95,17 @@ def test_phase2_cli_flow(fake_web_tools: Path, wordlist: Path) -> None:
     sugg = _json.loads(out)
     assert {s["adapter"] for s in sugg} >= {"whatweb", "ffuf"}
 
-    r = run("scan", "web", "http://192.0.2.10/", "--dry-run")
+    r = run("scan", "web", "http://192.0.2.10:18080/", "--dry-run")
     assert r.exit_code == 0 and "--follow-redirect=never" in r.output
-    r = run("scan", "run", "ffuf", "http://192.0.2.10/", "--yes")
+    r = run("scan", "run", "ffuf", "http://192.0.2.10:18080/", "--yes")
     assert r.exit_code == 0, r.output
     n = next(s["number"] for s in sugg if s["adapter"] == "whatweb")
     assert run("suggest", "run", str(n), "--yes").exit_code == 0
 
     eps = _json.loads(run("--json", "assets", "list", "--type", "endpoint").output)
-    assert {"http://192.0.2.10/admin", "http://192.0.2.10/"} <= {e["url"] for e in eps}
+    assert {"http://192.0.2.10:18080/admin", "http://192.0.2.10:18080/"} <= {e["url"] for e in eps}
     techs = _json.loads(run("--json", "assets", "list", "--type", "technology").output)
-    assert "apache-httpd" in {t["name"] for t in techs}
+    assert "nginx" in {t["name"] for t in techs}
     hist = _json.loads(run("--json", "history").output)
     assert [h["tool"] for h in hist][:3] == ["whatweb", "ffuf", "nmap"]
 
@@ -133,7 +133,7 @@ def test_import_config_plugin_doctor_cli(fake_web_tools: Path) -> None:
     from tests.conftest import FIXTURES
 
     run("init", "lab", "--accept-terms")
-    r = run("import", "nmap", str(FIXTURES / "nmap/7.95/basic_services.xml"))
+    r = run("import", "nmap", str(FIXTURES / "synthetic/nmap/7.95/basic_services.xml"))
     assert r.exit_code == 0 and "İçe aktarıldı" in r.output
     hosts = _json.loads(run("--json", "assets", "list").output)
     assert {h["scope_status"] for h in hosts} == {"candidate"}  # kapsam boş → aday

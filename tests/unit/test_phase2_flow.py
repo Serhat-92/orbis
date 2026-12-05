@@ -37,13 +37,14 @@ async def test_nmap_suggest_ffuf_whatweb_same_tree(
     await a.scans.execute(p, approved_via="--yes")
 
     sugg = a.suggestions.compute(await available(a))
+    web = "http://192.0.2.10:18080/"  # gerçek lab Nmap çıktısındaki nginx servisi
     targets = {(s.adapter, s.target) for s in sugg}
-    assert ("whatweb", "http://192.0.2.10/") in targets
-    assert ("ffuf", "http://192.0.2.10/") in targets
+    assert ("whatweb", web) in targets
+    assert ("ffuf", web) in targets
     assert not any(s.adapter in ("httpx", "gobuster") for s in sugg)  # yalnızca alternatif
 
     for s in sugg:
-        if s.target != "http://192.0.2.10/":
+        if s.target != web:
             continue
         opts = {"wordlist": str(wordlist)} if s.adapter == "ffuf" else {}
         prep = await a.scans.prepare(
@@ -61,18 +62,18 @@ async def test_nmap_suggest_ffuf_whatweb_same_tree(
         assert tuple(executed[1:]) == prep.spec.argv[1:]  # önizlenen = çalıştırılan
 
     view = a.inventory.show("192.0.2.10")
-    http = next(s for s in view.services if s.port == 80)
+    http = next(s for s in view.services if s.port == 18080)
     paths = {e.path: e for e in view.endpoints[http.id]}
-    assert {"/", "/admin", "/backup", "/index.php"} <= set(paths)
-    techs = {t.name for t in paths["/"].technologies}
-    assert {"apache-httpd", "php", "jquery"} <= techs
+    assert {"/", "/admin", "/backup", "/robots.txt"} <= set(paths)
+    techs = {t.name: t.version for t in paths["/"].technologies}
+    assert techs == {"nginx": "1.27.5"}
     tools = {src.tool_id for src in view.service_sources[http.id]}
     assert {"nmap", "ffuf", "whatweb"} <= tools  # tek servis, birden çok kaynak
 
     # Kapsanan kontroller artık önerilmez
     again = {(s.adapter, s.target) for s in a.suggestions.compute(await available(a))}
-    assert ("ffuf", "http://192.0.2.10/") not in again
-    assert ("whatweb", "http://192.0.2.10/") not in again
+    assert ("ffuf", web) not in again
+    assert ("whatweb", web) not in again
 
 
 async def test_web_scan_out_of_scope_rejected(scoped: Application, fake_web_tools: Path) -> None:
@@ -123,7 +124,7 @@ async def test_authorization_header_masked_in_audit(
 
 
 async def test_import_nmap(scoped: Application, tmp_path: Path) -> None:
-    src = FIXTURES / "nmap/7.95/basic_services.xml"
+    src = FIXTURES / "synthetic/nmap/7.95/basic_services.xml"
     out = scoped.scans.import_file("nmap", src)
     assert out.parse_status is ParseStatus.OK
     scan = scoped.inventory.history()[0]
@@ -144,7 +145,7 @@ async def test_import_nmap(scoped: Application, tmp_path: Path) -> None:
 
 async def test_import_marks_out_of_scope_hosts_as_candidates(app: Application) -> None:
     app.scope.add_rule(app.scope.build_rule("192.0.2.10", RuleAction.INCLUDE))
-    app.scans.import_file("nmap", FIXTURES / "nmap/7.95/basic_services.xml")
+    app.scans.import_file("nmap", FIXTURES / "synthetic/nmap/7.95/basic_services.xml")
     status = {h.ip: h.scope_status for h in app.inventory.hosts()}
     assert status == {"192.0.2.10": "in_scope", "192.0.2.11": "candidate"}
     # Adaylar hiçbir zaman öneri girdisi olmaz

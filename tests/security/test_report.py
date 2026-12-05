@@ -23,11 +23,13 @@ async def populated(app: Application, fake_web_tools: Path, wordlist: Path) -> A
     )
     for tool, req in [
         ("nmap", ScanRequest(targets=("192.0.2.10",))),
-        ("whatweb", ScanRequest(targets=("http://192.0.2.10/",))),
+        ("whatweb", ScanRequest(targets=("http://192.0.2.10:18080/",))),
+        # Gerçek httpx lab çıktısı: başlık <script> içerir (kötü niyetli hedef, T8)
+        ("httpx", ScanRequest(targets=("http://192.0.2.10:18080/",))),
         (
             "ffuf",
             ScanRequest(
-                targets=("http://192.0.2.10/",),
+                targets=("http://192.0.2.10:18080/",),
                 options={"wordlist": str(wordlist)},
                 raw_args=("-H", "Authorization: Bearer s3cr3t-token", "-H", "Cookie: sid=abc123"),
             ),
@@ -61,7 +63,7 @@ async def test_report_content(populated: Application) -> None:
     for b in blocks:
         assert "**Kanıt:** `scans/" in b and "**Komut:** `" in b
     assert "<workspace>" in text and str(populated.layout.root) not in text
-    assert "apache-httpd 2.4.41" in text
+    assert "nginx 1.27.5" in text
     with populated.db.session() as s:
         from sqlalchemy import select
 

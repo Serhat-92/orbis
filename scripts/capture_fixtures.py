@@ -15,8 +15,11 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -38,7 +41,9 @@ LAB_URL = f"http://{LAB_HOST}:18080/"
 LAB_SSH = f"http://{LAB_HOST}:12222/"
 LAB_PORTS = "18080,12222"
 
-_PRIVATE = re.compile(r"\b(?:172\.(?:1[6-9]|2\d|3[01])|10)\.\d{1,3}\.\d{1,3}\.\d{1,3}\b")
+_PRIVATE = re.compile(
+    r"\b(?:172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})\b"
+)
 
 
 @dataclass(frozen=True)
@@ -72,10 +77,8 @@ EXT = {"nmap": ".xml", "ffuf": ".json", "whatweb": ".json", "httpx": ".jsonl", "
 
 
 def sanitize(text: str, workspace: Path) -> str:
-    text = text.replace(str(workspace.resolve()), "<workspace>").replace(
-        str(workspace), "<workspace>"
-    )
-    text = text.replace(str(ROOT), "<repo>").replace(str(Path.home()), "<home>")
+    text = text.replace(str(workspace.resolve()), "WORKSPACE").replace(str(workspace), "WORKSPACE")
+    text = text.replace(str(ROOT), "REPO").replace(str(Path.home()), "HOME")
     text = re.sub(r"/tmp/[^\s\"'<>]*?/raw\.(xml|json|jsonl|txt)", r"raw.\1", text)
     text = text.replace(LAB_HOST, "192.0.2.10").replace("localhost", "lab.example.com")
     return _PRIVATE.sub("192.0.2.20", text)
@@ -125,7 +128,7 @@ async def capture(app: Application, c: Capture) -> None:
         print(f"  {path.relative_to(ROOT)} ({variant}, {len(content)} bayt)")
 
     write(c.name, text, c.variant)
-    if c.variant == "normal":
+    if c.variant == "normal":  # kısmi varyant normal çıktıdan türetilir
         write(
             "truncated" if c.tool != "nmap" else "lab_services_truncated",
             truncate(text),
@@ -155,6 +158,38 @@ async def main() -> None:
             print(f"{c.tool}/{c.name}")
             await capture(app, c)
         app.close()
+        if not only or "nmap" in only:
+            await capture_nmap_empty()
+
+
+def lab_container_ip() -> str:
+    """lab-web-static konteynerinin Docker ağı IP'si (lab'ın kendisi)."""
+    docker = shutil.which("docker")
+    if docker is None:
+        raise SystemExit("docker bulunamadı")
+    out = subprocess.run(  # noqa: S603
+        [docker, "inspect", "--format", "{{json .NetworkSettings.Networks}}", "lab-web-static-1"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    nets = json.loads(out)
+    edge = next((v for k, v in nets.items() if k.endswith("_edge")), None)
+    if not edge or not edge.get("IPAddress"):
+        raise SystemExit("lab-web-static-1 edge ağı IP'si bulunamadı")
+    return str(edge["IPAddress"])
+
+
+async def capture_nmap_empty() -> None:
+    """Boş sonuç: lab web konteynerinde kapalı portlar (1-10). Ayrı workspace ve kapsam."""
+    ip = lab_container_ip()
+    app = Application(resolver=None)
+    app.workspaces.init("fixtures-empty")
+    app.scope.add_rule(app.scope.build_rule(ip, RuleAction.INCLUDE, (TestType.ACTIVE_DISCOVERY,)))
+    app.scope.add_rule(app.scope.build_rule("1-10", RuleAction.INCLUDE, kind=RuleKind.PORT))
+    print(f"nmap/no_open_ports (lab-web-static {ip})")
+    await capture(app, Capture("nmap", "no_open_ports", ip, {"ports": "1-10"}, variant="empty"))
+    app.close()
 
 
 if __name__ == "__main__":

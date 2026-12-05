@@ -1,0 +1,75 @@
+{
+  "status": "PARTIAL",
+  "tool_version": null,
+  "warnings": [
+    "Kayıt atlandı: 1 satır tanınmadı (text-fallback)"
+  ],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/backup",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/backup",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/backup",
+        "params": [],
+        "status_code": 301,
+        "content_length": 169,
+        "title": null,
+        "redirect_to": "http://192.0.2.10:18080/backup/",
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:1",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/admin",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/admin",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/admin",
+        "params": [],
+        "status_code": 301,
+        "content_length": 169,
+        "title": null,
+        "redirect_to": "http://192.0.2.10:18080/admin/",
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:2",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/assets",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/assets",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/assets",
+        "params": [],
+        "status_code": 301,
+        "content_length": 169,
+        "title": null,
+        "redirect_to": "http://192.0.2.10:18080/assets/",
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:3",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    }
+  ]
+}

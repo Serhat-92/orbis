@@ -1,0 +1,42 @@
+{
+  "status": "OK",
+  "tool_version": null,
+  "warnings": [],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": null,
+        "title": null,
+        "redirect_to": null,
+        "content_type": null,
+        "ip": "192.0.2.10"
+      },
+      "locator": "/0",
+      "parser_id": "whatweb_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:18080/#nginx",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "name": "nginx",
+        "raw_name": "nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "/0/plugins/nginx",
+      "parser_id": "whatweb_json@1",
+      "observed_at": null
+    }
+  ]
+}

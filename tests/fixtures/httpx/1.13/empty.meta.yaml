@@ -1,0 +1,25 @@
+tool: httpx
+tool_version: 1.13.0
+variant: empty
+source: lab (lab/docker-compose.yml)
+argv:
+- HOME/go/bin/httpx
+- -u
+- http://192.0.2.10:18080/
+- -title
+- -status-code
+- -content-length
+- -web-server
+- -ip
+- -tech-detect
+- -rl
+- '50'
+- -mc
+- '599'
+- -json
+- -o
+- WORKSPACE/scans/0009/raw.jsonl
+- -silent
+- -no-color
+captured_at: '2026-12-05T21:54:47Z'
+sanitized: 127.0.0.1→192.0.2.10, localhost→lab.example.com, mutlak yollar kaldırıldı

@@ -1,12 +1,21 @@
 #!/usr/bin/env python3
 import os, sys
+
+
+def _fixture():
+    """Varsayılan: sentetik 7.95. Bindir'de 'nmap-fixture' varsa o (ör. gerçek lab çıktısı)."""
+    marker = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "nmap-fixture")
+    if os.path.exists(marker):
+        return open(marker).read().strip().split("/")
+    return ["synthetic", "nmap", "7.95", "basic_services.xml"]
+
 # Sürüm sorgusu
 if sys.argv[1:] == ["--version"]:
     print("Nmap version 7.95 ( https://nmap.org )")
     sys.exit(0)
 args = sys.argv[1:]
 out = args[args.index("-oX") + 1]
-with open(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "fixtures", "nmap", "7.95", "basic_services.xml"), "rb") as src:
+with open(os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "fixtures", *_fixture()), "rb") as src:
     data = src.read()
 with open(out, "wb") as dst:
     dst.write(data)

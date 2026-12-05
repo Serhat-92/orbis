@@ -37,10 +37,18 @@ jobs:
       ARACIM_LAB_REQUIRED: "1"
     steps:
       - uses: actions/checkout@v5
-      - name: Araçlar (nmap, gobuster, whatweb)
-        run: sudo apt-get update && sudo apt-get install -y nmap gobuster whatweb
-      - name: WhatWeb tanı
-        run: whatweb --version || true
+      - name: Araçlar (nmap, gobuster, WhatWeb bağımlılıkları)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nmap gobuster ruby ruby-addressable ruby-ipaddress ruby-json ruby-rchardet
+      - name: WhatWeb v0.6.4 (upstream)
+        # Ubuntu 26.04'ün whatweb 0.6.3 paketi bozuk: /usr/bin/whatweb kütüphanelerini
+        # /usr/bin/lib/ altında arıyor (LoadError). Yereldeki sürümle aynı etiket kullanılır.
+        run: |
+          git clone --depth 1 --branch v0.6.4 https://github.com/urbanadventurer/WhatWeb.git "$RUNNER_TEMP/whatweb"
+          ruby -e 'require "getoptlong"' 2>/dev/null || sudo gem install --no-document getoptlong
+          "$RUNNER_TEMP/whatweb/whatweb" --version
+          echo "ARACIM_TOOLS_WHATWEB_EXECUTABLE=$RUNNER_TEMP/whatweb/whatweb" >> "$GITHUB_ENV"
       - uses: actions/setup-go@v6
         with:
           go-version: stable

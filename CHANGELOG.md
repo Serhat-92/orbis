@@ -26,7 +26,19 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - CLI: `scan web`, `scan run`, global `--json`, Beginner/Advanced moduna göre açıklamalar.
 - Laboratuvar ortamı (`lab/`, docker-compose, yalnızca 127.0.0.1) ve entegrasyon testleri.
 
+### Fixed
+- Python 3.12'de lider süreç bitip bir alt süreç pipe'ları açık tuttuğunda tamamlanan taramalar
+  TIMEOUT olarak kaydediliyordu; lider çıkışı artık `returncode` ile izleniyor.
+- WhatWeb: `Vulnerable-To-XSS` gibi zafiyet sezgileri ve güvenlik başlığı eklentileri teknoloji
+  olarak kaydediliyordu; teknoloji sürüm alanı artık yalnızca sürüme benzeyen değerleri kabul ediyor
+  (hedefin kontrolündeki metin saklanmıyor). Gerçek WhatWeb 0.6.4 lab çıktısıyla bulundu.
+- Kapsam: URL hedeflerinde port kuralları URL'nin portuyla değerlendiriliyor; önceden port kuralı
+  olan kapsamlarda web taramaları ve öneriler reddediliyordu. Lab entegrasyon testiyle bulundu.
+
 ### Changed
+- Parser fixture'ları gerçek lab çıktılarıyla değiştirildi (normal, boş, kısmi; sürüm ve komut
+  satırı `.meta.yaml` içinde); elle hazırlananlar `tests/fixtures/synthetic/` altında.
+- Entegrasyon testleri yalnızca lab ortamına karşı çalışır ve varsayılan çalıştırmada yoktur.
 - Ham argüman doğrulamasında kısa bayrak önek eşleşmesi araç başına (`raw_flag_style`);
   Go araçlarının tek tireli uzun bayrakları (`-rate`) artık yanlışlıkla engellenmez.
 

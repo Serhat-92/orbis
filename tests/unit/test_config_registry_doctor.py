@@ -156,3 +156,4 @@ async def test_doctor_detects_wrong_program(
     r = await check_tool(m)
     assert r.status is Health.FAIL and not r.usable
     assert any("ProjectDiscovery" in n for n in r.notes)
+    assert any("could not run" in n for n in r.notes)  # gerçek hata görünür

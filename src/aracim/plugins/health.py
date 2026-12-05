@@ -78,18 +78,20 @@ async def check_tool(
 
     m = re.search(manifest.tool.version_regex, out)
     if not m:
+        first = next((ln.strip() for ln in out.splitlines() if ln.strip()), "(çıktı yok)")
         return HealthReport(
             manifest.id,
             exe,
             True,
             None,
             None,
-            "beklenmeyen sürüm çıktısı — farklı bir program olabilir",
+            "beklenmeyen sürüm çıktısı — farklı bir program olabilir veya çalışmıyor",
             hints,
             Health.FAIL,
             (
                 f"'{exe}' bulundu ama {manifest.name} gibi davranmıyor "
                 "(ör. Python 'httpx' CLI ≠ ProjectDiscovery httpx).",
+                f"Çıktı: {first[:160]}",
                 "Doğru aracı kurup gerekirse: "
                 f"aracim config set tools.{manifest.id}.executable <ad>",
             ),

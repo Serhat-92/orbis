@@ -1,0 +1,39 @@
+# aracim laboratuvar ortamı (spec 17.6) — bilinen durumlu, izole test hedefleri.
+#
+#   docker compose -f lab/docker-compose.yml up -d
+#   ARACIM_LAB_URL=http://127.0.0.1:18080/ pytest -m integration
+#
+# Güvenlik notları:
+# - Portlar YALNIZCA 127.0.0.1'e bağlanır; ağdaki başka makineler erişemez.
+# - Hedef konteynerlerin dışarı çıkmaya ihtiyacı yoktur; labnet "internal" ağdır.
+#   Port yayınlama internal ağda çalışmadığından web-static ayrıca "edge" ağına bağlıdır;
+#   bu ağ yalnızca host ↔ konteyner trafiği içindir.
+# - CI'da internetteki hiçbir hosta tarama yapılmaz.
+services:
+  web-static:
+    image: nginx:1.27-alpine
+    read_only: true
+    tmpfs: ["/var/cache/nginx", "/var/run", "/tmp"]
+    volumes:
+      - ./web-static:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports: ["127.0.0.1:18080:80"]
+    networks: [labnet, edge]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 2s
+      retries: 15
+
+  ssh:
+    image: linuxserver/openssh-server:latest
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - PASSWORD_ACCESS=false
+    ports: ["127.0.0.1:12222:2222"]
+    networks: [labnet, edge]
+
+networks:
+  labnet:
+    internal: true
+  edge: {}

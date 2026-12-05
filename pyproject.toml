@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "aracim"
-version = "0.1.0.dev0"
+version = "0.2.0.dev0"
 description = "Modüler siber güvenlik keşif ve orkestrasyon platformu (yetkili testler, lab ve CTF için)"
 readme = "README.md"
 license = "Apache-2.0"
@@ -27,6 +27,7 @@ dependencies = [
     "defusedxml>=0.7",
     "platformdirs>=4.2",
     "alembic>=1.13",
+    "jinja2>=3.1",
 ]
 
 [project.optional-dependencies]
@@ -77,6 +78,9 @@ extend-immutable-calls = ["typer.Option", "typer.Argument"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "E501", "S603", "S607", "PLR2004", "S108", "TID251", "PLC0415"]
 "tests/fake_tools/**" = ["S", "T20", "INP001"]
+"scripts/**" = ["E501", "S108", "T201", "INP001"]
+# Yalnızca `docker inspect` (lab konteyner IP'si); taramalar platform yürütücüsünden geçer.
+"scripts/capture_fixtures.py" = ["E501", "S108", "T201", "INP001", "TID251"]
 "src/aracim/execution/process.py" = ["S603", "TID251"]
 "src/aracim/execution/runner.py" = ["S603", "TID251"]
 
@@ -97,10 +101,12 @@ disallow_untyped_decorators = false
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-addopts = "-q"
+# Entegrasyon testleri yalnızca lab ortamına karşı ve açıkça istenince çalışır:
+#   ARACIM_LAB_URL=http://127.0.0.1:18080/ pytest -m integration
+addopts = "-q -m 'not integration'"
 pythonpath = ["."]
 markers = [
-    "integration: gerçek araç gerektiren testler (nmap kurulu olmalı)",
+    "integration: lab ortamına (docker compose) karşı gerçek araç testleri",
 ]
 
 # ---------------------------------------------------------------- coverage

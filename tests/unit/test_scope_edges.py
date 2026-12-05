@@ -136,3 +136,12 @@ def test_ipv4_mapped_resolution_reduced() -> None:
         resolver=static_resolver({"a.example.com": ["::ffff:192.0.2.1"]}),
     )
     assert e.evaluate("a.example.com", AD).allowed
+
+
+def test_url_port_is_used_for_port_rules() -> None:
+    """URL hedefinde port URL'nin kendisindedir; port kuralı açık liste olmadan uygulanır."""
+    rules = [rule("r1", RuleKind.IP, "127.0.0.1"), rule("p", RuleKind.PORT, "18080")]
+    e = ScopeEvaluator(rules, resolver=None)
+    assert e.evaluate("http://127.0.0.1:18080/", WEB).allowed
+    assert e.evaluate("http://127.0.0.1/", WEB).reason == "ports-out-of-scope"  # örtük 80
+    assert e.evaluate("127.0.0.1", AD).reason == "port-restricted-scope-requires-explicit-ports"

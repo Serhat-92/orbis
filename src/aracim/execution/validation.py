@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Iterable
+from pathlib import Path
 
 from aracim.core.exceptions import InputError, InvalidTargetError
 from aracim.normalize import Target, classify_target
@@ -41,14 +43,16 @@ def validate_targets(values: Iterable[str]) -> tuple[Target, ...]:
     return tuple(out)
 
 
-def validate_raw_args(raw: Iterable[str], forbidden: Iterable[str]) -> tuple[str, ...]:
+def validate_raw_args(
+    raw: Iterable[str], forbidden: Iterable[str], *, attached_short: bool = True
+) -> tuple[str, ...]:
     """Advanced Mode ham argümanları: girdi/çıktı dosyası bayrakları yasak."""
     forbidden_set = set(forbidden)
     out: list[str] = []
     for token in raw:
         if "\x00" in token:
             raise InputError("Ham argümanda NUL baytı.")
-        if any(_matches_flag(token, f) for f in forbidden_set):
+        if any(_matches_flag(token, f, attached_short) for f in forbidden_set):
             raise InputError(
                 f"Bu bayrak ham argüman olarak kullanılamaz: {token!r}",
                 why="Girdi/çıktı dosyası bayrakları platform tarafından yönetilir (T1, T4).",
@@ -57,8 +61,36 @@ def validate_raw_args(raw: Iterable[str], forbidden: Iterable[str]) -> tuple[str
     return tuple(out)
 
 
-def _matches_flag(token: str, flag: str) -> bool:
+def _matches_flag(token: str, flag: str, attached_short: bool = True) -> bool:
     if token == flag or token.startswith(flag + "="):
         return True
-    # Kısa bayraklar değeri bitişik alabilir: -oX/tmp/x, -iLhosts.txt
+    if not attached_short:
+        # Go tarzı araçlar (ffuf, httpx): tek tireli uzun bayraklar (-rate, -recursion)
+        # var; önek eşleşmesi yanlış pozitif üretir.
+        return False
+    # getopt tarzı kısa bayraklar değeri bitişik alabilir: -oX/tmp/x, -iLhosts.txt
     return not flag.startswith("--") and token.startswith(flag) and not token.startswith("--")
+
+
+MAX_WORDLIST_BYTES = 1024 * 1024 * 1024
+_FORBIDDEN_ROOTS = ("/dev", "/proc", "/sys")
+
+
+def validate_wordlist(value: str) -> str:
+    """Wordlist okunabilir, normal bir dosya olmalı (T4). Mutlak, çözümlenmiş yol döner."""
+    try:
+        path = Path(value).expanduser().resolve(strict=True)
+    except (OSError, RuntimeError) as exc:
+        raise InputError(
+            "Wordlist dosyası bulunamadı.",
+            code="E1002",
+            why=f"{value} okunamadı.",
+            fix="SecLists'i kurun veya: aracim config set wordlists.web.standard <yol>",
+        ) from exc
+    if str(path).startswith(_FORBIDDEN_ROOTS) or not path.is_file():
+        raise InputError(f"Wordlist normal bir dosya olmalı: {path}", code="E1002")
+    if not os.access(path, os.R_OK):
+        raise InputError(f"Wordlist okunamıyor: {path}", code="E1002")
+    if path.stat().st_size > MAX_WORDLIST_BYTES:
+        raise InputError(f"Wordlist çok büyük (>1 GiB): {path}", code="E1002")
+    return str(path)

@@ -4,6 +4,44 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 2 — çoklu araç)
+- FFUF (`ffuf_json@1`), WhatWeb (`whatweb_json@1`), httpx/ProjectDiscovery (`httpx_jsonl@1`)
+  ve Gobuster (`gobuster_text@1`, text-fallback) adaptörleri ve parser'ları; fixture + golden testleri.
+- Ortak manifest tabanlı adaptör sınıfı; manifest alanları: `target_kinds`, `max_targets`,
+  `requires_wordlist`, `forbidden_raw_flags`, `raw_flag_style`, `structured_output`.
+- Plugin registry: `aracim.plugins` entry point keşfi, manifest/sözleşme doğrulama, güven
+  seviyesi düşürme (harici plugin `core` olamaz), `aracim plugin list`.
+- `aracim doctor`: OK/WARN/MISS/FAIL; yanlış program tespiti (Python `httpx` ≠ ProjectDiscovery),
+  sürüm, text-fallback, wordlist ve ham soket yetkisi kontrolleri.
+- Endpoint ve Technology modelleri (göç `0002`), Service.tunnel; HTTP yanıtlarından servis bağlama.
+- Teknoloji adı normalizasyonu (`Apache httpd` / `apache2` → `apache-httpd`).
+- Sonraki adım öneri motoru (workflow v1): bildirimsel kurallar (`rules/suggestions.yaml`),
+  `eval`'siz filtre dili, kapsam/coverage/araç sağlığı farkında; `aracim suggest [run N]`.
+- Markdown rapor: kanıt dosyası + konum + komut referansı, kaçışlama ve maskeleme;
+  `aracim report generate`.
+- `aracim import nmap`: içe aktarılan taramalar `origin=import`, coverage scaninfo'dan,
+  kapsam dışı hostlar `candidate`.
+- Kullanıcı yapılandırması (`config.toml`, `ARACIM_*`): wordlist'ler, araç ikili adları;
+  gizli anahtarlar reddedilir. SecLists otomatik tespiti.
+- CLI: `scan web`, `scan run`, global `--json`, Beginner/Advanced moduna göre açıklamalar.
+- Laboratuvar ortamı (`lab/`, docker-compose, yalnızca 127.0.0.1) ve entegrasyon testleri.
+
+### Fixed
+- Python 3.12'de lider süreç bitip bir alt süreç pipe'ları açık tuttuğunda tamamlanan taramalar
+  TIMEOUT olarak kaydediliyordu; lider çıkışı artık `returncode` ile izleniyor.
+- WhatWeb: `Vulnerable-To-XSS` gibi zafiyet sezgileri ve güvenlik başlığı eklentileri teknoloji
+  olarak kaydediliyordu; teknoloji sürüm alanı artık yalnızca sürüme benzeyen değerleri kabul ediyor
+  (hedefin kontrolündeki metin saklanmıyor). Gerçek WhatWeb 0.6.4 lab çıktısıyla bulundu.
+- Kapsam: URL hedeflerinde port kuralları URL'nin portuyla değerlendiriliyor; önceden port kuralı
+  olan kapsamlarda web taramaları ve öneriler reddediliyordu. Lab entegrasyon testiyle bulundu.
+
+### Changed
+- Parser fixture'ları gerçek lab çıktılarıyla değiştirildi (normal, boş, kısmi; sürüm ve komut
+  satırı `.meta.yaml` içinde); elle hazırlananlar `tests/fixtures/synthetic/` altında.
+- Entegrasyon testleri yalnızca lab ortamına karşı çalışır ve varsayılan çalıştırmada yoktur.
+- Ham argüman doğrulamasında kısa bayrak önek eşleşmesi araç başına (`raw_flag_style`);
+  Go araçlarının tek tireli uzun bayrakları (`-rate`) artık yanlışlıkla engellenmez.
+
 ### Added
 - Depo iskeleti: pyproject, Ruff (ADR-003 banned-api), Mypy strict, pytest, GitHub Actions.
 - ADR-001 … ADR-007.

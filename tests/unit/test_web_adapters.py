@@ -1,0 +1,133 @@
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from aracim.adapters.base import Adapter, ScanRequest
+from aracim.adapters.common import NO_EXPLANATION
+from aracim.adapters.ffuf.adapter import FfufAdapter
+from aracim.adapters.gobuster.adapter import GobusterAdapter
+from aracim.adapters.httpx.adapter import HttpxAdapter
+from aracim.adapters.whatweb.adapter import WhatWebAdapter
+from aracim.core.exceptions import InputError, InvalidTargetError
+from aracim.core.models.enums import Risk, TestType
+
+WD = Path("/ws/scans/0001")
+WL = {"wordlist": "/usr/share/wordlists/x.txt"}
+
+
+@pytest.mark.parametrize("cls", [FfufAdapter, GobusterAdapter, HttpxAdapter, WhatWebAdapter])
+def test_protocol_and_web_test_type(cls: type) -> None:
+    a = cls()
+    assert isinstance(a, Adapter)
+    assert a.manifest.scope_test_type is TestType.ACTIVE_WEB
+
+
+def test_ffuf_argv() -> None:
+    spec = FfufAdapter().build(ScanRequest(targets=("http://192.0.2.10",), options=WL), WD)
+    assert spec.argv[:5] == ("ffuf", "-u", "http://192.0.2.10/FUZZ", "-w", WL["wordlist"])
+    assert spec.argv[-5:] == ("-of", "json", "-o", "/ws/scans/0001/raw.json", "-noninteractive")
+    assert spec.risk is Risk.ACTIVE and spec.ports == "80"
+
+
+def test_ffuf_requires_wordlist_and_single_url() -> None:
+    with pytest.raises(InputError):
+        FfufAdapter().build(ScanRequest(targets=("http://192.0.2.10/",)), WD)
+    with pytest.raises(InvalidTargetError):
+        FfufAdapter().build(
+            ScanRequest(targets=("http://a.example.com/", "http://b.example.com/"), options=WL), WD
+        )
+    with pytest.raises(InvalidTargetError):
+        FfufAdapter().build(ScanRequest(targets=("192.0.2.10",), options=WL), WD)
+
+
+@pytest.mark.parametrize(
+    ("cls", "bad"),
+    [
+        (FfufAdapter, "-input-cmd"),
+        (FfufAdapter, "-r"),
+        (FfufAdapter, "-request"),
+        (FfufAdapter, "-o"),
+        (FfufAdapter, "-config"),
+        (GobusterAdapter, "--follow-redirect"),
+        (GobusterAdapter, "-p"),
+        (GobusterAdapter, "--output"),
+        (WhatWebAdapter, "--custom-plugin"),
+        (WhatWebAdapter, "--log-json=/tmp/x"),
+        (WhatWebAdapter, "-iurls.txt"),
+        (WhatWebAdapter, "--follow-redirect=always"),
+        (HttpxAdapter, "-fr"),
+        (HttpxAdapter, "-srd"),
+        (HttpxAdapter, "-l"),
+    ],
+)
+def test_forbidden_raw_flags(cls: type, bad: str) -> None:
+    with pytest.raises(InputError):
+        cls().build(
+            ScanRequest(targets=("http://192.0.2.10/",), options=WL, raw_args=(bad, "x")), WD
+        )
+
+
+@pytest.mark.parametrize("ok", ["-rate", "-recursion", "-mc", "-fs", "-H"])
+def test_go_style_long_flags_not_caught_by_prefix(ok: str) -> None:
+    """Regresyon: '-r' yasağı '-rate' gibi tek tireli uzun bayrakları engellememeli."""
+    spec = FfufAdapter().build(
+        ScanRequest(targets=("http://192.0.2.10/",), options=WL, raw_args=(ok, "1")), WD
+    )
+    assert ok in spec.argv
+
+
+def test_whatweb_aggression_risk_and_redirects() -> None:
+    a = WhatWebAdapter()
+    base = a.build(ScanRequest(targets=("http://192.0.2.10/", "https://192.0.2.11/")), WD)
+    assert "--follow-redirect=never" in base.argv and base.risk is Risk.ACTIVE_LIGHT
+    assert base.argv[base.argv.index("--") + 1 :] == ("http://192.0.2.10/", "https://192.0.2.11/")
+    assert base.ports == "80,443"
+    assert (
+        a.build(ScanRequest(targets=("http://192.0.2.10/",), profile="deep"), WD).risk
+        is Risk.ACTIVE
+    )
+    heavy = a.build(ScanRequest(targets=("http://192.0.2.10/",), raw_args=("-a", "4")), WD)
+    assert heavy.risk is Risk.INTRUSIVE
+    assert {c.domain for c in a.coverage(heavy)} == {"whatweb:a4"}
+
+
+def test_httpx_targets_bound_to_flags() -> None:
+    spec = HttpxAdapter().build(ScanRequest(targets=("192.0.2.10", "http://app.example.com/")), WD)
+    assert spec.argv[1:5] == ("-u", "192.0.2.10", "-u", "http://app.example.com/")
+    deep = HttpxAdapter().build(ScanRequest(targets=("192.0.2.10",), profile="deep"), WD)
+    assert deep.ports == "80,443,8000,8008,8080,8443,8888,9090"
+
+
+def test_gobuster_argv() -> None:
+    spec = GobusterAdapter().build(
+        ScanRequest(targets=("http://192.0.2.10/",), options=WL, profile="deep"), WD
+    )
+    assert spec.argv[:6] == ("gobuster", "dir", "-u", "http://192.0.2.10/", "-w", WL["wordlist"])
+    assert "-x" in spec.argv and spec.argv[-3:] == ("-q", "--no-progress", "--no-color")
+
+
+def test_coverage_wordlist_identity(tmp_path: Path) -> None:
+    wl = tmp_path / "w.txt"
+    wl.write_text("a\n")
+    a = FfufAdapter()
+    s1 = a.build(ScanRequest(targets=("http://192.0.2.10/",), options={"wordlist": str(wl)}), WD)
+    d1 = a.coverage(s1)[0].domain
+    wl.write_text("a\nb\n")
+    assert a.coverage(s1)[0].domain != d1  # wordlist değişti → farklı kapsama
+    assert d1.startswith("wordlist:sha256:")
+
+
+@pytest.mark.parametrize(
+    ("cls", "opts"),
+    [(FfufAdapter, WL), (GobusterAdapter, WL), (HttpxAdapter, {}), (WhatWebAdapter, {})],
+)
+def test_explain_profile_tokens_documented(cls: type, opts: dict[str, str]) -> None:
+    a = cls()
+    for profile in a.manifest.profiles:
+        spec = a.build(
+            ScanRequest(targets=("http://192.0.2.10/",), options=opts, profile=profile), WD
+        )
+        missing = [e.token for e in a.explain(spec) if e.summary == NO_EXPLANATION]
+        assert missing == [], f"{a.id}/{profile}: {missing}"

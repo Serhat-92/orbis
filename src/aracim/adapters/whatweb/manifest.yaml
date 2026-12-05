@@ -1,0 +1,61 @@
+id: whatweb
+name: WhatWeb Adapter
+version: 1.0.0
+plugin_api: "1"
+description: "Web teknolojisi tespiti"
+homepage: https://github.com/urbanadventurer/WhatWeb
+license_note: "WhatWeb GPL-2.0 lisanslıdır; bu adaptör yalnızca kurulu programı çağırır."
+
+tool:
+  executable: whatweb
+  version_command: ["--version"]
+  version_regex: "WhatWeb version ([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"
+  supported_versions: ">=0.5,<1"
+  install_hints:
+    arch: "yay -S whatweb"
+    debian: "apt install whatweb"
+    macos: "brew install whatweb"
+
+consumes: [web_service]
+produces: [endpoint, technology]
+capabilities: [technology_detection]
+
+scope_test_type: active-web
+risk: active-light
+target_kinds: [url]
+
+profiles:
+  fast:
+    description: "Pasif tespit (aggression 1): tek istek"
+    args: ["-a", "1"]
+    risk: active-light
+  standard:
+    description: "Pasif tespit (aggression 1)"
+    args: ["-a", "1"]
+    risk: active-light
+  deep:
+    description: "Agresif tespit (aggression 3): eşleşen eklentiler ek istek yapar"
+    args: ["-a", "3"]
+    risk: active
+
+forbidden_raw_flags:
+  ["-i", "--input-file", "--url-prefix", "--url-suffix", "--url-pattern", "-p", "--plugins",
+   "--custom-plugin", "--dorks", "--follow-redirect", "--log-brief", "--log-verbose",
+   "--log-errors", "--log-xml", "--log-json", "--log-json-verbose", "--log-magictree",
+   "--log-object", "--log-mongo-database", "--log-mongo-collection", "--log-mongo-host",
+   "--log-sql", "--log-sql-create", "--log-elastic-index", "--log-elastic-host"]
+
+output:
+  primary:
+    format: json
+    argv_template: ["--log-json={workdir}/raw.json"]
+    parser: whatweb_json@1
+
+coverage:
+  - check: technology
+
+execution:
+  default_timeout: 600
+  max_timeout: 3600
+
+trust: core

@@ -109,4 +109,4 @@ def test_workspace_lifecycle(app: Application) -> None:
         app.workspaces.init("lab")
     app.workspaces.init("second")
     assert app.workspaces.active().name == "second"
-    assert app.db.schema_version() == 1
+    assert app.db.schema_version() == 2

@@ -1,0 +1,43 @@
+{
+  "status": "OK",
+  "tool_version": null,
+  "warnings": [],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 183,
+        "title": "aracim lab <script>alert(1)</script>",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.10",
+        "webserver": "nginx/1.27.5"
+      },
+      "locator": "line:1",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:18080/#nginx",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:1/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

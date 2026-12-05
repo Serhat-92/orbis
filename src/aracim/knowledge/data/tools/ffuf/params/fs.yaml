@@ -1,0 +1,3 @@
+token: -fs
+summary: Filtrelenecek yanıt boyutları (yanlış pozitifleri ayıklamak için).
+takes_value: true

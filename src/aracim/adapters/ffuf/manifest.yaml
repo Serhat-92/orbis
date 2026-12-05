@@ -1,0 +1,63 @@
+id: ffuf
+name: FFUF Adapter
+version: 1.0.0
+plugin_api: "1"
+description: "Web içerik (dizin/dosya) keşfi"
+homepage: https://github.com/ffuf/ffuf
+license_note: "FFUF MIT lisanslıdır; bu adaptör yalnızca kurulu ikili dosyayı çağırır."
+
+tool:
+  executable: ffuf
+  version_command: ["-V"]
+  version_regex: "ffuf version: v?([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"
+  supported_versions: ">=2.0,<3"
+  install_hints:
+    arch: "pacman -S ffuf"
+    debian: "apt install ffuf"
+    macos: "brew install ffuf"
+    go: "go install github.com/ffuf/ffuf/v2@latest"
+
+consumes: [web_service]
+produces: [endpoint]
+capabilities: [content_discovery]
+
+scope_test_type: active-web
+risk: active
+target_kinds: [url]
+max_targets: 1
+requires_wordlist: true
+
+profiles:
+  fast:
+    description: "Küçük wordlist, 20 iş parçacığı, saniyede 100 istek"
+    args: ["-t", "20", "-rate", "100"]
+    risk: active
+  standard:
+    description: "Orta wordlist, saniyede 50 istek, anlamlı durum kodları"
+    args: ["-t", "40", "-rate", "50", "-mc", "200,204,301,302,307,401,403"]
+    risk: active
+  deep:
+    description: "Büyük wordlist, uzantılar ve 2 seviye özyineleme"
+    args: ["-t", "40", "-rate", "30", "-recursion", "-recursion-depth", "2", "-e", ".php,.txt,.bak"]
+    risk: active
+
+# Dosya okuyan/yazan, komut çalıştıran veya yönlendirme takibi açan bayraklar.
+raw_flag_style: exact
+forbidden_raw_flags:
+  ["-u", "-w", "-of", "-od", "-request", "-request-proto", "-input-cmd", "-input-num",
+   "-input-shell", "-config", "-debug-log", "-scraperfile", "-scrapers", "-r", "-json"]
+
+output:
+  primary:
+    format: json
+    argv_template: ["-of", "json", "-o", "{workdir}/raw.json"]
+    parser: ffuf_json@1
+
+coverage:
+  - check: web_paths
+
+execution:
+  default_timeout: 1800
+  max_timeout: 14400
+
+trust: core

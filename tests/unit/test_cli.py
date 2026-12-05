@@ -81,3 +81,77 @@ def test_sudo_dry_run_preview(fake_nmap_path: Path) -> None:
     assert r.exit_code == 3 and "--sudo" in r.output
     r = run("scan", "services", "192.0.2.10", "--raw-args", "-sS", "--sudo", "--dry-run")
     assert r.exit_code == 0 and "sudo -n --" in r.output and "yalnızca bu araç süreci" in r.output
+
+
+def test_phase2_cli_flow(fake_web_tools: Path, wordlist: Path) -> None:
+    import json as _json
+
+    run("init", "lab", "--accept-terms")
+    run("scope", "add", "192.0.2.0/24", "--tests", "active-discovery,active-web")
+    run("config", "set", "wordlists.web.standard", str(wordlist))
+    assert "192.0.2.10" in run("scan", "services", "192.0.2.10", "--yes").output
+
+    out = run("--json", "suggest").output
+    sugg = _json.loads(out)
+    assert {s["adapter"] for s in sugg} >= {"whatweb", "ffuf"}
+
+    r = run("scan", "web", "http://192.0.2.10:18080/", "--dry-run")
+    assert r.exit_code == 0 and "--follow-redirect=never" in r.output
+    r = run("scan", "run", "ffuf", "http://192.0.2.10:18080/", "--yes")
+    assert r.exit_code == 0, r.output
+    n = next(s["number"] for s in sugg if s["adapter"] == "whatweb")
+    assert run("suggest", "run", str(n), "--yes").exit_code == 0
+
+    eps = _json.loads(run("--json", "assets", "list", "--type", "endpoint").output)
+    assert {"http://192.0.2.10:18080/admin", "http://192.0.2.10:18080/"} <= {e["url"] for e in eps}
+    techs = _json.loads(run("--json", "assets", "list", "--type", "technology").output)
+    assert "nginx" in {t["name"] for t in techs}
+    hist = _json.loads(run("--json", "history").output)
+    assert [h["tool"] for h in hist][:3] == ["whatweb", "ffuf", "nmap"]
+
+    rep = _json.loads(run("--json", "report", "generate", "--name", "cli").output)
+    assert Path(rep["path"]).read_text().startswith("# Keşif Raporu")
+    assert "/admin" in run("assets", "show", "192.0.2.10").output
+
+
+def test_json_requires_noninteractive(fake_web_tools: Path) -> None:
+    from aracim.core.exceptions import InputError
+
+    run("init", "lab", "--accept-terms")
+    run("scope", "add", "192.0.2.0/24")
+    with pytest.raises(InputError):
+        run("--json", "scan", "services", "192.0.2.10")
+    import json as _json
+
+    data = _json.loads(run("--json", "scan", "services", "192.0.2.10", "--dry-run").output)
+    assert data["allowed"] is True and data["argv"][0] == "nmap"
+
+
+def test_import_config_plugin_doctor_cli(fake_web_tools: Path) -> None:
+    import json as _json
+
+    from tests.conftest import FIXTURES
+
+    run("init", "lab", "--accept-terms")
+    r = run("import", "nmap", str(FIXTURES / "synthetic/nmap/7.95/basic_services.xml"))
+    assert r.exit_code == 0 and "İçe aktarıldı" in r.output
+    hosts = _json.loads(run("--json", "assets", "list").output)
+    assert {h["scope_status"] for h in hosts} == {"candidate"}  # kapsam boş → aday
+    assert _json.loads(run("--json", "history").output)[0]["origin"] == "import"
+
+    run("config", "set", "tools.httpx.executable", "httpx")
+    assert _json.loads(run("--json", "config", "get", "tools.httpx.executable").output) == {
+        "tools.httpx.executable": "httpx"
+    }
+    plugins = _json.loads(run("--json", "plugin", "list").output)
+    assert {p["id"] for p in plugins} >= {"nmap", "ffuf", "whatweb", "httpx", "gobuster"}
+    doc = _json.loads(run("--json", "doctor").output)
+    assert {t["id"]: t["status"] for t in doc["tools"]}["gobuster"] == "warn"
+
+
+def test_mode_controls_explanations(fake_nmap_path: Path) -> None:
+    run("init", "adv", "--accept-terms", "--advanced")
+    run("scope", "add", "192.0.2.0/24")
+    out = run("scan", "services", "192.0.2.10", "--dry-run").output
+    assert "Parametre" not in out  # Advanced: açıklamalar istenirse
+    assert "Parametre" in run("scan", "services", "192.0.2.10", "--dry-run", "--explain").output

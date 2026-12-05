@@ -1,0 +1,3 @@
+token: -H
+summary: Ek HTTP başlığı (hassas başlıklar loglarda ve raporda maskelenir).
+takes_value: true

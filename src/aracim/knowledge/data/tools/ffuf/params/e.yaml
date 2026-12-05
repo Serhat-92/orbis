@@ -1,0 +1,3 @@
+token: -e
+summary: Denenecek dosya uzantıları (ör. .php,.txt).
+takes_value: true

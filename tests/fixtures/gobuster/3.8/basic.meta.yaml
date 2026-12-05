@@ -1,0 +1,20 @@
+tool: gobuster
+tool_version: 3.8.2
+variant: normal
+source: lab (lab/docker-compose.yml)
+argv:
+- gobuster
+- dir
+- -u
+- http://192.0.2.10:18080/
+- -w
+- REPO/lab/wordlist-small.txt
+- -t
+- '20'
+- -o
+- WORKSPACE/scans/0004/raw.txt
+- -q
+- --no-progress
+- --no-color
+captured_at: '2026-12-05T21:54:40Z'
+sanitized: 127.0.0.1→192.0.2.10, localhost→lab.example.com, mutlak yollar kaldırıldı

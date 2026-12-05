@@ -8,7 +8,7 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 |---|---|---|
 | 1 | Depo iskeleti (pyproject, uv.lock, Ruff, Mypy, pytest, CI) | ✔ |
 | 2 | ADR-001 … ADR-006 + lisans ADR'si | ✔ |
-| 3 | Güncel araç sürümleriyle çıktı formatı doğrulaması | ◐ Nmap 7.99 doğrulandı; diğerleri Faz 2 |
+| 3 | Güncel araç sürümleriyle çıktı formatı doğrulaması | ◐ Nmap 7.99 ve Gobuster 3.8.2 gerçek çıktıyla; FFUF/WhatWeb/httpx belgeye göre |
 | 4 | Normalizasyon + Hypothesis | ✔ |
 | 5 | Scope kural modeli ve değerlendirici + özellik testleri | ✔ (DNS farkındalığının temel hali dahil) |
 | 6 | CommandSpec, Adapter, Parser protokolleri | ✔ |
@@ -21,6 +21,39 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | 13 | Command Preview & Explain + KB formatı | ✔ |
 | 14 | CLI: init, scope, scan services, history, assets | ✔ |
 | 15 | audit.jsonl + terminal çıktısı temizleme (T9) | ✔ |
+
+## Faz 2 (v0.2.0) durumu
+
+| Kapsam | Durum |
+|---|---|
+| FFUF (JSON), WhatWeb (JSON), HTTPX (JSONL) adaptör + parser | ✔ (gerçek lab çıktılarıyla fixture; ffuf v2.3.0, WhatWeb 0.6.4, httpx 1.13.0) |
+| Gobuster + metin parser (`text-fallback`) | ✔ (gerçek 3.8.2 lab çıktısı) |
+| Plugin registry (entry point) + manifest doğrulama | ✔ |
+| `aracim doctor` (varlık, sürüm, yanlış program, wordlist, yetki) | ✔ |
+| Öneri motoru (workflow v1) | ✔ |
+| Endpoint ve Technology tabloları | ✔ (göç `0002`) |
+| Markdown rapor (kanıt bağlantılı) | ✔ |
+| Beginner/Advanced, `--raw-args`, `--dry-run`, `--json` | ✔ |
+| Log ve rapor maskeleme (T6) | ✔ |
+| `aracim import nmap` | ✔ |
+| Laboratuvar (docker-compose) + entegrasyon testleri | ✔ (beş gerçek araç; yalnızca lab portları) |
+
+### Faz 2 bitti tanımı
+
+- [x] Nmap → öneri → FFUF + WhatWeb akışı tek workspace'te; sonuçlar aynı varlık ağacında
+  (`tests/unit/test_phase2_flow.py`).
+- [x] Her parser için gerçek lab çıktılı fixture (normal, boş, kısmi) ve golden testleri.
+- [x] `doctor` eksik aracı ve desteklenmeyen sürümü doğru raporluyor.
+- [x] Markdown rapordaki her keşif ham dosya yoluna ve komuta referans veriyor.
+- [x] Rapor ve loglarda `Authorization` başlığı maskeleniyor (test).
+- [x] Entegrasyon testleri CI'da laboratuvara karşı çalışıyor (`integration` job'u).
+
+### Bilinçli sınırlamalar
+
+- Yönlendirme takibi tüm web araçlarında kapalı ve ham argümanla açılamıyor; hedef URL'nin kapsam
+  kontrolüyle açılması Faz 3'teki DNS/aday akışıyla birlikte gelecek.
+- Hostname tabanlı URL'ler, IP'si bilinmiyorsa bir servise bağlanamayabilir ("servise bağlanamayan
+  endpoint'ler" olarak raporlanır); DNS çözümleme modeli Faz 3'te.
 
 ## Faz 1 bitti tanımında açık kalanlar
 

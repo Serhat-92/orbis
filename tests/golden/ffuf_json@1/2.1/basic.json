@@ -1,0 +1,151 @@
+{
+  "status": "OK",
+  "tool_version": null,
+  "warnings": [],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/admin",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/admin",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/admin",
+        "params": [],
+        "status_code": 301,
+        "content_length": 169,
+        "title": null,
+        "redirect_to": "http://192.0.2.10:18080/admin/",
+        "content_type": "text/html",
+        "ip": null,
+        "words": 5,
+        "lines": 8,
+        "fuzz_input": "admin"
+      },
+      "locator": "/results/0",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/backup",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/backup",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/backup",
+        "params": [],
+        "status_code": 301,
+        "content_length": 169,
+        "title": null,
+        "redirect_to": "http://192.0.2.10:18080/backup/",
+        "content_type": "text/html",
+        "ip": null,
+        "words": 5,
+        "lines": 8,
+        "fuzz_input": "backup"
+      },
+      "locator": "/results/1",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/uploads",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/uploads",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/uploads",
+        "params": [],
+        "status_code": 301,
+        "content_length": 169,
+        "title": null,
+        "redirect_to": "http://192.0.2.10:18080/uploads/",
+        "content_type": "text/html",
+        "ip": null,
+        "words": 5,
+        "lines": 8,
+        "fuzz_input": "uploads"
+      },
+      "locator": "/results/2",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/assets",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/assets",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/assets",
+        "params": [],
+        "status_code": 301,
+        "content_length": 169,
+        "title": null,
+        "redirect_to": "http://192.0.2.10:18080/assets/",
+        "content_type": "text/html",
+        "ip": null,
+        "words": 5,
+        "lines": 8,
+        "fuzz_input": "assets"
+      },
+      "locator": "/results/3",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/robots.txt",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/robots.txt",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/robots.txt",
+        "params": [],
+        "status_code": 200,
+        "content_length": 51,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "text/plain",
+        "ip": null,
+        "words": 4,
+        "lines": 4,
+        "fuzz_input": "robots.txt"
+      },
+      "locator": "/results/4",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/index.html",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/index.html",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/index.html",
+        "params": [],
+        "status_code": 200,
+        "content_length": 183,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": null,
+        "words": 9,
+        "lines": 3,
+        "fuzz_input": "index.html"
+      },
+      "locator": "/results/5",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    }
+  ]
+}

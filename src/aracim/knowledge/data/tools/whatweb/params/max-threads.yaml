@@ -1,0 +1,3 @@
+token: --max-threads
+summary: Eşzamanlı iş parçacığı sayısı.
+takes_value: true

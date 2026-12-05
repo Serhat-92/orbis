@@ -1,5 +1,9 @@
-"""SQLAlchemy tabloları (spec 7.3). Faz 1: Scan, Evidence, Observation, Coverage,
-Host, Service, EntityObservation."""
+"""SQLAlchemy tabloları (spec 7.3).
+
+Faz 1: Scan, Evidence, Observation, Coverage, Host, Service, EntityObservation.
+Faz 2: Endpoint, Technology, Report; Service.tunnel.
+Şema değişiklikleri yalnızca Alembic göçleriyle yapılır (storage/migrations).
+"""
 
 from __future__ import annotations
 
@@ -11,7 +15,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from aracim.core.models.ids import new_id, utcnow
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class Base(DeclarativeBase):
@@ -123,10 +127,64 @@ class Service(Base):
     product: Mapped[str | None] = mapped_column(String(255))
     version: Mapped[str | None] = mapped_column(String(255))
     extra: Mapped[str | None] = mapped_column(Text)
+    tunnel: Mapped[str | None] = mapped_column(String(16))
     first_seen: Mapped[datetime] = _dt()
     last_seen: Mapped[datetime] = _dt()
 
     host: Mapped[Host] = relationship(back_populates="services")
+    endpoints: Mapped[list[Endpoint]] = relationship(back_populates="service")
+
+
+class Endpoint(Base):
+    """Doğal anahtar: normalize edilmiş URL (şema, host, port, yol; sorgu dizesi hariç)."""
+
+    __tablename__ = "endpoints"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    url: Mapped[str] = mapped_column(String(2048), unique=True)
+    service_id: Mapped[str | None] = mapped_column(
+        ForeignKey("services.id", ondelete="SET NULL"), index=True
+    )
+    vhost: Mapped[str] = mapped_column(String(255))
+    scheme: Mapped[str] = mapped_column(String(8))
+    port: Mapped[int] = mapped_column(Integer)
+    path: Mapped[str] = mapped_column(Text)
+    status_code: Mapped[int | None] = mapped_column(Integer)
+    content_length: Mapped[int | None] = mapped_column(Integer)
+    title: Mapped[str | None] = mapped_column(Text)
+    redirect_to: Mapped[str | None] = mapped_column(Text)
+    params: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    first_seen: Mapped[datetime] = _dt()
+    last_seen: Mapped[datetime] = _dt()
+
+    service: Mapped[Service | None] = relationship(back_populates="endpoints")
+    technologies: Mapped[list[Technology]] = relationship(back_populates="endpoint")
+
+
+class Technology(Base):
+    __tablename__ = "technologies"
+    __table_args__ = (UniqueConstraint("endpoint_id", "name"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    endpoint_id: Mapped[str] = mapped_column(ForeignKey("endpoints.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(128))
+    version: Mapped[str | None] = mapped_column(String(64))
+    category: Mapped[str | None] = mapped_column(String(64))
+    first_seen: Mapped[datetime] = _dt()
+    last_seen: Mapped[datetime] = _dt()
+
+    endpoint: Mapped[Endpoint] = relationship(back_populates="technologies")
+
+
+class Report(Base):
+    __tablename__ = "reports"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    format: Mapped[str] = mapped_column(String(16))
+    path: Mapped[str] = mapped_column(Text)  # workspace köküne göreli
+    sha256: Mapped[str] = mapped_column(String(64))
+    created_at: Mapped[datetime] = _dt()
+    filters: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
 
 
 class EntityObservation(Base):

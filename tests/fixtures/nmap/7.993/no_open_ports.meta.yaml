@@ -1,0 +1,19 @@
+tool: nmap
+tool_version: '7.993'
+variant: empty
+source: lab (lab/docker-compose.yml)
+argv:
+- nmap
+- -sV
+- --max-rate
+- '300'
+- -p
+- 1-10
+- -oX
+- WORKSPACE/scans/0001/raw.xml
+- --stats-every
+- 10s
+- --
+- 192.0.2.20
+captured_at: '2026-12-05T21:54:48Z'
+sanitized: 127.0.0.1→192.0.2.10, localhost→lab.example.com, mutlak yollar kaldırıldı

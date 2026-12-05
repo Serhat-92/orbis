@@ -8,15 +8,33 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from aracim.parsers.base import ParseContext
-from aracim.parsers.nmap_xml import NmapXmlParser
+from aracim.parsers.base import ParseContext, get_parser
 
 ROOT = Path(__file__).parent
-FIXTURES = ROOT.parent / "fixtures" / "nmap"
+FIXTURES = ROOT.parent / "fixtures"
+
+# fixture dizini → (parser, dosya uzantıları, target_hint)
+PARSERS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
+    "nmap": ("nmap_xml@1", (".xml",), ()),
+    "ffuf": ("ffuf_json@1", (".json",), ()),
+    "whatweb": ("whatweb_json@1", (".json",), ()),
+    "httpx": ("httpx_jsonl@1", (".jsonl",), ()),
+    "gobuster": ("gobuster_text@1", (".txt",), ("http://192.0.2.10:18080/",)),
+}
 
 
-def render(fixture: Path) -> dict[str, object]:
-    r = NmapXmlParser().parse(fixture, ParseContext(scan_id="golden"))
+def fixtures() -> list[tuple[str, Path]]:
+    out: list[tuple[str, Path]] = []
+    for tool, (_ref, exts, _hint) in PARSERS.items():
+        for p in sorted((FIXTURES / tool).rglob("*")):
+            if p.suffix in exts and p.is_file():
+                out.append((tool, p))
+    return out
+
+
+def render(fixture: Path, tool: str = "nmap") -> dict[str, object]:
+    ref, _exts, hint = PARSERS[tool]
+    r = get_parser(ref).parse(fixture, ParseContext(scan_id="golden", target_hint=hint))
     return {
         "status": r.status.value,
         "tool_version": r.tool_version,
@@ -25,18 +43,17 @@ def render(fixture: Path) -> dict[str, object]:
     }
 
 
-def golden_path(fixture: Path) -> Path:
-    rel = fixture.relative_to(FIXTURES)
-    return ROOT / "nmap_xml@1" / rel.with_suffix(".json")
+def golden_path(fixture: Path, tool: str = "nmap") -> Path:
+    rel = fixture.relative_to(FIXTURES / tool)
+    return ROOT / PARSERS[tool][0] / rel.with_suffix(".json")
 
 
 def main() -> None:
-    for fx in sorted(FIXTURES.rglob("*.xml")):
-        out = golden_path(fx)
+    for tool, fx in fixtures():
+        out = golden_path(fx, tool)
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(
-            json.dumps(render(fx), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-        )
+        data = render(fx, tool)
+        out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"yazıldı: {out.relative_to(ROOT)}")
 
 

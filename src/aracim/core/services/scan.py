@@ -14,7 +14,15 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from aracim.adapters.base import Adapter, CommandSpec, CoverageClaim, ParamExplanation, ScanRequest
+from aracim.adapters.base import (
+    Adapter,
+    CommandSpec,
+    CoverageClaim,
+    OutputFile,
+    ParamExplanation,
+    ScanRequest,
+)
+from aracim.core.config import Config
 from aracim.core.events import (
     PARSE_COMPLETED,
     PARSE_FAILED,
@@ -29,11 +37,12 @@ from aracim.core.exceptions import (
     ScopeViolationError,
     ToolNotFoundError,
 )
-from aracim.core.models.enums import ParseStatus, Risk, ScanState
+from aracim.core.models.enums import ParseStatus, Risk, ScanState, TestType
 from aracim.core.services.scope import ScopeService
 from aracim.execution.lifecycle import Lifecycle
 from aracim.execution.process import is_root, minimal_env
 from aracim.execution.runner import ExecResult, ExecutionEngine, sha256_file
+from aracim.execution.validation import validate_wordlist
 from aracim.parsers.base import ParseContext, ParseResult, get_parser
 from aracim.plugins.manifest import version_satisfies
 from aracim.scope.evaluator import ScopeDecision
@@ -94,6 +103,7 @@ class ScanService:
         engine: ExecutionEngine | None = None,
         bus: EventBus | None = None,
         root_check: Callable[[], bool] = is_root,
+        config: Config | None = None,
     ) -> None:
         self.layout = layout
         self.db = db
@@ -103,6 +113,7 @@ class ScanService:
         self.engine = engine or ExecutionEngine()
         self.bus = bus or EventBus()
         self.root_check = root_check
+        self.config = config or Config()
 
     def adapter(self, tool_id: str) -> Adapter:
         try:
@@ -122,6 +133,7 @@ class ScanService:
         elevate: bool = False,
     ) -> PreparedScan:
         adapter = self.adapter(tool_id)
+        request = self._resolve_wordlist(adapter, request)
         if dry_run:
             short_id = None
             with self.db.session() as s:
@@ -195,6 +207,8 @@ class ScanService:
             )
 
         prepared.tool_version = await self._tool_version(tool_id, prepared)
+        if short_id:
+            self._update(short_id, risk=spec.risk.value)
 
         denied = [d for d in decisions if not d.allowed]
         if denied:
@@ -332,7 +346,128 @@ class ScanService:
                 fix="Önce terminalde `sudo -v` çalıştırın, sonra komutu tekrarlayın.",
             )
 
+    # ------------------------------------------------------------- içe aktarma
+    def import_file(self, tool_id: str, source: Path) -> ScanOutcome:
+        """Platform dışında üretilmiş bir ham çıktıyı içe aktarır (spec 5.12).
+
+        Tarama ``origin=import`` olarak işaretlenir; komut satırı bilinmediği için
+        coverage yalnızca çıktıdan çıkarılabildiği kadar doldurulur.
+        """
+        adapter = self.adapter(tool_id)
+        manifest = getattr(adapter, "manifest", None)
+        if manifest is None:
+            raise ExecutionError(f"{tool_id} içe aktarmayı desteklemiyor.")
+        primary = manifest.output["primary"]
+        try:
+            src = source.expanduser().resolve(strict=True)
+        except OSError as exc:
+            raise ExecutionError(f"Dosya bulunamadı: {source}", code="E1011") from exc
+        if not src.is_file() or src.stat().st_size > 512 * 1024 * 1024:
+            raise ExecutionError(f"İçe aktarılacak dosya geçersiz: {src}", code="E1011")
+
+        suffix = {"xml": "raw.xml", "json": "raw.json", "jsonl": "raw.jsonl"}.get(
+            primary.format or "", "raw.txt"
+        )
+        request = ScanRequest(targets=(), profile="import")
+        short_id = self.db.write(lambda s: self._reserve(s, tool_id, request))
+        workdir = self.layout.scan_dir(short_id)
+        raw = workdir / suffix
+        raw.write_bytes(src.read_bytes())
+        raw.chmod(0o400)  # ham kanıt değiştirilmez
+
+        parser = get_parser(primary.parser)
+        pr = parser.parse(raw, ParseContext(short_id, None, ()))
+        claims = _import_coverage(pr)
+        targets = sorted({c.target for c in claims})
+        spec = CommandSpec(
+            tool_id=tool_id,
+            argv=(manifest.tool.executable, "<içe aktarıldı>"),
+            targets=tuple(targets),
+            test_type=manifest.scope_test_type,
+            outputs=(OutputFile("primary", Path(suffix), primary.parser),),
+            timeout_s=1,
+            risk=manifest.risk,
+            requires_root=False,
+        )
+        prepared = PreparedScan(
+            tool_id=tool_id,
+            profile="import",
+            short_id=short_id,
+            spec=spec,
+            explanations=[],
+            decisions=[],
+            coverage=claims,
+            tool_version=pr.tool_version,
+        )
+        self._write_command_json(workdir, prepared, None, imported_from=str(src))
+        checksums = self._checksums(workdir)
+        _, status, stats = self._store(prepared, workdir, checksums, pr, raw)
+        self._mark_scope(short_id)
+        self._update(
+            short_id,
+            state=ScanState.COMPLETED.value,
+            parse_status=status.value,
+            origin="import",
+            tool_version=pr.tool_version,
+            targets=targets,
+            argv=list(spec.argv),
+            risk=manifest.risk.value,
+        )
+        self.audit.write(
+            "import", scan=short_id, tool=tool_id, source=str(src), parse_status=status.value
+        )
+        return ScanOutcome(short_id, ScanState.COMPLETED, status, None, pr, stats, workdir)
+
+    def _mark_scope(self, short_id: str) -> None:
+        """İçe aktarılan hostların kapsam durumu: in_scope veya candidate (spec 10.5)."""
+        evaluator = self.scope.evaluator()
+        evaluator.resolver = None
+
+        def fn(s: Session) -> None:
+            from sqlalchemy import select  # noqa: PLC0415
+
+            from aracim.storage.tables import EntityObservation, Host  # noqa: PLC0415
+
+            scan = ScanRepository(s).get(short_id)
+            assert scan is not None  # noqa: S101
+            host_ids = s.scalars(
+                select(EntityObservation.entity_id)
+                .join(ObservationRow, ObservationRow.id == EntityObservation.observation_id)
+                .where(ObservationRow.scan_id == scan.id, EntityObservation.entity_type == "host")
+            ).all()
+            for hid in set(host_ids):
+                host = s.get(Host, hid)
+                if host is None:
+                    continue
+                d = evaluator.evaluate(host.ip, TestType.ACTIVE_DISCOVERY)
+                host.scope_status = "in_scope" if d.allowed else "candidate"
+
+        self.db.write(fn)
+
     # ------------------------------------------------------------- iç
+    def _resolve_wordlist(self, adapter: Adapter, request: ScanRequest) -> ScanRequest:
+        manifest = getattr(adapter, "manifest", None)
+        if manifest is None or not manifest.requires_wordlist:
+            return request
+        wl = request.options.get("wordlist")
+        if not wl:
+            profile = (
+                request.profile if request.profile in ("fast", "standard", "deep") else ("standard")
+            )
+            found = self.config.wordlist(profile)
+            wl = str(found) if found else None
+        if not isinstance(wl, str) or not wl:
+            from aracim.core.exceptions import InputError  # noqa: PLC0415
+
+            raise InputError(
+                "Wordlist dosyası bulunamadı.",
+                code="E1002",
+                why="Yapılandırılmış wordlist yok ve SecLists tespit edilemedi.",
+                fix="--wordlist <yol> verin veya: aracim config set wordlists.web.standard <yol>",
+            )
+        options = {**request.options, "wordlist": validate_wordlist(wl)}
+        return dataclasses.replace(request, options=options)
+
     def _elevate(self, spec: CommandSpec) -> CommandSpec | None:
         """argv'yi ``sudo -n -- <aracın mutlak yolu> ...`` biçimine getirir.
 
@@ -396,15 +531,16 @@ class ScanService:
         if manifest is None:
             return None
         try:
-            _rc, out = await self.engine.probe(
-                [manifest.tool.executable, *manifest.tool.version_command]
-            )
+            exe = getattr(self.adapter(tool_id), "executable", manifest.tool.executable)
+            _rc, out = await self.engine.probe([exe, *manifest.tool.version_command])
         except ToolNotFoundError:
             prepared.warnings.append(f"{manifest.tool.executable} kurulu değil (aracim doctor).")
             return None
         m = re.search(manifest.tool.version_regex, out)
         if not m:
-            prepared.warnings.append("Araç sürümü tespit edilemedi.")
+            prepared.warnings.append(
+                "Araç sürümü tespit edilemedi — beklenen araç olmayabilir (aracim doctor)."
+            )
             return None
         version = m.group(1)
         if not version_satisfies(version, manifest.tool.supported_versions):
@@ -413,13 +549,18 @@ class ScanService:
                 f"({manifest.tool.supported_versions})."
             )
         if prepared.short_id:
-            self._update(prepared.short_id, tool_version=version, risk=prepared.spec.risk.value)
+            self._update(prepared.short_id, tool_version=version)
         return version
 
     def _write_command_json(
-        self, workdir: Path, prepared: PreparedScan, result: ExecResult | None
+        self,
+        workdir: Path,
+        prepared: PreparedScan,
+        result: ExecResult | None,
+        *,
+        imported_from: str | None = None,
     ) -> None:
-        data = {
+        data: dict[str, object] = {
             "scan": prepared.short_id,
             "tool": prepared.tool_id,
             "tool_version": prepared.tool_version,
@@ -439,6 +580,8 @@ class ScanService:
             if result and result.finished_at
             else None,
         }
+        if imported_from is not None:
+            data.update(state="IMPORTED", origin="import", imported_from=imported_from)
         (workdir / "command.json").write_text(
             json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8"
         )
@@ -468,7 +611,20 @@ class ScanService:
 
         parser = get_parser(primary.parser)
         pr = parser.parse(raw, ParseContext(short_id, prepared.tool_version, prepared.spec.targets))
+        return self._store(prepared, workdir, checksums, pr, raw)
+
+    def _store(
+        self,
+        prepared: PreparedScan,
+        workdir: Path,
+        checksums: dict[str, str],
+        pr: ParseResult,
+        raw: Path,
+    ) -> tuple[ParseResult | None, ParseStatus, dict[str, int]]:
+        short_id = prepared.short_id
+        assert short_id is not None  # noqa: S101
         rel = str(raw.relative_to(self.layout.root))
+        media_type = MEDIA_TYPES.get(raw.suffix, "application/octet-stream")
 
         def store(s: Session) -> dict[str, int]:
             scan = ScanRepository(s).get(short_id)
@@ -478,7 +634,7 @@ class ScanService:
                 path=rel,
                 sha256=checksums.get(raw.name, sha256_file(raw)),
                 size=raw.stat().st_size,
-                media_type="application/xml",
+                media_type=media_type,
                 role="primary",
             )
             s.add(ev)
@@ -520,3 +676,26 @@ class ScanService:
             data={"status": pr.status.value, "observations": len(pr.observations)},
         )
         return pr, pr.status, stats
+
+
+MEDIA_TYPES = {
+    ".xml": "application/xml",
+    ".json": "application/json",
+    ".jsonl": "application/x-ndjson",
+    ".txt": "text/plain",
+}
+
+
+def _import_coverage(pr: ParseResult) -> list[CoverageClaim]:
+    """Nmap XML: taranan port listesi scaninfo'dan, hedefler host gözlemlerinden."""
+    from aracim.core.models.observation import OBS_HOST, OBS_SCANINFO  # noqa: PLC0415
+
+    hosts = [o.subject_key for o in pr.observations if o.type == OBS_HOST]
+    claims: list[CoverageClaim] = []
+    for info in (o for o in pr.observations if o.type == OBS_SCANINFO):
+        proto = info.attributes.get("protocol") or "tcp"
+        services = info.attributes.get("services") or ""
+        if not services:
+            continue
+        claims += [CoverageClaim(h, f"{proto}_ports", f"ports:{services}") for h in hosts]
+    return claims

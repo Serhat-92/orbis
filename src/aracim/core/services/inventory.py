@@ -8,7 +8,7 @@ from aracim.normalize import normalize_ip
 from aracim.storage.database import Database
 from aracim.storage.repositories.inventory import InventoryRepository
 from aracim.storage.repositories.scans import ScanRepository
-from aracim.storage.tables import Host, ObservationRow, Scan, Service
+from aracim.storage.tables import Endpoint, Host, ObservationRow, Scan, Service, Technology
 
 
 @dataclass(frozen=True)
@@ -28,6 +28,7 @@ class HostView:
     services: Sequence[Service]
     host_sources: Sequence[SourceRef]
     service_sources: dict[str, Sequence[SourceRef]]
+    endpoints: dict[str, Sequence[Endpoint]]
 
 
 class InventoryService:
@@ -57,6 +58,7 @@ class InventoryService:
                 service_sources={
                     svc.id: self._refs(s, repo.sources("service", svc.id)) for svc in services
                 },
+                endpoints={svc.id: repo.endpoints_for_service(svc.id) for svc in services},
             )
 
     def _refs(self, s: object, rows: Sequence[ObservationRow]) -> list[SourceRef]:
@@ -82,6 +84,14 @@ class InventoryService:
                 )
             )
         return out
+
+    def endpoints(self) -> Sequence[Endpoint]:
+        with self.db.session() as s:
+            return InventoryRepository(s).endpoints()
+
+    def technologies(self) -> Sequence[Technology]:
+        with self.db.session() as s:
+            return InventoryRepository(s).technologies()
 
     def history(self, limit: int = 50) -> Sequence[Scan]:
         with self.db.session() as s:

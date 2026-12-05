@@ -43,6 +43,23 @@ def fake_nmap_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 @pytest.fixture
+def fake_web_tools(fake_nmap_path: Path) -> Path:
+    """PATH'e sahte ffuf/whatweb/httpx/gobuster ekler (nmap de sahte)."""
+    for name in ("ffuf", "whatweb", "httpx", "gobuster"):
+        (fake_nmap_path / name).symlink_to(FAKE_TOOLS / "fake_web_tool")
+    # Web akışı gerçek lab çıktılarıyla tutarlı olsun: nmap de lab çıktısını döndürür.
+    (fake_nmap_path / "nmap-fixture").write_text("nmap/7.993/lab_services.xml")
+    return fake_nmap_path
+
+
+@pytest.fixture
+def wordlist(tmp_path: Path) -> Path:
+    wl = tmp_path / "words.txt"
+    wl.write_text("admin\nbackup\nindex.php\n")
+    return wl
+
+
+@pytest.fixture
 def app(isolated_home: Path) -> Iterator[Application]:
     a = Application(resolver=static_resolver({"app.example.com": ["192.0.2.10"]}))
     a.workspaces.init("lab")

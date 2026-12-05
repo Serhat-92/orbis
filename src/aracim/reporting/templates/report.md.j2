@@ -1,0 +1,88 @@
+# Keşif Raporu — {{ workspace }}
+
+**Oluşturulma:** {{ generated_at }}
+**Platform sürümü:** aracim {{ version }}
+**Kapsam:** {% for r in scope_includes %}{{ r.value }} ({{ r.id }}){% if not loop.last %}, {% endif %}{% else %}{{ Raw("*tanımlı değil*") }}{% endfor %}{% if scope_excludes %} — hariç: {% for r in scope_excludes %}{{ r.value }} ({{ r.id }}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+
+
+{% if authorization_reference %}
+**Yetki referansı:** {{ authorization_reference }}{% if authorization_valid_until %} (geçerlilik: {{ authorization_valid_until }}){% endif %}
+
+{% endif %}
+## 1. Özet
+
+| Ölçüt | Değer |
+|---|---|
+| Host | {{ summary.hosts }} |
+| Açık servis | {{ summary.services }} |
+| Endpoint | {{ summary.endpoints }} |
+| Teknoloji | {{ summary.technologies }} |
+| Tarama | {{ summary.scans }} |
+| Bulgu | {{ Raw("Faz 3'te (Finding modeli)") }} |
+
+## 2. Varlıklar
+
+{% for h in hosts %}
+### {{ h.ip }}{% if h.hostnames %} ({{ h.hostnames | join(", ") }}){% endif %}
+
+
+{% if h.scope_status != "in_scope" %}
+{{ Raw("> ⚠ Kapsam durumu:") }} {{ h.scope_status }}
+
+
+{% endif %}
+| Servis | Ürün / Sürüm | Kaynaklar | İlk görülme |
+|---|---|---|---|
+{% for s in h.services %}
+| {{ s.transport }}/{{ s.port }} {{ s.name }} | {{ s.product_version }} | {{ s.sources }} | {{ s.first_seen }} |
+{% endfor %}
+
+{% for s in h.services if s.endpoints %}
+**{{ s.transport }}/{{ s.port }} endpoint'leri**
+
+| URL | Durum | Boyut | Başlık | Teknolojiler |
+|---|---|---|---|---|
+{% for e in s.endpoints %}
+| {{ e.url }} | {{ e.status_code }} | {{ e.content_length }} | {{ e.title }} | {{ e.technologies }} |
+{% endfor %}
+
+{% endfor %}
+{% else %}
+{{ Raw("*Envanter boş.*") }}
+
+{% endfor %}
+{% if orphan_endpoints %}
+### Servise bağlanamayan endpoint'ler
+
+| URL | Durum | Başlık |
+|---|---|---|
+{% for e in orphan_endpoints %}
+| {{ e.url }} | {{ e.status_code }} | {{ e.title }} |
+{% endfor %}
+
+{% endif %}
+## 3. Keşifler ve kanıtlar
+
+{% for d in discoveries %}
+### D-{{ "%04d" | format(loop.index) }} · {{ d.url }}
+
+
+- **Durum kodu:** {{ d.status_code }}{% if d.redirect_to %} → {{ d.redirect_to }}{% endif %}
+
+- **Kaynak:** {{ d.tool }} (tarama {{ d.scan }}, parser {{ d.parser }})
+- **Kanıt:** {{ Code(d.evidence) }} ({{ d.locator }})
+- **Komut:** {{ d.command }}
+
+{% else %}
+{{ Raw("*Henüz web keşfi yok.*") }}
+
+{% endfor %}
+## 4. Ek: Çalıştırılan komutlar
+
+| # | Zaman | Araç | Komut | Durum |
+|---|---|---|---|---|
+{% for sc in scans %}
+| {{ sc.short_id }} | {{ sc.created_at }} | {{ sc.tool }} | {{ sc.command }} | {{ sc.state }} / parse {{ sc.parse_status }} |
+{% endfor %}
+
+{{ Raw("*Bu rapordaki her bilgi, workspace içindeki ham çıktı dosyalarına geri izlenebilir.\nHassas başlıklar ve kimlik bilgileri maskelenmiştir.*") }}

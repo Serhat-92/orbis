@@ -7,8 +7,8 @@ from rich.table import Table
 from rich.text import Text
 
 from aracim.cli.render.console import console, safe
-from aracim.cli.state import STATE
-from aracim.plugins.health import check_tool
+from aracim.cli.state import STATE, emit_json
+from aracim.plugins.health import Health
 
 kb_app = typer.Typer(help="Yerleşik bilgi sistemi.", no_args_is_help=True)
 
@@ -16,6 +16,25 @@ kb_app = typer.Typer(help="Yerleşik bilgi sistemi.", no_args_is_help=True)
 def history_command(limit: int = typer.Option(30, "--limit")) -> None:
     """Tarama geçmişi."""
     scans = STATE.app.inventory.history(limit)
+    if STATE.json:
+        emit_json(
+            [
+                {
+                    "id": s.short_id,
+                    "tool": s.tool_id,
+                    "tool_version": s.tool_version,
+                    "profile": s.profile,
+                    "targets": s.targets,
+                    "state": s.state,
+                    "parse_status": s.parse_status,
+                    "risk": s.risk,
+                    "origin": s.origin,
+                    "created_at": s.created_at,
+                }
+                for s in scans
+            ]
+        )
+        return
     if not scans:
         console.print("Henüz tarama yok.")
         return
@@ -25,7 +44,7 @@ def history_command(limit: int = typer.Option(30, "--limit")) -> None:
     for s in scans:
         t.add_row(
             s.short_id,
-            s.tool_id,
+            s.tool_id + (" (içe aktarım)" if s.origin == "import" else ""),
             s.profile,
             safe(", ".join(s.targets)),
             s.state,
@@ -36,30 +55,55 @@ def history_command(limit: int = typer.Option(30, "--limit")) -> None:
     console.print(t)
 
 
+_STATUS_STYLE = {
+    Health.OK: ("✔ OK", "green"),
+    Health.WARN: ("⚠ WARN", "yellow"),
+    Health.MISS: ("✖ MISS", "red"),
+    Health.FAIL: ("✖ FAIL", "red"),
+}
+
+
 def doctor_command() -> None:
     """Araç ve adaptör sağlık kontrolü."""
-    t = Table(header_style="bold")
-    for c in ("Adaptör", "Araç", "Sürüm", "Durum"):
-        t.add_column(c)
-    problems = 0
-    for adapter in STATE.app.adapters.values():
-        manifest = getattr(adapter, "manifest", None)
-        if manifest is None:
-            continue
-        r = asyncio.run(check_tool(manifest))
-        ok = r.found and r.supported
-        problems += 0 if ok else 1
-        t.add_row(
-            r.tool_id,
-            r.executable,
-            r.version or "—",
-            Text(("✔ " if ok else "✖ ") + r.message, style="green" if ok else "red"),
+    a = STATE.app
+    reports = asyncio.run(a.health())
+    rejected = a.plugins.rejected
+    if STATE.json:
+        emit_json(
+            {
+                "tools": [
+                    {
+                        "id": r.tool_id,
+                        "executable": r.executable,
+                        "version": r.version,
+                        "status": r.status.value,
+                        "message": r.message,
+                        "notes": list(r.notes),
+                    }
+                    for r in reports.values()
+                ],
+                "rejected_plugins": [{"id": p.id, "error": p.error} for p in rejected],
+            }
         )
-        if not r.found and r.install_hints:
-            hints = "; ".join(f"{k}: {v}" for k, v in r.install_hints.items())
-            t.add_row("", "", "", Text(f"Kurulum: {hints}", style="dim"))
-    console.print(t)
-    if problems:
+    else:
+        t = Table(header_style="bold")
+        for c in ("Araç", "Sürüm", "Durum", "Notlar"):
+            t.add_column(c)
+        for r in reports.values():
+            label, style = _STATUS_STYLE[r.status]
+            notes = [r.message, *r.notes] if r.status is not Health.OK else list(r.notes)
+            if r.status is Health.MISS and r.install_hints:
+                notes.append("; ".join(f"{k}: {v}" for k, v in r.install_hints.items()))
+            t.add_row(
+                Text(r.tool_id),
+                Text(r.version or "—"),
+                Text(label, style=style),
+                Text("\n".join(notes)),
+            )
+        console.print(t)
+        for p in rejected:
+            console.print(safe(f"✖ Plugin reddedildi: {p.id} — {p.error}", "red"))
+    if any(r.status in (Health.MISS, Health.FAIL) for r in reports.values()) or rejected:
         raise typer.Exit(1)
 
 

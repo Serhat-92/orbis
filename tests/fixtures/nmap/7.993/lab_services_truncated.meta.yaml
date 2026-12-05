@@ -1,0 +1,20 @@
+tool: nmap
+tool_version: '7.993'
+variant: partial
+source: lab (lab/docker-compose.yml)
+argv:
+- nmap
+- -sV
+- --max-rate
+- '300'
+- -p
+- 12222,18080
+- -oX
+- WORKSPACE/scans/0001/raw.xml
+- --stats-every
+- 10s
+- --
+- 192.0.2.10
+captured_at: '2026-12-05T21:54:39Z'
+sanitized: 127.0.0.1→192.0.2.10, localhost→lab.example.com, mutlak yollar kaldırıldı
+note: lab_services.xml dosyasının ilk %60'ı (yarıda kalan çalıştırma)

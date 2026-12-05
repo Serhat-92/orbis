@@ -1,0 +1,22 @@
+{
+  "status": "PARTIAL",
+  "tool_version": "7.993",
+  "warnings": [
+    "XML ayrıştırma hatası: unclosed token: line 19, column 0"
+  ],
+  "observations": [
+    {
+      "type": "scaninfo",
+      "subject_key": "tcp:connect",
+      "attributes": {
+        "scan_type": "connect",
+        "protocol": "tcp",
+        "numservices": 2,
+        "services": "12222,18080"
+      },
+      "locator": "/nmaprun/scaninfo[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:28+00:00"
+    }
+  ]
+}

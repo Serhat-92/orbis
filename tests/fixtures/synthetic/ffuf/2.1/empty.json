@@ -1,0 +1,1 @@
+{"commandline":"ffuf -u http://192.0.2.10/FUZZ -w wl -of json -o raw.json","time":"2025-12-06T05:51:00Z","results":[],"config":{"url":"http://192.0.2.10/FUZZ"}}

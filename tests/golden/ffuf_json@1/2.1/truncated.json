@@ -1,0 +1,8 @@
+{
+  "status": "FAILED",
+  "tool_version": null,
+  "warnings": [
+    "FFUF JSON okunamadı: Unterminated string starting at: line 1 column 2100 (char 2099)"
+  ],
+  "observations": []
+}

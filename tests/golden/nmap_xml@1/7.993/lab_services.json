@@ -1,0 +1,96 @@
+{
+  "status": "OK",
+  "tool_version": "7.993",
+  "warnings": [],
+  "observations": [
+    {
+      "type": "scaninfo",
+      "subject_key": "tcp:connect",
+      "attributes": {
+        "scan_type": "connect",
+        "protocol": "tcp",
+        "numservices": 2,
+        "services": "12222,18080"
+      },
+      "locator": "/nmaprun/scaninfo[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:28+00:00"
+    },
+    {
+      "type": "hostname",
+      "subject_key": "lab.example.com",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "record_type": "PTR"
+      },
+      "locator": "/nmaprun/host[1]/hostnames/hostname[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:28+00:00"
+    },
+    {
+      "type": "host",
+      "subject_key": "192.0.2.10",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "ip_version": 4,
+        "state": "up",
+        "reason": "conn-refused",
+        "mac": null,
+        "hostnames": [
+          "lab.example.com"
+        ]
+      },
+      "locator": "/nmaprun/host[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:28+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.10:tcp/12222",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "transport": "tcp",
+        "port": 12222,
+        "state": "open",
+        "reason": "syn-ack",
+        "name": "ssh",
+        "product": "OpenSSH",
+        "version": "10.3",
+        "extrainfo": "protocol 2.0",
+        "tunnel": null,
+        "method": "probed",
+        "conf": 10,
+        "cpe": [
+          "cpe:/a:openbsd:openssh:10.3"
+        ]
+      },
+      "locator": "/nmaprun/host[1]/ports/port[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:28+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.10:tcp/18080",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "transport": "tcp",
+        "port": 18080,
+        "state": "open",
+        "reason": "syn-ack",
+        "name": "http",
+        "product": "nginx",
+        "version": "1.27.5",
+        "extrainfo": null,
+        "tunnel": null,
+        "method": "probed",
+        "conf": 10,
+        "cpe": [
+          "cpe:/a:igor_sysoev:nginx:1.27.5"
+        ]
+      },
+      "locator": "/nmaprun/host[1]/ports/port[2]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-05T21:54:28+00:00"
+    }
+  ]
+}

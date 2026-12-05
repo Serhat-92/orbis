@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
@@ -12,6 +13,8 @@ from aracim import PLUGIN_API
 from aracim.core.exceptions import ManifestError
 from aracim.core.models.enums import Risk, TestType, Trust
 
+TargetKindName = Literal["ip", "cidr", "hostname", "url"]
+ALL_TARGET_KINDS: tuple[TargetKindName, ...] = ("ip", "cidr", "hostname", "url")
 FORBIDDEN_PROFILE_FLAGS = frozenset({"-oN", "-oX", "-oG", "-oA", "-oS", "-iL", "-iR", "-o"})
 
 
@@ -108,6 +111,14 @@ class Manifest(BaseModel):
     execution: ExecutionSpec
     knowledge: KnowledgeRef | None = None
     trust: Trust = Trust.COMMUNITY
+    # Faz 2 eklemeleri
+    target_kinds: list[TargetKindName] = Field(default_factory=lambda: list(ALL_TARGET_KINDS))
+    max_targets: int | None = Field(default=None, gt=0)
+    requires_wordlist: bool = False
+    forbidden_raw_flags: list[str] = Field(default_factory=list)
+    structured_output: bool = True  # False → metin parser (text-fallback), doctor uyarır
+    # getopt: kısa bayrak değeri bitişik olabilir (-oX/x); exact: yalnızca tam/"=" eşleşme
+    raw_flag_style: Literal["getopt", "exact"] = "getopt"
 
     @field_validator("profiles")
     @classmethod

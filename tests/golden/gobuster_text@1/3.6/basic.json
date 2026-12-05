@@ -1,0 +1,97 @@
+{
+  "status": "PARTIAL",
+  "tool_version": null,
+  "warnings": [
+    "Kayıt atlandı: 1 satır tanınmadı (text-fallback)"
+  ],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/admin",
+      "attributes": {
+        "url": "http://192.0.2.10/admin",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/admin",
+        "params": [],
+        "status_code": 301,
+        "content_length": 178,
+        "title": null,
+        "redirect_to": "http://192.0.2.10/admin/",
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:1",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/backup",
+      "attributes": {
+        "url": "http://192.0.2.10/backup",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/backup",
+        "params": [],
+        "status_code": 403,
+        "content_length": 277,
+        "title": null,
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:2",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/index.php",
+      "attributes": {
+        "url": "http://192.0.2.10/index.php",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/index.php",
+        "params": [],
+        "status_code": 200,
+        "content_length": 10918,
+        "title": null,
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:3",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/server-status",
+      "attributes": {
+        "url": "http://192.0.2.10/server-status",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/server-status",
+        "params": [],
+        "status_code": 403,
+        "content_length": 277,
+        "title": null,
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:4",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    }
+  ]
+}

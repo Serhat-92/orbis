@@ -1,0 +1,2 @@
+[
+{"target":"http://192.0.2.10/","http_status":200,"request_config":{"headers":{"User-Agent":"WhatWeb/0.5.5"}},"plugins":{"Apache":{"version":["2.4.41"]},"Country":{"string":["RESERVED"],"module":["ZZ"]},"HTTPServer":{"os":["Ubuntu Linux"],"string":["Apache/2.4.41 (Ubuntu)"]},"IP":{"string":["192.0.2.10"]},"JQuery":{"version":["3.5.1"]},"PHP":{"version":["7.4.3"]},"Cookies":{"string":["PHPSESSID"]},"Title":{"string":["<script>alert(1)</script> | Login"]}}},

@@ -1,0 +1,3 @@
+token: -recursion-depth
+summary: Azami özyineleme derinliği.
+takes_value: true

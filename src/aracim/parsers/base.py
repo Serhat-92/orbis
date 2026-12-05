@@ -57,4 +57,11 @@ def get_parser(ref: str) -> Parser:
 
 
 def _load_builtin() -> None:
-    from aracim.parsers import nmap_xml  # noqa: F401, PLC0415  (kayıt yan etkisi)
+    # Kayıt yan etkisi için içe aktarım
+    from aracim.parsers import (  # noqa: F401, PLC0415
+        ffuf_json,
+        gobuster_text,
+        httpx_jsonl,
+        nmap_xml,
+        whatweb_json,
+    )

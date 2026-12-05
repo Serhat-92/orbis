@@ -30,7 +30,13 @@ jobs:
     needs: test
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y nmap
+      - run: sudo apt-get update && sudo apt-get install -y nmap gobuster ffuf whatweb
+      - name: Laboratuvarı başlat (yalnızca 127.0.0.1)
+        run: docker compose -f lab/docker-compose.yml up -d --wait web-static
       - uses: astral-sh/setup-uv@v3
       - run: uv sync --python 3.12 --extra dev --frozen
       - run: uv run pytest -m integration
+        env:
+          ARACIM_LAB_URL: http://127.0.0.1:18080/
+      - if: always()
+        run: docker compose -f lab/docker-compose.yml down

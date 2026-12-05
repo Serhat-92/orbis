@@ -11,14 +11,14 @@ from sqlalchemy import text
 from aracim.core.exceptions import SchemaVersionError
 from aracim.storage import database as dbmod
 from aracim.storage.database import MIGRATIONS_DIR, Database
-from aracim.storage.tables import Base, Scan
+from aracim.storage.tables import Scan
 
 
 def test_fresh_database_reaches_head(tmp_path: Path) -> None:
     db = Database(tmp_path / "project.db")
     assert db.initialize() is None
-    assert db.current_revision() == db.head_revision() == "0001"
-    assert db.schema_version() == 1
+    assert db.current_revision() == db.head_revision() == "0002"
+    assert db.schema_version() == 2
     with db.engine.connect() as c:
         assert c.execute(text("PRAGMA journal_mode")).scalar() == "wal"
         assert c.execute(text("PRAGMA foreign_keys")).scalar() == 1
@@ -34,11 +34,17 @@ def test_initialize_is_idempotent(tmp_path: Path) -> None:
 
 
 def test_legacy_create_all_database_is_stamped(tmp_path: Path) -> None:
+    """Alembic öncesi (v0.1.0.dev) workspace: 0001 şeması var, alembic_version yok."""
+    from alembic import command
+
     db = Database(tmp_path / "project.db")
-    Base.metadata.create_all(db.engine)  # Alembic öncesi workspace
+    db._run(db._alembic_config(), lambda c: command.upgrade(c, "0001"))
+    with db.engine.begin() as c:
+        c.execute(text("DROP TABLE alembic_version"))
     assert db.current_revision() is None
-    assert db.initialize() is None
-    assert db.current_revision() == "0001"
+    backup = db.initialize()
+    assert backup is not None and backup.name.startswith("project.db.bak-0001-")
+    assert db.current_revision() == db.head_revision()
     db.dispose()
 
 
@@ -58,8 +64,8 @@ from __future__ import annotations
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0002"
-down_revision = "0001"
+revision = "0099"
+down_revision = "0002"
 branch_labels = None
 depends_on = None
 
@@ -101,13 +107,13 @@ def test_upgrade_takes_backup_and_keeps_data(
 
     mig = tmp_path / "migrations"
     shutil.copytree(MIGRATIONS_DIR, mig)
-    (mig / "versions" / "0002_add_note.py").write_text(MIGRATION_0002)
+    (mig / "versions" / "0099_add_note.py").write_text(MIGRATION_0002)
     monkeypatch.setattr(dbmod, "MIGRATIONS_DIR", mig)
 
     db2 = Database(path)
     backup = db2.initialize()
-    assert backup is not None and backup.name.startswith("project.db.bak-0001-")
-    assert db2.current_revision() == "0002"
+    assert backup is not None and backup.name.startswith("project.db.bak-0002-")
+    assert db2.current_revision() == "0099"
     db2.dispose()
 
     with closing(sqlite3.connect(path)) as c:
@@ -115,5 +121,5 @@ def test_upgrade_takes_backup_and_keeps_data(
         assert "note" in cols
         assert c.execute("SELECT short_id FROM scans").fetchall() == [("0001",)]
     with closing(sqlite3.connect(backup)) as c:
-        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0001",)
+        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0002",)
         assert "note" not in [r[1] for r in c.execute("PRAGMA table_info(scans)")]

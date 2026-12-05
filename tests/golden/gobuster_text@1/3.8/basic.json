@@ -1,0 +1,139 @@
+{
+  "status": "OK",
+  "tool_version": null,
+  "warnings": [],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/admin",
+      "attributes": {
+        "url": "http://192.0.2.10/admin",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/admin",
+        "params": [],
+        "status_code": 301,
+        "content_length": 0,
+        "title": null,
+        "redirect_to": "http://192.0.2.10/admin/",
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:1",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/robots.txt",
+      "attributes": {
+        "url": "http://192.0.2.10/robots.txt",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/robots.txt",
+        "params": [],
+        "status_code": 200,
+        "content_length": 51,
+        "title": null,
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:2",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/backup",
+      "attributes": {
+        "url": "http://192.0.2.10/backup",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/backup",
+        "params": [],
+        "status_code": 301,
+        "content_length": 0,
+        "title": null,
+        "redirect_to": "http://192.0.2.10/backup/",
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:3",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/uploads",
+      "attributes": {
+        "url": "http://192.0.2.10/uploads",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/uploads",
+        "params": [],
+        "status_code": 301,
+        "content_length": 0,
+        "title": null,
+        "redirect_to": "http://192.0.2.10/uploads/",
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:4",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/index.html",
+      "attributes": {
+        "url": "http://192.0.2.10/index.html",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/index.html",
+        "params": [],
+        "status_code": 200,
+        "content_length": 172,
+        "title": null,
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:5",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/assets",
+      "attributes": {
+        "url": "http://192.0.2.10/assets",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/assets",
+        "params": [],
+        "status_code": 301,
+        "content_length": 0,
+        "title": null,
+        "redirect_to": "http://192.0.2.10/assets/",
+        "content_type": null,
+        "ip": null,
+        "text_fallback": true
+      },
+      "locator": "line:6",
+      "parser_id": "gobuster_text@1",
+      "observed_at": null
+    }
+  ]
+}

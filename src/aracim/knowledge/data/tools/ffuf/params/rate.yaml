@@ -1,0 +1,3 @@
+token: -rate
+summary: Saniyedeki azami istek sayısı (hedefi korumak için hız sınırı).
+takes_value: true

@@ -1,0 +1,5 @@
+{"timestamp":"2025-12-06T05:52:00.000Z","port":"80","url":"http://192.0.2.10","input":"192.0.2.10","title":"Login","scheme":"http","webserver":"Apache/2.4.41 (Ubuntu)","content_type":"text/html","method":"GET","host":"192.0.2.10","path":"/","time":"12.1ms","a":["192.0.2.10"],"tech":["Apache HTTP Server:2.4.41","PHP:7.4.3","Ubuntu"],"words":120,"lines":30,"status_code":200,"content_length":1234,"failed":false}
+{"timestamp":"2025-12-06T05:52:01.000Z","port":"8443","url":"https://app.example.com:8443","input":"app.example.com:8443","title":"Grafana","scheme":"https","webserver":"","content_type":"text/html","method":"GET","host":"192.0.2.12","path":"/","a":["192.0.2.12"],"tech":["Grafana:9.5.2"],"status_code":302,"location":"/login","content_length":29,"failed":false}
+{"timestamp":"2025-12-06T05:52:02.000Z","url":"http://192.0.2.99","input":"192.0.2.99","failed":true}
+{"url":"http://192.0.2.13","status-code":404,"content-length":10,"host":"192.0.2.13"}
+not json at all

@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""ffuf / whatweb / httpx / gobuster gibi davranan sahte araç (çağrıldığı ada göre).
+
+Sürüm sorgusuna yanıt verir, fixture'ı çıktı yoluna kopyalar ve argv'yi
+<çıktı>.argv dosyasına yazar. FAKE_VERSION_<ARAÇ> dosyası varsa sürümü oradan okur.
+"""
+import os
+import shutil
+import sys
+
+name = os.path.basename(sys.argv[0])
+here = os.path.dirname(os.path.realpath(__file__))
+bindir = os.path.dirname(os.path.abspath(sys.argv[0]))
+fixtures = os.path.join(here, "..", "fixtures")
+args = sys.argv[1:]
+
+
+def version(default):
+    path = os.path.join(bindir, f"version-{name}")
+    return open(path).read().strip() if os.path.exists(path) else default
+
+
+VERSIONS = {
+    "ffuf": (["-V"], lambda: print(f"ffuf version: {version('2.1.0-dev')}")),
+    "whatweb": (["--version"], lambda: print(f"WhatWeb version {version('0.5.5')} ( https://morningstarsecurity.com/research/whatweb/ )")),
+    "httpx": (["-version"], lambda: print(f"[INF] Current Version: v{version('1.6.9')}", file=sys.stderr)),
+    "gobuster": (["--version"], lambda: print(f"gobuster version {version('3.8.2')}")),
+}
+flag, show = VERSIONS[name]
+if args == flag:
+    show()
+    sys.exit(0)
+
+if name == "ffuf":
+    out, fixture = args[args.index("-o") + 1], "ffuf/2.1/basic.json"
+elif name == "whatweb":
+    out = next(a.split("=", 1)[1] for a in args if a.startswith("--log-json="))
+    fixture = "whatweb/0.5/basic.json"
+elif name == "httpx":
+    out, fixture = args[args.index("-o") + 1], "httpx/1.6/basic.jsonl"
+else:
+    out, fixture = args[args.index("-o") + 1], "gobuster/3.6/basic.txt"
+shutil.copyfile(os.path.join(fixtures, fixture), out)
+with open(out + ".argv", "w") as f:
+    f.write("\x00".join(sys.argv))
+print(":: Progress: [10/10] :: Job [1/1] ::", flush=True)

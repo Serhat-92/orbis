@@ -1,0 +1,3 @@
+token: --delay
+summary: İstekler arası bekleme (ör. 100ms).
+takes_value: true

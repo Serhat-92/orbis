@@ -1,0 +1,3 @@
+token: -b
+summary: Negatif kabul edilecek durum kodları (varsayılan 404).
+takes_value: true

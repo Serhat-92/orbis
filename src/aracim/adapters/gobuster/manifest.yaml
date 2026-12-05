@@ -1,0 +1,59 @@
+id: gobuster
+name: Gobuster Adapter
+version: 1.0.0
+plugin_api: "1"
+description: "Web dizin keşfi (metin çıktısı; text-fallback parser)"
+homepage: https://github.com/OJ/gobuster
+license_note: "Gobuster Apache-2.0 lisanslıdır; bu adaptör yalnızca kurulu ikili dosyayı çağırır."
+
+tool:
+  executable: gobuster
+  version_command: ["--version"]
+  version_regex: "gobuster version ([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"
+  supported_versions: ">=3.6,<4"
+  install_hints:
+    arch: "pacman -S gobuster"
+    debian: "apt install gobuster"
+    macos: "brew install gobuster"
+
+consumes: [web_service]
+produces: [endpoint]
+capabilities: [content_discovery]
+
+scope_test_type: active-web
+risk: active
+target_kinds: [url]
+max_targets: 1
+requires_wordlist: true
+structured_output: false
+
+profiles:
+  fast:
+    description: "Küçük wordlist, 10 iş parçacığı"
+    args: ["-t", "10"]
+    risk: active
+  standard:
+    description: "Orta wordlist, 20 iş parçacığı"
+    args: ["-t", "20"]
+    risk: active
+  deep:
+    description: "Büyük wordlist ve uzantılar"
+    args: ["-t", "20", "-x", "php,txt,bak"]
+    risk: active
+
+raw_flag_style: exact
+forbidden_raw_flags:
+  ["-u", "--url", "-w", "--wordlist", "--output", "-p", "--pattern", "-r", "--follow-redirect",
+   "--client-cert-pem", "--ccp", "--client-cert-pem-key", "--ccpk", "--client-cert-p12", "--ccp12"]
+
+output:
+  primary:
+    format: text
+    argv_template: ["-o", "{workdir}/raw.txt"]
+    parser: gobuster_text@1
+
+execution:
+  default_timeout: 1800
+  max_timeout: 14400
+
+trust: core

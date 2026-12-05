@@ -1,0 +1,10 @@
+admin
+backup
+uploads
+assets
+robots.txt
+index.html
+notfound
+secret
+login
+config

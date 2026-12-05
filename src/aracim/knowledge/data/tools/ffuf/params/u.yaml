@@ -1,0 +1,3 @@
+token: -u
+summary: Hedef URL; FUZZ anahtar kelimesi wordlist girdisiyle değiştirilir.
+takes_value: true

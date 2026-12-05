@@ -6,22 +6,41 @@ from rich.text import Text
 from rich.tree import Tree
 
 from aracim.cli.render.console import console, safe
-from aracim.cli.state import STATE
+from aracim.cli.state import STATE, emit_json
 
 app = typer.Typer(help="Türetilmiş varlık envanteri.", no_args_is_help=True)
 
 
 @app.command("list")
 def list_cmd(
-    type_: str = typer.Option("host", "--type", help="host | service"),
+    type_: str = typer.Option("host", "--type", help="host | service | endpoint | technology"),
 ) -> None:
     """Varlıkları listele."""
     inv = STATE.app.inventory
     if type_ == "service":
+        services = inv.services()
+        if STATE.json:
+            emit_json(
+                [
+                    {
+                        "host": s.host.ip,
+                        "transport": s.transport,
+                        "port": s.port,
+                        "state": s.state,
+                        "name": s.name,
+                        "product": s.product,
+                        "version": s.version,
+                        "tunnel": s.tunnel,
+                        "last_seen": s.last_seen,
+                    }
+                    for s in services
+                ]
+            )
+            return
         t = Table(header_style="bold")
         for c in ("Host", "Port", "Durum", "Servis", "Ürün", "Sürüm", "Son görülme"):
             t.add_column(c)
-        for s in inv.services():
+        for s in services:
             t.add_row(
                 safe(s.host.ip),
                 Text(f"{s.port}/{s.transport}"),
@@ -33,19 +52,92 @@ def list_cmd(
             )
         console.print(t)
         return
+    if type_ == "endpoint":
+        eps = inv.endpoints()
+        if STATE.json:
+            emit_json(
+                [
+                    {
+                        "url": e.url,
+                        "status_code": e.status_code,
+                        "content_length": e.content_length,
+                        "title": e.title,
+                        "redirect_to": e.redirect_to,
+                        "technologies": [t.name for t in e.technologies],
+                    }
+                    for e in eps
+                ]
+            )
+            return
+        t = Table(header_style="bold")
+        for c in ("URL", "Durum", "Boyut", "Başlık", "Yönlendirme"):
+            t.add_column(c)
+        for e in eps:
+            t.add_row(
+                safe(e.url),
+                safe(e.status_code),
+                safe(e.content_length),
+                safe(e.title),
+                safe(e.redirect_to),
+            )
+        console.print(t)
+        return
+    if type_ == "technology":
+        techs = inv.technologies()
+        if STATE.json:
+            emit_json(
+                [
+                    {
+                        "name": x.name,
+                        "version": x.version,
+                        "category": x.category,
+                        "url": x.endpoint.url,
+                    }
+                    for x in techs
+                ]
+            )
+            return
+        t = Table(header_style="bold")
+        for c in ("Teknoloji", "Sürüm", "Kategori", "URL"):
+            t.add_column(c)
+        for x in techs:
+            t.add_row(safe(x.name), safe(x.version), safe(x.category), safe(x.endpoint.url))
+        console.print(t)
+        return
     if type_ != "host":
-        raise typer.BadParameter("--type host veya service olmalı")
+        raise typer.BadParameter("--type host, service, endpoint veya technology olmalı")
     hosts = inv.hosts()
+    if STATE.json:
+        emit_json(
+            [
+                {
+                    "ip": h.ip,
+                    "hostnames": h.hostnames,
+                    "scope_status": h.scope_status,
+                    "services": len(h.services),
+                    "first_seen": h.first_seen,
+                    "last_seen": h.last_seen,
+                }
+                for h in hosts
+            ]
+        )
+        return
     if not hosts:
         console.print("Envanter boş. `aracim scan services <hedef>` ile başlayın.")
         return
     t = Table(header_style="bold")
-    for c in ("Host", "Ad", "Açık servis", "İlk görülme", "Son görülme"):
+    for c in ("Host", "Ad", "Kapsam", "Açık servis", "İlk görülme", "Son görülme"):
         t.add_column(c)
     for h in hosts:
+        scope = (
+            Text("✔", style="green")
+            if h.scope_status == "in_scope"
+            else Text(f"? {h.scope_status}", style="yellow")
+        )
         t.add_row(
             safe(h.ip),
             safe(", ".join(h.hostnames or [])),
+            scope,
             Text(str(len(h.services))),
             Text(h.first_seen.strftime("%Y-%m-%d %H:%M")),
             Text(h.last_seen.strftime("%Y-%m-%d %H:%M")),
@@ -70,11 +162,29 @@ def show_cmd(ip: str) -> None:
             label.append("  ")
             label.append_text(safe(prod))
         node = root.add(label)
+        for ep in view.endpoints.get(s.id, []):
+            ep_label = Text(f"{ep.status_code or '?'} ")
+            ep_label.append_text(safe(ep.path))
+            if ep.title:
+                ep_label.append("  ")
+                ep_label.append_text(safe(ep.title, "dim"))
+            techs = ", ".join(
+                f"{t.name} {t.version}" if t.version else t.name for t in ep.technologies
+            )
+            if techs:
+                ep_label.append("  [")
+                ep_label.append_text(safe(techs, "magenta"))
+                ep_label.append("]")
+            node.add(ep_label)
+        grouped: dict[tuple[str, str, str, str], list[str]] = {}
         for src in view.service_sources.get(s.id, []):
+            key = (src.scan_short_id, src.tool_id, src.parser_id, src.evidence_path or "?")
+            grouped.setdefault(key, []).append(src.locator)
+        for (scan_id, tool, parser, evidence), locators in grouped.items():
+            where = locators[0] if len(locators) == 1 else f"{len(locators)} kayıt"
             node.add(
                 Text(
-                    f"kaynak: tarama {src.scan_short_id} · {src.tool_id} · {src.parser_id} · "
-                    f"{src.evidence_path or '?'} {src.locator}",
+                    f"kaynak: tarama {scan_id} · {tool} · {parser} · {evidence} ({where})",
                     style="dim",
                 )
             )

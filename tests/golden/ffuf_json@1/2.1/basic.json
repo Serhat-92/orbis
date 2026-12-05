@@ -1,0 +1,83 @@
+{
+  "status": "PARTIAL",
+  "tool_version": null,
+  "warnings": [
+    "Kayıt atlandı: /results/3 geçersiz url"
+  ],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/admin",
+      "attributes": {
+        "url": "http://192.0.2.10/admin",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/admin",
+        "params": [],
+        "status_code": 301,
+        "content_length": 178,
+        "title": null,
+        "redirect_to": "http://192.0.2.10/admin/",
+        "content_type": "text/html; charset=iso-8859-1",
+        "ip": null,
+        "words": 6,
+        "lines": 8,
+        "fuzz_input": "admin"
+      },
+      "locator": "/results/0",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/backup",
+      "attributes": {
+        "url": "http://192.0.2.10/backup",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/backup",
+        "params": [],
+        "status_code": 403,
+        "content_length": 277,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": null,
+        "words": 20,
+        "lines": 10,
+        "fuzz_input": "backup"
+      },
+      "locator": "/results/1",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/index.php",
+      "attributes": {
+        "url": "http://192.0.2.10/index.php",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/index.php",
+        "params": [
+          "x"
+        ],
+        "status_code": 200,
+        "content_length": 10918,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "text/html; charset=UTF-8",
+        "ip": null,
+        "words": 900,
+        "lines": 200,
+        "fuzz_input": "index.php?x=1"
+      },
+      "locator": "/results/2",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    }
+  ]
+}

@@ -37,3 +37,11 @@ class Observation:
 
 def service_key(ip: str, transport: str, port: int) -> str:
     return f"{ip}:{transport}/{port}"
+
+
+OBS_ENDPOINT = "endpoint"
+OBS_TECHNOLOGY = "technology"
+
+
+def technology_key(url: str, name: str) -> str:
+    return f"{url}#{name}"

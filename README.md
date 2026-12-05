@@ -13,7 +13,8 @@ gözlemlere dönüştürülür; host ve servis envanteri bu gözlemlerden türet
 
 ## Durum
 
-`v0.1.0.dev0` — Faz 0 + Faz 1 çekirdeği (bkz. [docs/roadmap.md](docs/roadmap.md)).
+`v0.2.0.dev0` — Faz 2: çoklu araç (Nmap, FFUF, WhatWeb, httpx, Gobuster), öneri motoru,
+Markdown rapor, içe aktarma (bkz. [docs/roadmap.md](docs/roadmap.md)).
 
 ## Kurulum (geliştirme)
 
@@ -22,7 +23,9 @@ uv sync --extra dev            # veya: python -m venv .venv && pip install -e '.
 aracim doctor          # nmap kurulu ve destekleniyor mu?
 ```
 
-Dış araçlar paketlenmez; Nmap'i sistem paket yöneticinizle kurun.
+Dış araçlar ve wordlist'ler paketlenmez; sistem paket yöneticinizle kurun (`aracim doctor`
+eksikleri ve yanlış programları — ör. Python `httpx` CLI'ı — gösterir). SecLists varsa
+wordlist'ler otomatik bulunur; yoksa: `aracim config set wordlists.web.standard <yol>`.
 
 ## İlk kullanım
 
@@ -37,6 +40,20 @@ aracim history
 aracim assets list
 aracim assets show 10.10.10.5                  # her servis için kanıt zinciri
 aracim kb param nmap -- -sV
+```
+
+### Web keşfi ve öneriler (Faz 2)
+
+```bash
+aracim scan services 10.10.10.5 --profile fast   # bittiğinde sonraki adımlar önerilir
+aracim suggest                                   # ör. [1] whatweb → http://10.10.10.5/
+aracim suggest run 1                             # önizle → onayla → çalıştır
+aracim scan web http://10.10.10.5/ --tool httpx  # teknoloji tespiti
+aracim scan run ffuf http://10.10.10.5/ -w /usr/share/seclists/Discovery/Web-Content/common.txt
+aracim assets list --type endpoint
+aracim import nmap ./eski-tarama.xml             # platform dışı tarama (origin=import)
+aracim report generate --name htb-lab-01         # reports/htb-lab-01.md, kanıt bağlantılı
+aracim --json history                            # betikler için JSON çıktı
 ```
 
 Root gerektiren parametreler (`-sS`, `-O` …) için platform root olarak çalışmaz; yalnızca araç
@@ -60,6 +77,9 @@ aracim scan services 10.10.10.5 --advanced --raw-args "-sS" --sudo
 | defusedxml ile XML (T3), workspace adı ve yol doğrulama (T4) | `parsers/`, `workspace/` |
 | Maskeleme (T6), ANSI/OSC temizleme (T9), root olarak çalışmama (T11) | `security/`, `cli/main.py` |
 | Yalnızca eklemeli `audit.jsonl` (önizlemeler dahil) | `security/audit.py` |
+| Web araçlarında yönlendirme takibi kapalı; dosya okuyan/yazan veya komut çalıştıran bayraklar yasak (ffuf `-input-cmd`, WhatWeb `--custom-plugin` …) | `adapters/*/manifest.yaml` |
+| Raporda her değişken kaçışlanır (T8) ve maskelenir (T6); rapor yalnızca `reports/` altına yazılır | `reporting/` |
+| Öneri ve workflow filtrelerinde `eval` yok (ADR-006); adaylar hiçbir zaman öneri girdisi değildir | `workflow/` |
 
 ## Geliştirme
 

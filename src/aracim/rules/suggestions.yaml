@@ -1,0 +1,40 @@
+# Sonraki adım öneri kuralları (spec 11.9). Bildirimseldir; kod çalıştırılmaz (ADR-006).
+# Operatörler: eq, ne, in, not_in, gt, gte, lt, lte, exists, contains
+- id: web-tech
+  when:
+    asset: service
+    where:
+      state: { eq: open }
+      name: { in: [http, https, http-alt, https-alt, http-proxy, ssl/http, ssl/https] }
+  suggest:
+    - adapter: whatweb
+      profile: standard
+      reason: "Web servisinde hangi teknolojilerin çalıştığını öğrenmek için"
+      skip_if_covered: technology
+    - adapter: httpx
+      profile: standard
+      reason: "HTTP yanıtını, başlığı ve teknolojileri doğrulamak için"
+      skip_if_covered: http_probe
+      only_if_missing: whatweb
+    - adapter: ffuf
+      profile: standard
+      reason: "Gizli dizin ve dosyaları keşfetmek için (AKTİF: yoğun istek üretir)"
+      skip_if_covered: web_paths
+    - adapter: gobuster
+      profile: standard
+      reason: "Dizin keşfi (FFUF kurulu değilse)"
+      skip_if_covered: web_paths
+      only_if_missing: ffuf
+
+- id: tls-web-port
+  when:
+    asset: service
+    where:
+      state: { eq: open }
+      port: { in: [443, 8443] }
+      name: { not_in: [http, https, http-alt, https-alt, http-proxy, ssl/http, ssl/https] }
+  suggest:
+    - adapter: httpx
+      profile: standard
+      reason: "Bu port genellikle HTTPS'tir; web servisi olup olmadığını doğrulamak için"
+      skip_if_covered: http_probe

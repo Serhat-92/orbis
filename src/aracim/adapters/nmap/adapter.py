@@ -45,9 +45,11 @@ class NmapAdapter:
         self,
         manifest: Manifest | None = None,
         knowledge: KnowledgeService | None = None,
+        executable: str | None = None,
     ) -> None:
         self.manifest = manifest or load_manifest(MANIFEST_PATH)
         self._kb = knowledge
+        self.executable = executable or self.manifest.tool.executable
 
     @cached_property
     def kb(self) -> KnowledgeService:
@@ -106,7 +108,7 @@ class NmapAdapter:
         prog_args = list(progress.argv_template) if progress else []
 
         argv = (
-            m.tool.executable,
+            self.executable,
             *args,
             *out_args,
             *prog_args,

@@ -1,0 +1,5 @@
+/admin                (Status: 301) [Size: 178] [--> http://192.0.2.10/admin/]
+/backup               (Status: 403) [Size: 277]
+/index.php            (Status: 200) [Size: 10918]
+/server-status        (Status: 403) [Size: 277]
+this line is garbage and must be skipped

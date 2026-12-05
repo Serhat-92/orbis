@@ -1,0 +1,6 @@
+admin                (Status: 301) [Size: 0] [--> /admin/]
+robots.txt           (Status: 200) [Size: 51]
+backup               (Status: 301) [Size: 0] [--> /backup/]
+uploads              (Status: 301) [Size: 0] [--> /uploads/]
+index.html           (Status: 200) [Size: 172]
+assets               (Status: 301) [Size: 0] [--> /assets/]

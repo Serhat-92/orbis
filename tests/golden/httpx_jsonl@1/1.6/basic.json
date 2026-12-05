@@ -1,0 +1,131 @@
+{
+  "status": "PARTIAL",
+  "tool_version": null,
+  "warnings": [
+    "Kayıt atlandı: 1 satır ayrıştırılamadı"
+  ],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/",
+      "attributes": {
+        "url": "http://192.0.2.10/",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 1234,
+        "title": "Login",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.10",
+        "webserver": "Apache/2.4.41 (Ubuntu)"
+      },
+      "locator": "line:1",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10/#apache-httpd",
+      "attributes": {
+        "url": "http://192.0.2.10/",
+        "name": "apache-httpd",
+        "raw_name": "Apache HTTP Server",
+        "version": "2.4.41",
+        "category": null
+      },
+      "locator": "line:1/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10/#php",
+      "attributes": {
+        "url": "http://192.0.2.10/",
+        "name": "php",
+        "raw_name": "PHP",
+        "version": "7.4.3",
+        "category": null
+      },
+      "locator": "line:1/tech/1",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10/#ubuntu",
+      "attributes": {
+        "url": "http://192.0.2.10/",
+        "name": "ubuntu",
+        "raw_name": "Ubuntu",
+        "version": null,
+        "category": null
+      },
+      "locator": "line:1/tech/2",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://app.example.com:8443/",
+      "attributes": {
+        "url": "https://app.example.com:8443/",
+        "scheme": "https",
+        "host": "app.example.com",
+        "port": 8443,
+        "path": "/",
+        "params": [],
+        "status_code": 302,
+        "content_length": 29,
+        "title": "Grafana",
+        "redirect_to": "https://app.example.com:8443/login",
+        "content_type": "text/html",
+        "ip": "192.0.2.12",
+        "webserver": null
+      },
+      "locator": "line:2",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://app.example.com:8443/#grafana",
+      "attributes": {
+        "url": "https://app.example.com:8443/",
+        "name": "grafana",
+        "raw_name": "Grafana",
+        "version": "9.5.2",
+        "category": null
+      },
+      "locator": "line:2/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.13/",
+      "attributes": {
+        "url": "http://192.0.2.13/",
+        "scheme": "http",
+        "host": "192.0.2.13",
+        "port": 80,
+        "path": "/",
+        "params": [],
+        "status_code": 404,
+        "content_length": 10,
+        "title": null,
+        "redirect_to": null,
+        "content_type": null,
+        "ip": "192.0.2.13",
+        "webserver": null
+      },
+      "locator": "line:4",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+token: -p-
+summary: Tüm TCP portlarını (1-65535) tarar.
+details: Çok daha uzun sürer ve yoğun trafik üretir; risk düzeyi AKTİF'e yükselir.
+risk: active

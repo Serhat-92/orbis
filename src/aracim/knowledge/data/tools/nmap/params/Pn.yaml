@@ -1,0 +1,3 @@
+token: -Pn
+summary: Host keşfini atlar; tüm hedefleri açık kabul eder.
+details: Ping'e yanıt vermeyen hostlar için kullanılır; kapalı hostlarda süre uzar.

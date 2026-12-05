@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Gerçek sudo'yu taklit eder: komutu ayrı süreç grubunda başlatır (use_pty gibi)
+ve SIGTERM/SIGINT/SIGHUP'ı o gruba iletir. FAKE_SUDO_DENY dosyası varsa -n başarısız olur."""
+import os
+import signal
+import subprocess
+import sys
+
+args = sys.argv[1:]
+if args[:1] != ["-n"]:
+    sys.exit(2)
+args = args[1:]
+if args[:1] == ["--"]:
+    args = args[1:]
+if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "deny")):
+    print("sudo: a password is required", file=sys.stderr)
+    sys.exit(1)
+child = subprocess.Popen(args, start_new_session=True)
+
+
+def relay(signum, _frame):
+    try:
+        os.killpg(child.pid, signum)
+    except ProcessLookupError:
+        pass
+
+
+for s in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+    signal.signal(s, relay)
+sys.exit(child.wait())

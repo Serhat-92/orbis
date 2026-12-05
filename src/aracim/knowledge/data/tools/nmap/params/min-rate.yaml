@@ -1,0 +1,3 @@
+token: --min-rate
+summary: Saniyede gönderilecek asgari paket sayısı.
+takes_value: true

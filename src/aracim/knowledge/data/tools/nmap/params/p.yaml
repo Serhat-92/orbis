@@ -1,0 +1,3 @@
+token: -p
+summary: Taranacak portları açıkça belirtir (ör. 22,80,8000-8100).
+takes_value: true

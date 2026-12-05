@@ -1,0 +1,5 @@
+#!/usr/bin/env python3
+import sys
+chunk = b"A" * 1023 + b"\n"
+while True:
+    sys.stdout.buffer.write(chunk)

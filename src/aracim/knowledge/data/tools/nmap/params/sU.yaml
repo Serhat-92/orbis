@@ -1,0 +1,4 @@
+token: -sU
+summary: UDP taraması.
+details: Ham soket gerektirir; yavaştır.
+requires_root: true

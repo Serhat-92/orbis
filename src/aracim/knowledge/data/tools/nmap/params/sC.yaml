@@ -1,0 +1,5 @@
+token: -sC
+summary: Varsayılan NSE betiklerini çalıştırır (--script=default).
+details: Varsayılan kategori 'güvenli' kabul edilse de bazı betikler kimlik doğrulama
+  denemesi veya yoğun istek yapabilir.
+risk: active

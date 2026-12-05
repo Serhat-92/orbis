@@ -1,0 +1,5 @@
+token: -sV
+summary: 'Servis/sürüm tespiti: açık portlarda çalışan yazılımı ve sürümünü belirler.'
+details: Açık portlara protokol sondaları gönderir ve yanıtları nmap-service-probes
+  veritabanıyla eşler. Hedef loglarında belirgin iz bırakır.
+risk: active-light

@@ -1,0 +1,3 @@
+token: --version-intensity
+summary: Sürüm tespiti yoğunluğu (0-9).
+takes_value: true

@@ -1,0 +1,4 @@
+token: -oX
+summary: XML çıktısını belirtilen dosyaya yazar (platform tarafından eklenir).
+details: Ayrıştırma için yapılandırılmış çıktı; ham kanıt olarak saklanır.
+takes_value: true

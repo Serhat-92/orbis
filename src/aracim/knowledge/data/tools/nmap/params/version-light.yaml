@@ -1,0 +1,3 @@
+token: --version-light
+summary: 'Hafif sürüm tespiti (yoğunluk 2): daha hızlı, daha az kesin.'
+details: Yalnızca en olası sondaları dener; -sV ile birlikte kullanılır.

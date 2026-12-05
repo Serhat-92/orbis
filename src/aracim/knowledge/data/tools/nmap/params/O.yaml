@@ -1,0 +1,4 @@
+token: -O
+summary: İşletim sistemi tespiti.
+details: Ham soket gerektirir.
+requires_root: true

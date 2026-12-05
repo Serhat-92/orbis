@@ -1,0 +1,50 @@
+from __future__ import annotations
+
+import os
+from collections.abc import Iterator, Sequence
+from pathlib import Path
+
+import pytest
+
+from aracim.core.application import Application
+
+TESTS = Path(__file__).parent
+FIXTURES = TESTS / "fixtures"
+FAKE_TOOLS = TESTS / "fake_tools"
+GOLDEN = TESTS / "golden"
+
+
+def fake_tool(name: str) -> str:
+    return str(FAKE_TOOLS / name)
+
+
+def static_resolver(table: dict[str, Sequence[str]]):  # type: ignore[no-untyped-def]
+    def resolve(name: str) -> Sequence[str]:
+        return tuple(table.get(name, ()))
+
+    return resolve
+
+
+@pytest.fixture
+def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv("ARACIM_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("ARACIM_CONFIG_HOME", str(tmp_path / "config"))
+    return tmp_path
+
+
+@pytest.fixture
+def fake_nmap_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """PATH başına 'nmap' adında sahte bir araç koyar."""
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    (bindir / "nmap").symlink_to(FAKE_TOOLS / "fake_nmap")
+    monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ.get('PATH', '')}")
+    return bindir
+
+
+@pytest.fixture
+def app(isolated_home: Path) -> Iterator[Application]:
+    a = Application(resolver=static_resolver({"app.example.com": ["192.0.2.10"]}))
+    a.workspaces.init("lab")
+    yield a
+    a.close()

@@ -1,0 +1,2 @@
+token: --reason
+summary: Port durumunun nedenini gösterir (syn-ack, conn-refused...).

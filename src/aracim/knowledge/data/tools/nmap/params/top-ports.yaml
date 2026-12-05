@@ -1,0 +1,5 @@
+token: --top-ports
+summary: En yaygın N portu tarar (nmap-services frekans tablosuna göre).
+details: Örn. 100, yaygın servislerin büyük kısmını kapsar; kapsanmayan portlar diff'te
+  UNVERIFIED kalır.
+takes_value: true

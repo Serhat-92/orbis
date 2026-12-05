@@ -1,0 +1,4 @@
+token: -A
+summary: 'Agresif: -O -sV -sC --traceroute birlikte.'
+risk: active
+requires_root: true

@@ -1,0 +1,76 @@
+id: nmap
+name: Nmap Adapter
+version: 1.0.0
+plugin_api: "1"
+description: "Ağ keşfi, port taraması ve servis sürümü tespiti"
+homepage: https://nmap.org
+license_note: "Nmap NPSL ile dağıtılır; bu adaptör yalnızca kurulu ikili dosyayı çağırır."
+
+tool:
+  executable: nmap
+  version_command: ["--version"]
+  version_regex: "Nmap version ([0-9]+\\.[0-9]+)"
+  supported_versions: ">=7.90,<8"
+  install_hints:
+    arch: "pacman -S nmap"
+    debian: "apt install nmap"
+    macos: "brew install nmap"
+
+consumes: [network_target]
+produces: [host, service, os_guess]
+
+capabilities:
+  - host_discovery
+  - port_discovery
+  - service_detection
+
+scope_test_type: active-discovery
+risk: active-light
+
+profiles:
+  fast:
+    description: "En yaygın 100 TCP portu, hafif sürüm tespiti"
+    args: ["-sV", "--version-light", "--top-ports", "100", "-T4", "--max-rate", "500"]
+    risk: active-light
+  standard:
+    description: "En yaygın 1000 TCP portu, sürüm tespiti"
+    args: ["-sV", "--top-ports", "1000", "--max-rate", "300"]
+    risk: active-light
+  deep:
+    description: "Tüm TCP portları, varsayılan NSE betikleri"
+    args: ["-sV", "-sC", "-p-", "--max-rate", "150"]
+    risk: active
+
+param_risk_overrides:
+  "-sC": active
+  "--script": intrusive
+  "-A": active
+  "-p-": active
+
+requires_root_for: ["-sS", "-sU", "-O", "-A"]
+
+output:
+  primary:
+    format: xml
+    argv_template: ["-oX", "{workdir}/raw.xml"]
+    parser: nmap_xml@1
+  progress:
+    argv_template: ["--stats-every", "10s"]
+    parser: nmap_stats
+
+coverage:
+  - check: tcp_ports
+    from: output.scaninfo
+  - check: service_version
+    when_arg: "-sV"
+
+execution:
+  default_timeout: 900
+  max_timeout: 14400
+  transient_exit_codes: []
+
+knowledge:
+  tool_doc: knowledge/data/tools/nmap/tool.yaml
+  params_dir: knowledge/data/tools/nmap/params/
+
+trust: core

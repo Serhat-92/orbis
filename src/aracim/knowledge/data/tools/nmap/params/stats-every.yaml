@@ -1,0 +1,3 @@
+token: --stats-every
+summary: Belirtilen aralıkla ilerleme durumu yazdırır (platform tarafından eklenir).
+takes_value: true

@@ -1,0 +1,115 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aracim"
+version = "0.1.0.dev0"
+description = "Modüler siber güvenlik keşif ve orkestrasyon platformu (yetkili testler, lab ve CTF için)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "aracim contributors" }]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Information Technology",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+]
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.7",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "sqlalchemy>=2.0",
+    "defusedxml>=0.7",
+    "platformdirs>=4.2",
+    "alembic>=1.13",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5",
+    "hypothesis>=6.100",
+    "ruff>=0.5",
+    "mypy>=1.10",
+    "types-PyYAML",
+    "types-defusedxml",
+]
+
+[project.scripts]
+aracim = "aracim.cli.main:run"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aracim"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "TID", "PL"]
+ignore = [
+    "PLR0913", # çok argümanlı fonksiyonlar (servis kurucuları)
+    "PLR2004", # sihirli sayılar
+    "RUF001", "RUF002", "RUF003", # Türkçe karakterler
+    "PLR0911", "PLR0912", "PLR0915", "PLR0917", # karmaşıklık: kod incelemesinde değerlendirilir
+]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]
+
+# ADR-003: Tek yürütme kapısı. subprocess / os.system yalnızca execution/ içinde.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"subprocess".msg = "ADR-003: dış süreçler yalnızca aracim.execution üzerinden başlatılır."
+"os.system".msg = "ADR-003: shell kullanımı yasak."
+"os.popen".msg = "ADR-003: shell kullanımı yasak."
+"asyncio.create_subprocess_shell".msg = "ADR-003: shell kullanımı yasak."
+"xml.etree.ElementTree".msg = "T3: XML yalnızca defusedxml ile ayrıştırılır."
+"yaml.load".msg = "Yalnızca yaml.safe_load kullanılır."
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "E501", "S603", "S607", "PLR2004", "S108", "TID251", "PLC0415"]
+"tests/fake_tools/**" = ["S", "T20", "INP001"]
+"src/aracim/execution/process.py" = ["S603", "TID251"]
+"src/aracim/execution/runner.py" = ["S603", "TID251"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+mypy_path = "src"
+packages = ["aracim"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["aracim.cli.*"]
+disallow_untyped_decorators = false
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"
+pythonpath = ["."]
+markers = [
+    "integration: gerçek araç gerektiren testler (nmap kurulu olmalı)",
+]
+
+# ---------------------------------------------------------------- coverage
+[tool.coverage.run]
+source = ["aracim"]
+omit = ["*/aracim/storage/migrations/*", "*/aracim/__main__.py"]
+
+[tool.coverage.report]
+fail_under = 75  # genel eşik (spec 17.8); modül grubu eşikleri scripts/coverage_gate.py
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError", "pragma: no cover"]

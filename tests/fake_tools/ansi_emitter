@@ -1,0 +1,4 @@
+#!/usr/bin/env python3
+import sys
+sys.stdout.write("\x1b]0;pwned\x07\x1b[31mred\x1b[0m normal\x1b[2J\n")
+sys.stdout.flush()

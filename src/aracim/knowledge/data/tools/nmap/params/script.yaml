@@ -1,0 +1,6 @@
+token: --script
+summary: Belirtilen NSE betiklerini çalıştırır.
+details: Varsayılan dışı betikler hedef durumunu değiştirebilir; MÜDAHALECİ kabul
+  edilir.
+takes_value: true
+risk: intrusive

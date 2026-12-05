@@ -1,0 +1,4 @@
+token: --max-rate
+summary: Saniyede gönderilecek azami paket sayısı.
+details: Hedefi ve ağı korumak için hız sınırı (T13).
+takes_value: true

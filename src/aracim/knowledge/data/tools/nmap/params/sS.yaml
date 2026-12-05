@@ -1,0 +1,4 @@
+token: -sS
+summary: TCP SYN (yarı açık) taraması.
+details: Ham soket gerektirir (root veya cap_net_raw).
+requires_root: true

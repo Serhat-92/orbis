@@ -23,7 +23,7 @@ from aracim.adapters.base import CommandSpec
 from aracim.core.exceptions import ScopeViolationError, ToolNotFoundError
 from aracim.core.models.enums import ScanState
 from aracim.core.models.ids import utcnow
-from aracim.execution.process import minimal_env, terminate_group
+from aracim.execution.process import leader_exit, minimal_env, terminate_group
 from aracim.scope.evaluator import ScopeDecision
 from aracim.security.sanitize import sanitize_bytes
 
@@ -181,7 +181,7 @@ class ExecutionEngine:
             pump(proc.stderr, stderr_path, "stderr"),
         )
         limit_wait = asyncio.ensure_future(limit_hit.wait())
-        proc_wait = asyncio.ensure_future(proc.wait())
+        proc_wait = asyncio.ensure_future(leader_exit(proc))
         try:
             done, _ = await asyncio.wait(
                 {proc_wait, limit_wait}, timeout=timeout_s, return_when=asyncio.FIRST_COMPLETED

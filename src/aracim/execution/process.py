@@ -21,6 +21,19 @@ def minimal_env(overrides: Mapping[str, str] | None = None) -> dict[str, str]:
     return env
 
 
+async def leader_exit(proc: asyncio.subprocess.Process, poll_s: float = 0.05) -> int:
+    """Grup liderinin çıkışını bekler; pipe'ların kapanmasını beklemez.
+
+    Python 3.12'de ``Process.wait()``, süreç bitse bile tüm pipe'lar kapanana kadar
+    dönmez. Lider çıkıp bir alt süreç (yetim) stdout'u açık tutarsa, ``wait()``
+    o alt süreç yaşadıkça bekler. ``returncode`` ise çocuk izleyicisi çıkışı
+    gördüğü anda dolar.
+    """
+    while proc.returncode is None:
+        await asyncio.sleep(poll_s)
+    return proc.returncode
+
+
 async def terminate_group(proc: asyncio.subprocess.Process, grace_s: float = 10.0) -> None:
     """SIGTERM → bekle → SIGKILL; tüm süreç grubuna uygulanır."""
     if proc.returncode is not None:
@@ -38,13 +51,13 @@ async def terminate_group(proc: asyncio.subprocess.Process, grace_s: float = 10.
         with contextlib.suppress(ProcessLookupError, PermissionError):
             proc.terminate()
     try:
-        await asyncio.wait_for(proc.wait(), timeout=grace_s)
+        await asyncio.wait_for(leader_exit(proc), timeout=grace_s)
     except TimeoutError:
         with contextlib.suppress(ProcessLookupError, PermissionError):
             os.killpg(proc.pid, signal.SIGKILL)
         with contextlib.suppress(ProcessLookupError, PermissionError):
             proc.kill()
-        await proc.wait()
+        await leader_exit(proc)
     # Lider SIGTERM ile çıktıysa bile yetim çocukları temizle.
     with contextlib.suppress(ProcessLookupError, PermissionError):
         os.killpg(proc.pid, signal.SIGKILL)

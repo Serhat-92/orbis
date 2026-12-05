@@ -163,6 +163,11 @@ class ScopeEvaluator:
             except InvalidTargetError as exc:
                 return self._deny(t.value, test_type, (), f"invalid-ports: {exc.what}")
 
+        if port_ranges is None and t.kind is TargetKind.URL:
+            # URL hedefinin portu URL'nin kendisindedir (örtük 80/443 dahil).
+            url_port = normalize_url(t.value).port
+            port_ranges = ((url_port, url_port),)
+
         decision = self._evaluate_one(t, test_type, port_ranges)
         if not decision.allowed:
             return decision

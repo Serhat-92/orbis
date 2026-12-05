@@ -39,6 +39,8 @@ jobs:
       - uses: actions/checkout@v5
       - name: Araçlar (nmap, gobuster, whatweb)
         run: sudo apt-get update && sudo apt-get install -y nmap gobuster whatweb
+      - name: WhatWeb tanı
+        run: whatweb --version || true
       - uses: actions/setup-go@v6
         with:
           go-version: stable

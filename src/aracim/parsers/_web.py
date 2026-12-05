@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,15 @@ from aracim.normalize.technology import normalize_technology
 MAX_JSON_BYTES = 256 * 1024 * 1024
 MAX_LINE_BYTES = 4 * 1024 * 1024
 MAX_TEXT_FIELD = 1024
+# Sürüm alanı hedefin kontrolündeki veriyi taşıyabilir; yalnızca sürüme benzeyen değerler.
+_VERSION_RE = re.compile(r"^[0-9A-Za-z][0-9A-Za-z.+:_~-]{0,63}$")
+
+
+def clean_version(value: object) -> str | None:
+    if value is None:
+        return None
+    text = str(value).strip()
+    return text if _VERSION_RE.match(text) else None
 
 
 def clip(value: object, limit: int = MAX_TEXT_FIELD) -> str | None:
@@ -94,7 +104,7 @@ def technology_observation(
             "url": url_key,
             "name": name,
             "raw_name": clip(raw_name, 128),
-            "version": clip(version, 64),
+            "version": clean_version(version),
             "category": category,
         },
         locator,

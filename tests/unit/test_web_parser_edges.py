@@ -149,3 +149,27 @@ def test_web_helpers() -> None:
     assert _web.clip(None) is None
     assert _web.as_int(True) is None and _web.as_int("12") == 12 and _web.as_int("x") is None
     assert _web.technology_observation("http://x/", "!!!", None, "p", "l") is None
+
+
+def test_whatweb_vulnerability_heuristics_are_not_technologies(tmp_path: Path) -> None:
+    """Gerçek WhatWeb 0.6.4 çıktısı: başlıktaki <script>, Vulnerable-To-XSS eklentisini
+    tetikler ve 'version' alanına hedefin kontrol ettiği metni koyar."""
+    rec = {
+        "target": "http://192.0.2.10:18080/",
+        "http_status": 200,
+        "plugins": {
+            "nginx": {"version": ["1.27.5"]},
+            "Vulnerable-To-XSS": {"certainty": 25, "version": ['["", "alert(1)"] ']},
+            "X-Content-Type-Options": {},
+            "Weird": {"version": ["<script>alert(1)</script>"]},
+        },
+    }
+    r = parse("whatweb_json@1", write(tmp_path, "w.json", json.dumps([rec])))
+    techs = {
+        o.attributes["name"]: o.attributes["version"]
+        for o in r.observations
+        if o.type == "technology"
+    }
+    assert "vulnerable-to-xss" not in techs and "x-content-type-options" not in techs
+    assert techs["nginx"] == "1.27.5"
+    assert techs["weird"] is None  # sürüme benzemeyen değer saklanmaz

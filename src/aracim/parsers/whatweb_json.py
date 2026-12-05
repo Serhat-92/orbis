@@ -52,8 +52,18 @@ META_PLUGINS = frozenset(
         "MetaGenerator",
         "X-Powered-By",
         "Google-Analytics",
+        "X-Content-Type-Options",
+        "Content-Security-Policy",
+        "Referrer-Policy",
+        "Permissions-Policy",
+        "Access-Control-Allow-Origin",
     }
 )
+
+
+def _is_technology(name: str) -> bool:
+    """Meta eklentiler ve zafiyet sezgileri (ör. Vulnerable-To-XSS) teknoloji değildir."""
+    return name not in META_PLUGINS and not name.lower().startswith("vulnerable")
 
 
 def _first(plugin: dict[str, Any], key: str) -> str | None:
@@ -139,7 +149,7 @@ class WhatWebJsonParser:
 
             seen: set[str] = set()
             for name, plugin in sorted(plugins.items()):
-                if name in META_PLUGINS or not isinstance(plugin, dict):
+                if not _is_technology(name) or not isinstance(plugin, dict):
                     continue
                 obs = technology_observation(
                     url_key, name, _first(plugin, "version"), self.ref, f"{loc}/plugins/{name}"

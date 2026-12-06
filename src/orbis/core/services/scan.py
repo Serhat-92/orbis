@@ -37,7 +37,7 @@ from orbis.core.exceptions import (
     ScopeViolationError,
     ToolNotFoundError,
 )
-from orbis.core.models.enums import ParseStatus, Risk, ScanState, TestType
+from orbis.core.models.enums import ParseStatus, Risk, ScanState
 from orbis.core.services.scope import ScopeService
 from orbis.execution.lifecycle import Lifecycle
 from orbis.execution.process import is_root, minimal_env
@@ -411,7 +411,6 @@ class ScanService:
         self._write_command_json(workdir, prepared, None, imported_from=str(src))
         checksums = self._checksums(workdir)
         _, status, stats = self._store(prepared, workdir, checksums, pr, raw, ScanState.COMPLETED)
-        self._mark_scope(short_id)
         self._update(
             short_id,
             state=ScanState.COMPLETED.value,
@@ -427,31 +426,16 @@ class ScanService:
         )
         return ScanOutcome(short_id, ScanState.COMPLETED, status, None, pr, stats, workdir)
 
-    def _mark_scope(self, short_id: str) -> None:
-        """İçe aktarılan hostların kapsam durumu: in_scope veya candidate (spec 10.5)."""
+    def recompute_scope(self) -> dict[str, int]:
+        """Envanterin kapsam durumlarını kurallardan yeniden hesaplar (spec 10.5).
+
+        Keşfedilen ama kapsam kurallarınca tanımlı olmayan her ad/IP ``candidate`` olur;
+        adaylar öneri motorunun ve taramaların girdisi olamaz.
+        """
         evaluator = self.scope.evaluator()
-        evaluator.resolver = None
-
-        def fn(s: Session) -> None:
-            from sqlalchemy import select  # noqa: PLC0415
-
-            from orbis.storage.tables import EntityObservation, Host  # noqa: PLC0415
-
-            scan = ScanRepository(s).get(short_id)
-            assert scan is not None  # noqa: S101
-            host_ids = s.scalars(
-                select(EntityObservation.entity_id)
-                .join(ObservationRow, ObservationRow.id == EntityObservation.observation_id)
-                .where(ObservationRow.scan_id == scan.id, EntityObservation.entity_type == "host")
-            ).all()
-            for hid in set(host_ids):
-                host = s.get(Host, hid)
-                if host is None:
-                    continue
-                d = evaluator.evaluate(host.ip, TestType.ACTIVE_DISCOVERY)
-                host.scope_status = "in_scope" if d.allowed else "candidate"
-
-        self.db.write(fn)
+        return self.db.write(
+            lambda s: InventoryRepository(s).recompute_scope(evaluator.target_status)
+        )
 
     # ------------------------------------------------------------- iç
     def _resolve_dns_resolver(self, adapter: Adapter, request: ScanRequest) -> ScanRequest:
@@ -696,6 +680,8 @@ class ScanService:
             return InventoryRepository(s).derive_from(rows)
 
         stats = self.db.write(store) if pr.status is not ParseStatus.FAILED else {}
+        if stats:
+            self.recompute_scope()
         event = PARSE_FAILED if pr.status is ParseStatus.FAILED else PARSE_COMPLETED
         self.bus.emit(
             event,

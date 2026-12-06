@@ -185,6 +185,25 @@ class ScopeEvaluator:
             return self._check_resolution(t, host, test_type, port_ranges, decision)
         return decision
 
+    def target_status(self, value: str) -> str:
+        """Envanterdeki bir varlığın kapsam durumu (spec 7.3, 10.5): ``in_scope``,
+        ``excluded`` veya ``candidate``.
+
+        Bir işlem kararı değildir: port kuralları ve test türleri dikkate alınmaz, DNS
+        çözümlemesi yapılmaz. Yalnızca "bu ad/IP kapsam kurallarınca tanımlı mı?" sorusunu
+        yanıtlar; tanımlı değilse varlık kullanıcı kararı bekleyen bir adaydır.
+        """
+        try:
+            t = classify_target(value)
+        except InvalidTargetError:
+            return "candidate"
+        now = self.clock()
+        if self._matching(t, RuleAction.EXCLUDE):
+            return "excluded"
+        if any(self._active(r, now) for r in self._matching(t, RuleAction.INCLUDE)):
+            return "in_scope"
+        return "candidate"
+
     # ------------------------------------------------------------- iç mantık
     def _active(self, rule: ScopeRule, now: datetime) -> bool:
         if rule.valid_from and now < _aware(rule.valid_from):

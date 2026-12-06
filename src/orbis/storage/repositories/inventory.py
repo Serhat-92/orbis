@@ -8,18 +8,28 @@ Türetilmiş tablolar önbellek gibidir; gözlemlerden yeniden oluşturulabilir.
 from __future__ import annotations
 
 import ipaddress
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from orbis.core.models.ids import utcnow
-from orbis.core.models.observation import OBS_ENDPOINT, OBS_HOST, OBS_SERVICE, OBS_TECHNOLOGY
+from orbis.core.models.observation import (
+    OBS_DNS,
+    OBS_ENDPOINT,
+    OBS_HOST,
+    OBS_HOSTNAME,
+    OBS_SERVICE,
+    OBS_TECHNOLOGY,
+)
+from orbis.normalize.hostname import apex_of
 from orbis.storage.tables import (
     Endpoint,
     EntityObservation,
     Host,
+    Hostname,
+    HostnameResolution,
     ObservationRow,
     Service,
     Technology,
@@ -44,6 +54,9 @@ class InventoryRepository:
                 "endpoints_updated",
                 "technologies_created",
                 "technologies_updated",
+                "hostnames_created",
+                "hostnames_updated",
+                "resolutions_created",
             ),
             0,
         )
@@ -59,7 +72,93 @@ class InventoryRepository:
         for row in rows:
             if row.type == OBS_TECHNOLOGY:
                 self._technology_from(row, stats)
+        for row in rows:
+            if row.type == OBS_DNS and not row.attributes.get("probe"):
+                self._dns_from(row, stats)
+            elif row.type == OBS_HOSTNAME:
+                self._nmap_hostname_from(row, stats)
         return stats
+
+    # ------------------------------------------------- seviye 2 korelasyon (spec 8.2)
+    def _hostname(self, name: str, seen: datetime, stats: dict[str, int]) -> Hostname:
+        hn = self.s.scalar(select(Hostname).where(Hostname.name == name))
+        if hn is None:
+            hn = Hostname(
+                name=name,
+                apex=apex_of(name),
+                first_seen=seen,
+                last_seen=seen,
+                cname_chain=[],
+                wildcard=False,
+            )
+            self.s.add(hn)
+            self.s.flush()
+            stats["hostnames_created"] += 1
+        else:
+            hn.first_seen = min(_aware(hn.first_seen), seen)
+            hn.last_seen = max(_aware(hn.last_seen), seen)
+            stats["hostnames_updated"] += 1
+        return hn
+
+    def resolve_link(
+        self,
+        hostname: Hostname,
+        ip: str,
+        record_type: str,
+        row: ObservationRow,
+        stats: dict[str, int],
+    ) -> Host:
+        """Hostname → Host bağlantısı. Birleştirme değildir; iki kayıt ayrı kalır."""
+        seen = self._seen(row)
+        host = self._host(ip, 6 if ":" in ip else 4, seen, stats)
+        link = self.s.scalar(
+            select(HostnameResolution).where(
+                HostnameResolution.hostname_id == hostname.id,
+                HostnameResolution.host_id == host.id,
+                HostnameResolution.record_type == record_type,
+            )
+        )
+        if link is None:
+            self.s.add(
+                HostnameResolution(
+                    hostname_id=hostname.id,
+                    host_id=host.id,
+                    record_type=record_type,
+                    first_seen=seen,
+                    last_seen=seen,
+                )
+            )
+            stats["resolutions_created"] += 1
+        else:
+            link.last_seen = max(_aware(link.last_seen), seen)
+        if hostname.name not in (host.hostnames or []):
+            host.hostnames = [*(host.hostnames or []), hostname.name]
+        self._link("host", host.id, row.id, role="supports")
+        return host
+
+    def _dns_from(self, row: ObservationRow, stats: dict[str, int]) -> None:
+        a = row.attributes
+        hn = self._hostname(a["name"], self._seen(row), stats)
+        hn.last_rcode = a.get("rcode")
+        hn.cname_chain = list(a.get("cname") or [])
+        hn.wildcard = bool(a.get("wildcard"))
+        self._link("hostname", hn.id, row.id)
+        if hn.wildcard:
+            return  # wildcard yanıtı gerçek bir host kanıtı değildir: Host oluşturulmaz
+        for ip in a.get("a") or []:
+            self.resolve_link(hn, ip, "A", row, stats)
+        for ip in a.get("aaaa") or []:
+            self.resolve_link(hn, ip, "AAAA", row, stats)
+
+    def _nmap_hostname_from(self, row: ObservationRow, stats: dict[str, int]) -> None:
+        a = row.attributes
+        ip = a.get("ip")
+        if not ip:
+            return
+        hn = self._hostname(row.subject_key, self._seen(row), stats)
+        self._link("hostname", hn.id, row.id)
+        record = "PTR" if a.get("record_type") == "PTR" else "USER"
+        self.resolve_link(hn, ip, record, row, stats)
 
     def _seen(self, row: ObservationRow) -> datetime:
         return row.observed_at or utcnow()
@@ -138,7 +237,10 @@ class InventoryRepository:
         if addr is not None:
             host = self._host(addr, 6 if ":" in addr else 4, self._seen(row), stats)
             if not _is_ip(host_value):
-                host.hostnames = list(dict.fromkeys([*(host.hostnames or []), host_value]))
+                # HTTP yanıtı ad → IP ilişkisini gösterir (httpx "a" kaydı): seviye 2 bağlantı
+                hn = self._hostname(host_value, self._seen(row), stats)
+                self._link("hostname", hn.id, row.id, role="supports")
+                self.resolve_link(hn, addr, "HTTP", row, stats)
         else:
             host = next(
                 (h for h in self.s.scalars(select(Host)) if host_value in (h.hostnames or [])),
@@ -248,6 +350,31 @@ class InventoryRepository:
         return self.s.scalars(
             select(Service).options(selectinload(Service.host)).order_by(Service.port)
         ).all()
+
+    def hostnames(self) -> Sequence[Hostname]:
+        return self.s.scalars(
+            select(Hostname)
+            .options(selectinload(Hostname.resolutions).selectinload(HostnameResolution.host))
+            .order_by(Hostname.name)
+        ).all()
+
+    def recompute_scope(self, status_of: Callable[[str], str]) -> dict[str, int]:
+        """Host ve Hostname kapsam durumlarını kurallardan yeniden hesaplar (spec 10.5).
+
+        Wildcard altında kalan ve kapsamda olmayan adlar aday listesine toplu düşmez:
+        ``out_of_scope`` olarak işaretlenir.
+        """
+        counts = {"in_scope": 0, "candidate": 0, "excluded": 0, "out_of_scope": 0}
+        for host in self.s.scalars(select(Host)):
+            host.scope_status = status_of(host.ip)
+            counts[host.scope_status] += 1
+        for hn in self.s.scalars(select(Hostname)):
+            status = status_of(hn.name)
+            if hn.wildcard and status == "candidate":
+                status = "out_of_scope"
+            hn.scope_status = status
+            counts[status] += 1
+        return counts
 
     def endpoints(self) -> Sequence[Endpoint]:
         return self.s.scalars(

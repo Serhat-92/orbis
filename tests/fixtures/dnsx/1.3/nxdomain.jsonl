@@ -1,0 +1,2 @@
+{"host":"orbis-wildcard-probe-q7x2.lab.example","resolver":["192.0.2.10:15353","192.0.2.10:15353"],"status_code":"NXDOMAIN","status_code_raw":3,"timestamp":"2026-12-06T20:16:21.029248985Z","query-time":"1ms"}
+{"host":"missing.lab.example","resolver":["192.0.2.10:15353","192.0.2.10:15353"],"status_code":"NXDOMAIN","status_code_raw":3,"timestamp":"2026-12-06T20:16:21.02946127Z","query-time":"1ms"}

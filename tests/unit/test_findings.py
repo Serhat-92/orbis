@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -12,7 +13,9 @@ from sqlalchemy.orm import Session
 
 from orbis.adapters.base import ScanRequest
 from orbis.core.application import Application
+from orbis.core.exceptions import InputError
 from orbis.core.models.enums import TestType
+from orbis.core.services.findings import normalize_finding_id
 from orbis.intelligence.findings import (
     FindingRuleError,
     can_transition,
@@ -243,3 +246,101 @@ async def test_every_finding_traces_to_evidence_chain(
                 assert r.evidence_id is not None
                 scan = s.get(Scan, r.scan_id)
                 assert scan is not None and scan.argv
+
+
+# ------------------------------------------------------------------ yaşam döngüsü
+
+
+def test_status_lifecycle_is_recorded_and_audited(app: Application) -> None:
+    seed(app, ep("s1", "ffuf_json@1", "/admin", 403))
+    svc = app.findings
+    change = svc.set_status("f-1", "confirmed", note="elle doğrulandı")
+    assert (change.old_status, change.new_status) == ("open", "confirmed") and change.actor
+    assert svc.show("F-0001").finding.confidence == "confirmed"
+
+    with pytest.raises(InputError) as e:
+        svc.set_status("F-0001", "open")  # confirmed → open yok
+    assert e.value.code == "E1016" and "resolved" in (e.value.fix or "")
+    svc.set_status("1", "resolved", note="yama uygulandı")
+    view = svc.show("F-0001")
+    assert [c.new_status for c in view.changes] == ["confirmed", "resolved"]
+    assert not view.seen_after_resolution
+
+    # Yeni tarama durumu değiştirmez; yalnızca last_seen ilerler ve uyarı görünür
+    seed(app, ep("s2", "httpx_jsonl@1", "/admin", 403), start=24 * 400)
+    view = svc.show("F-0001")
+    assert view.finding.status == "resolved" and view.seen_after_resolution
+
+    events = [e for e in app.audit.read() if e["event"] == "finding.status_changed"]
+    assert [(e["old"], e["new"]) for e in events] == [
+        ("open", "confirmed"),
+        ("confirmed", "resolved"),
+    ]
+
+
+def test_false_positive_is_sticky_and_needs_note(app: Application) -> None:
+    seed(app, ep("s1", "ffuf_json@1", "/backup", 200))
+    with pytest.raises(InputError, match="not zorunlu"):
+        app.findings.set_status("F-0001", "false_positive")
+    app.findings.set_status("F-0001", "false_positive", note="özel 404 sayfası")
+    before = app.findings.show("F-0001").finding.last_seen
+    seed(app, ep("s2", "httpx_jsonl@1", "/backup", 200), start=48)
+    f = app.findings.show("F-0001").finding
+    assert f.status == "false_positive" and f.last_seen > before
+    assert f.confidence == "firm"  # kaynak sayısı güncellenir, durum değil
+    app.findings.set_status("F-0001", "open", note="yeniden açıldı")
+    assert app.findings.show("F-0001").finding.status == "open"
+
+
+def test_query_filters_and_bad_ids(app: Application) -> None:
+    seed(app, ep("s1", "ffuf_json@1", "/admin", 403), ep("s1", "ffuf_json@1", "/backup", 200))
+    assert [f.short_id for f in app.findings.query()] == ["F-0001", "F-0002"]
+    app.findings.set_status("F-0002", "accepted_risk", note="iç ağ")
+    assert [f.short_id for f in app.findings.query(status="open")] == ["F-0001"]
+    assert len(app.findings.query(severity="info")) == 2
+    for bad in (
+        lambda: app.findings.query(status="done"),
+        lambda: app.findings.query(severity="x"),
+    ):
+        with pytest.raises(InputError):
+            bad()
+    for bad_id in ("X-1", "F-", "abc"):
+        with pytest.raises(InputError):
+            normalize_finding_id(bad_id)
+    with pytest.raises(InputError):
+        app.findings.show("F-0099")
+    with pytest.raises(InputError):
+        app.findings.set_status("F-0001", "fixed")
+
+
+def test_findings_cli(app: Application) -> None:
+    from typer.testing import CliRunner
+
+    from orbis.cli.main import app as cli
+    from orbis.cli.state import STATE
+
+    seed(app, ep("s1", "ffuf_json@1", "/admin", 403))
+    STATE._app, STATE.workspace = app, "lab"
+    try:
+        runner = CliRunner()
+
+        def run(*args: str) -> str:
+            r = runner.invoke(cli, list(args), catch_exceptions=False)
+            assert r.exit_code == 0, r.output
+            return r.output
+
+        assert "F-0001" in run("findings", "list")
+        [row] = json.loads(run("--json", "findings", "list"))
+        assert row["rule"] == "admin-interface" and row["status"] == "open"
+        out = run("findings", "show", "F-0001")
+        assert "Yönetim paneli" in out and "tarama 8001" in out
+        assert "open → confirmed" in run("findings", "status", "F-0001", "confirmed")
+        data = json.loads(run("--json", "findings", "show", "1"))
+        assert data["changes"][0]["to"] == "confirmed" and data["sources"][0]["tool"] == "ffuf"
+        assert "Durum geçmişi" in run("findings", "show", "F-0001")
+        assert "Bulgu yok" in run("findings", "list", "--status", "false_positive")
+        r = runner.invoke(cli, ["findings", "status", "F-0001", "open"])
+        assert r.exit_code != 0
+    finally:
+        STATE._app = None
+        STATE.workspace = None

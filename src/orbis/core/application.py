@@ -11,6 +11,7 @@ from orbis.core.events import EventBus
 from orbis.core.services.candidates import CandidateService
 from orbis.core.services.curation import CurationService
 from orbis.core.services.diff import DiffService
+from orbis.core.services.findings import FindingService
 from orbis.core.services.inventory import InventoryService
 from orbis.core.services.report import ReportService
 from orbis.core.services.scan import ScanService
@@ -117,6 +118,10 @@ class Application:
     @cached_property
     def curation(self) -> CurationService:
         return CurationService(self.db, self.audit, self.scans.refresh_correlation)
+
+    @cached_property
+    def findings(self) -> FindingService:
+        return FindingService(self.db, self.audit)
 
     @cached_property
     def diffs(self) -> DiffService:

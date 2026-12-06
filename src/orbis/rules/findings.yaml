@@ -1,0 +1,97 @@
+# Bulgu kuralları (spec 7.6, 8.5). Bildirimseldir; kod çalıştırılmaz (ADR-006).
+#
+# Önem derecesi ve başlık BU dosyadan gelir; platform kendi önem derecesini uydurmaz.
+# Varsayılanlar bilinçli olarak "info": gerçek etki bağlama göre değişir; ekip kendi
+# değerlendirmesine göre bu dosyayı düzenleyebilir.
+#
+# signal: direct   → tek araç yeterli kanıttır (güven: firm)
+#         indirect → dolaylı işaret (güven: tentative; iki bağımsız araç → firm)
+#
+# Alanlar — endpoint: url, path, segment (ilk yol parçası, küçük harf), basename (son parça,
+#   küçük harf), status_code, content_length, title
+#           technology: url, name (kanonik), version, category, web_server (bilinen web
+#             sunucusu veya kategori web-server)
+# Operatörler: eq, ne, in, not_in, gt, gte, lt, lte, exists, contains
+
+- id: admin-interface
+  type: exposed-admin-interface
+  title: "Yönetim paneli erişilebilir"
+  severity: info
+  signal: indirect
+  description: >
+    Yönetim arayüzüne benzeyen bir yol yanıt veriyor. Erişimin kimlik doğrulamayla
+    korunup korunmadığı elle doğrulanmalı.
+  when:
+    observation: endpoint
+    where:
+      segment:
+        in: [admin, administrator, wp-admin, phpmyadmin, manager, adminer, cpanel, console]
+      status_code: { in: [200, 301, 302, 401, 403] }
+
+- id: vcs-metadata
+  type: exposed-vcs-metadata
+  title: "Sürüm kontrol meta verisi erişilebilir"
+  severity: info
+  signal: indirect
+  description: >
+    Sürüm kontrol dizini web kökünden yanıt veriyor; kaynak kodu veya geçmişi
+    sızdırabilir. İçeriğin gerçekten okunabildiği elle doğrulanmalı.
+  when:
+    observation: endpoint
+    where:
+      segment: { in: [.git, .svn, .hg, .bzr] }
+      status_code: { in: [200, 403] }
+
+- id: backup-location
+  type: exposed-backup
+  title: "Yedek dizini veya dosyası erişilebilir"
+  severity: info
+  signal: indirect
+  description: >
+    Yedek olduğu izlenimini veren bir yol yanıt veriyor; içeriği elle incelenmeli.
+  when:
+    observation: endpoint
+    where:
+      segment: { in: [backup, backups, bak, old, archive] }
+      status_code: { in: [200, 301, 302, 403] }
+
+- id: config-file
+  type: exposed-config-file
+  title: "Yapılandırma dosyası erişilebilir"
+  severity: info
+  signal: indirect
+  description: >
+    Yapılandırma dosyası adına sahip bir kaynak 200 döndürüyor; gizli bilgi
+    içerip içermediği elle doğrulanmalı.
+  when:
+    observation: endpoint
+    where:
+      basename: { in: [.env, .htpasswd, web.config, config.php.bak, wp-config.php.bak, .ds_store] }
+      status_code: { eq: 200 }
+
+- id: directory-listing
+  type: directory-listing
+  title: "Dizin listeleme açık"
+  severity: info
+  signal: direct
+  description: >
+    Sayfa başlığı sunucunun otomatik dizin listesini gösterdiğini belirtiyor.
+  when:
+    observation: endpoint
+    where:
+      title: { contains: "Index of /" }
+      status_code: { eq: 200 }
+
+- id: server-version-disclosure
+  type: version-disclosure
+  title: "Sunucu yazılımı sürümünü açıklıyor"
+  severity: info
+  signal: direct
+  description: >
+    HTTP yanıtı web sunucusu yazılımının tam sürümünü içeriyor. Tek başına bir zafiyet
+    değildir; bilinen açıklarla eşleştirmeyi kolaylaştırır.
+  when:
+    observation: technology
+    where:
+      web_server: { eq: true }
+      version: { exists: true }

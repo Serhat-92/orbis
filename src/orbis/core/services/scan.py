@@ -452,6 +452,12 @@ class ScanService:
         )
         return ScanOutcome(short_id, ScanState.COMPLETED, status, None, pr, stats, workdir)
 
+    def refresh_findings(self) -> dict[str, int]:
+        """Bulgu kurallarını tüm gözlemlere uygular (idempotent; spec 8.5)."""
+        from orbis.storage.repositories.findings import FindingRepository  # noqa: PLC0415
+
+        return self.db.write(lambda s: FindingRepository(s).refresh())
+
     def refresh_correlation(self) -> dict[str, int]:
         """Çelişki işaretleri ve kaynak güvenilirliğine göre gösterilen değerler (spec 8.4)."""
         from orbis.storage.repositories.correlation import CorrelationRepository  # noqa: PLC0415
@@ -736,6 +742,7 @@ class ScanService:
         if stats:
             self.recompute_scope()
             self.refresh_correlation()
+            self.refresh_findings()
         event = PARSE_FAILED if pr.status is ParseStatus.FAILED else PARSE_COMPLETED
         self.bus.emit(
             event,

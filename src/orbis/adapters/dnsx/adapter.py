@@ -76,7 +76,9 @@ class DnsxAdapter(ManifestAdapter):
 
     def coverage(self, spec: CommandSpec) -> list[CoverageClaim]:
         types = sorted({RECORD_FLAGS[a] for a in spec.argv if a in RECORD_FLAGS})
-        return [CoverageClaim(t, "dns_resolve", ",".join(types)) for t in spec.targets]
+        # Bayraksız varsayılan sorgu A'dır; A yanıtı CNAME zincirini de içerir.
+        domain = ",".join(types) if types else "A,CNAME"
+        return [CoverageClaim(t, "dns_resolve", domain) for t in spec.targets]
 
     def refine_coverage(
         self, spec: CommandSpec, observations: Sequence[Observation]

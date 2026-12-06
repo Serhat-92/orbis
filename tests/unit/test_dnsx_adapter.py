@@ -41,15 +41,19 @@ def test_argv() -> None:
     assert f"{WILDCARD_PROBE_LABEL}.lab.example" in names
     assert spec.targets == ("web.lab.example", "alias.lab.example")  # sondalar hedef değil
     assert argv[argv.index("-r") + 1] == "127.0.0.1:15353"
-    for flag in ("-a", "-aaaa", "-cname", "-json", "-resp", "-silent", "-nc", "-duc"):
+    for flag in ("-json", "-resp", "-silent", "-nc", "-duc"):
         assert flag in argv
+    # standard: açık tür bayrağı yok (bayrak NXDOMAIN'i gizler; gerçek dnsx 1.3.1 davranışı)
+    assert not {"-a", "-aaaa", "-cname"} & set(argv)
     assert argv[argv.index("-rcode") + 1] == "noerror,nxdomain"
     assert argv[-1] == "-duc"  # güncelleme kontrolü GitHub'a bağlanmasın
     assert spec.ports is None
     assert {(c.target, c.check, c.domain) for c in DnsxAdapter().coverage(spec)} == {
-        ("web.lab.example", "dns_resolve", "A,AAAA,CNAME"),
-        ("alias.lab.example", "dns_resolve", "A,AAAA,CNAME"),
+        ("web.lab.example", "dns_resolve", "A,CNAME"),
+        ("alias.lab.example", "dns_resolve", "A,CNAME"),
     }
+    deep = DnsxAdapter().build(ScanRequest(targets=("web.lab.example",), profile="deep"), WD)
+    assert {c.domain for c in DnsxAdapter().coverage(deep)} == {"A,AAAA,CNAME,MX,NS"}
 
 
 def test_wildcard_probes() -> None:

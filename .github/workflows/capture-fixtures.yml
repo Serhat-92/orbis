@@ -45,16 +45,6 @@ jobs:
           dig +short @127.0.0.1 -p 15353 ext.lab.example
           dig @127.0.0.1 -p 15353 missing.lab.example | grep status
           dig @127.0.0.1 -p 15353 example.com | grep status
-      - name: DNSx NXDOMAIN tanı (yalnızca lab çözücüsü)
-        run: |
-          set +e
-          R=127.0.0.1:15353
-          for args in "-rcode noerror,nxdomain -resp" "-cname -rcode noerror,nxdomain -resp" \
-                      "-aaaa -rcode noerror,nxdomain -resp" "-a -cname -rcode noerror,nxdomain -resp"; do
-            echo "### dnsx $args"
-            dnsx -l missing.lab.example,alias.lab.example,saas.lab.example,v6.lab.example -r $R -json -silent -nc -duc $args
-            echo "(çıkış $?)"
-          done
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --python 3.12 --extra dev --frozen
       - name: Fixture yakala

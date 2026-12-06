@@ -25,6 +25,8 @@ capabilities:
   - service_detection
 
 scope_test_type: active-discovery
+# Ad yerine kapsam kontrolünde doğrulanan IP taranır (TOCTOU koruması; spec 10.4)
+pin_resolved_ips: true
 risk: active-light
 
 profiles:

@@ -38,6 +38,7 @@ from orbis.core.exceptions import (
     ToolNotFoundError,
 )
 from orbis.core.models.enums import ParseStatus, Risk, ScanState
+from orbis.core.models.observation import OBS_DNS, Observation
 from orbis.core.services.scope import ScopeService
 from orbis.execution.lifecycle import Lifecycle
 from orbis.execution.process import is_root, minimal_env
@@ -70,6 +71,8 @@ class PreparedScan:
     warnings: list[str] = field(default_factory=list)
     rejection: str | None = None
     elevated: bool = False  # yalnızca bu araç süreci sudo ile yükseltilir
+    # IP sabitleme: hostname → kapsam kontrolünde doğrulanan adresler (spec 10.4)
+    pins: dict[str, tuple[str, ...]] = field(default_factory=dict)
     lifecycle: Lifecycle = field(default_factory=Lifecycle)
 
     @property
@@ -163,6 +166,24 @@ class ScanService:
             )
             for t in spec.targets
         ]
+        pins: dict[str, tuple[str, ...]] = {}
+        if getattr(manifest, "pin_resolved_ips", False) and all(d.allowed for d in decisions):
+            pinned: list[str] = []
+            for target, decision in zip(spec.targets, decisions, strict=True):
+                if decision.resolved_addresses:
+                    pins[target] = decision.resolved_addresses
+                    pinned += [a for a in decision.resolved_addresses if a not in pinned]
+                elif target not in pinned:
+                    pinned.append(target)
+            if pins:
+                request = dataclasses.replace(request, targets=tuple(pinned))
+                spec = adapter.build(request, workdir)
+                decisions = [
+                    self.scope.check(
+                        t, spec.test_type, ports=spec.ports, scan=short_id, contacts_target=contacts
+                    )
+                    for t in spec.targets
+                ]
         explanations = adapter.explain(spec)
         privilege_problem: str | None = None
         elevated = False
@@ -199,6 +220,11 @@ class ScanService:
             coverage=adapter.coverage(spec),
             lifecycle=lifecycle,
         )
+        prepared.pins = pins
+        for name, addrs in pins.items():
+            prepared.warnings.append(
+                f"IP sabitleme: {name} → {', '.join(addrs)} (doğrulanan adres taranır)"
+            )
         for d in decisions:
             prepared.warnings.extend(d.warnings)
         if elevate and not spec.requires_root:
@@ -618,6 +644,27 @@ class ScanService:
 
         parser = get_parser(primary.parser)
         pr = parser.parse(raw, ParseContext(short_id, prepared.tool_version, prepared.spec.targets))
+        # Sabitlenen adların ad → IP ilişkisi kaybolmasın: platform çözücüsünün yanıtı, kendi
+        # kaynağıyla (orbis-resolver@1) bu taramanın gözlemi olarak kaydedilir.
+        for name, addrs in prepared.pins.items():
+            pr.observations.append(
+                Observation(
+                    OBS_DNS,
+                    name,
+                    {
+                        "name": name,
+                        "rcode": "NOERROR",
+                        "a": [a for a in addrs if ":" not in a],
+                        "aaaa": [a for a in addrs if ":" in a],
+                        "cname": [],
+                        "probe": False,
+                        "wildcard": False,
+                        "source": "scope-check",
+                    },
+                    "scope-decision",
+                    "orbis-resolver@1",
+                )
+            )
         refine = getattr(self.adapter(prepared.tool_id), "refine_coverage", None)
         if callable(refine):
             prepared.coverage = refine(prepared.spec, pr.observations)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -248,3 +249,69 @@ async def test_nmap_and_whatweb_same_service_one_record_two_sources(
     assert len(http) == 1
     assert {src.tool_id for src in view.service_sources[http[0].id]} == {"nmap", "whatweb"}
     assert http[0].product == "nginx" and http[0].conflicts == []
+
+
+# ------------------------------------------------------------------ gösterim
+
+
+def test_conflicts_and_merges_shown_in_views_and_report(app: Application) -> None:
+    conflict(app)
+    seed(app, nmap_host("192.0.2.11"))
+    app.curation.merge("192.0.2.10", "192.0.2.11")
+
+    view = app.inventory.show("192.0.2.10")
+    svc = next(s for s in view.services if s.port == 80)
+    [c] = view.conflicts[svc.id]
+    assert c.short_name == "product" and c.alternatives[0].tool == "whatweb"
+    assert view.aliases == ["192.0.2.11"] and view.merged_into is None
+    assert app.inventory.show("192.0.2.11").merged_into == "192.0.2.10"
+
+    text = app.reports.generate(name="r").path.read_text()
+    assert (
+        '⚠ çelişki (tcp/80): ürün: nmap "Apache httpd" (öncelikli · güvenilirlik tablosu)' in text
+    )
+    assert 'alternatif: whatweb "nginx" (\\#9002)' in text
+    assert "Aynı varlık (birleştirilmiş): 192.0.2.11" in text
+    assert "Birleştirildi → 192.0.2.10" in text
+
+    app.curation.resolve("192.0.2.10:80", "product", "nginx")
+    text = app.reports.generate(name="r2").path.read_text()
+    assert 'ürün: whatweb "nginx" (öncelikli · kullanıcı çözümü)' in text
+
+
+def test_assets_cli_resolve_merge_show(app: Application) -> None:
+    from typer.testing import CliRunner
+
+    from orbis.cli.main import app as cli
+    from orbis.cli.state import STATE
+
+    conflict(app)
+    seed(app, nmap_host("192.0.2.11"))
+    STATE._app, STATE.workspace = app, "lab"
+    try:
+        runner = CliRunner()
+
+        def run(*args: str) -> str:
+            r = runner.invoke(cli, list(args), catch_exceptions=False)
+            assert r.exit_code == 0, r.output
+            return r.output
+
+        out = run("assets", "show", "192.0.2.10")
+        assert "⚠ çelişki" in out and "nginx" in out
+        assert "product" in run("assets", "list", "--type", "service")
+        assert "kullanıcı çözümü" in run(
+            "assets", "resolve", "192.0.2.10:tcp/80", "--attr", "product", "--value", "nginx"
+        )
+        assert "çözüm kaldırıldı" in run(
+            "assets", "resolve", "192.0.2.10:tcp/80", "--attr", "product", "--clear"
+        )
+        assert "birleştirildi" in run("assets", "merge", "192.0.2.10", "192.0.2.11")
+        hosts = {h["ip"]: h for h in json.loads(run("--json", "assets", "list"))}
+        assert hosts["192.0.2.11"]["merged_into"] == "192.0.2.10"
+        assert hosts["192.0.2.10"]["aliases"] == ["192.0.2.11"]
+        assert "ayrıldı" in run("assets", "unmerge", "192.0.2.11")
+        r = runner.invoke(cli, ["assets", "resolve", "192.0.2.10:80", "--attr", "product"])
+        assert r.exit_code != 0
+    finally:
+        STATE._app = None
+        STATE.workspace = None

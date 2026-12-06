@@ -26,6 +26,7 @@ from orbis.core.models.observation import (
 from orbis.normalize.hostname import apex_of
 from orbis.storage.tables import (
     Endpoint,
+    EntityAlias,
     EntityObservation,
     Host,
     Hostname,
@@ -361,6 +362,18 @@ class InventoryRepository:
         return self.s.scalars(
             select(Host).options(selectinload(Host.services)).order_by(Host.ip)
         ).all()
+
+    def host_aliases(self) -> tuple[dict[str, str], dict[str, list[str]]]:
+        """Birleştirmeler (spec 8.3): (takma ad IP → kanonik IP, kanonik IP → takma ad IP'leri)."""
+        ips: dict[str, str] = {hid: ip for hid, ip in self.s.execute(select(Host.id, Host.ip))}
+        merged_into: dict[str, str] = {}
+        aliases: dict[str, list[str]] = {}
+        for row in self.s.scalars(select(EntityAlias).where(EntityAlias.entity_type == "host")):
+            alias, canon = ips.get(row.alias_id), ips.get(row.canonical_id)
+            if alias and canon:
+                merged_into[alias] = canon
+                aliases.setdefault(canon, []).append(alias)
+        return merged_into, {k: sorted(v) for k, v in aliases.items()}
 
     def host(self, ip: str) -> Host | None:
         return self.s.scalar(select(Host).options(selectinload(Host.services)).where(Host.ip == ip))

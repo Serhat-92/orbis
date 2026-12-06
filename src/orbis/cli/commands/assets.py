@@ -7,6 +7,7 @@ from rich.tree import Tree
 
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
+from orbis.intelligence.correlation import describe
 
 app = typer.Typer(help="Türetilmiş varlık envanteri.", no_args_is_help=True)
 
@@ -31,6 +32,7 @@ def list_cmd(
                         "product": s.product,
                         "version": s.version,
                         "tunnel": s.tunnel,
+                        "conflicts": s.conflicts or [],
                         "last_seen": s.last_seen,
                     }
                     for s in services
@@ -38,7 +40,7 @@ def list_cmd(
             )
             return
         t = Table(header_style="bold")
-        for c in ("Host", "Port", "Durum", "Servis", "Ürün", "Sürüm", "Son görülme"):
+        for c in ("Host", "Port", "Durum", "Servis", "Ürün", "Sürüm", "Çelişki", "Son görülme"):
             t.add_column(c)
         for s in services:
             t.add_row(
@@ -48,6 +50,7 @@ def list_cmd(
                 safe(s.name),
                 safe(s.product),
                 safe(s.version),
+                safe(", ".join(s.conflicts or []) or None, "yellow"),
                 Text(s.last_seen.strftime("%Y-%m-%d %H:%M")),
             )
         console.print(t)
@@ -107,6 +110,7 @@ def list_cmd(
     if type_ != "host":
         raise typer.BadParameter("--type host, service, endpoint veya technology olmalı")
     hosts = inv.hosts()
+    merged_into, aliases = inv.host_aliases()
     if STATE.json:
         emit_json(
             [
@@ -114,6 +118,8 @@ def list_cmd(
                     "ip": h.ip,
                     "hostnames": h.hostnames,
                     "scope_status": h.scope_status,
+                    "merged_into": merged_into.get(h.ip),
+                    "aliases": aliases.get(h.ip, []),
                     "services": len(h.services),
                     "first_seen": h.first_seen,
                     "last_seen": h.last_seen,
@@ -134,8 +140,11 @@ def list_cmd(
             if h.scope_status == "in_scope"
             else Text(f"? {h.scope_status}", style="yellow")
         )
+        ip = safe(h.ip)
+        if h.ip in merged_into:
+            ip.append_text(safe(f" → {merged_into[h.ip]}", "dim"))
         t.add_row(
-            safe(h.ip),
+            ip,
             safe(", ".join(h.hostnames or [])),
             scope,
             Text(str(len(h.services))),
@@ -154,6 +163,16 @@ def show_cmd(ip: str) -> None:
     root.add(
         Text(f"İlk: {h.first_seen:%Y-%m-%d %H:%M}  Son: {h.last_seen:%Y-%m-%d %H:%M}", style="dim")
     )
+    if view.merged_into:
+        note = Text("birleştirildi → ", style="yellow")
+        note.append_text(safe(view.merged_into, "bold"))
+        note.append(f"  (ayırmak için: orbis assets unmerge {h.ip})", style="dim")
+        root.add(note)
+    if view.aliases:
+        note = Text("aynı varlık: ", style="yellow")
+        note.append_text(safe(", ".join(view.aliases)))
+        note.append("  (kapsam durumları ayrı)", style="dim")
+        root.add(note)
     for s in view.services:
         label = Text(f"{s.port}/{s.transport} ")
         label.append_text(safe(s.name or "?", "cyan"))
@@ -162,6 +181,8 @@ def show_cmd(ip: str) -> None:
             label.append("  ")
             label.append_text(safe(prod))
         node = root.add(label)
+        for conflict in view.conflicts.get(s.id, []):
+            node.add(safe(f"⚠ çelişki · {describe(conflict)}", "yellow"))
         for ep in view.endpoints.get(s.id, []):
             ep_label = Text(f"{ep.status_code or '?'} ")
             ep_label.append_text(safe(ep.path))

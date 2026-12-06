@@ -154,3 +154,21 @@ def decide(
             )
     alternatives = [c for c in current if c is not primary and c.key != primary.key]
     return AttributeView(attribute, primary, alternatives, conflict, resolved)
+
+
+ATTRIBUTE_LABELS = {"state": "durum", "product": "ürün", "version": "sürüm"}
+
+
+def describe(view: AttributeView) -> str:
+    """Tek satırlık çelişki açıklaması (CLI ve rapor ortak kullanır)."""
+    label = ATTRIBUTE_LABELS.get(view.short_name, view.short_name)
+    if view.primary is None:
+        return f"{label}: —"
+    why = "kullanıcı çözümü" if view.resolved_by_user else "güvenilirlik tablosu"
+    text = f'{label}: {view.primary.tool} "{view.primary.value}" (öncelikli · {why})'
+    alts = [
+        f'{c.tool} "{c.value}"' + (f" (#{c.scan})" if c.scan else "") for c in view.alternatives
+    ]
+    if alts:
+        text += " · alternatif: " + ", ".join(alts)
+    return text

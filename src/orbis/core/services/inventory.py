@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from orbis.core.exceptions import InputError
+from orbis.intelligence.correlation import AttributeView
 from orbis.normalize import normalize_ip
 from orbis.storage.database import Database
+from orbis.storage.repositories.correlation import CorrelationRepository
 from orbis.storage.repositories.inventory import InventoryRepository
 from orbis.storage.repositories.scans import ScanRepository
 from orbis.storage.tables import Endpoint, Host, ObservationRow, Scan, Service, Technology
@@ -29,6 +31,9 @@ class HostView:
     host_sources: Sequence[SourceRef]
     service_sources: dict[str, Sequence[SourceRef]]
     endpoints: dict[str, Sequence[Endpoint]]
+    conflicts: dict[str, list[AttributeView]] = field(default_factory=dict)
+    merged_into: str | None = None  # bu kayıt bir takma ad ise kanonik IP
+    aliases: Sequence[str] = ()  # bu kayda birleştirilmiş IP'ler
 
 
 class InventoryService:
@@ -43,6 +48,10 @@ class InventoryService:
         with self.db.session() as s:
             return InventoryRepository(s).services()
 
+    def host_aliases(self) -> tuple[dict[str, str], dict[str, list[str]]]:
+        with self.db.session() as s:
+            return InventoryRepository(s).host_aliases()
+
     def show(self, ip: str) -> HostView:
         key = normalize_ip(ip)
         with self.db.session() as s:
@@ -51,6 +60,8 @@ class InventoryService:
             if host is None:
                 raise InputError(f"Varlık bulunamadı: {ip}", code="E1010")
             services = sorted(host.services, key=lambda x: (x.transport, x.port))
+            corr = CorrelationRepository(s)
+            merged_into, aliases = repo.host_aliases()
             return HostView(
                 host=host,
                 services=services,
@@ -59,6 +70,13 @@ class InventoryService:
                     svc.id: self._refs(s, repo.sources("service", svc.id)) for svc in services
                 },
                 endpoints={svc.id: repo.endpoints_for_service(svc.id) for svc in services},
+                conflicts={
+                    svc.id: [v for v in corr.service_views(svc).values() if v.conflict]
+                    for svc in services
+                    if svc.conflicts
+                },
+                merged_into=merged_into.get(host.ip),
+                aliases=aliases.get(host.ip, []),
             )
 
     def _refs(self, s: object, rows: Sequence[ObservationRow]) -> list[SourceRef]:

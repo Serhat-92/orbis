@@ -1,0 +1,3 @@
+token: -rl
+summary: Saniyedeki azami DNS sorgusu (çözücüyü korumak için hız sınırı).
+takes_value: true

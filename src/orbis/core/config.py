@@ -35,7 +35,7 @@ WORDLIST_CANDIDATES = {
     "deep": "Discovery/Web-Content/raft-medium-directories.txt",
 }
 
-ALLOWED_PREFIXES = ("wordlists.", "tools.", "ui.")
+ALLOWED_PREFIXES = ("wordlists.", "tools.", "ui.", "dns.")
 
 
 class Config:

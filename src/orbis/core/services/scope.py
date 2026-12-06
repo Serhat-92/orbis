@@ -115,8 +115,11 @@ class ScopeService:
         ports: str | None = None,
         scan: str | None = None,
         record: bool = True,
+        contacts_target: bool = True,
     ) -> ScopeDecision:
-        decision = self.evaluator().evaluate(target, test_type, ports=ports)
+        decision = self.evaluator().evaluate(
+            target, test_type, ports=ports, contacts_target=contacts_target
+        )
         if record:
             self.audit.write(
                 "scope.decision",

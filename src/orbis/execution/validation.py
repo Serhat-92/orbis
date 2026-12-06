@@ -94,3 +94,28 @@ def validate_wordlist(value: str) -> str:
     if path.stat().st_size > MAX_WORDLIST_BYTES:
         raise InputError(f"Wordlist çok büyük (>1 GiB): {path}", code="E1002")
     return str(path)
+
+
+def validate_resolver(value: str) -> str:
+    """DNS çözücü: ``ip`` veya ``ip:port`` (IPv6 için ``[ip]:port``). Ad kabul edilmez."""
+    import ipaddress  # noqa: PLC0415
+
+    v = value.strip()
+    host, port = v, "53"
+    if v.startswith("["):
+        host, _, rest = v[1:].partition("]")
+        if rest:
+            if not rest.startswith(":"):
+                raise InputError(f"Geçersiz çözücü: {value!r}")
+            port = rest[1:]
+    elif v.count(":") == 1:
+        host, port = v.split(":")
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError as exc:
+        raise InputError(
+            f"Geçersiz çözücü: {value!r}", fix="Örnek: 127.0.0.1:15353 veya [::1]:53"
+        ) from exc
+    if not port.isdigit() or not 1 <= int(port) <= 65535:
+        raise InputError(f"Geçersiz çözücü portu: {value!r}")
+    return f"[{ip}]:{port}" if ip.version == 6 else f"{ip}:{port}"

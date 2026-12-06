@@ -135,6 +135,7 @@ class ScanService:
     ) -> PreparedScan:
         adapter = self.adapter(tool_id)
         request = self._resolve_wordlist(adapter, request)
+        request = self._resolve_dns_resolver(adapter, request)
         if dry_run:
             short_id = None
             with self.db.session() as s:
@@ -154,8 +155,12 @@ class ScanService:
                 self._finish_rejected(short_id, f"validation: {exc}")
             raise
 
+        manifest = getattr(adapter, "manifest", None)
+        contacts = getattr(manifest, "contacts_target", True)
         decisions = [
-            self.scope.check(t, spec.test_type, ports=spec.ports, scan=short_id)
+            self.scope.check(
+                t, spec.test_type, ports=spec.ports, scan=short_id, contacts_target=contacts
+            )
             for t in spec.targets
         ]
         explanations = adapter.explain(spec)
@@ -449,6 +454,16 @@ class ScanService:
         self.db.write(fn)
 
     # ------------------------------------------------------------- iç
+    def _resolve_dns_resolver(self, adapter: Adapter, request: ScanRequest) -> ScanRequest:
+        """DNS araçları: açık çözücü verilmemişse ``dns.resolver`` yapılandırması kullanılır."""
+        manifest = getattr(adapter, "manifest", None)
+        if manifest is None or manifest.contacts_target or "resolver" in request.options:
+            return request
+        configured = self.config.get("dns.resolver")
+        if not configured:
+            return request
+        return dataclasses.replace(request, options={**request.options, "resolver": configured})
+
     def _resolve_wordlist(self, adapter: Adapter, request: ScanRequest) -> ScanRequest:
         manifest = getattr(adapter, "manifest", None)
         if manifest is None or not manifest.requires_wordlist:

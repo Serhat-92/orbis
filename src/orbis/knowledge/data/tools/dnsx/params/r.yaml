@@ -1,0 +1,3 @@
+token: -r
+summary: Kullanılacak DNS çözücüsü (ip:port).
+takes_value: true

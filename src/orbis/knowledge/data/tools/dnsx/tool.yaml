@@ -1,0 +1,5 @@
+name: dnsx (ProjectDiscovery)
+summary: Hızlı DNS çözümleme ve doğrulama aracı.
+details: orbis dnsx'i JSONL çıktısıyla, açık bir çözücüyle (-r) ve güncelleme kontrolü
+  kapalı çalıştırır. DNS sorguları yalnızca çözücüye gider; çözümlenen adreslere paket
+  gönderilmez.

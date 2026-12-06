@@ -150,7 +150,11 @@ class ScopeEvaluator:
         test_type: TestType,
         *,
         ports: str | None = None,
+        contacts_target: bool = True,
     ) -> ScopeDecision:
+        """``contacts_target=False``: araç hedefin kendisine paket göndermez (ör. DNSx yalnızca
+        çözücüye sorar). Bu durumda port kuralları ve çözümlenen IP kontrolü uygulanmaz; hedef
+        adın kapsam kuralları, hariç tutmalar, test türü ve zaman penceresi aynen uygulanır."""
         try:
             t = classify_target(target)
         except InvalidTargetError as exc:
@@ -168,8 +172,8 @@ class ScopeEvaluator:
             url_port = normalize_url(t.value).port
             port_ranges = ((url_port, url_port),)
 
-        decision = self._evaluate_one(t, test_type, port_ranges)
-        if not decision.allowed:
+        decision = self._evaluate_one(t, test_type, port_ranges, check_ports=contacts_target)
+        if not decision.allowed or not contacts_target:
             return decision
 
         # Adım 7: alan adı + ağ düzeyi işlem → çözümlenen adresler de kapsamda olmalı
@@ -216,6 +220,8 @@ class ScopeEvaluator:
         t: Target,
         test_type: TestType,
         port_ranges: tuple[tuple[int, int], ...] | None,
+        *,
+        check_ports: bool = True,
     ) -> ScopeDecision:
         now = self.clock()
 
@@ -228,6 +234,8 @@ class ScopeEvaluator:
         port_excludes = [
             r for r in self.rules if r.kind is RuleKind.PORT and r.action is RuleAction.EXCLUDE
         ]
+        if not check_ports:
+            port_excludes = []
         if port_excludes and port_ranges is not None and _ports_overlap(port_excludes, port_ranges):
             ids = tuple(r.id for r in port_excludes)
             return self._deny(t.value, test_type, ids, f"exclude-port:{','.join(ids)}")
@@ -265,7 +273,7 @@ class ScopeEvaluator:
             and test_type in r.tests
             and self._active(r, now)
         ]
-        if port_includes:
+        if port_includes and check_ports:
             if port_ranges is None:
                 return self._deny(
                     t.value,

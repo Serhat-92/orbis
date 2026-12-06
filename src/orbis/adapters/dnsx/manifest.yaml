@@ -1,0 +1,64 @@
+id: dnsx
+name: DNSx Adapter (ProjectDiscovery)
+version: 1.0.0
+plugin_api: "1"
+description: "DNS çözümleme ve doğrulama (A, AAAA, CNAME); wildcard DNS tespiti"
+homepage: https://github.com/projectdiscovery/dnsx
+license_note: "dnsx MIT lisanslıdır; bu adaptör yalnızca kurulu ikili dosyayı çağırır."
+
+tool:
+  executable: dnsx
+  version_command: ["-version"]
+  version_regex: "Current Version: v?([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"
+  supported_versions: ">=1.2,<2"
+  install_hints:
+    go: "go install github.com/projectdiscovery/dnsx/cmd/dnsx@latest"
+    arch: "yay -S dnsx"
+
+consumes: [hostname]
+produces: [hostname, host]
+capabilities: [dns_resolution, wildcard_detection]
+
+# DNS sorguları yalnızca çözücüye gider; çözümlenen adreslere paket gönderilmez.
+scope_test_type: active-discovery
+contacts_target: false
+risk: active-light
+target_kinds: [hostname]
+
+profiles:
+  fast:
+    description: "A ve CNAME, saniyede 100 sorgu"
+    args: ["-a", "-cname", "-rl", "100", "-t", "20", "-retry", "1"]
+    risk: active-light
+  standard:
+    description: "A, AAAA ve CNAME, saniyede 50 sorgu"
+    args: ["-a", "-aaaa", "-cname", "-rl", "50", "-t", "20", "-retry", "2"]
+    risk: active-light
+  deep:
+    description: "A, AAAA, CNAME, NS ve MX; daha uzun zaman aşımı"
+    args: ["-a", "-aaaa", "-cname", "-ns", "-mx", "-rl", "30", "-t", "10", "-retry", "3", "-timeout", "5s"]
+    risk: active-light
+
+raw_flag_style: exact
+# Dosya okuyan/yazan, kaba kuvvet, kendini güncelleyen, harici API kullanan veya kök sunuculara
+# giden bayraklar; çözücü ve çıktı biçimi platform tarafından yönetilir.
+forbidden_raw_flags:
+  ["-l", "-list", "-d", "-domain", "-w", "-wordlist", "-o", "-output", "-j", "-json",
+   "-r", "-resolver", "-ro", "-resp-only", "-ot", "-output-template", "-up", "-update",
+   "-auth", "-resume", "-trace", "-trace-max-recursion", "-asn", "-axfr", "-proxy",
+   "-auto-wildcard", "-wd", "-wildcard-domain", "-rc", "-rcode"]
+
+output:
+  primary:
+    format: jsonl
+    argv_template: ["-json", "-o", "{workdir}/raw.jsonl"]
+    parser: dnsx_jsonl@1
+
+coverage:
+  - check: dns_resolve
+
+execution:
+  default_timeout: 600
+  max_timeout: 3600
+
+trust: core

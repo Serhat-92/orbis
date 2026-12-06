@@ -13,7 +13,7 @@ from collections.abc import Iterable, Sequence
 from orbis.adapters.base import CoverageClaim
 from orbis.core.exceptions import InvalidTargetError
 from orbis.core.models.enums import ParseStatus, ScanState
-from orbis.core.models.observation import OBS_HOST, OBS_SCANINFO, Observation
+from orbis.core.models.observation import OBS_DNS, OBS_HOST, OBS_SCANINFO, Observation
 from orbis.normalize import TargetKind, classify_target
 
 COMPLETE = "complete"
@@ -89,3 +89,19 @@ def nmap_claims(
                     CoverageClaim(target, f"{proto}_ports", f"ports:{services}", result=FAILED)
                 )
     return claims
+
+
+def dns_claims(
+    claims: Sequence[CoverageClaim], observations: Iterable[Observation]
+) -> list[CoverageClaim]:
+    """``dns_resolve``: çözücüden yanıt alınan (NOERROR veya NXDOMAIN) ad kapsanmıştır;
+    hiç yanıt alınamayan ad için kayıt ``failed`` olur (zaman aşımı, SERVFAIL, REFUSED)."""
+    answered = {
+        o.subject_key
+        for o in observations
+        if o.type == OBS_DNS and o.attributes.get("rcode") in ("NOERROR", "NXDOMAIN")
+    }
+    return [
+        c if c.target in answered else CoverageClaim(c.target, c.check, c.domain, result=FAILED)
+        for c in claims
+    ]

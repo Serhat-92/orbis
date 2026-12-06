@@ -4,12 +4,11 @@ from orbis.core.events import SCOPE_DECISION, EventBus
 from orbis.core.exceptions import ScopeRuleError
 from orbis.core.models.enums import TestType
 from orbis.scope.evaluator import (
-    Resolver,
     ScopeDecision,
     ScopeEvaluator,
-    system_resolver,
     wide_cidr_needs_confirmation,
 )
+from orbis.scope.resolver import Resolver, system_resolver
 from orbis.scope.rules import ALL_TESTS, RuleAction, RuleKind, ScopeFile, ScopeRule
 from orbis.security.audit import AuditLog
 from orbis.workspace.layout import WorkspaceLayout

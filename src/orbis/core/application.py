@@ -19,7 +19,7 @@ from orbis.execution.runner import ExecutionEngine
 from orbis.knowledge.service import KnowledgeService
 from orbis.plugins.health import HealthReport, check_tool
 from orbis.plugins.manager import PluginRegistry
-from orbis.scope.evaluator import Resolver, system_resolver
+from orbis.scope.resolver import Resolver, make_resolver
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
 from orbis.workspace.layout import WorkspaceLayout
@@ -32,7 +32,7 @@ class Application:
         base: Path | None = None,
         config_dir: Path | None = None,
         workspace: str | None = None,
-        resolver: Resolver | None = system_resolver,
+        resolver: Resolver | str | None = "config",
         engine: ExecutionEngine | None = None,
         config: Config | None = None,
     ) -> None:
@@ -41,7 +41,10 @@ class Application:
         self.workspaces = WorkspaceService(base, config_dir)
         self.knowledge = KnowledgeService()
         self._workspace_override = workspace
-        self._resolver = resolver
+        # "config": dns.resolver yapılandırması varsa o sunucuya sor, yoksa sistem çözücüsü
+        self._resolver: Resolver | None = (
+            make_resolver(self.config.get("dns.resolver")) if resolver == "config" else resolver  # type: ignore[assignment]
+        )
         self._engine = engine or ExecutionEngine()
 
     @cached_property

@@ -16,7 +16,6 @@ nesnesi olmadan süreç başlatmaz.
 from __future__ import annotations
 
 import ipaddress
-import socket
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -26,9 +25,8 @@ from orbis.core.models.enums import TestType
 from orbis.core.models.ids import utcnow
 from orbis.normalize import Target, TargetKind, classify_target, normalize_url
 from orbis.normalize.port import parse_port_spec
+from orbis.scope.resolver import Resolution, Resolver, system_resolver
 from orbis.scope.rules import RuleAction, RuleKind, ScopeRule, ScopeSettings
-
-Resolver = Callable[[str], Sequence[str]]
 
 # Karar üretimini bu modülle sınırlamak için özel bir anahtar.
 _DECISION_TOKEN = object()
@@ -53,20 +51,6 @@ class ScopeDecision:
     @property
     def is_authentic(self) -> bool:
         return self._token is _DECISION_TOKEN
-
-
-def system_resolver(name: str) -> Sequence[str]:
-    """A/AAAA çözümleme (yalnızca adres listesi)."""
-    try:
-        infos = socket.getaddrinfo(name, None, proto=socket.IPPROTO_TCP)
-    except socket.gaierror:
-        return ()
-    out: list[str] = []
-    for info in infos:
-        addr = str(info[4][0])
-        if addr not in out:
-            out.append(addr)
-    return tuple(out)
 
 
 def _host_matches(rule: ScopeRule, host: str, kind: TargetKind) -> bool:
@@ -330,7 +314,14 @@ class ScopeEvaluator:
                     t.value, test_type, decision.matched_rule_ids, "resolution-unavailable"
                 )
             return decision
-        addresses = tuple(self.resolver(host))
+        detail: Resolution | None = None
+        resolve = getattr(self.resolver, "resolve", None)
+        if callable(resolve):
+            detail = resolve(host)
+            addresses = detail.addresses
+        else:
+            addresses = tuple(self.resolver(host))
+        cname_warnings = self._cname_warnings(detail)
         if not addresses:
             if strict:
                 return self._deny(
@@ -356,7 +347,16 @@ class ScopeEvaluator:
             if out_of_scope
             else ()
         )
-        return _with(decision, resolved_addresses=addresses, warnings=warnings)
+        return _with(decision, resolved_addresses=addresses, warnings=(*cname_warnings, *warnings))
+
+    def _cname_warnings(self, detail: Resolution | None) -> tuple[str, ...]:
+        """CNAME zincirinin sonu kapsam dışı bir addaysa uyarı (spec 10.4): hedef aslında
+        üçüncü taraf bir hizmet olabilir. Ret değildir; çözümlenen IP kontrolü ayrıca yapılır."""
+        end = detail.chain_end if detail else None
+        if end is None or self.target_status(end) == "in_scope":
+            return ()
+        chain = " → ".join((detail.name, *detail.cname_chain)) if detail else end
+        return (f"CNAME zincirinin sonu kapsam dışı: {chain}",)
 
     def _deny(
         self,

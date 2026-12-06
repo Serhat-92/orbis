@@ -144,7 +144,9 @@ async def test_in_scope_name_scanned_and_linked(
         "nmap", ScanRequest(targets=("web.lab.example",), options={"ports": str(LAB_WEB_PORT)})
     )
     assert p.allowed, p.rejection
-    assert p.decisions[0].resolved_addresses == (LAB_HOST,)
+    # IP sabitleme: nmap adı değil, lab çözücüsüyle doğrulanan IP'yi tarar (TOCTOU yok)
+    assert p.pins == {"web.lab.example": (LAB_HOST,)}
+    assert p.spec.targets == (LAB_HOST,) and "web.lab.example" not in p.spec.argv
     out = await dns_app.scans.execute(p, approved_via="--yes")
     assert out.state.value == "COMPLETED"
     view = dns_app.inventory.show(LAB_HOST)

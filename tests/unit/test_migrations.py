@@ -17,8 +17,8 @@ from orbis.storage.tables import Scan
 def test_fresh_database_reaches_head(tmp_path: Path) -> None:
     db = Database(tmp_path / "project.db")
     assert db.initialize() is None
-    assert db.current_revision() == db.head_revision() == "0003"
-    assert db.schema_version() == 3
+    assert db.current_revision() == db.head_revision() == "0004"
+    assert db.schema_version() == 4
     with db.engine.connect() as c:
         assert c.execute(text("PRAGMA journal_mode")).scalar() == "wal"
         assert c.execute(text("PRAGMA foreign_keys")).scalar() == 1
@@ -65,7 +65,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "0099"
-down_revision = "0003"
+down_revision = "0004"
 branch_labels = None
 depends_on = None
 
@@ -112,7 +112,7 @@ def test_upgrade_takes_backup_and_keeps_data(
 
     db2 = Database(path)
     backup = db2.initialize()
-    assert backup is not None and backup.name.startswith("project.db.bak-0003-")
+    assert backup is not None and backup.name.startswith("project.db.bak-0004-")
     assert db2.current_revision() == "0099"
     db2.dispose()
 
@@ -121,7 +121,7 @@ def test_upgrade_takes_backup_and_keeps_data(
         assert "note" in cols
         assert c.execute("SELECT short_id FROM scans").fetchall() == [("0001",)]
     with closing(sqlite3.connect(backup)) as c:
-        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0003",)
+        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0004",)
         assert "note" not in [r[1] for r in c.execute("PRAGMA table_info(scans)")]
 
 
@@ -142,8 +142,35 @@ def test_upgrade_from_0002_keeps_data_and_backs_up(tmp_path: Path) -> None:
         )
     backup = db.initialize()
     assert backup is not None and backup.name.startswith("project.db.bak-0002-")
-    assert db.current_revision() == "0003"
+    assert db.current_revision() == db.head_revision()
     with db.engine.connect() as c:
         assert c.execute(text("SELECT ip FROM hosts")).scalar() == "192.0.2.10"
         assert c.execute(text("SELECT count(*) FROM hostnames")).scalar() == 0
+    db.dispose()
+
+
+def test_upgrade_from_0003_keeps_services(tmp_path: Path) -> None:
+    """Servis kaydı olan bir workspace: yeni NOT NULL 'conflicts' sütunu varsayılanla dolar."""
+    from alembic import command
+
+    db = Database(tmp_path / "project.db")
+    db._run(db._alembic_config(), lambda c: command.upgrade(c, "0003"))
+    with db.engine.begin() as c:
+        c.execute(
+            text(
+                "INSERT INTO hosts (id, ip, ip_version, state, hostnames, scope_status, "
+                "first_seen, last_seen, labels) VALUES ('h1', '192.0.2.10', 4, 'up', '[]', "
+                "'in_scope', '2026-01-01', '2026-01-01', '[]')"
+            )
+        )
+        c.execute(
+            text(
+                "INSERT INTO services (id, host_id, transport, port, state, name, first_seen, "
+                "last_seen) VALUES ('s1', 'h1', 'tcp', 80, 'open', 'http', '2026-01-01', '2026-01-01')"
+            )
+        )
+    backup = db.initialize()
+    assert backup is not None and backup.name.startswith("project.db.bak-0003-")
+    with db.engine.connect() as c:
+        assert c.execute(text("SELECT conflicts FROM services")).scalar() == "[]"
     db.dispose()

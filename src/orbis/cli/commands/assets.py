@@ -7,6 +7,7 @@ from rich.tree import Tree
 
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
+from orbis.intelligence.correlation import describe
 
 app = typer.Typer(help="Türetilmiş varlık envanteri.", no_args_is_help=True)
 
@@ -31,6 +32,7 @@ def list_cmd(
                         "product": s.product,
                         "version": s.version,
                         "tunnel": s.tunnel,
+                        "conflicts": s.conflicts or [],
                         "last_seen": s.last_seen,
                     }
                     for s in services
@@ -38,7 +40,7 @@ def list_cmd(
             )
             return
         t = Table(header_style="bold")
-        for c in ("Host", "Port", "Durum", "Servis", "Ürün", "Sürüm", "Son görülme"):
+        for c in ("Host", "Port", "Durum", "Servis", "Ürün", "Sürüm", "Çelişki", "Son görülme"):
             t.add_column(c)
         for s in services:
             t.add_row(
@@ -48,6 +50,7 @@ def list_cmd(
                 safe(s.name),
                 safe(s.product),
                 safe(s.version),
+                safe(", ".join(s.conflicts or []) or None, "yellow"),
                 Text(s.last_seen.strftime("%Y-%m-%d %H:%M")),
             )
         console.print(t)
@@ -107,6 +110,7 @@ def list_cmd(
     if type_ != "host":
         raise typer.BadParameter("--type host, service, endpoint veya technology olmalı")
     hosts = inv.hosts()
+    merged_into, aliases = inv.host_aliases()
     if STATE.json:
         emit_json(
             [
@@ -114,6 +118,8 @@ def list_cmd(
                     "ip": h.ip,
                     "hostnames": h.hostnames,
                     "scope_status": h.scope_status,
+                    "merged_into": merged_into.get(h.ip),
+                    "aliases": aliases.get(h.ip, []),
                     "services": len(h.services),
                     "first_seen": h.first_seen,
                     "last_seen": h.last_seen,
@@ -134,8 +140,11 @@ def list_cmd(
             if h.scope_status == "in_scope"
             else Text(f"? {h.scope_status}", style="yellow")
         )
+        ip = safe(h.ip)
+        if h.ip in merged_into:
+            ip.append_text(safe(f" → {merged_into[h.ip]}", "dim"))
         t.add_row(
-            safe(h.ip),
+            ip,
             safe(", ".join(h.hostnames or [])),
             scope,
             Text(str(len(h.services))),
@@ -154,6 +163,16 @@ def show_cmd(ip: str) -> None:
     root.add(
         Text(f"İlk: {h.first_seen:%Y-%m-%d %H:%M}  Son: {h.last_seen:%Y-%m-%d %H:%M}", style="dim")
     )
+    if view.merged_into:
+        note = Text("birleştirildi → ", style="yellow")
+        note.append_text(safe(view.merged_into, "bold"))
+        note.append(f"  (ayırmak için: orbis assets unmerge {h.ip})", style="dim")
+        root.add(note)
+    if view.aliases:
+        note = Text("aynı varlık: ", style="yellow")
+        note.append_text(safe(", ".join(view.aliases)))
+        note.append("  (kapsam durumları ayrı)", style="dim")
+        root.add(note)
     for s in view.services:
         label = Text(f"{s.port}/{s.transport} ")
         label.append_text(safe(s.name or "?", "cyan"))
@@ -162,6 +181,8 @@ def show_cmd(ip: str) -> None:
             label.append("  ")
             label.append_text(safe(prod))
         node = root.add(label)
+        for conflict in view.conflicts.get(s.id, []):
+            node.add(safe(f"⚠ çelişki · {describe(conflict)}", "yellow"))
         for ep in view.endpoints.get(s.id, []):
             ep_label = Text(f"{ep.status_code or '?'} ")
             ep_label.append_text(safe(ep.path))
@@ -189,3 +210,69 @@ def show_cmd(ip: str) -> None:
                 )
             )
     console.print(root)
+
+
+@app.command("resolve")
+def resolve_cmd(
+    service: str = typer.Argument(..., help="Servis: 192.0.2.10:tcp/80 veya 192.0.2.10:80"),
+    attr: str = typer.Option(..., "--attr", help="state | product | version"),
+    value: str | None = typer.Option(None, "--value", help="Gözlenmiş değerlerden biri"),
+    note: str = typer.Option("", "--note", help="Neden bu değer (denetim günlüğüne yazılır)"),
+    clear: bool = typer.Option(
+        False, "--clear", help="Çözümü kaldır; güvenilirlik tablosu geçerli"
+    ),
+) -> None:
+    """Çelişkili bir niteliğin öncelikli değerini seç (gözlemler silinmez)."""
+    cur = STATE.app.curation
+    if clear == (value is not None):
+        raise typer.BadParameter("--value veya --clear seçeneklerinden tam olarak biri verilmeli")
+    out = (
+        cur.clear_resolution(service, attr)
+        if clear
+        else cur.resolve(service, attr, value or "", note)
+    )
+    if STATE.json:
+        emit_json({"service": out.service, "attribute": out.attribute, "value": out.value})
+        return
+    if out.value is None:
+        console.print(
+            safe(f"{out.service} {out.attribute}: çözüm kaldırıldı, güvenilirlik tablosu geçerli.")
+        )
+    else:
+        msg = safe(f"{out.service} {out.attribute} → ")
+        msg.append_text(safe(out.value, "bold"))
+        msg.append(" (kullanıcı çözümü; alternatifler korunur)")
+        console.print(msg)
+
+
+@app.command("merge")
+def merge_cmd(
+    canonical: str = typer.Argument(..., help="Kanonik kayıt (IP veya ad)"),
+    alias: str = typer.Argument(..., help="Kanonik kayda bağlanacak kayıt"),
+    note: str = typer.Option("", "--note"),
+) -> None:
+    """İki kaydı aynı varlık olarak bağla. Geri alınabilir; kapsamı genişletmez."""
+    out = STATE.app.curation.merge(canonical, alias, note)
+    if STATE.json:
+        emit_json({"type": out.entity_type, "canonical": out.canonical, "alias": out.alias})
+        return
+    msg = safe(out.alias)
+    msg.append(" → ")
+    msg.append_text(safe(out.canonical, "bold"))
+    msg.append(" birleştirildi. Kapsam durumları ayrı kalır. Geri almak için: ")
+    msg.append_text(safe(f"orbis assets unmerge {out.alias}"))
+    console.print(msg)
+
+
+@app.command("unmerge")
+def unmerge_cmd(alias: str = typer.Argument(..., help="Ayrılacak takma ad kaydı")) -> None:
+    """Bir birleştirmeyi geri al."""
+    out = STATE.app.curation.unmerge(alias)
+    if STATE.json:
+        emit_json({"type": out.entity_type, "canonical": out.canonical, "alias": out.alias})
+        return
+    msg = safe(out.alias)
+    msg.append(" ")
+    msg.append_text(safe(out.canonical))
+    msg.append(" kaydından ayrıldı.")
+    console.print(msg)

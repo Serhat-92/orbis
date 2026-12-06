@@ -2,7 +2,7 @@
 
 Faz 1: Scan, Evidence, Observation, Coverage, Host, Service, EntityObservation.
 Faz 2: Endpoint, Technology, Report; Service.tunnel.
-Faz 3: Hostname, HostnameResolution.
+Faz 3: Hostname, HostnameResolution; Service.conflicts, AttributeResolution, EntityAlias.
 Şema değişiklikleri yalnızca Alembic göçleriyle yapılır (storage/migrations).
 """
 
@@ -26,7 +26,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from orbis.core.models.ids import new_id, utcnow
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
 
 
 class Base(DeclarativeBase):
@@ -177,6 +177,8 @@ class Service(Base):
     version: Mapped[str | None] = mapped_column(String(255))
     extra: Mapped[str | None] = mapped_column(Text)
     tunnel: Mapped[str | None] = mapped_column(String(16))
+    # Çelişkili nitelik adları (spec 8.4), ör. ["product"]; ayrıntı gözlemlerden hesaplanır
+    conflicts: Mapped[list[Any]] = mapped_column(JSON, default=list)
     first_seen: Mapped[datetime] = _dt()
     last_seen: Mapped[datetime] = _dt()
 
@@ -246,3 +248,34 @@ class EntityObservation(Base):
         ForeignKey("observations.id", ondelete="CASCADE"), primary_key=True
     )
     role: Mapped[str] = mapped_column(String(16))  # creates | supports | contradicts
+
+
+class AttributeResolution(Base):
+    """Kullanıcının bir nitelik çelişkisini çözümü (spec 8.4). Gözlemler silinmez; yalnızca
+    gösterimde hangi değerin öncelikli olduğu kaydedilir."""
+
+    __tablename__ = "attribute_resolutions"
+    __table_args__ = (UniqueConstraint("entity_type", "entity_id", "attribute"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    entity_type: Mapped[str] = mapped_column(String(32))
+    entity_id: Mapped[str] = mapped_column(String(36))
+    attribute: Mapped[str] = mapped_column(String(64))
+    value: Mapped[str] = mapped_column(Text)
+    note: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = _dt()
+
+
+class EntityAlias(Base):
+    """Birleştirme bağlamadır (spec 8.3): takma ad kaydı kanonik kayda yönlendirir; iki kayıt ve
+    tüm gözlem bağlantıları korunur. Ayırma bu satırın silinmesidir."""
+
+    __tablename__ = "entity_aliases"
+    __table_args__ = (UniqueConstraint("entity_type", "alias_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    entity_type: Mapped[str] = mapped_column(String(32))  # host | hostname
+    alias_id: Mapped[str] = mapped_column(String(36))
+    canonical_id: Mapped[str] = mapped_column(String(36), index=True)
+    note: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = _dt()

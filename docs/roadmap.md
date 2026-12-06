@@ -29,7 +29,7 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | Coverage kayıtları (Nmap, FFUF, WhatWeb) | ✔ `faz-3/coverage` — Nmap `scaninfo` tabanlı, host bazında; sonuç yürütme durumuna bağlı |
 | Scan Diff Engine (bölüm 9) ve `orbis diff` | ✔ `faz-3/coverage` |
 | Hostname ve HostnameResolution; DNSx adaptörü | ✔ `faz-3/dns` |
-| Korelasyon Seviye 1 ve 2; birleştirme/ayırma; çelişki işaretleme | ◐ Seviye 1 (Faz 1) ve Seviye 2 bağlantıları ✔ `faz-3/dns`; birleştirme/ayırma ve çelişki ☐ |
+| Korelasyon Seviye 1 ve 2; birleştirme/ayırma; çelişki işaretleme | ✔ Seviye 1–2 `faz-3/dns`; birleştirme/ayırma ve çelişki işaretleme `faz-3/correlation` |
 | Finding modeli, parmak izi ve durum yaşam döngüsü | ☐ |
 | DNS çözümleme farkında kapsam kontrolü (10.4) ve aday akışı (10.5) | ✔ `faz-3/dns` |
 | `first_seen` / `last_seen` ve tarama geçmişi görünümleri | ◐ alanlar var; görünümler ☐ |
@@ -41,7 +41,8 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 - [x] Dar kapsamlı ikinci tarama, kapsamadığı servisleri `UNVERIFIED` gösteriyor; hiçbir koşulda
   `REMOVED` göstermiyor (`tests/unit/test_diff_flow.py`, `tests/property/test_diff_props.py`,
   lab: `test_narrow_rescan_is_unverified_with_real_nmap`).
-- [ ] İki araçtan gelen aynı servis tek kayıt, iki kaynak olarak görünüyor (korelasyon dalı).
+- [x] İki araçtan gelen aynı servis tek kayıt, iki kaynak olarak görünüyor
+  (`tests/unit/test_curation.py::test_nmap_and_whatweb_same_service_one_record_two_sources`).
 - [x] Kapsam dışı IP'ye çözümlenen bir alan adı ağ taramasında reddediliyor; Execution Engine'e hiç ulaşılmıyor
   (`tests/security/test_candidates.py`, lab: `tests/integration/test_lab_dns.py`).
 - [x] Normalizasyon fonksiyonlarının Hypothesis testleri geçiyor (Faz 1'den).

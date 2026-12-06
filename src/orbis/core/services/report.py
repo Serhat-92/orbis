@@ -14,10 +14,12 @@ from sqlalchemy.orm import Session
 from orbis.core.exceptions import InputError
 from orbis.core.models.ids import utcnow
 from orbis.core.services.scope import ScopeService
+from orbis.intelligence.correlation import describe
 from orbis.reporting.markdown import command_code, digest, render
 from orbis.scope.rules import RuleAction
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
+from orbis.storage.repositories.correlation import CorrelationRepository
 from orbis.storage.repositories.inventory import InventoryRepository
 from orbis.storage.tables import EntityObservation, Evidence, ObservationRow, Report, Scan
 from orbis.workspace.layout import WorkspaceLayout, safe_join
@@ -79,6 +81,8 @@ class ReportService:
             scans = {sc.id: sc for sc in s.scalars(select(Scan).order_by(Scan.short_id))}
             evidence = {e.id: e for e in s.scalars(select(Evidence))}
             src = self._sources(s)
+            corr = CorrelationRepository(s)
+            merged_into, aliases = repo.host_aliases()
 
             hosts_ctx: list[dict[str, Any]] = []
             n_services = 0
@@ -99,6 +103,11 @@ class ReportService:
                             "sources": _fmt_sources(src["service"].get(svc.id, []), scans),
                             "first_seen": svc.first_seen,
                             "endpoints": [_ep_ctx(e) for e in eps],
+                            "conflicts": [
+                                describe(v) for v in corr.service_views(svc).values() if v.conflict
+                            ]
+                            if svc.conflicts
+                            else [],
                         }
                     )
                 hosts_ctx.append(
@@ -106,6 +115,8 @@ class ReportService:
                         "ip": h.ip,
                         "hostnames": h.hostnames or [],
                         "scope_status": h.scope_status,
+                        "merged_into": merged_into.get(h.ip),
+                        "aliases": aliases.get(h.ip, []),
                         "services": services_ctx,
                     }
                 )

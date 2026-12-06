@@ -31,12 +31,29 @@
 
 
 {% endif %}
+{% if h.merged_into %}
+{{ Raw("> Birleştirildi →") }} {{ h.merged_into }} {{ Raw("(kapsam durumu bu kayda aittir)") }}
+
+
+{% endif %}
+{% if h.aliases %}
+{{ Raw("> Aynı varlık (birleştirilmiş):") }} {{ h.aliases | join(", ") }}
+
+
+{% endif %}
 | Servis | Ürün / Sürüm | Kaynaklar | İlk görülme |
 |---|---|---|---|
 {% for s in h.services %}
 | {{ s.transport }}/{{ s.port }} {{ s.name }} | {{ s.product_version }} | {{ s.sources }} | {{ s.first_seen }} |
 {% endfor %}
 
+{% for s in h.services if s.conflicts %}
+{% for c in s.conflicts %}
+{{ Raw("> ⚠ çelişki") }} ({{ s.transport }}/{{ s.port }}): {{ c }}
+
+{% endfor %}
+
+{% endfor %}
 {% for s in h.services if s.endpoints %}
 **{{ s.transport }}/{{ s.port }} endpoint'leri**
 

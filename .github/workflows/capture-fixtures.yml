@@ -2,6 +2,7 @@ name: Capture fixtures
 
 # Parser fixture'larını lab ortamında GERÇEK araç çıktılarından yakalar ve artefakt olarak yükler.
 # Araçlar yalnızca lab'a (127.0.0.1) ve lab CoreDNS'e (127.0.0.1:15353) karşı çalışır.
+# Elle tetiklenir (Actions → Capture fixtures → Run workflow); varsayılan dalda olmalıdır.
 on:
   workflow_dispatch:
     inputs:
@@ -9,14 +10,6 @@ on:
         description: "Yakalanacak araçlar (boşluklu liste; boş = hepsi)"
         required: false
         default: "dnsx"
-  push:
-    branches: ["faz-3/dns"]
-    paths:
-      - "lab/**"
-      - "scripts/capture_fixtures.py"
-      - "src/orbis/parsers/dnsx_jsonl.py"
-      - "src/orbis/adapters/dnsx/**"
-      - ".github/workflows/capture-fixtures.yml"
 
 permissions:
   contents: read

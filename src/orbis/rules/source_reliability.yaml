@@ -1,0 +1,8 @@
+# Nitelik bazlı kaynak güvenilirliği (spec 8.4). Kod değil veri: sıralamayı değiştirmek için
+# yalnızca bu dosyayı düzenleyin. Listede soldaki kaynak önceliklidir; "latest" en son gözlem
+# demektir. Kullanıcının çözümü (orbis assets resolve) her zaman bu tablodan önce gelir.
+service.state: [nmap, httpx, whatweb, ffuf, gobuster]   # doğrudan port sondası en güvenilir
+service.product: [nmap, httpx, whatweb]                 # protokol düzeyinde parmak izi önce
+service.version: [nmap, httpx, whatweb]
+technology.version: [whatweb, httpx]                    # bu iş için özelleşmiş araç önce
+endpoint.status_code: latest                            # durum kodu zamanla değişir

@@ -4,6 +4,24 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 3 — korelasyon ve çelişkiler)
+- Çelişki işaretleme (spec 8.4): servis durum/ürün/sürüm ve teknoloji sürümü için her aracın
+  en son iddiası karşılaştırılır; farklıysa nitelik `conflicts` listesine girer. Gösterilen değer
+  düzenlenebilir `rules/source_reliability.yaml` tablosuna göre seçilir, diğerleri alternatif
+  gözlem olarak kalır. Sürümler yalnızca aynı ürünü raporlayan kaynaklar arasında karşılaştırılır.
+- `orbis assets resolve <ip:tcp/port> --attr product --value nginx [--note]` / `--clear`:
+  yalnızca gözlenmiş değerler seçilebilir; çelişki işareti görünür kalır; denetim günlüğüne yazılır.
+- `orbis assets merge <kanonik> <takma-ad>` / `unmerge` (spec 8.3): iki IP'yi veya iki adı aynı
+  varlık olarak bağlar (göç `0004`); zincir ve kendine birleştirme reddedilir, kapsam durumu her
+  kayıtta ayrı kalır (birleştirme kapsamı genişletmez), işlemler denetlenir.
+- `assets show`, `assets list` (JSON dahil) ve Markdown rapor çelişkileri, öncelik nedenini,
+  alternatifleri ve birleştirmeleri gösterir.
+
+### Changed
+- Kapalı/filtreli Nmap sonuçları artık var olan servise kanıt olarak bağlanır; durum en son
+  doğrudan port sondasından gelir ve bir HTTP yanıtıyla çelişirse işaretlenir.
+- `capture-fixtures` iş akışı yalnızca elle (`workflow_dispatch`) çalışır.
+
 ### Added (Faz 3 — DNS ve hostname)
 - Hostname ve HostnameResolution modelleri (göç `0003`, yükseltme öncesi otomatik yedek korunur).
 - DNSx adaptörü (`dnsx_jsonl@1` parser'ı): gerçek lab çıktısıyla fixture'lar (normal, wildcard,

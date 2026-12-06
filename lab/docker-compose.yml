@@ -1,7 +1,7 @@
 # orbis laboratuvar ortamı (spec 17.6) — bilinen durumlu, izole test hedefleri.
 #
 #   docker compose -f lab/docker-compose.yml up -d
-#   ORBIS_LAB_URL=http://127.0.0.1:18080/ pytest -m integration
+#   ORBIS_LAB_URL=http://127.0.0.1:18080/ ORBIS_LAB_DNS=127.0.0.1:15353 pytest -m integration
 #
 # Güvenlik notları:
 # - Portlar YALNIZCA 127.0.0.1'e bağlanır; ağdaki başka makineler erişemez.
@@ -23,6 +23,18 @@ services:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 2s
       retries: 15
+
+  dns:
+    # Sürüm sabit (latest kullanılmaz). Yalnızca 127.0.0.1:15353 (UDP+TCP); 53 root ister.
+    image: coredns/coredns:1.12.1
+    command: ["-conf", "/etc/coredns/Corefile"]
+    read_only: true
+    volumes:
+      - ./coredns:/etc/coredns:ro
+    ports:
+      - "127.0.0.1:15353:53/udp"
+      - "127.0.0.1:15353:53/tcp"
+    networks: [labnet, edge]
 
   ssh:
     image: linuxserver/openssh-server:latest

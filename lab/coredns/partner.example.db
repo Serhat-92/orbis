@@ -1,0 +1,7 @@
+$ORIGIN partner.example.
+$TTL 60
+@       IN SOA  ns.partner.example. admin.partner.example. ( 2026120601 3600 600 86400 60 )
+        IN NS   ns.partner.example.
+ns      IN A    198.51.100.53
+; Kapsam dışı üçüncü taraf hizmet (belgeleme adresi; hiçbir araç bağlanmaz)
+svc     IN A    198.51.100.8

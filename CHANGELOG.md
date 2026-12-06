@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-06
+
+İlk etiketli sürüm. v0.1.0 etiketlenmediği için bu sürüm Faz 0, Faz 1 ve Faz 2'nin tamamını içerir.
+PyPI yayını henüz yapılmadı.
+
 ### Changed (yeniden adlandırma)
 - Proje adı eski çalışma adı `aracim`'den `orbis`'e değişti: Python paketi `orbis`, CLI komutu
   `orbis`, plugin entry point grubu `orbis.plugins`, ortam değişkenleri `ORBIS_*`, veri/yapılandırma
@@ -32,7 +37,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - CLI: `scan web`, `scan run`, global `--json`, Beginner/Advanced moduna göre açıklamalar.
 - Laboratuvar ortamı (`lab/`, docker-compose, yalnızca 127.0.0.1) ve entegrasyon testleri.
 
-### Fixed
+### Fixed (Faz 2)
 - Python 3.12'de lider süreç bitip bir alt süreç pipe'ları açık tuttuğunda tamamlanan taramalar
   TIMEOUT olarak kaydediliyordu; lider çıkışı artık `returncode` ile izleniyor.
 - WhatWeb: `Vulnerable-To-XSS` gibi zafiyet sezgileri ve güvenlik başlığı eklentileri teknoloji
@@ -41,14 +46,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - Kapsam: URL hedeflerinde port kuralları URL'nin portuyla değerlendiriliyor; önceden port kuralı
   olan kapsamlarda web taramaları ve öneriler reddediliyordu. Lab entegrasyon testiyle bulundu.
 
-### Changed
+### Changed (Faz 2)
 - Parser fixture'ları gerçek lab çıktılarıyla değiştirildi (normal, boş, kısmi; sürüm ve komut
   satırı `.meta.yaml` içinde); elle hazırlananlar `tests/fixtures/synthetic/` altında.
 - Entegrasyon testleri yalnızca lab ortamına karşı çalışır ve varsayılan çalıştırmada yoktur.
 - Ham argüman doğrulamasında kısa bayrak önek eşleşmesi araç başına (`raw_flag_style`);
   Go araçlarının tek tireli uzun bayrakları (`-rate`) artık yanlışlıkla engellenmez.
 
-### Added
+### Added (Faz 0–1 — çekirdek)
 - Depo iskeleti: pyproject, Ruff (ADR-003 banned-api), Mypy strict, pytest, GitHub Actions.
 - ADR-001 … ADR-007.
 - Normalizasyon (IP, CIDR, hostname/IDN, port, URL) + Hypothesis testleri.
@@ -66,5 +71,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - Test kapsamı ölçümü ve modül grubu eşikleri (`scripts/coverage_gate.py`), CI'da `pip-audit`.
 - `uv.lock`.
 
-### Fixed
+### Fixed (Faz 1)
 - Süreç pipe transport'ları GC'ye bırakılmadan kapatılıyor (fd sızıntısı).
+
+[Unreleased]: https://github.com/Serhat-92/orbis/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.2.0

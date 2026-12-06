@@ -13,7 +13,7 @@ gözlemlere dönüştürülür; host ve servis envanteri bu gözlemlerden türet
 
 ## Durum
 
-`v0.2.0.dev0` — Faz 2: çoklu araç (Nmap, FFUF, WhatWeb, httpx, Gobuster), öneri motoru,
+`v0.2.0` — Faz 2: çoklu araç (Nmap, FFUF, WhatWeb, httpx, Gobuster), öneri motoru,
 Markdown rapor, içe aktarma (bkz. [docs/roadmap.md](docs/roadmap.md)).
 
 ## Kurulum (geliştirme)

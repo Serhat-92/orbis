@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 # Dağıtım adı: PyPI'de "orbis" başka bir projeye ait. CLI komutu ve paket adı "orbis".
 name = "orbis-recon"
-version = "0.2.0.dev0"
+version = "0.2.0"
 description = "Modüler siber güvenlik keşif ve orkestrasyon platformu (yetkili testler, lab ve CTF için)"
 readme = "README.md"
 license = "Apache-2.0"

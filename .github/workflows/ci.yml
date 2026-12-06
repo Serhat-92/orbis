@@ -34,6 +34,7 @@ jobs:
     needs: test
     env:
       ORBIS_LAB_URL: http://127.0.0.1:18080/
+      ORBIS_LAB_DNS: 127.0.0.1:15353
       ORBIS_LAB_REQUIRED: "1"
     steps:
       - uses: actions/checkout@v5
@@ -57,10 +58,14 @@ jobs:
         run: |
           go install github.com/ffuf/ffuf/v2@v2.3.0
           go install github.com/projectdiscovery/httpx/cmd/httpx@v1.13.0
+          go install github.com/projectdiscovery/dnsx/cmd/dnsx@v1.3.1
+          echo "ORBIS_TOOLS_DNSX_EXECUTABLE=$(go env GOPATH)/bin/dnsx" >> "$GITHUB_ENV"
           echo "ORBIS_TOOLS_HTTPX_EXECUTABLE=$(go env GOPATH)/bin/httpx" >> "$GITHUB_ENV"
           echo "ORBIS_TOOLS_FFUF_EXECUTABLE=$(go env GOPATH)/bin/ffuf" >> "$GITHUB_ENV"
-      - name: Laboratuvarı başlat
-        run: docker compose -f lab/docker-compose.yml up -d --wait
+      - name: Laboratuvarı başlat (web, ssh, CoreDNS)
+        run: |
+          docker compose -f lab/docker-compose.yml up -d --wait
+          dig +short @127.0.0.1 -p 15353 web.lab.example
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --python 3.12 --extra dev --frozen
       - name: Araç sağlığı

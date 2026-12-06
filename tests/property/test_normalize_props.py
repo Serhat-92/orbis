@@ -65,3 +65,16 @@ def test_url_idempotent(
         assume(False)
         return
     assert normalize_url(once.key).key == once.key
+
+
+@given(hostnames)
+def test_apex_is_idempotent_and_suffix(name: str) -> None:
+    from orbis.normalize.hostname import apex_of
+
+    try:
+        canon = normalize_hostname(name)
+    except InvalidTargetError:
+        return
+    apex = apex_of(canon)
+    assert apex_of(apex) == apex
+    assert canon == apex or canon.endswith("." + apex)

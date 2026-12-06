@@ -46,3 +46,15 @@ def normalize_hostname(value: str) -> str:
     if len(result) > MAX_HOSTNAME:
         raise InvalidTargetError(f"Alan adı çok uzun: {value!r}")
     return result
+
+
+def apex_of(name: str) -> str:
+    """Kanonik adın üst alanı: son iki etiket (``a.b.lab.example`` → ``lab.example``).
+
+    Public Suffix List kullanılmaz; ``example.co.uk`` gibi çok etiketli soneklerde sonuç
+    ``co.uk`` olur. Apex yalnızca gruplama ve wildcard tespiti için kullanılır; kapsam
+    kararlarında rol oynamaz.
+    """
+    canon = normalize_hostname(name)
+    labels = canon.split(".")
+    return ".".join(labels[-2:]) if len(labels) >= 2 else canon

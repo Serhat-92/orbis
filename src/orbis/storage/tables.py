@@ -2,6 +2,7 @@
 
 Faz 1: Scan, Evidence, Observation, Coverage, Host, Service, EntityObservation.
 Faz 2: Endpoint, Technology, Report; Service.tunnel.
+Faz 3: Hostname, HostnameResolution.
 Şema değişiklikleri yalnızca Alembic göçleriyle yapılır (storage/migrations).
 """
 
@@ -10,12 +11,22 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any, ClassVar
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from orbis.core.models.ids import new_id, utcnow
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 
 class Base(DeclarativeBase):
@@ -112,6 +123,44 @@ class Host(Base):
     labels: Mapped[list[Any]] = mapped_column(JSON, default=list)
 
     services: Mapped[list[Service]] = relationship(back_populates="host")
+    resolutions: Mapped[list[HostnameResolution]] = relationship(back_populates="host")
+
+
+class Hostname(Base):
+    """Doğal anahtar: kanonik ad (küçük harf, sondaki nokta yok, IDN → punycode; spec 7.5)."""
+
+    __tablename__ = "hostnames"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    name: Mapped[str] = mapped_column(String(255), unique=True)
+    apex: Mapped[str] = mapped_column(String(255), index=True)
+    scope_status: Mapped[str] = mapped_column(String(16), default="candidate")
+    # Wildcard DNS altında, wildcard IP kümesine çözümlenen ad (aday listesine toplu düşmez)
+    wildcard: Mapped[bool] = mapped_column(Boolean, default=False)
+    cname_chain: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    last_rcode: Mapped[str | None] = mapped_column(String(16))
+    first_seen: Mapped[datetime] = _dt()
+    last_seen: Mapped[datetime] = _dt()
+
+    resolutions: Mapped[list[HostnameResolution]] = relationship(back_populates="hostname")
+
+
+class HostnameResolution(Base):
+    """Seviye 2 korelasyon (spec 8.2): bir DNS gözlemi Hostname ile Host'u bağlar.
+    Birleştirme değil bağlamadır; kaynaklar EntityObservation ile korunur."""
+
+    __tablename__ = "hostname_resolutions"
+    __table_args__ = (UniqueConstraint("hostname_id", "host_id", "record_type"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    hostname_id: Mapped[str] = mapped_column(ForeignKey("hostnames.id", ondelete="CASCADE"))
+    host_id: Mapped[str] = mapped_column(ForeignKey("hosts.id", ondelete="CASCADE"))
+    record_type: Mapped[str] = mapped_column(String(8))  # A | AAAA | PTR | HTTP
+    first_seen: Mapped[datetime] = _dt()
+    last_seen: Mapped[datetime] = _dt()
+
+    hostname: Mapped[Hostname] = relationship(back_populates="resolutions")
+    host: Mapped[Host] = relationship(back_populates="resolutions")
 
 
 class Service(Base):

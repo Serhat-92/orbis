@@ -13,6 +13,7 @@ from orbis.normalize import (
     normalize_url,
     parse_port_spec,
 )
+from orbis.normalize.hostname import apex_of
 
 
 @pytest.mark.parametrize(
@@ -128,3 +129,10 @@ def test_classify_rejects_option_like() -> None:
         classify_target("-oN")
     with pytest.raises(InvalidTargetError):
         classify_target("010.0.0.1")
+
+
+def test_apex() -> None:
+    assert apex_of("A.B.Lab.Example.") == "lab.example"
+    assert apex_of("lab.example") == "lab.example"
+    assert apex_of("localhost") == "localhost"
+    assert apex_of("WWW.Örnek.com") == "xn--rnek-4qa.com"

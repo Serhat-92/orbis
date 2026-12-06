@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from aracim.core.exceptions import ParserNotFoundError
-from aracim.core.models.enums import ParseStatus
-from aracim.parsers import base as pbase
-from aracim.parsers.base import ParseContext, get_parser
-from aracim.parsers.nmap_xml import NmapXmlParser
+from orbis.core.exceptions import ParserNotFoundError
+from orbis.core.models.enums import ParseStatus
+from orbis.parsers import base as pbase
+from orbis.parsers.base import ParseContext, get_parser
+from orbis.parsers.nmap_xml import NmapXmlParser
 
 HEAD = '<?xml version="1.0"?><nmaprun version="7.95" start="notanumber">'
 TAIL = '<runstats><finished time="1"/></runstats></nmaprun>'
@@ -26,7 +26,7 @@ def test_missing_file(tmp_path: Path) -> None:
 
 
 def test_too_large(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    import aracim.parsers.nmap_xml as mod
+    import orbis.parsers.nmap_xml as mod
 
     monkeypatch.setattr(mod, "MAX_INPUT_BYTES", 10)
     p = tmp_path / "x.xml"

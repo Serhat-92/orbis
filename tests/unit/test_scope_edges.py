@@ -7,9 +7,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from aracim.core.models.enums import TestType
-from aracim.scope.evaluator import ScopeEvaluator, system_resolver
-from aracim.scope.rules import RuleAction, RuleKind, ScopeRule, ScopeSettings
+from orbis.core.models.enums import TestType
+from orbis.scope.evaluator import ScopeEvaluator, system_resolver
+from orbis.scope.rules import RuleAction, RuleKind, ScopeRule, ScopeSettings
 from tests.conftest import static_resolver
 
 AD, WEB = TestType.ACTIVE_DISCOVERY, TestType.ACTIVE_WEB

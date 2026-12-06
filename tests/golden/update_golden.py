@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from aracim.parsers.base import ParseContext, get_parser
+from orbis.parsers.base import ParseContext, get_parser
 
 ROOT = Path(__file__).parent
 FIXTURES = ROOT.parent / "fixtures"

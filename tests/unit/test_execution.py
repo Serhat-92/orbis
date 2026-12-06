@@ -11,17 +11,17 @@ from pathlib import Path
 
 import pytest
 
-from aracim.adapters.base import CommandSpec
-from aracim.core.exceptions import (
+from orbis.adapters.base import CommandSpec
+from orbis.core.exceptions import (
     IllegalStateTransitionError,
     ScopeViolationError,
     ToolNotFoundError,
 )
-from aracim.core.models.enums import Risk, ScanState, TestType
-from aracim.execution.lifecycle import Lifecycle
-from aracim.execution.runner import ExecutionEngine
-from aracim.scope.evaluator import ScopeEvaluator
-from aracim.scope.rules import RuleAction, RuleKind, ScopeRule
+from orbis.core.models.enums import Risk, ScanState, TestType
+from orbis.execution.lifecycle import Lifecycle
+from orbis.execution.runner import ExecutionEngine
+from orbis.scope.evaluator import ScopeEvaluator
+from orbis.scope.rules import RuleAction, RuleKind, ScopeRule
 from tests.conftest import fake_tool
 
 TARGET = "192.0.2.1"

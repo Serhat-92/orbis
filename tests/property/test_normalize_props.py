@@ -7,8 +7,8 @@ import ipaddress
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
-from aracim.core.exceptions import InvalidTargetError
-from aracim.normalize import normalize_cidr, normalize_hostname, normalize_ip, normalize_url
+from orbis.core.exceptions import InvalidTargetError
+from orbis.normalize import normalize_cidr, normalize_hostname, normalize_ip, normalize_url
 
 label = st.from_regex(r"[A-Za-z0-9]([A-Za-z0-9-]{0,20}[A-Za-z0-9])?", fullmatch=True)
 hostnames = st.lists(label, min_size=1, max_size=4).map(".".join)

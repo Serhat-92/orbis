@@ -7,9 +7,9 @@ import ipaddress
 from hypothesis import given
 from hypothesis import strategies as st
 
-from aracim.core.models.enums import TestType
-from aracim.scope.evaluator import ScopeEvaluator
-from aracim.scope.rules import RuleAction, RuleKind, ScopeRule
+from orbis.core.models.enums import TestType
+from orbis.scope.evaluator import ScopeEvaluator
+from orbis.scope.rules import RuleAction, RuleKind, ScopeRule
 
 tests = st.sampled_from(list(TestType))
 

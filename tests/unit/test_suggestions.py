@@ -4,9 +4,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from aracim.core.models.enums import TestType
-from aracim.workflow.filters import FilterError, matches, validate_where
-from aracim.workflow.suggestions import Rule, load_rules, service_url, suggest
+from orbis.core.models.enums import TestType
+from orbis.workflow.filters import FilterError, matches, validate_where
+from orbis.workflow.suggestions import Rule, load_rules, service_url, suggest
 
 ALL = {"whatweb", "httpx", "ffuf", "gobuster"}
 

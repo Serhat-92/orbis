@@ -6,11 +6,11 @@ from pathlib import Path
 
 import pytest
 
-from aracim.adapters.base import ScanRequest
-from aracim.core.application import Application
-from aracim.core.exceptions import ExecutionError, ScopeViolationError, WorkspaceExistsError
-from aracim.core.models.enums import ParseStatus, ScanState, TestType
-from aracim.scope.rules import RuleAction
+from orbis.adapters.base import ScanRequest
+from orbis.core.application import Application
+from orbis.core.exceptions import ExecutionError, ScopeViolationError, WorkspaceExistsError
+from orbis.core.models.enums import ParseStatus, ScanState, TestType
+from orbis.scope.rules import RuleAction
 
 
 def add(app: Application, value: str, action: RuleAction = RuleAction.INCLUDE) -> None:

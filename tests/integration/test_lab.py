@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from aracim.adapters.base import ScanRequest
-from aracim.core.application import Application
-from aracim.core.models.enums import ParseStatus
+from orbis.adapters.base import ScanRequest
+from orbis.core.application import Application
+from orbis.core.models.enums import ParseStatus
 from tests.integration.conftest import LAB_HOST, LAB_PORTS, LAB_WEB_PORT, require_tool, run_scan
 
 pytestmark = pytest.mark.integration

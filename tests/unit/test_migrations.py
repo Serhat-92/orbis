@@ -8,10 +8,10 @@ from pathlib import Path
 import pytest
 from sqlalchemy import text
 
-from aracim.core.exceptions import SchemaVersionError
-from aracim.storage import database as dbmod
-from aracim.storage.database import MIGRATIONS_DIR, Database
-from aracim.storage.tables import Scan
+from orbis.core.exceptions import SchemaVersionError
+from orbis.storage import database as dbmod
+from orbis.storage.database import MIGRATIONS_DIR, Database
+from orbis.storage.tables import Scan
 
 
 def test_fresh_database_reaches_head(tmp_path: Path) -> None:

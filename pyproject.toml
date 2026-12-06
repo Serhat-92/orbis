@@ -3,14 +3,15 @@ requires = ["hatchling>=1.25"]
 build-backend = "hatchling.build"
 
 [project]
-name = "aracim"
+# Dağıtım adı: PyPI'de "orbis" başka bir projeye ait. CLI komutu ve paket adı "orbis".
+name = "orbis-recon"
 version = "0.2.0.dev0"
 description = "Modüler siber güvenlik keşif ve orkestrasyon platformu (yetkili testler, lab ve CTF için)"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-authors = [{ name = "aracim contributors" }]
+authors = [{ name = "orbis contributors" }]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
     "Environment :: Console",
@@ -43,10 +44,10 @@ dev = [
 ]
 
 [project.scripts]
-aracim = "aracim.cli.main:run"
+orbis = "orbis.cli.main:run"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/aracim"]
+packages = ["src/orbis"]
 
 # ---------------------------------------------------------------- ruff
 [tool.ruff]
@@ -68,7 +69,7 @@ extend-immutable-calls = ["typer.Option", "typer.Argument"]
 
 # ADR-003: Tek yürütme kapısı. subprocess / os.system yalnızca execution/ içinde.
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
-"subprocess".msg = "ADR-003: dış süreçler yalnızca aracim.execution üzerinden başlatılır."
+"subprocess".msg = "ADR-003: dış süreçler yalnızca orbis.execution üzerinden başlatılır."
 "os.system".msg = "ADR-003: shell kullanımı yasak."
 "os.popen".msg = "ADR-003: shell kullanımı yasak."
 "asyncio.create_subprocess_shell".msg = "ADR-003: shell kullanımı yasak."
@@ -81,19 +82,19 @@ extend-immutable-calls = ["typer.Option", "typer.Argument"]
 "scripts/**" = ["E501", "S108", "T201", "INP001"]
 # Yalnızca `docker inspect` (lab konteyner IP'si); taramalar platform yürütücüsünden geçer.
 "scripts/capture_fixtures.py" = ["E501", "S108", "T201", "INP001", "TID251"]
-"src/aracim/execution/process.py" = ["S603", "TID251"]
-"src/aracim/execution/runner.py" = ["S603", "TID251"]
+"src/orbis/execution/process.py" = ["S603", "TID251"]
+"src/orbis/execution/runner.py" = ["S603", "TID251"]
 
 # ---------------------------------------------------------------- mypy
 [tool.mypy]
 python_version = "3.12"
 strict = true
 mypy_path = "src"
-packages = ["aracim"]
+packages = ["orbis"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["aracim.cli.*"]
+module = ["orbis.cli.*"]
 disallow_untyped_decorators = false
 
 # ---------------------------------------------------------------- pytest
@@ -102,7 +103,7 @@ testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 # Entegrasyon testleri yalnızca lab ortamına karşı ve açıkça istenince çalışır:
-#   ARACIM_LAB_URL=http://127.0.0.1:18080/ pytest -m integration
+#   ORBIS_LAB_URL=http://127.0.0.1:18080/ pytest -m integration
 addopts = "-q -m 'not integration'"
 pythonpath = ["."]
 markers = [
@@ -111,8 +112,8 @@ markers = [
 
 # ---------------------------------------------------------------- coverage
 [tool.coverage.run]
-source = ["aracim"]
-omit = ["*/aracim/storage/migrations/*", "*/aracim/__main__.py"]
+source = ["orbis"]
+omit = ["*/orbis/storage/migrations/*", "*/orbis/__main__.py"]
 
 [tool.coverage.report]
 fail_under = 75  # genel eşik (spec 17.8); modül grubu eşikleri scripts/coverage_gate.py

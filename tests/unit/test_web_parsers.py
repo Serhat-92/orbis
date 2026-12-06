@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from aracim.core.models.enums import ParseStatus
-from aracim.normalize.technology import normalize_technology, split_server_header
-from aracim.parsers.base import ParseContext, get_parser
+from orbis.core.models.enums import ParseStatus
+from orbis.normalize.technology import normalize_technology, split_server_header
+from orbis.parsers.base import ParseContext, get_parser
 from tests.conftest import FIXTURES
 from tests.golden.update_golden import fixtures, golden_path, render
 
@@ -151,7 +151,7 @@ def test_real_httpx() -> None:
     assert r.status is ParseStatus.OK
     ep = next(o for o in r.observations if o.type == "endpoint")
     assert (
-        ep.attributes["title"] == "aracim lab <script>alert(1)</script>"
+        ep.attributes["title"] == "orbis lab <script>alert(1)</script>"
     )  # ham; gösterimde kaçışlanır
     assert ep.attributes["ip"] == "192.0.2.10"
     assert {o.attributes["name"] for o in r.observations if o.type == "technology"} == {"nginx"}

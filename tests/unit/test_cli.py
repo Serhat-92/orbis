@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from aracim.cli.main import app
-from aracim.cli.state import STATE
+from orbis.cli.main import app
+from orbis.cli.state import STATE
 
 runner = CliRunner()
 
@@ -52,7 +52,7 @@ def test_full_flow(fake_nmap_path: Path) -> None:
 def test_raw_args_require_advanced(fake_nmap_path: Path) -> None:
     run("init", "lab", "--accept-terms")
     run("scope", "add", "192.0.2.0/24")
-    from aracim.core.exceptions import InputError
+    from orbis.core.exceptions import InputError
 
     with pytest.raises(InputError):
         run("scan", "services", "192.0.2.10", "--raw-args", "-Pn", "--dry-run")
@@ -115,7 +115,7 @@ def test_phase2_cli_flow(fake_web_tools: Path, wordlist: Path) -> None:
 
 
 def test_json_requires_noninteractive(fake_web_tools: Path) -> None:
-    from aracim.core.exceptions import InputError
+    from orbis.core.exceptions import InputError
 
     run("init", "lab", "--accept-terms")
     run("scope", "add", "192.0.2.0/24")

@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from aracim.core.exceptions import InvalidTargetError
-from aracim.normalize import (
+from orbis.core.exceptions import InvalidTargetError
+from orbis.normalize import (
     TargetKind,
     classify_target,
     normalize_cidr,

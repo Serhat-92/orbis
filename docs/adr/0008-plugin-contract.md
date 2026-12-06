@@ -10,7 +10,7 @@ okur/yazar veya komut çalıştırır (ffuf `-input-cmd`, WhatWeb `--custom-plug
 
 ## Karar
 
-1. Harici plugin'ler `aracim.plugins` entry point grubuyla keşfedilir. Entry point
+1. Harici plugin'ler `orbis.plugins` entry point grubuyla keşfedilir. Entry point
    `(knowledge=..., executable=...)` kabul eden bir çağrılabilir gösterir ve `manifest`
    özelliği doğrulanmış bir `Manifest` olan bir Adapter döndürür. Kimlik çakışması, sözleşme
    ihlali veya uyumsuz `plugin_api` → plugin reddedilir, platform çalışmaya devam eder.

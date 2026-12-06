@@ -1,7 +1,7 @@
 """Parser fixture'larını lab ortamındaki GERÇEK araç çıktılarından üretir (spec 17.2).
 
     docker compose -f lab/docker-compose.yml up -d --wait
-    ARACIM_LAB_URL=http://127.0.0.1:18080/ python scripts/capture_fixtures.py
+    ORBIS_LAB_URL=http://127.0.0.1:18080/ python scripts/capture_fixtures.py
 
 - Araçlar platformun kendisiyle çalıştırılır: kapsam yalnızca 127.0.0.1 ve lab portları
   (18080, 12222); lab dışındaki her hedef platform tarafından reddedilir.
@@ -27,11 +27,11 @@ from pathlib import Path
 
 import yaml
 
-from aracim.adapters.base import ScanRequest
-from aracim.core.application import Application
-from aracim.core.models.enums import ScanState, TestType
-from aracim.core.models.ids import utcnow
-from aracim.scope.rules import RuleAction, RuleKind
+from orbis.adapters.base import ScanRequest
+from orbis.core.application import Application
+from orbis.core.models.enums import ScanState, TestType
+from orbis.core.models.ids import utcnow
+from orbis.scope.rules import RuleAction, RuleKind
 
 ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "lab"
@@ -138,11 +138,11 @@ async def capture(app: Application, c: Capture) -> None:
 
 
 async def main() -> None:
-    if os.environ.get("ARACIM_LAB_URL", "").rstrip("/") != LAB_URL.rstrip("/"):
-        raise SystemExit(f"ARACIM_LAB_URL={LAB_URL} olmalı (lab ortamı çalışıyor olmalı).")
+    if os.environ.get("ORBIS_LAB_URL", "").rstrip("/") != LAB_URL.rstrip("/"):
+        raise SystemExit(f"ORBIS_LAB_URL={LAB_URL} olmalı (lab ortamı çalışıyor olmalı).")
     with tempfile.TemporaryDirectory() as tmp:
-        os.environ["ARACIM_HOME"] = f"{tmp}/data"
-        os.environ["ARACIM_CONFIG_HOME"] = f"{tmp}/config"
+        os.environ["ORBIS_HOME"] = f"{tmp}/data"
+        os.environ["ORBIS_CONFIG_HOME"] = f"{tmp}/config"
         app = Application(resolver=None)
         app.workspaces.init("fixtures")
         app.scope.add_rule(

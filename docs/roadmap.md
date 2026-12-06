@@ -29,13 +29,13 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | FFUF (JSON), WhatWeb (JSON), HTTPX (JSONL) adaptör + parser | ✔ (gerçek lab çıktılarıyla fixture; ffuf v2.3.0, WhatWeb 0.6.4, httpx 1.13.0) |
 | Gobuster + metin parser (`text-fallback`) | ✔ (gerçek 3.8.2 lab çıktısı) |
 | Plugin registry (entry point) + manifest doğrulama | ✔ |
-| `aracim doctor` (varlık, sürüm, yanlış program, wordlist, yetki) | ✔ |
+| `orbis doctor` (varlık, sürüm, yanlış program, wordlist, yetki) | ✔ |
 | Öneri motoru (workflow v1) | ✔ |
 | Endpoint ve Technology tabloları | ✔ (göç `0002`) |
 | Markdown rapor (kanıt bağlantılı) | ✔ |
 | Beginner/Advanced, `--raw-args`, `--dry-run`, `--json` | ✔ |
 | Log ve rapor maskeleme (T6) | ✔ |
-| `aracim import nmap` | ✔ |
+| `orbis import nmap` | ✔ |
 | Laboratuvar (docker-compose) + entegrasyon testleri | ✔ (beş gerçek araç; yalnızca lab portları) |
 
 ### Faz 2 bitti tanımı

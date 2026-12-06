@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from aracim.adapters.base import CommandSpec, ScanRequest
-from aracim.core.application import Application
-from aracim.core.exceptions import PrivilegeError
-from aracim.core.models.enums import Risk, ScanState, TestType
-from aracim.execution.runner import ExecutionEngine
-from aracim.scope.evaluator import ScopeEvaluator
-from aracim.scope.rules import RuleAction, RuleKind, ScopeRule
+from orbis.adapters.base import CommandSpec, ScanRequest
+from orbis.core.application import Application
+from orbis.core.exceptions import PrivilegeError
+from orbis.core.models.enums import Risk, ScanState, TestType
+from orbis.execution.runner import ExecutionEngine
+from orbis.scope.evaluator import ScopeEvaluator
+from orbis.scope.rules import RuleAction, RuleKind, ScopeRule
 from tests.conftest import FAKE_TOOLS, fake_tool
 from tests.unit.test_execution import pid_alive
 

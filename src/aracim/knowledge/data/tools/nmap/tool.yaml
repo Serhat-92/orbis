@@ -1,4 +1,0 @@
-name: Nmap
-summary: Ağ keşfi ve port tarama aracı; host, port, servis ve sürüm bilgisi üretir.
-details: aracim, Nmap'i XML çıktısıyla (-oX) çalıştırır ve sonucu değişmez gözlemlere
-  dönüştürür. Varsayılan profiller root gerektirmez (TCP connect taraması).

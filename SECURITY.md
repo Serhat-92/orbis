@@ -1,6 +1,6 @@
 # Güvenlik Politikası
 
-aracim'de bir güvenlik açığı bulduysanız lütfen **herkese açık issue açmayın**.
+orbis'de bir güvenlik açığı bulduysanız lütfen **herkese açık issue açmayın**.
 GitHub "Private vulnerability reporting" özelliğini kullanın. 72 saat içinde yanıt,
 90 gün içinde düzeltme ve koordineli açıklama hedeflenir.
 

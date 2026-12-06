@@ -33,8 +33,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: test
     env:
-      ARACIM_LAB_URL: http://127.0.0.1:18080/
-      ARACIM_LAB_REQUIRED: "1"
+      ORBIS_LAB_URL: http://127.0.0.1:18080/
+      ORBIS_LAB_REQUIRED: "1"
     steps:
       - uses: actions/checkout@v5
       - name: Araçlar (nmap, gobuster, WhatWeb bağımlılıkları)
@@ -48,7 +48,7 @@ jobs:
           git clone --depth 1 --branch v0.6.4 https://github.com/urbanadventurer/WhatWeb.git "$RUNNER_TEMP/whatweb"
           ruby -e 'require "getoptlong"' 2>/dev/null || sudo gem install --no-document getoptlong
           "$RUNNER_TEMP/whatweb/whatweb" --version
-          echo "ARACIM_TOOLS_WHATWEB_EXECUTABLE=$RUNNER_TEMP/whatweb/whatweb" >> "$GITHUB_ENV"
+          echo "ORBIS_TOOLS_WHATWEB_EXECUTABLE=$RUNNER_TEMP/whatweb/whatweb" >> "$GITHUB_ENV"
       - uses: actions/setup-go@v6
         with:
           go-version: stable
@@ -57,14 +57,14 @@ jobs:
         run: |
           go install github.com/ffuf/ffuf/v2@v2.3.0
           go install github.com/projectdiscovery/httpx/cmd/httpx@v1.13.0
-          echo "ARACIM_TOOLS_HTTPX_EXECUTABLE=$(go env GOPATH)/bin/httpx" >> "$GITHUB_ENV"
-          echo "ARACIM_TOOLS_FFUF_EXECUTABLE=$(go env GOPATH)/bin/ffuf" >> "$GITHUB_ENV"
+          echo "ORBIS_TOOLS_HTTPX_EXECUTABLE=$(go env GOPATH)/bin/httpx" >> "$GITHUB_ENV"
+          echo "ORBIS_TOOLS_FFUF_EXECUTABLE=$(go env GOPATH)/bin/ffuf" >> "$GITHUB_ENV"
       - name: Laboratuvarı başlat
         run: docker compose -f lab/docker-compose.yml up -d --wait
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --python 3.12 --extra dev --frozen
       - name: Araç sağlığı
-        run: uv run aracim doctor || true
+        run: uv run orbis doctor || true
       - run: uv run pytest -m integration -v
       - if: always()
         run: docker compose -f lab/docker-compose.yml down -v

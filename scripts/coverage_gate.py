@@ -15,11 +15,11 @@ from pathlib import Path
 GATES: list[tuple[str, tuple[str, ...], float]] = [
     (
         "çekirdek (core, scope, execution, normalize)",
-        ("aracim/core/", "aracim/scope/", "aracim/execution/", "aracim/normalize/"),
+        ("orbis/core/", "orbis/scope/", "orbis/execution/", "orbis/normalize/"),
         85.0,
     ),
-    ("parser'lar", ("aracim/parsers/",), 90.0),
-    ("güvenlik ve depolama", ("aracim/security/", "aracim/storage/", "aracim/workspace/"), 85.0),
+    ("parser'lar", ("orbis/parsers/",), 90.0),
+    ("güvenlik ve depolama", ("orbis/security/", "orbis/storage/", "orbis/workspace/"), 85.0),
 ]
 
 

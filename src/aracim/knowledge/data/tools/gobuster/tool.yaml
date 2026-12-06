@@ -1,3 +1,0 @@
-name: Gobuster
-summary: Dizin/DNS/vhost kaba kuvvet keşif aracı.
-details: Yerleşik JSON çıktısı olmadığından aracim metin çıktısını ayrıştırır (text-fallback).

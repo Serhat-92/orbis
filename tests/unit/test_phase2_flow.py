@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-from aracim.adapters.base import ScanRequest
-from aracim.core.application import Application
-from aracim.core.exceptions import ExecutionError, InputError
-from aracim.core.models.enums import ParseStatus, ScanState, TestType
-from aracim.scope.rules import RuleAction
+from orbis.adapters.base import ScanRequest
+from orbis.core.application import Application
+from orbis.core.exceptions import ExecutionError, InputError
+from orbis.core.models.enums import ParseStatus, ScanState, TestType
+from orbis.scope.rules import RuleAction
 from tests.conftest import FIXTURES
 
 
@@ -93,7 +93,7 @@ async def test_port_rule_applies_to_web(scoped: Application, fake_web_tools: Pat
 async def test_wordlist_resolution(
     scoped: Application, fake_web_tools: Path, wordlist: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from aracim.core import config as cfgmod
+    from orbis.core import config as cfgmod
 
     monkeypatch.setattr(cfgmod, "SECLISTS_DIRS", ())
     with pytest.raises(InputError, match="Wordlist"):
@@ -134,7 +134,7 @@ async def test_import_nmap(scoped: Application, tmp_path: Path) -> None:
     with scoped.db.session() as s:
         from sqlalchemy import select
 
-        from aracim.storage.tables import Coverage
+        from orbis.storage.tables import Coverage
 
         cov = s.scalars(select(Coverage)).all()
     assert {c.target_key for c in cov} == {"192.0.2.10", "192.0.2.11"}

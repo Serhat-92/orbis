@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from aracim.core.exceptions import ScopeRuleError
-from aracim.core.models.enums import TestType
-from aracim.scope.evaluator import ScopeDecision, ScopeEvaluator, wide_cidr_needs_confirmation
-from aracim.scope.rules import RuleAction, RuleKind, ScopeFile, ScopeRule, ScopeSettings
+from orbis.core.exceptions import ScopeRuleError
+from orbis.core.models.enums import TestType
+from orbis.scope.evaluator import ScopeDecision, ScopeEvaluator, wide_cidr_needs_confirmation
+from orbis.scope.rules import RuleAction, RuleKind, ScopeFile, ScopeRule, ScopeSettings
 from tests.conftest import static_resolver
 
 AD = TestType.ACTIVE_DISCOVERY

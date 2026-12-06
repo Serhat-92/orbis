@@ -67,7 +67,9 @@ class CoverageClaim:
 
     target: str
     check: str  # "tcp_ports", "web_paths" vb.
-    domain: str  # "1-1000", "wordlist:sha256:ab12…" vb.
+    domain: str  # "ports:1-1000", "wordlist:sha256:ab12…" vb.
+    # Taramanın genel sonucundan farklıysa (ör. yanıt vermeyen host → "failed").
+    result: str | None = None
 
 
 @runtime_checkable

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from functools import cached_property
 from pathlib import Path
 
@@ -14,7 +15,9 @@ from orbis.adapters.base import (
 )
 from orbis.core.exceptions import InputError, InvalidProfileError, InvalidTargetError
 from orbis.core.models.enums import Risk
+from orbis.core.models.observation import Observation
 from orbis.execution.validation import validate_raw_args, validate_targets
+from orbis.intelligence.coverage import nmap_claims
 from orbis.knowledge.service import KnowledgeService
 from orbis.normalize import TargetKind
 from orbis.normalize.port import format_port_ranges, parse_port_spec
@@ -181,6 +184,12 @@ class NmapAdapter:
         if "-sV" in argv:
             claims += [CoverageClaim(t, "service_version", domain) for t in spec.targets]
         return claims
+
+    def refine_coverage(
+        self, spec: CommandSpec, observations: Sequence[Observation]
+    ) -> list[CoverageClaim]:
+        """Tarama bittikten sonra: önizlemedeki tahmin yerine XML'deki gerçek port listesi."""
+        return nmap_claims(spec.targets, spec.argv, observations)
 
 
 def _strip_port_selectors(args: list[str]) -> list[str]:

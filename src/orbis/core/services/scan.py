@@ -43,6 +43,7 @@ from orbis.execution.lifecycle import Lifecycle
 from orbis.execution.process import is_root, minimal_env
 from orbis.execution.runner import ExecResult, ExecutionEngine, sha256_file
 from orbis.execution.validation import validate_wordlist
+from orbis.intelligence.coverage import FAILED, coverage_result, nmap_claims
 from orbis.parsers.base import ParseContext, ParseResult, get_parser
 from orbis.plugins.manifest import version_satisfies
 from orbis.scope.evaluator import ScopeDecision
@@ -312,7 +313,9 @@ class ScanService:
         if result.state is ScanState.COMPLETED or (
             result.state in (ScanState.TIMEOUT, ScanState.CANCELLED)
         ):
-            parse_result, parse_status, stats = self._parse_and_store(prepared, workdir, checksums)
+            parse_result, parse_status, stats = self._parse_and_store(
+                prepared, workdir, checksums, result.state
+            )
 
         self._update(
             short_id,
@@ -377,7 +380,8 @@ class ScanService:
 
         parser = get_parser(primary.parser)
         pr = parser.parse(raw, ParseContext(short_id, None, ()))
-        claims = _import_coverage(pr)
+        # Komut satırı bilinmediği için yalnızca çıktıdan çıkarılabilen coverage (spec 5.12).
+        claims = nmap_claims((), (), pr.observations) if tool_id == "nmap" else []
         targets = sorted({c.target for c in claims})
         spec = CommandSpec(
             tool_id=tool_id,
@@ -401,7 +405,7 @@ class ScanService:
         )
         self._write_command_json(workdir, prepared, None, imported_from=str(src))
         checksums = self._checksums(workdir)
-        _, status, stats = self._store(prepared, workdir, checksums, pr, raw)
+        _, status, stats = self._store(prepared, workdir, checksums, pr, raw, ScanState.COMPLETED)
         self._mark_scope(short_id)
         self._update(
             short_id,
@@ -597,7 +601,11 @@ class ScanService:
         return sums
 
     def _parse_and_store(
-        self, prepared: PreparedScan, workdir: Path, checksums: dict[str, str]
+        self,
+        prepared: PreparedScan,
+        workdir: Path,
+        checksums: dict[str, str],
+        exec_state: ScanState,
     ) -> tuple[ParseResult | None, ParseStatus, dict[str, int]]:
         short_id = prepared.short_id
         assert short_id is not None  # noqa: S101
@@ -611,7 +619,10 @@ class ScanService:
 
         parser = get_parser(primary.parser)
         pr = parser.parse(raw, ParseContext(short_id, prepared.tool_version, prepared.spec.targets))
-        return self._store(prepared, workdir, checksums, pr, raw)
+        refine = getattr(self.adapter(prepared.tool_id), "refine_coverage", None)
+        if callable(refine):
+            prepared.coverage = refine(prepared.spec, pr.observations)
+        return self._store(prepared, workdir, checksums, pr, raw, exec_state)
 
     def _store(
         self,
@@ -620,6 +631,7 @@ class ScanService:
         checksums: dict[str, str],
         pr: ParseResult,
         raw: Path,
+        exec_state: ScanState,
     ) -> tuple[ParseResult | None, ParseStatus, dict[str, int]]:
         short_id = prepared.short_id
         assert short_id is not None  # noqa: S101
@@ -654,7 +666,7 @@ class ScanService:
             ]
             s.add_all(rows)
             s.flush()
-            result = "complete" if pr.status is ParseStatus.OK else "partial"
+            result = coverage_result(exec_state, pr.status)
             for claim in prepared.coverage:
                 s.add(
                     Coverage(
@@ -662,7 +674,8 @@ class ScanService:
                         target_key=claim.target,
                         check=claim.check,
                         domain=claim.domain,
-                        result=result,
+                        # Talep kendi sonucunu taşıyorsa (yanıt vermeyen host), o geçerli.
+                        result=FAILED if claim.result == FAILED else result,
                     )
                 )
             return InventoryRepository(s).derive_from(rows)
@@ -684,18 +697,3 @@ MEDIA_TYPES = {
     ".jsonl": "application/x-ndjson",
     ".txt": "text/plain",
 }
-
-
-def _import_coverage(pr: ParseResult) -> list[CoverageClaim]:
-    """Nmap XML: taranan port listesi scaninfo'dan, hedefler host gözlemlerinden."""
-    from orbis.core.models.observation import OBS_HOST, OBS_SCANINFO  # noqa: PLC0415
-
-    hosts = [o.subject_key for o in pr.observations if o.type == OBS_HOST]
-    claims: list[CoverageClaim] = []
-    for info in (o for o in pr.observations if o.type == OBS_SCANINFO):
-        proto = info.attributes.get("protocol") or "tcp"
-        services = info.attributes.get("services") or ""
-        if not services:
-            continue
-        claims += [CoverageClaim(h, f"{proto}_ports", f"ports:{services}") for h in hosts]
-    return claims

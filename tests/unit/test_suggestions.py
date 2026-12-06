@@ -79,7 +79,7 @@ def test_alternatives_when_primary_missing() -> None:
 
 
 def test_covered_checks_skipped() -> None:
-    out = run([svc(80)], covered={"http://192.0.2.10/": {"technology", "web_paths"}})
+    out = run([svc(80)], covered={"http://192.0.2.10/": {"web_tech", "web_paths"}})
     assert out == []
 
 

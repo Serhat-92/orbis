@@ -10,7 +10,7 @@
     - adapter: whatweb
       profile: standard
       reason: "Web servisinde hangi teknolojilerin çalıştığını öğrenmek için"
-      skip_if_covered: technology
+      skip_if_covered: web_tech
     - adapter: httpx
       profile: standard
       reason: "HTTP yanıtını, başlığı ve teknolojileri doğrulamak için"

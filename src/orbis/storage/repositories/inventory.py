@@ -70,6 +70,9 @@ class InventoryRepository:
             if row.type == OBS_ENDPOINT:
                 self._endpoint_from(row, stats)
         for row in rows:
+            if row.type == OBS_SERVICE and row.attributes.get("state") not in OPEN_STATES:
+                self._closed_service_evidence(row)
+        for row in rows:
             if row.type == OBS_TECHNOLOGY:
                 self._technology_from(row, stats)
         for row in rows:
@@ -221,6 +224,22 @@ class InventoryRepository:
         if a.get("tunnel"):
             svc.tunnel = a["tunnel"]
         self._link("service", svc.id, row.id)
+
+    def _closed_service_evidence(self, row: ObservationRow) -> None:
+        """Kapalı/filtreli gözlem servis yaratmaz; var olan servise kanıt olarak bağlanır."""
+        a = row.attributes
+        host = self.s.scalar(select(Host).where(Host.ip == a.get("ip")))
+        if host is None:
+            return
+        svc = self.s.scalar(
+            select(Service).where(
+                Service.host_id == host.id,
+                Service.transport == a.get("transport"),
+                Service.port == a.get("port"),
+            )
+        )
+        if svc is not None:
+            self._link("service", svc.id, row.id, role="supports")
 
     def _web_service(
         self,

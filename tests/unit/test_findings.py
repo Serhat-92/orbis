@@ -344,3 +344,35 @@ def test_findings_cli(app: Application) -> None:
     finally:
         STATE._app = None
         STATE.workspace = None
+
+
+# ------------------------------------------------------------------ gösterim
+
+
+def test_findings_in_report_and_assets_show(app: Application) -> None:
+    from typer.testing import CliRunner
+
+    from orbis.cli.main import app as cli
+    from orbis.cli.state import STATE
+
+    seed(app, ep("s1", "ffuf_json@1", "/admin", 403), ep("s1", "ffuf_json@1", "/backup", 200))
+    app.findings.set_status("F-0002", "false_positive", note="özel 404 sayfası")
+    text = app.reports.generate(name="r").path.read_text()
+    assert "| Bulgu | 2 (2 info) |" in text
+    assert "### F-0001 · info · Yönetim paneli erişilebilir" in text
+    assert "- **Konum:** http://192.0.2.10/admin" in text
+    assert "- **Durum:** false\\_positive — özel 404 sayfası" in text
+    assert "ffuf, tarama 8001" in text
+
+    STATE._app, STATE.workspace = app, "lab"
+    try:
+        r = CliRunner().invoke(cli, ["assets", "show", "192.0.2.10"], catch_exceptions=False)
+        assert r.exit_code == 0 and "F-0001" in r.output and "F-0002" in r.output
+    finally:
+        STATE._app = None
+        STATE.workspace = None
+
+
+def test_empty_report_says_no_findings(app: Application) -> None:
+    text = app.reports.generate(name="r").path.read_text()
+    assert "| Bulgu | 0 |" in text and "*Bulgu yok.*" in text

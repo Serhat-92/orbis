@@ -18,7 +18,7 @@
 | Endpoint | {{ summary.endpoints }} |
 | Teknoloji | {{ summary.technologies }} |
 | Tarama | {{ summary.scans }} |
-| Bulgu | {{ Raw("Faz 3'te (Finding modeli)") }} |
+| Bulgu | {{ summary.findings }} |
 
 ## 2. Varlıklar
 
@@ -78,7 +78,28 @@
 {% endfor %}
 
 {% endif %}
-## 3. Keşifler ve kanıtlar
+## 3. Bulgular
+
+{% for f in findings %}
+### {{ f.id }} · {{ f.severity }} · {{ f.title }}
+
+
+- **Konum:** {{ f.location }}
+- **Güven:** {{ f.confidence }}
+- **Durum:** {{ f.status }}{% if f.note %} — {{ f.note }}{% endif %}
+
+{% for e in f.evidence %}
+- **Kanıt:** {{ Code(e.path) }} ({{ e.locator }}) — {{ e.tool }}, tarama {{ e.scan }}; komut: {{ e.command }}
+{% endfor %}
+{% if f.description %}
+- **Açıklama:** {{ f.description }}
+{% endif %}
+
+{% else %}
+{{ Raw("*Bulgu yok.*") }}
+
+{% endfor %}
+## 4. Keşifler ve kanıtlar
 
 {% for d in discoveries %}
 ### D-{{ "%04d" | format(loop.index) }} · {{ d.url }}
@@ -94,7 +115,7 @@
 {{ Raw("*Henüz web keşfi yok.*") }}
 
 {% endfor %}
-## 4. Ek: Çalıştırılan komutlar
+## 5. Ek: Çalıştırılan komutlar
 
 | # | Zaman | Araç | Komut | Durum |
 |---|---|---|---|---|

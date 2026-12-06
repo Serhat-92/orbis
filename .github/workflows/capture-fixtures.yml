@@ -49,10 +49,10 @@ jobs:
         run: |
           set +e
           R=127.0.0.1:15353
-          for args in "-rcode nxdomain" "-rcode noerror,nxdomain" "-a -rcode nxdomain" \
-                      "-a -rcode noerror,nxdomain -resp" "-a -rtf a" "-a -aaaa -cname -rcode noerror,nxdomain -resp"; do
+          for args in "-rcode noerror,nxdomain -resp" "-cname -rcode noerror,nxdomain -resp" \
+                      "-aaaa -rcode noerror,nxdomain -resp" "-a -cname -rcode noerror,nxdomain -resp"; do
             echo "### dnsx $args"
-            dnsx -l missing.lab.example,web.lab.example -r $R -json -silent -nc -duc $args
+            dnsx -l missing.lab.example,alias.lab.example,saas.lab.example,v6.lab.example -r $R -json -silent -nc -duc $args
             echo "(çıkış $?)"
           done
       - uses: astral-sh/setup-uv@v6

@@ -49,6 +49,13 @@ jobs:
       - run: uv sync --python 3.12 --extra dev --frozen
       - name: Fixture yakala
         run: uv run python scripts/capture_fixtures.py ${{ github.event.inputs.tools || 'dnsx' }}
+      - name: Fixture'ları günlüğe yaz (artefakt indirilemeyen ağlar için)
+        run: |
+          echo "ORBIS-FIXTURES-BEGIN"
+          tar -czf - -C tests/fixtures dnsx | base64 -w0
+          echo
+          echo "ORBIS-FIXTURES-END"
+          sha256sum tests/fixtures/dnsx/*/*
       - uses: actions/upload-artifact@v4
         with:
           name: captured-fixtures

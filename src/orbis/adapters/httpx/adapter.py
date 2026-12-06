@@ -25,6 +25,8 @@ class HttpxAdapter(ManifestAdapter):
             *self.output_args(workdir),
             "-silent",
             "-no-color",
+            # Güncelleme kontrolü GitHub'a bağlanır; kapsam dışı ağ trafiği üretmesin.
+            "-duc",
         )
         ports = self.ports_of(targets)
         if "-ports" in all_args:

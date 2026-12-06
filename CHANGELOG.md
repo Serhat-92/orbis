@@ -4,6 +4,27 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 3 — DNS ve hostname)
+- Hostname ve HostnameResolution modelleri (göç `0003`, yükseltme öncesi otomatik yedek korunur).
+- DNSx adaptörü (`dnsx_jsonl@1` parser'ı): gerçek lab çıktısıyla fixture'lar (normal, wildcard,
+  NXDOMAIN, boş, kısmi), `dns_resolve` coverage, wildcard DNS tespiti (sonda adı) ve işaretleme.
+- Seviye 2 korelasyon: DNS, Nmap (PTR) ve httpx gözlemleri Hostname'i Host'a bağlar; birleştirme
+  değil bağlama, kaynaklar `EntityObservation` ile korunur.
+- DNS farkında kapsam (`scope/resolver.py`): `dns.resolver` yapılandırmasıyla belirli bir çözücü
+  (dnspython; sistem çözücüsüne dokunmaz), CNAME zincirinin sonu kapsam dışıysa uyarı.
+- Aday akışı: keşfedilen kapsam dışı ad/IP `candidate`; `orbis scope candidates` (liste),
+  `accept` (include kuralı), `reject` (exclude kuralı). Wildcard altındaki adlar listeye toplu düşmez.
+- Manifest alanı `contacts_target`: yalnızca çözücüye sorgu gönderen araçlar (DNSx) için port
+  kuralları ve çözümlenen IP kontrolü uygulanmaz; ad kuralları ve hariç tutmalar aynen geçerli.
+- Lab'a CoreDNS (`coredns/coredns:1.12.1`, yalnızca `127.0.0.1:15353`, forward yok) ve gerçek
+  fixture'ları CI'da yakalayan `capture-fixtures` iş akışı; `docs/third-party.md`.
+
+### Fixed
+- httpx her çalıştırmada GitHub'a güncelleme kontrolü yapıyordu; artık `-duc` ile kapalı.
+- İçe aktarılan hostların kapsam durumu, kapsamda port kuralı varken yanlışlıkla `candidate`
+  oluyordu; durum artık port kurallarından bağımsız (`target_status`) hesaplanır.
+
+
 ### Added (Faz 3 — coverage ve diff)
 - Kapsam farkında Scan Diff Engine (spec bölüm 9): `NEW`, `NEW_FIRST_COVERAGE`, `CHANGED`,
   `REMOVED`, `UNVERIFIED`, `UNCHANGED`. Bir varlık yalnızca yeni çalışma onu `complete` olarak

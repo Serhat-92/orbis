@@ -189,3 +189,69 @@ def show_cmd(ip: str) -> None:
                 )
             )
     console.print(root)
+
+
+@app.command("resolve")
+def resolve_cmd(
+    service: str = typer.Argument(..., help="Servis: 192.0.2.10:tcp/80 veya 192.0.2.10:80"),
+    attr: str = typer.Option(..., "--attr", help="state | product | version"),
+    value: str | None = typer.Option(None, "--value", help="Gözlenmiş değerlerden biri"),
+    note: str = typer.Option("", "--note", help="Neden bu değer (denetim günlüğüne yazılır)"),
+    clear: bool = typer.Option(
+        False, "--clear", help="Çözümü kaldır; güvenilirlik tablosu geçerli"
+    ),
+) -> None:
+    """Çelişkili bir niteliğin öncelikli değerini seç (gözlemler silinmez)."""
+    cur = STATE.app.curation
+    if clear == (value is not None):
+        raise typer.BadParameter("--value veya --clear seçeneklerinden tam olarak biri verilmeli")
+    out = (
+        cur.clear_resolution(service, attr)
+        if clear
+        else cur.resolve(service, attr, value or "", note)
+    )
+    if STATE.json:
+        emit_json({"service": out.service, "attribute": out.attribute, "value": out.value})
+        return
+    if out.value is None:
+        console.print(
+            safe(f"{out.service} {out.attribute}: çözüm kaldırıldı, güvenilirlik tablosu geçerli.")
+        )
+    else:
+        msg = safe(f"{out.service} {out.attribute} → ")
+        msg.append_text(safe(out.value, "bold"))
+        msg.append(" (kullanıcı çözümü; alternatifler korunur)")
+        console.print(msg)
+
+
+@app.command("merge")
+def merge_cmd(
+    canonical: str = typer.Argument(..., help="Kanonik kayıt (IP veya ad)"),
+    alias: str = typer.Argument(..., help="Kanonik kayda bağlanacak kayıt"),
+    note: str = typer.Option("", "--note"),
+) -> None:
+    """İki kaydı aynı varlık olarak bağla. Geri alınabilir; kapsamı genişletmez."""
+    out = STATE.app.curation.merge(canonical, alias, note)
+    if STATE.json:
+        emit_json({"type": out.entity_type, "canonical": out.canonical, "alias": out.alias})
+        return
+    msg = safe(out.alias)
+    msg.append(" → ")
+    msg.append_text(safe(out.canonical, "bold"))
+    msg.append(" birleştirildi. Kapsam durumları ayrı kalır. Geri almak için: ")
+    msg.append_text(safe(f"orbis assets unmerge {out.alias}"))
+    console.print(msg)
+
+
+@app.command("unmerge")
+def unmerge_cmd(alias: str = typer.Argument(..., help="Ayrılacak takma ad kaydı")) -> None:
+    """Bir birleştirmeyi geri al."""
+    out = STATE.app.curation.unmerge(alias)
+    if STATE.json:
+        emit_json({"type": out.entity_type, "canonical": out.canonical, "alias": out.alias})
+        return
+    msg = safe(out.alias)
+    msg.append(" ")
+    msg.append_text(safe(out.canonical))
+    msg.append(" kaydından ayrıldı.")
+    console.print(msg)

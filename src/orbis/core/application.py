@@ -9,6 +9,7 @@ from orbis.adapters.base import Adapter
 from orbis.core.config import Config
 from orbis.core.events import EventBus
 from orbis.core.services.candidates import CandidateService
+from orbis.core.services.curation import CurationService
 from orbis.core.services.diff import DiffService
 from orbis.core.services.inventory import InventoryService
 from orbis.core.services.report import ReportService
@@ -112,6 +113,10 @@ class Application:
     @cached_property
     def candidates(self) -> CandidateService:
         return CandidateService(self.db, self.scope, self.audit, self.scans.recompute_scope)
+
+    @cached_property
+    def curation(self) -> CurationService:
+        return CurationService(self.db, self.audit, self.scans.refresh_correlation)
 
     @cached_property
     def diffs(self) -> DiffService:

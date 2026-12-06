@@ -59,6 +59,7 @@ def get_parser(ref: str) -> Parser:
 def _load_builtin() -> None:
     # Kayıt yan etkisi için içe aktarım
     from orbis.parsers import (  # noqa: F401, PLC0415
+        dnsx_jsonl,
         ffuf_json,
         gobuster_text,
         httpx_jsonl,

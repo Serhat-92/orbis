@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from aracim.adapters.base import Adapter, ScanRequest
-from aracim.adapters.common import NO_EXPLANATION
-from aracim.adapters.ffuf.adapter import FfufAdapter
-from aracim.adapters.gobuster.adapter import GobusterAdapter
-from aracim.adapters.httpx.adapter import HttpxAdapter
-from aracim.adapters.whatweb.adapter import WhatWebAdapter
-from aracim.core.exceptions import InputError, InvalidTargetError
-from aracim.core.models.enums import Risk, TestType
+from orbis.adapters.base import Adapter, ScanRequest
+from orbis.adapters.common import NO_EXPLANATION
+from orbis.adapters.ffuf.adapter import FfufAdapter
+from orbis.adapters.gobuster.adapter import GobusterAdapter
+from orbis.adapters.httpx.adapter import HttpxAdapter
+from orbis.adapters.whatweb.adapter import WhatWebAdapter
+from orbis.core.exceptions import InputError, InvalidTargetError
+from orbis.core.models.enums import Risk, TestType
 
 WD = Path("/ws/scans/0001")
 WL = {"wordlist": "/usr/share/wordlists/x.txt"}

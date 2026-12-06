@@ -5,15 +5,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from aracim.adapters.whatweb.adapter import WhatWebAdapter
-from aracim.core import config as cfgmod
-from aracim.core.config import Config
-from aracim.core.exceptions import ConfigError, InputError
-from aracim.core.models.enums import Trust
-from aracim.execution.validation import validate_wordlist
-from aracim.plugins.health import Health, check_tool
-from aracim.plugins.manager import PluginRegistry
-from aracim.plugins.manifest import load_manifest
+from orbis.adapters.whatweb.adapter import WhatWebAdapter
+from orbis.core import config as cfgmod
+from orbis.core.config import Config
+from orbis.core.exceptions import ConfigError, InputError
+from orbis.core.models.enums import Trust
+from orbis.execution.validation import validate_wordlist
+from orbis.plugins.health import Health, check_tool
+from orbis.plugins.manager import PluginRegistry
+from orbis.plugins.manifest import load_manifest
 
 # ------------------------------------------------------------------ config
 
@@ -24,7 +24,7 @@ def test_config_roundtrip_and_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     c.set("tools.httpx.executable", "httpx-toolkit")
     assert c.get("wordlists.web.standard") == '/x/"quoted" words.txt'
     assert Config(tmp_path / "config.toml").items()["tools.httpx.executable"] == "httpx-toolkit"
-    monkeypatch.setenv("ARACIM_TOOLS_HTTPX_EXECUTABLE", "pd-httpx")
+    monkeypatch.setenv("ORBIS_TOOLS_HTTPX_EXECUTABLE", "pd-httpx")
     assert c.get("tools.httpx.executable") == "pd-httpx"
     assert c.executable("httpx", "httpx") == "pd-httpx"
 
@@ -70,7 +70,7 @@ class _EP:
     def __init__(self, name: str, factory: object) -> None:
         self.name = name
         self.value = f"fake:{name}"
-        self.dist = SimpleNamespace(name=f"aracim-{name}")
+        self.dist = SimpleNamespace(name=f"orbis-{name}")
         self._factory = factory
 
     def load(self) -> object:
@@ -120,7 +120,7 @@ async def test_doctor_statuses(fake_web_tools: Path, tmp_path: Path) -> None:
     wl.write_text("a")
     for p in ("fast", "standard", "deep"):
         c.set(f"wordlists.web.{p}", str(wl))
-    ffuf = load_manifest(Path(__file__).parents[2] / "src/aracim/adapters/ffuf/manifest.yaml")
+    ffuf = load_manifest(Path(__file__).parents[2] / "src/orbis/adapters/ffuf/manifest.yaml")
     ok = await check_tool(ffuf, config=c)
     assert ok.status is Health.OK and ok.version == "2.1.0" and ok.usable
 
@@ -131,7 +131,7 @@ async def test_doctor_statuses(fake_web_tools: Path, tmp_path: Path) -> None:
     missing_wl = await check_tool(ffuf, config=Config(tmp_path / "empty.toml"))
     assert any("Wordlist" in n for n in missing_wl.notes) or missing_wl.status is Health.WARN
 
-    gob = load_manifest(Path(__file__).parents[2] / "src/aracim/adapters/gobuster/manifest.yaml")
+    gob = load_manifest(Path(__file__).parents[2] / "src/orbis/adapters/gobuster/manifest.yaml")
     g = await check_tool(gob, config=c)
     assert g.status is Health.WARN and any("text-fallback" in n for n in g.notes)
 
@@ -152,7 +152,7 @@ async def test_doctor_detects_wrong_program(
     )
     fake.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bindir}:/usr/bin:/bin")
-    m = load_manifest(Path(__file__).parents[2] / "src/aracim/adapters/httpx/manifest.yaml")
+    m = load_manifest(Path(__file__).parents[2] / "src/orbis/adapters/httpx/manifest.yaml")
     r = await check_tool(m)
     assert r.status is Health.FAIL and not r.usable
     assert any("ProjectDiscovery" in n for n in r.notes)

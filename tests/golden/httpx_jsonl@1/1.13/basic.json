@@ -15,7 +15,7 @@
         "params": [],
         "status_code": 200,
         "content_length": 183,
-        "title": "aracim lab <script>alert(1)</script>",
+        "title": "orbis lab <script>alert(1)</script>",
         "redirect_to": null,
         "content_type": "text/html",
         "ip": "192.0.2.10",

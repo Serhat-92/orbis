@@ -21,3 +21,4 @@ argv:
 - -no-color
 captured_at: '2026-12-05T21:54:46Z'
 sanitized: 127.0.0.1→192.0.2.10, localhost→lab.example.com, mutlak yollar kaldırıldı
+note_rename: lab sayfa başlığındaki proje adı yeniden adlandırmada metin olarak güncellendi (lab kapalıydı); bir sonraki yakalamada gerçek çıktıyla yenilenmeli

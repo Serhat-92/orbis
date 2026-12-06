@@ -22,7 +22,7 @@ araç sürümünü, tam komut satırını, varyantı ve yakalama zamanını içe
 
   ```bash
   docker compose -f lab/docker-compose.yml up -d --wait
-  ARACIM_LAB_URL=http://127.0.0.1:18080/ python scripts/capture_fixtures.py
+  ORBIS_LAB_URL=http://127.0.0.1:18080/ python scripts/capture_fixtures.py
   ```
 
 ## Sentetik fixture'lar — `tests/fixtures/synthetic/`

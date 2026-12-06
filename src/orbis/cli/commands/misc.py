@@ -1,0 +1,154 @@
+from __future__ import annotations
+
+import asyncio
+
+import typer
+from rich.table import Table
+from rich.text import Text
+
+from orbis.cli.render.console import console, safe
+from orbis.cli.state import STATE, emit_json
+from orbis.plugins.health import Health
+
+kb_app = typer.Typer(help="Yerleşik bilgi sistemi.", no_args_is_help=True)
+
+
+def history_command(limit: int = typer.Option(30, "--limit")) -> None:
+    """Tarama geçmişi."""
+    scans = STATE.app.inventory.history(limit)
+    if STATE.json:
+        emit_json(
+            [
+                {
+                    "id": s.short_id,
+                    "tool": s.tool_id,
+                    "tool_version": s.tool_version,
+                    "profile": s.profile,
+                    "targets": s.targets,
+                    "state": s.state,
+                    "parse_status": s.parse_status,
+                    "risk": s.risk,
+                    "origin": s.origin,
+                    "created_at": s.created_at,
+                }
+                for s in scans
+            ]
+        )
+        return
+    if not scans:
+        console.print("Henüz tarama yok.")
+        return
+    t = Table(header_style="bold")
+    for c in ("ID", "Araç", "Profil", "Hedefler", "Durum", "Ayrıştırma", "Risk", "Zaman"):
+        t.add_column(c)
+    for s in scans:
+        t.add_row(
+            s.short_id,
+            s.tool_id + (" (içe aktarım)" if s.origin == "import" else ""),
+            s.profile,
+            safe(", ".join(s.targets)),
+            s.state,
+            s.parse_status,
+            s.risk or "—",
+            s.created_at.strftime("%Y-%m-%d %H:%M"),
+        )
+    console.print(t)
+
+
+_STATUS_STYLE = {
+    Health.OK: ("✔ OK", "green"),
+    Health.WARN: ("⚠ WARN", "yellow"),
+    Health.MISS: ("✖ MISS", "red"),
+    Health.FAIL: ("✖ FAIL", "red"),
+}
+
+
+def doctor_command() -> None:
+    """Araç ve adaptör sağlık kontrolü."""
+    a = STATE.app
+    reports = asyncio.run(a.health())
+    rejected = a.plugins.rejected
+    if STATE.json:
+        emit_json(
+            {
+                "tools": [
+                    {
+                        "id": r.tool_id,
+                        "executable": r.executable,
+                        "version": r.version,
+                        "status": r.status.value,
+                        "message": r.message,
+                        "notes": list(r.notes),
+                    }
+                    for r in reports.values()
+                ],
+                "rejected_plugins": [{"id": p.id, "error": p.error} for p in rejected],
+            }
+        )
+    else:
+        t = Table(header_style="bold")
+        for c in ("Araç", "Sürüm", "Durum", "Notlar"):
+            t.add_column(c)
+        for r in reports.values():
+            label, style = _STATUS_STYLE[r.status]
+            notes = [r.message, *r.notes] if r.status is not Health.OK else list(r.notes)
+            if r.status is Health.MISS and r.install_hints:
+                notes.append("; ".join(f"{k}: {v}" for k, v in r.install_hints.items()))
+            t.add_row(
+                Text(r.tool_id),
+                Text(r.version or "—"),
+                Text(label, style=style),
+                Text("\n".join(notes)),
+            )
+        console.print(t)
+        for p in rejected:
+            console.print(safe(f"✖ Plugin reddedildi: {p.id} — {p.error}", "red"))
+    if any(r.status in (Health.MISS, Health.FAIL) for r in reports.values()) or rejected:
+        raise typer.Exit(1)
+
+
+@kb_app.command("tool")
+def kb_tool(tool: str) -> None:
+    """Araç açıklaması."""
+    e = STATE.app.knowledge.tool(tool)
+    if e is None:
+        console.print(f"Bilgi yok: {tool}")
+        raise typer.Exit(1)
+    console.print(Text(e.name, style="bold"))
+    console.print(Text(e.summary))
+    if e.details:
+        console.print(Text(e.details, style="dim"))
+
+
+@kb_app.command("param")
+def kb_param(tool: str, param: str) -> None:
+    """Parametre açıklaması (ör. orbis kb param nmap -- -sV)."""
+    kb = STATE.app.knowledge
+    e = kb.param(tool, param) or kb.param(
+        tool, ("-" if len(param) <= 3 else "--") + param.lstrip("-")
+    )
+    if e is None:
+        console.print(Text(f"açıklama yok: {tool} {param}", style="yellow"))
+        raise typer.Exit(1)
+    console.print(Text(f"{e.tool} {e.token}", style="bold cyan"))
+    console.print(Text(e.summary))
+    if e.details:
+        console.print(Text(e.details, style="dim"))
+    if e.risk:
+        console.print(Text(f"Risk: {e.risk}", style="yellow"))
+    if e.requires_root:
+        console.print(Text("Root (ham soket) gerektirir.", style="yellow"))
+
+
+@kb_app.command("error")
+def kb_error(code: str) -> None:
+    """Hata kodu açıklaması."""
+    e = STATE.app.knowledge.error(code)
+    if e is None:
+        console.print(f"Bilinmeyen hata kodu: {code}")
+        raise typer.Exit(1)
+    console.print(Text(f"{e.code}  {e.title}", style="bold"))
+    if e.details:
+        console.print(Text(e.details))
+    if e.fix:
+        console.print(Text(f"Çözüm: {e.fix}", style="green"))

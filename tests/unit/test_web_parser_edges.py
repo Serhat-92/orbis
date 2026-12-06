@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from aracim.core.models.enums import ParseStatus
-from aracim.parsers import _web
-from aracim.parsers.base import ParseContext, get_parser
+from orbis.core.models.enums import ParseStatus
+from orbis.parsers import _web
+from orbis.parsers.base import ParseContext, get_parser
 
 CTX = ParseContext("t", target_hint=("http://192.0.2.10/",))
 
@@ -35,9 +35,9 @@ def test_missing_file(tmp_path: Path, ref: str) -> None:
     "ref", ["ffuf_json@1", "whatweb_json@1", "httpx_jsonl@1", "gobuster_text@1"]
 )
 def test_too_large(tmp_path: Path, ref: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    import aracim.parsers.gobuster_text as g
-    import aracim.parsers.httpx_jsonl as h
-    import aracim.parsers.whatweb_json as w
+    import orbis.parsers.gobuster_text as g
+    import orbis.parsers.httpx_jsonl as h
+    import orbis.parsers.whatweb_json as w
 
     monkeypatch.setattr(_web, "MAX_JSON_BYTES", 4)
     monkeypatch.setattr(w, "MAX_JSON_BYTES", 4)
@@ -69,7 +69,7 @@ def test_gobuster_bad_inputs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) ->
     assert [o.subject_key for o in parse("gobuster_text@1", p, no_slash).observations] == [
         "http://192.0.2.10/base/admin"
     ]
-    monkeypatch.setattr("aracim.parsers.gobuster_text.MAX_LINE_BYTES", 10)
+    monkeypatch.setattr("orbis.parsers.gobuster_text.MAX_LINE_BYTES", 10)
     long = write(tmp_path, "l.txt", "x" * 50 + "\n\n")
     r = parse("gobuster_text@1", long)
     assert r.status is ParseStatus.PARTIAL

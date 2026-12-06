@@ -4,16 +4,16 @@ from pathlib import Path
 
 import pytest
 
-from aracim.adapters.base import Adapter, ScanRequest
-from aracim.adapters.nmap.adapter import NmapAdapter
-from aracim.core.exceptions import (
+from orbis.adapters.base import Adapter, ScanRequest
+from orbis.adapters.nmap.adapter import NmapAdapter
+from orbis.core.exceptions import (
     InputError,
     InvalidProfileError,
     InvalidTargetError,
     ManifestError,
 )
-from aracim.core.models.enums import Risk, TestType
-from aracim.plugins.manifest import Manifest, load_manifest, version_satisfies
+from orbis.core.models.enums import Risk, TestType
+from orbis.plugins.manifest import Manifest, load_manifest, version_satisfies
 
 WD = Path("/ws/scans/0001")
 
@@ -102,7 +102,7 @@ def test_explain_covers_every_token(nmap: NmapAdapter) -> None:
 
 
 def test_manifest_validation(tmp_path: Path) -> None:
-    m = load_manifest(Path(__file__).parents[2] / "src/aracim/adapters/nmap/manifest.yaml")
+    m = load_manifest(Path(__file__).parents[2] / "src/orbis/adapters/nmap/manifest.yaml")
     data = m.model_dump(by_alias=True, mode="json")
     data["requires_rot_for"] = []
     with pytest.raises(ValueError):

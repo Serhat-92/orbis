@@ -9,19 +9,19 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from aracim.adapters.base import ScanRequest
-from aracim.adapters.nmap.adapter import NmapAdapter
-from aracim.core.exceptions import InvalidTargetError, InvalidWorkspaceNameError, PathTraversalError
-from aracim.core.models.enums import ParseStatus
-from aracim.execution.validation import validate_target
-from aracim.parsers.base import ParseContext
-from aracim.parsers.nmap_xml import NmapXmlParser
-from aracim.security.audit import AuditLog
-from aracim.security.redaction import MASK, redact_argv, redact_text
-from aracim.security.sanitize import sanitize_text
-from aracim.workspace.layout import WorkspaceLayout, safe_join, validate_workspace_name
+from orbis.adapters.base import ScanRequest
+from orbis.adapters.nmap.adapter import NmapAdapter
+from orbis.core.exceptions import InvalidTargetError, InvalidWorkspaceNameError, PathTraversalError
+from orbis.core.models.enums import ParseStatus
+from orbis.execution.validation import validate_target
+from orbis.parsers.base import ParseContext
+from orbis.parsers.nmap_xml import NmapXmlParser
+from orbis.security.audit import AuditLog
+from orbis.security.redaction import MASK, redact_argv, redact_text
+from orbis.security.sanitize import sanitize_text
+from orbis.workspace.layout import WorkspaceLayout, safe_join, validate_workspace_name
 
-SRC = Path(__file__).parents[2] / "src" / "aracim"
+SRC = Path(__file__).parents[2] / "src" / "orbis"
 
 
 # ---------------------------------------------------------------- T1

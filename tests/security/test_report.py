@@ -6,12 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from aracim.adapters.base import ScanRequest
-from aracim.core.application import Application
-from aracim.core.exceptions import InputError
-from aracim.core.models.enums import TestType
-from aracim.reporting.markdown import Code, md_escape
-from aracim.scope.rules import RuleAction
+from orbis.adapters.base import ScanRequest
+from orbis.core.application import Application
+from orbis.core.exceptions import InputError
+from orbis.core.models.enums import TestType
+from orbis.reporting.markdown import Code, md_escape
+from orbis.scope.rules import RuleAction
 
 
 @pytest.fixture
@@ -67,7 +67,7 @@ async def test_report_content(populated: Application) -> None:
     with populated.db.session() as s:
         from sqlalchemy import select
 
-        from aracim.storage.tables import Report
+        from orbis.storage.tables import Report
 
         assert s.scalars(select(Report)).one().sha256 == r.sha256
 

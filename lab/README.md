@@ -9,11 +9,11 @@ Entegrasyon testleri için bilinen durumlu hedefler. Bkz. spec 17.6.
 
 ```bash
 docker compose -f lab/docker-compose.yml up -d
-ARACIM_LAB_URL=http://127.0.0.1:18080/ pytest -m integration
+ORBIS_LAB_URL=http://127.0.0.1:18080/ pytest -m integration
 docker compose -f lab/docker-compose.yml down
 ```
 
-`ARACIM_LAB_URL` verilmezse entegrasyon testleri `lab/web-static` dizinini Python'un
+`ORBIS_LAB_URL` verilmezse entegrasyon testleri `lab/web-static` dizinini Python'un
 yerleşik HTTP sunucusuyla 127.0.0.1 üzerinde rastgele bir portta sunar (Docker gerekmez).
 
 `wordlist-small.txt` bilinçli olarak küçük tutulmuştur: hem var olan hem olmayan yollar içerir.

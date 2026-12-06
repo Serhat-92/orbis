@@ -1,7 +1,7 @@
-# aracim laboratuvar ortamı (spec 17.6) — bilinen durumlu, izole test hedefleri.
+# orbis laboratuvar ortamı (spec 17.6) — bilinen durumlu, izole test hedefleri.
 #
 #   docker compose -f lab/docker-compose.yml up -d
-#   ARACIM_LAB_URL=http://127.0.0.1:18080/ pytest -m integration
+#   ORBIS_LAB_URL=http://127.0.0.1:18080/ pytest -m integration
 #
 # Güvenlik notları:
 # - Portlar YALNIZCA 127.0.0.1'e bağlanır; ağdaki başka makineler erişemez.

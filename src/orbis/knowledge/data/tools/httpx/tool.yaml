@@ -1,0 +1,4 @@
+name: httpx (ProjectDiscovery)
+summary: Çok amaçlı HTTP yoklama aracı.
+details: Python 'httpx' CLI'ı ile karıştırılmamalıdır; orbis doctor farkı tespit
+  eder.

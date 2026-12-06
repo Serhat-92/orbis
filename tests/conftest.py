@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from aracim.core.application import Application
+from orbis.core.application import Application
 
 TESTS = Path(__file__).parent
 FIXTURES = TESTS / "fixtures"
@@ -27,8 +27,8 @@ def static_resolver(table: dict[str, Sequence[str]]):  # type: ignore[no-untyped
 
 @pytest.fixture
 def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.setenv("ARACIM_HOME", str(tmp_path / "data"))
-    monkeypatch.setenv("ARACIM_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("ORBIS_HOME", str(tmp_path / "data"))
+    monkeypatch.setenv("ORBIS_CONFIG_HOME", str(tmp_path / "config"))
     return tmp_path
 
 

@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from aracim.core.models.enums import ParseStatus
-from aracim.parsers.base import ParseContext, get_parser
-from aracim.parsers.nmap_xml import NmapXmlParser
+from orbis.core.models.enums import ParseStatus
+from orbis.parsers.base import ParseContext, get_parser
+from orbis.parsers.nmap_xml import NmapXmlParser
 from tests.conftest import FIXTURES
 from tests.golden.update_golden import golden_path, render
 

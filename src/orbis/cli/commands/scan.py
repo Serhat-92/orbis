@@ -1,0 +1,304 @@
+from __future__ import annotations
+
+import asyncio
+import re
+import shlex
+from pathlib import Path
+
+import typer
+from rich.text import Text
+
+from orbis.adapters.base import ScanRequest
+from orbis.cli.render.console import console, err_console
+from orbis.cli.render.preview import render_preview
+from orbis.cli.state import STATE, emit_json
+from orbis.core.events import SCAN_OUTPUT_LINE, Event
+from orbis.core.exceptions import InputError
+from orbis.core.models.enums import ParseStatus, ScanState
+from orbis.core.services.scan import PreparedScan, ScanOutcome
+
+app = typer.Typer(help="Tarama başlat (önizleme + kapsam + onay).", no_args_is_help=True)
+
+_PROGRESS = re.compile(r"About ([0-9.]+)% done|::\s*Progress:\s*\[(\d+)/(\d+)\]")
+STRONG_CONFIRM = "evet, müdahaleci"
+
+
+def run_scan(
+    tool: str,
+    targets: list[str],
+    *,
+    profile: str = "standard",
+    ports: str | None = None,
+    raw_args: str | None = None,
+    advanced: bool = False,
+    dry_run: bool = False,
+    yes: bool = False,
+    explain: bool | None = None,
+    timeout: int | None = None,
+    sudo: bool = False,
+    wordlist: Path | None = None,
+) -> ScanOutcome | None:
+    a = STATE.app
+    mode = STATE.mode()
+    raw: tuple[str, ...] = ()
+    if raw_args:
+        if not (advanced or mode == "advanced"):
+            raise InputError(
+                "--raw-args yalnızca Advanced Mode'da kullanılabilir.",
+                fix="--advanced bayrağını ekleyin veya workspace'i --advanced ile oluşturun.",
+            )
+        raw = tuple(shlex.split(raw_args))  # yalnızca belirteçlere ayırma; shell çalıştırılmaz
+    if STATE.json and not (dry_run or yes):
+        raise InputError(
+            "--json ile etkileşimli onay alınamaz.", fix="--dry-run veya --yes ekleyin."
+        )
+    options: dict[str, object] = {}
+    if ports:
+        options["ports"] = ports
+    if timeout:
+        options["timeout"] = timeout
+    if wordlist:
+        options["wordlist"] = str(wordlist)
+    request = ScanRequest(targets=tuple(targets), profile=profile, options=options, raw_args=raw)
+
+    prepared = asyncio.run(a.scans.prepare(tool, request, dry_run=dry_run, elevate=sudo))
+    show_explain = explain if explain is not None else mode != "advanced"
+    if STATE.json:
+        if dry_run or not prepared.allowed:
+            emit_json(_prepared_json(prepared))
+    else:
+        console.print(render_preview(prepared, explain=show_explain))
+
+    if not prepared.allowed:
+        raise typer.Exit(3)
+    if dry_run:
+        if not STATE.json:
+            console.print(Text("Dry-run: hiçbir şey çalıştırılmadı.", style="dim"))
+        return None
+
+    via = _approve(prepared, yes)
+    if via is None:
+        a.scans.decline(prepared)
+        err_console.print(
+            Text("✖ Reddedildi; çalıştırılmadı (denetim kaydına yazıldı).", style="yellow")
+        )
+        raise typer.Exit(1)
+    return _execute(prepared, via)
+
+
+def _prepared_json(p: PreparedScan) -> dict[str, object]:
+    return {
+        "scan": p.short_id,
+        "tool": p.tool_id,
+        "tool_version": p.tool_version,
+        "profile": p.profile,
+        "argv": list(p.spec.argv),
+        "risk": p.spec.risk.value,
+        "test_type": p.spec.test_type.value,
+        "allowed": p.allowed,
+        "rejection": p.rejection,
+        "elevated": p.elevated,
+        "scope": [
+            {"target": d.target, "allowed": d.allowed, "reason": d.reason} for d in p.decisions
+        ],
+        "warnings": p.warnings,
+        "explanations": [{"token": e.token, "summary": e.summary} for e in p.explanations],
+    }
+
+
+def _approve(prepared: PreparedScan, yes: bool) -> str | None:
+    if prepared.needs_strong_confirmation:
+        answer = typer.prompt(f"Onaylamak için '{STRONG_CONFIRM}' yazın", default="")
+        return "interactive-strong" if answer.strip().lower() == STRONG_CONFIRM else None
+    if prepared.elevated:
+        # Ayrıcalık yükseltme her zaman açık onay ister (T11); --yes yok sayılır.
+        ok = typer.confirm("Bu araç süreci sudo ile root olarak çalıştırılsın mı?", default=False)
+        return "interactive" if ok else None
+    if yes:
+        return "--yes"
+    return "interactive" if typer.confirm("Çalıştırılsın mı?", default=False) else None
+
+
+def _execute(prepared: PreparedScan, via: str) -> ScanOutcome:
+    a = STATE.app
+    status = console.status(Text("Çalışıyor…"), spinner="dots")
+
+    def on_line(ev: Event) -> None:
+        m = _PROGRESS.search(str(ev.data.get("line", "")))
+        if m and m.group(1):
+            status.update(Text(f"Çalışıyor… %{m.group(1)}"))
+        elif m and m.group(2):
+            status.update(Text(f"Çalışıyor… {m.group(2)}/{m.group(3)}"))
+
+    unsubscribe = a.bus.subscribe(SCAN_OUTPUT_LINE, on_line)
+    try:
+        if STATE.json:
+            outcome = asyncio.run(a.scans.execute(prepared, approved_via=via))
+        else:
+            with status:
+                outcome = asyncio.run(a.scans.execute(prepared, approved_via=via))
+    except KeyboardInterrupt:
+        err_console.print(
+            Text("✖ İptal edildi; araç ve alt süreçleri sonlandırıldı.", style="yellow")
+        )
+        raise typer.Exit(130) from None
+    finally:
+        unsubscribe()
+
+    if STATE.json:
+        emit_json(outcome_json(outcome))
+    else:
+        print_outcome(outcome)
+    if outcome.state is not ScanState.COMPLETED:
+        raise typer.Exit(4)
+    return outcome
+
+
+def outcome_json(o: ScanOutcome) -> dict[str, object]:
+    return {
+        "scan": o.short_id,
+        "state": o.state.value,
+        "parse_status": o.parse_status.value,
+        "exit_code": o.exec_result.exit_code if o.exec_result else None,
+        "observations": len(o.parse_result.observations) if o.parse_result else 0,
+        "warnings": o.parse_result.warnings if o.parse_result else [],
+        "inventory": o.inventory_stats,
+    }
+
+
+def print_outcome(outcome: ScanOutcome) -> None:
+    style = "green" if outcome.state is ScanState.COMPLETED else "red"
+    console.print(Text(f"Tarama {outcome.short_id}: {outcome.state.value}", style=f"bold {style}"))
+    er = outcome.exec_result
+    if er and er.duration_s is not None:
+        console.print(Text(f"  Süre: {er.duration_s:.1f} sn", style="dim"))
+    if er and er.exit_code not in (None, 0):
+        console.print(Text(f"  Çıkış kodu: {er.exit_code}", style="yellow"))
+    console.print(Text(f"  Ayrıştırma: {outcome.parse_status.value}"))
+    if outcome.parse_result:
+        console.print(Text(f"  Gözlem: {len(outcome.parse_result.observations)}"))
+        for w in outcome.parse_result.warnings[:10]:
+            console.print(Text(f"  ⚠ {w}", style="yellow"))
+    st = outcome.inventory_stats
+    if st:
+        parts = [
+            f"+{st.get('hosts_created', 0)} host",
+            f"+{st.get('services_created', 0)} servis",
+        ]
+        if st.get("endpoints_created") or st.get("endpoints_updated"):
+            parts.append(f"+{st.get('endpoints_created', 0)} endpoint")
+        if st.get("technologies_created") or st.get("technologies_updated"):
+            parts.append(f"+{st.get('technologies_created', 0)} teknoloji")
+        console.print(Text("  Envanter: " + ", ".join(parts)))
+    if outcome.parse_status is ParseStatus.FAILED:
+        console.print(
+            Text(
+                f"  Araç çalıştı ama sonuç ayrıştırılamadı; ham çıktı: {outcome.workdir}",
+                style="red",
+            )
+        )
+    from orbis.cli.commands.suggest import print_suggestions  # noqa: PLC0415
+
+    print_suggestions(limit=5, header="Önerilen sonraki adımlar")
+
+
+# ------------------------------------------------------------------ komutlar
+@app.command("services")
+def services_cmd(
+    targets: list[str] = typer.Argument(..., help="IP, CIDR veya alan adı"),
+    profile: str = typer.Option(
+        "standard", "--profile", "-p", help="fast | standard | deep | custom"
+    ),
+    ports: str | None = typer.Option(
+        None, "--ports", help="Açık port listesi, ör. 22,80,8000-8100"
+    ),
+    raw_args: str | None = typer.Option(
+        None, "--raw-args", help="Advanced Mode: ek nmap argümanları"
+    ),
+    advanced: bool = typer.Option(False, "--advanced", help="Bu komut için Advanced Mode"),
+    dry_run: bool = typer.Option(False, "--dry-run", help="Yalnızca önizle, çalıştırma"),
+    yes: bool = typer.Option(False, "--yes", "-y", help="Onayı atla (MÜDAHALECİ ve sudo hariç)"),
+    explain: bool | None = typer.Option(
+        None, "--explain/--no-explain", help="Parametre açıklamaları"
+    ),
+    timeout: int | None = typer.Option(None, "--timeout", help="Saniye"),
+    sudo: bool = typer.Option(
+        False, "--sudo", help="Root gerektiren parametrelerde yalnızca aracı sudo ile çalıştır"
+    ),
+) -> None:
+    """Port + servis keşfi (Nmap)."""
+    run_scan(
+        "nmap",
+        targets,
+        profile=profile,
+        ports=ports,
+        raw_args=raw_args,
+        advanced=advanced,
+        dry_run=dry_run,
+        yes=yes,
+        explain=explain,
+        timeout=timeout,
+        sudo=sudo,
+    )
+
+
+@app.command("web")
+def web_cmd(
+    urls: list[str] = typer.Argument(..., help="http(s) URL'leri"),
+    tool: str = typer.Option("whatweb", "--tool", "-t", help="whatweb | httpx"),
+    profile: str = typer.Option("standard", "--profile", "-p"),
+    raw_args: str | None = typer.Option(None, "--raw-args"),
+    advanced: bool = typer.Option(False, "--advanced"),
+    dry_run: bool = typer.Option(False, "--dry-run"),
+    yes: bool = typer.Option(False, "--yes", "-y"),
+    explain: bool | None = typer.Option(None, "--explain/--no-explain"),
+    timeout: int | None = typer.Option(None, "--timeout"),
+) -> None:
+    """Web teknolojisi tespiti (WhatWeb veya httpx)."""
+    if tool not in ("whatweb", "httpx"):
+        raise typer.BadParameter("--tool whatweb veya httpx olmalı")
+    run_scan(
+        tool,
+        urls,
+        profile=profile,
+        raw_args=raw_args,
+        advanced=advanced,
+        dry_run=dry_run,
+        yes=yes,
+        explain=explain,
+        timeout=timeout,
+    )
+
+
+@app.command("run")
+def run_cmd(
+    adapter: str = typer.Argument(..., help="Adaptör: nmap, ffuf, gobuster, whatweb, httpx …"),
+    targets: list[str] = typer.Argument(..., help="Hedef(ler)"),
+    profile: str = typer.Option("standard", "--profile", "-p"),
+    wordlist: Path | None = typer.Option(
+        None, "--wordlist", "-w", help="Wordlist (ffuf, gobuster)"
+    ),
+    ports: str | None = typer.Option(None, "--ports"),
+    raw_args: str | None = typer.Option(None, "--raw-args"),
+    advanced: bool = typer.Option(False, "--advanced"),
+    dry_run: bool = typer.Option(False, "--dry-run"),
+    yes: bool = typer.Option(False, "--yes", "-y"),
+    explain: bool | None = typer.Option(None, "--explain/--no-explain"),
+    timeout: int | None = typer.Option(None, "--timeout"),
+    sudo: bool = typer.Option(False, "--sudo"),
+) -> None:
+    """Belirli bir adaptörü doğrudan çalıştır."""
+    run_scan(
+        adapter,
+        targets,
+        profile=profile,
+        ports=ports,
+        raw_args=raw_args,
+        advanced=advanced,
+        dry_run=dry_run,
+        yes=yes,
+        explain=explain,
+        timeout=timeout,
+        sudo=sudo,
+        wordlist=wordlist,
+    )

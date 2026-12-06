@@ -56,6 +56,17 @@ orbis report generate --name htb-lab-01         # reports/htb-lab-01.md, kanıt 
 orbis --json history                            # betikler için JSON çıktı
 ```
 
+### Değişiklikleri karşılaştırma (Faz 3)
+
+```bash
+orbis diff 0001 0004                             # Yeni / Değişti / Kaldırıldı / Doğrulanamadı
+orbis diff --last 2 --tool nmap --changes-only
+```
+
+Bir varlık yalnızca yeni tarama onu aynı kapsamla (port aralığı, wordlist) tamamladıysa
+"Kaldırıldı" sayılır; aksi hâlde "Doğrulanamadı" gösterilir.
+```
+
 Root gerektiren parametreler (`-sS`, `-O` …) için platform root olarak çalışmaz; yalnızca araç
 süreci tek seferlik yükseltilir:
 

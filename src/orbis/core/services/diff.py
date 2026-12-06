@@ -1,0 +1,70 @@
+"""DiffService: taramalardan anlık görüntü kurar ve kapsam farkında karşılaştırır."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from sqlalchemy import select
+
+from orbis.core.exceptions import InputError
+from orbis.intelligence.diff import (
+    CoverageRecord,
+    DiffResult,
+    ObservationRecord,
+    Snapshot,
+    diff,
+)
+from orbis.storage.database import Database
+from orbis.storage.tables import Coverage, ObservationRow, Scan
+
+
+class DiffService:
+    def __init__(self, db: Database) -> None:
+        self.db = db
+
+    def snapshot(self, scan_ids: Sequence[str], label: str | None = None) -> Snapshot:
+        """Bir veya daha fazla taramanın birleşik görünümü (zaman sırasıyla)."""
+        if not scan_ids:
+            raise InputError("En az bir tarama kimliği gerekli.")
+        with self.db.session() as s:
+            scans: list[Scan] = []
+            for sid in scan_ids:
+                scan = s.scalar(select(Scan).where((Scan.short_id == sid) | (Scan.id == sid)))
+                if scan is None:
+                    raise InputError(f"Tarama bulunamadı: {sid}", fix="orbis history")
+                scans.append(scan)
+            scans.sort(key=lambda x: x.created_at)
+            ids = [x.id for x in scans]
+            order = {x.id: i for i, x in enumerate(scans)}
+            rows = s.scalars(select(ObservationRow).where(ObservationRow.scan_id.in_(ids))).all()
+            rows = sorted(rows, key=lambda r: (order[r.scan_id], r.created_at))
+            cov = s.scalars(select(Coverage).where(Coverage.scan_id.in_(ids))).all()
+            short = tuple(x.short_id for x in scans)
+            return Snapshot(
+                label=label or "+".join(short),
+                observations=[
+                    ObservationRecord(r.type, r.subject_key, dict(r.attributes), r.parser_id)
+                    for r in rows
+                ],
+                coverage=[CoverageRecord(c.target_key, c.check, c.domain, c.result) for c in cov],
+                scan_ids=short,
+            )
+
+    def last_scans(self, n: int, tool: str | None = None) -> list[str]:
+        """En son ``n`` tamamlanmış taramanın kısa kimlikleri (eskiden yeniye)."""
+        with self.db.session() as s:
+            q = select(Scan).where(Scan.state == "COMPLETED")
+            if tool:
+                q = q.where(Scan.tool_id == tool)
+            scans = s.scalars(q.order_by(Scan.created_at.desc()).limit(n)).all()
+        if len(scans) < n:
+            raise InputError(
+                f"Karşılaştırma için {n} tamamlanmış tarama gerekli, {len(scans)} bulundu.",
+                fix="orbis history",
+            )
+        return [x.short_id for x in reversed(scans)]
+
+    def compare(self, old_ids: Sequence[str], new_ids: Sequence[str]) -> DiffResult:
+        if set(old_ids) & set(new_ids):
+            raise InputError("Eski ve yeni taramalar kesişmemeli.")
+        return diff(self.snapshot(old_ids), self.snapshot(new_ids))

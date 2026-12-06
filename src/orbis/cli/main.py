@@ -7,7 +7,7 @@ import sys
 import typer
 
 from orbis import __version__
-from orbis.cli.commands import assets, extras, misc, scan, scope, suggest, workspace
+from orbis.cli.commands import assets, diff, extras, misc, scan, scope, suggest, workspace
 from orbis.cli.render.console import err_console, print_error
 from orbis.cli.state import STATE
 from orbis.core.exceptions import OrbisError
@@ -53,6 +53,7 @@ def main(
 app.command("init")(workspace.init_command)
 app.command("history")(misc.history_command)
 app.command("doctor")(misc.doctor_command)
+app.command("diff")(diff.diff_command)
 app.add_typer(workspace.app, name="workspace")
 app.add_typer(scope.app, name="scope")
 app.add_typer(scan.app, name="scan")

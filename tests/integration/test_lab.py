@@ -100,3 +100,19 @@ async def test_authorization_masked_with_real_ffuf(lab_app: Application, lab_url
     audit = lab_app.audit.path.read_text()
     for text in (report, audit):
         assert "lab-s3cr3t" not in text and "REDACTED" in text
+
+
+async def test_narrow_rescan_is_unverified_with_real_nmap(lab_app: Application) -> None:
+    """Faz 3 bitti tanımı (gerçek nmap): dar ikinci tarama kapsamadığı servisi UNVERIFIED
+    gösterir, hiçbir koşulda REMOVED göstermez."""
+    require_tool("nmap")
+    from orbis.intelligence.diff import DiffStatus
+
+    first = await run_scan(lab_app, "nmap", LAB_HOST, ports=LAB_PORTS)
+    second = await run_scan(lab_app, "nmap", LAB_HOST, ports=str(LAB_WEB_PORT))
+    entries = {
+        e.key: e.status for e in lab_app.diffs.compare([first.short_id], [second.short_id]).entries
+    }
+    assert entries[f"{LAB_HOST}:tcp/12222"] is DiffStatus.UNVERIFIED
+    assert entries[f"{LAB_HOST}:tcp/{LAB_WEB_PORT}"] is DiffStatus.UNCHANGED
+    assert DiffStatus.REMOVED not in entries.values()

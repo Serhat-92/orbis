@@ -1,0 +1,118 @@
+"""Diff uçtan uca: sahte nmap ile iki tarama → DiffService → CLI."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from typer.testing import CliRunner
+
+from orbis.adapters.base import ScanRequest
+from orbis.cli.main import app as cli
+from orbis.cli.state import STATE
+from orbis.core.application import Application
+from orbis.core.exceptions import InputError
+from orbis.core.models.enums import TestType
+from orbis.intelligence.diff import DiffStatus
+from orbis.scope.rules import RuleAction
+
+SSH = "192.0.2.10:tcp/12222"
+WEB = "192.0.2.10:tcp/18080"
+
+
+@pytest.fixture
+def lab(app: Application, fake_nmap_path: Path) -> Application:
+    app.scope.add_rule(
+        app.scope.build_rule("192.0.2.0/24", RuleAction.INCLUDE, (TestType.ACTIVE_DISCOVERY,))
+    )
+    return app
+
+
+async def scan(app: Application, bindir: Path, fixture: str) -> str:
+    (bindir / "nmap-fixture").write_text(fixture)
+    p = await app.scans.prepare("nmap", ScanRequest(targets=("192.0.2.10",)))
+    out = await app.scans.execute(p, approved_via="--yes")
+    return out.short_id
+
+
+def by_key(app: Application, old: str, new: str) -> dict[str, DiffStatus]:
+    return {e.key: e.status for e in app.diffs.compare([old], [new]).entries}
+
+
+async def test_coverage_is_recorded_from_scaninfo(lab: Application, fake_nmap_path: Path) -> None:
+    sid = await scan(lab, fake_nmap_path, "nmap/7.993/lab_services.xml")
+    snap = lab.diffs.snapshot([sid])
+    ports = {(c.target_key, c.check, c.domain, c.result) for c in snap.coverage}
+    assert ("192.0.2.10", "tcp_ports", "ports:12222,18080", "complete") in ports
+
+
+async def test_narrow_rescan_unverified_never_removed(
+    lab: Application, fake_nmap_path: Path
+) -> None:
+    """Faz 3 bitti tanımı: dar ikinci tarama kapsamadığı servisi UNVERIFIED gösterir."""
+    first = await scan(lab, fake_nmap_path, "nmap/7.993/lab_services.xml")
+    second = await scan(lab, fake_nmap_path, "synthetic/nmap/7.993/lab_narrow_18080.xml")
+    st = by_key(lab, first, second)
+    assert st[SSH] is DiffStatus.UNVERIFIED
+    assert st[WEB] is DiffStatus.UNCHANGED
+    assert DiffStatus.REMOVED not in st.values()
+
+
+async def test_same_ports_rescan_reports_removed(lab: Application, fake_nmap_path: Path) -> None:
+    first = await scan(lab, fake_nmap_path, "nmap/7.993/lab_services.xml")
+    second = await scan(lab, fake_nmap_path, "synthetic/nmap/7.993/lab_12222_gone.xml")
+    assert by_key(lab, first, second)[SSH] is DiffStatus.REMOVED
+    # Ters yön: eskide kapsanmıştı ve yoktu → gerçekten yeni
+    assert by_key(lab, second, first)[SSH] is DiffStatus.NEW
+
+
+async def test_imported_scan_participates_in_diff(lab: Application, fake_nmap_path: Path) -> None:
+    from tests.conftest import FIXTURES
+
+    imported = lab.scans.import_file("nmap", FIXTURES / "nmap/7.993/lab_services.xml").short_id
+    second = await scan(lab, fake_nmap_path, "synthetic/nmap/7.993/lab_narrow_18080.xml")
+    assert by_key(lab, imported, second)[SSH] is DiffStatus.UNVERIFIED
+
+
+def test_diff_service_errors(lab: Application) -> None:
+    with pytest.raises(InputError):
+        lab.diffs.snapshot(["9999"])
+    with pytest.raises(InputError):
+        lab.diffs.last_scans(2)
+    with pytest.raises(InputError):
+        lab.diffs.compare(["0001"], ["0001"])
+
+
+def test_diff_cli(isolated_home: Path, fake_nmap_path: Path) -> None:
+    runner = CliRunner()
+    STATE._app = None
+    STATE.workspace = None
+
+    def run(*args: str):  # type: ignore[no-untyped-def]
+        return runner.invoke(cli, list(args), catch_exceptions=False)
+
+    try:
+        run("init", "lab", "--accept-terms")
+        run("scope", "add", "192.0.2.0/24")
+        (fake_nmap_path / "nmap-fixture").write_text("nmap/7.993/lab_services.xml")
+        run("scan", "services", "192.0.2.10", "--yes")
+        (fake_nmap_path / "nmap-fixture").write_text("synthetic/nmap/7.993/lab_narrow_18080.xml")
+        run("scan", "services", "192.0.2.10", "--yes")
+
+        out = run("diff", "0001", "0002").output
+        assert "UNVERIFIED" in out and "Kapsanan kontroller" in out and "Özet:" in out
+        data = json.loads(run("--json", "diff", "--last", "2", "--tool", "nmap").output)
+        st = {e["key"]: e["status"] for e in data["entries"]}
+        assert st[SSH] == "UNVERIFIED" and st[WEB] == "UNCHANGED"
+        assert data["summary"]["REMOVED"] == 0
+        changed = json.loads(
+            run("--json", "diff", "0001", "0002", "--changes-only", "--type", "service").output
+        )
+        assert {e["status"] for e in changed["entries"]} == {"UNVERIFIED"}
+        with pytest.raises(InputError):
+            run("diff")
+    finally:
+        if STATE._app is not None:
+            STATE._app.close()
+        STATE._app = None

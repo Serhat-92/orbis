@@ -60,4 +60,4 @@ class WhatWebAdapter(ManifestAdapter):
 
     def coverage(self, spec: CommandSpec) -> list[CoverageClaim]:
         level = _aggression(list(spec.argv))
-        return [CoverageClaim(t, "technology", f"whatweb:a{level}") for t in spec.targets]
+        return [CoverageClaim(t, "web_tech", f"aggression:{level}") for t in spec.targets]

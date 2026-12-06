@@ -4,6 +4,21 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 3 — coverage ve diff)
+- Kapsam farkında Scan Diff Engine (spec bölüm 9): `NEW`, `NEW_FIRST_COVERAGE`, `CHANGED`,
+  `REMOVED`, `UNVERIFIED`, `UNCHANGED`. Bir varlık yalnızca yeni çalışma onu `complete` olarak
+  kapsadıysa `REMOVED` sayılır; dar port aralığı, farklı wordlist, zaman aşımı veya erişilemeyen
+  host `UNVERIFIED` üretir. Gürültü (Nmap `extra`, ±%10 içerik boyutu) değişiklik sayılmaz.
+- `orbis diff <eski> <yeni>` (virgülle birden çok tarama), `--last 2 --tool <araç>`,
+  `--type`, `--changes-only`, `--json`.
+- Nmap coverage'ı XML `scaninfo`'daki gerçek port listesinden, host bazında; yanıt vermeyen IP
+  hedefleri `failed`, her hedef için `host_discovery`. İçe aktarılan taramalar da aynı kuralları kullanır.
+
+### Changed
+- Coverage sonucu yürütme durumunu da dikkate alır: zaman aşımı/iptal edilen taramalar `partial`
+  (önceden ayrıştırma başarılıysa `complete` sayılabiliyordu).
+- WhatWeb coverage check adı spec ile uyumlu: `technology` → `web_tech` (alan `aggression:N`).
+
 ## [0.2.0] - 2026-12-06
 
 İlk etiketli sürüm. v0.1.0 etiketlenmediği için bu sürüm Faz 0, Faz 1 ve Faz 2'nin tamamını içerir.

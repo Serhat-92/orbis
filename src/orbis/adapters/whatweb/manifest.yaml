@@ -52,7 +52,7 @@ output:
     parser: whatweb_json@1
 
 coverage:
-  - check: technology
+  - check: web_tech
 
 execution:
   default_timeout: 600

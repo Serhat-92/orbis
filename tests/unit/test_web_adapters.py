@@ -90,7 +90,7 @@ def test_whatweb_aggression_risk_and_redirects() -> None:
     )
     heavy = a.build(ScanRequest(targets=("http://192.0.2.10/",), raw_args=("-a", "4")), WD)
     assert heavy.risk is Risk.INTRUSIVE
-    assert {c.domain for c in a.coverage(heavy)} == {"whatweb:a4"}
+    assert {(c.check, c.domain) for c in a.coverage(heavy)} == {("web_tech", "aggression:4")}
 
 
 def test_httpx_targets_bound_to_flags() -> None:

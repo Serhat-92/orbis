@@ -14,8 +14,14 @@ from pathlib import Path
 # (grup adı, yol önekleri, asgari yüzde)
 GATES: list[tuple[str, tuple[str, ...], float]] = [
     (
-        "çekirdek (core, scope, execution, normalize)",
-        ("orbis/core/", "orbis/scope/", "orbis/execution/", "orbis/normalize/"),
+        "çekirdek (core, scope, execution, normalize, intelligence)",
+        (
+            "orbis/core/",
+            "orbis/scope/",
+            "orbis/execution/",
+            "orbis/normalize/",
+            "orbis/intelligence/",
+        ),
         85.0,
     ),
     ("parser'lar", ("orbis/parsers/",), 90.0),

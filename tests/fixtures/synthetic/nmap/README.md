@@ -11,3 +11,12 @@
 
 Tüm IP'ler `192.0.2.0/24` (RFC 5737), adlar `example.com` altındadır.
 Gerçek çıktılar lab ortamından `scripts/capture_fixtures.py` ile üretilir.
+
+## 7.993 türevleri (diff testleri)
+
+Gerçek `tests/fixtures/nmap/7.993/lab_services.xml` çıktısından türetilmiştir:
+
+| Dosya | Değişiklik | Diff testinde beklenen |
+|---|---|---|
+| `7.993/lab_narrow_18080.xml` | Yalnızca 18080 tarandı (`scaninfo services="18080"`), 12222 portu yok | 12222 → `UNVERIFIED` (asla `REMOVED` değil) |
+| `7.993/lab_12222_gone.xml` | Aynı portlar tarandı, 12222 artık açık değil | 12222 → `REMOVED` |

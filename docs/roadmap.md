@@ -22,6 +22,29 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | 14 | CLI: init, scope, scan services, history, assets | ✔ |
 | 15 | audit.jsonl + terminal çıktısı temizleme (T9) | ✔ |
 
+## Faz 3 (v0.3.0) durumu
+
+| Kapsam | Durum |
+|---|---|
+| Coverage kayıtları (Nmap, FFUF, WhatWeb) | ✔ `faz-3/coverage` — Nmap `scaninfo` tabanlı, host bazında; sonuç yürütme durumuna bağlı |
+| Scan Diff Engine (bölüm 9) ve `orbis diff` | ✔ `faz-3/coverage` |
+| Hostname ve HostnameResolution; DNSx adaptörü | ☐ |
+| Korelasyon Seviye 1 ve 2; birleştirme/ayırma; çelişki işaretleme | ☐ |
+| Finding modeli, parmak izi ve durum yaşam döngüsü | ☐ |
+| DNS çözümleme farkında kapsam kontrolü (10.4) ve aday akışı (10.5) | ☐ (temel çözümleme kontrolü Faz 1'de var) |
+| `first_seen` / `last_seen` ve tarama geçmişi görünümleri | ◐ alanlar var; görünümler ☐ |
+| Rapora "Değişiklikler" bölümü (Ek E §4) | ☐ |
+
+### Faz 3 bitti tanımı
+
+- [x] Aynı lab hedefinin farklı zamanlardaki sonuçları karşılaştırılabiliyor (`orbis diff`).
+- [x] Dar kapsamlı ikinci tarama, kapsamadığı servisleri `UNVERIFIED` gösteriyor; hiçbir koşulda
+  `REMOVED` göstermiyor (`tests/unit/test_diff_flow.py`, `tests/property/test_diff_props.py`,
+  lab: `test_narrow_rescan_is_unverified_with_real_nmap`).
+- [ ] İki araçtan gelen aynı servis tek kayıt, iki kaynak olarak görünüyor (korelasyon dalı).
+- [ ] Kapsam dışı IP'ye çözümlenen bir alan adı ağ taramasında reddediliyor (test var; DNSx/aday akışıyla genişletilecek).
+- [x] Normalizasyon fonksiyonlarının Hypothesis testleri geçiyor (Faz 1'den).
+
 ## Faz 2 (v0.2.0) durumu
 
 | Kapsam | Durum |

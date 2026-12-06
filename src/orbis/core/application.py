@@ -8,6 +8,7 @@ from pathlib import Path
 from orbis.adapters.base import Adapter
 from orbis.core.config import Config
 from orbis.core.events import EventBus
+from orbis.core.services.diff import DiffService
 from orbis.core.services.inventory import InventoryService
 from orbis.core.services.report import ReportService
 from orbis.core.services.scan import ScanService
@@ -103,6 +104,10 @@ class Application:
     @cached_property
     def suggestions(self) -> SuggestionService:
         return SuggestionService(self.db, self.scope)
+
+    @cached_property
+    def diffs(self) -> DiffService:
+        return DiffService(self.db)
 
     @cached_property
     def reports(self) -> ReportService:

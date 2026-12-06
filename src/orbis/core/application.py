@@ -8,6 +8,7 @@ from pathlib import Path
 from orbis.adapters.base import Adapter
 from orbis.core.config import Config
 from orbis.core.events import EventBus
+from orbis.core.services.candidates import CandidateService
 from orbis.core.services.diff import DiffService
 from orbis.core.services.inventory import InventoryService
 from orbis.core.services.report import ReportService
@@ -19,7 +20,7 @@ from orbis.execution.runner import ExecutionEngine
 from orbis.knowledge.service import KnowledgeService
 from orbis.plugins.health import HealthReport, check_tool
 from orbis.plugins.manager import PluginRegistry
-from orbis.scope.evaluator import Resolver, system_resolver
+from orbis.scope.resolver import Resolver, make_resolver
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
 from orbis.workspace.layout import WorkspaceLayout
@@ -32,7 +33,7 @@ class Application:
         base: Path | None = None,
         config_dir: Path | None = None,
         workspace: str | None = None,
-        resolver: Resolver | None = system_resolver,
+        resolver: Resolver | str | None = "config",
         engine: ExecutionEngine | None = None,
         config: Config | None = None,
     ) -> None:
@@ -41,7 +42,10 @@ class Application:
         self.workspaces = WorkspaceService(base, config_dir)
         self.knowledge = KnowledgeService()
         self._workspace_override = workspace
-        self._resolver = resolver
+        # "config": dns.resolver yapılandırması varsa o sunucuya sor, yoksa sistem çözücüsü
+        self._resolver: Resolver | None = (
+            make_resolver(self.config.get("dns.resolver")) if resolver == "config" else resolver  # type: ignore[assignment]
+        )
         self._engine = engine or ExecutionEngine()
 
     @cached_property
@@ -104,6 +108,10 @@ class Application:
     @cached_property
     def suggestions(self) -> SuggestionService:
         return SuggestionService(self.db, self.scope)
+
+    @cached_property
+    def candidates(self) -> CandidateService:
+        return CandidateService(self.db, self.scope, self.audit, self.scans.recompute_scope)
 
     @cached_property
     def diffs(self) -> DiffService:

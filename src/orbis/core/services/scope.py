@@ -4,12 +4,11 @@ from orbis.core.events import SCOPE_DECISION, EventBus
 from orbis.core.exceptions import ScopeRuleError
 from orbis.core.models.enums import TestType
 from orbis.scope.evaluator import (
-    Resolver,
     ScopeDecision,
     ScopeEvaluator,
-    system_resolver,
     wide_cidr_needs_confirmation,
 )
+from orbis.scope.resolver import Resolver, system_resolver
 from orbis.scope.rules import ALL_TESTS, RuleAction, RuleKind, ScopeFile, ScopeRule
 from orbis.security.audit import AuditLog
 from orbis.workspace.layout import WorkspaceLayout
@@ -115,8 +114,11 @@ class ScopeService:
         ports: str | None = None,
         scan: str | None = None,
         record: bool = True,
+        contacts_target: bool = True,
     ) -> ScopeDecision:
-        decision = self.evaluator().evaluate(target, test_type, ports=ports)
+        decision = self.evaluator().evaluate(
+            target, test_type, ports=ports, contacts_target=contacts_target
+        )
         if record:
             self.audit.write(
                 "scope.decision",

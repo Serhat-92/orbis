@@ -1,0 +1,26 @@
+$ORIGIN lab.example.
+$TTL 60
+@       IN SOA  ns.lab.example. admin.lab.example. ( 2026120601 3600 600 86400 60 )
+        IN NS   ns.lab.example.
+ns      IN A    127.0.0.1
+
+; Kapsam içi: lab hedefi (docker compose yayınlanmış portları 127.0.0.1'de)
+web     IN A    127.0.0.1
+ssh     IN A    127.0.0.1
+
+; Kapsam DIŞI belgeleme adresi (RFC 5737). Ad kapsam içi görünür ama IP değildir:
+; ağ taraması DNS yanıtı seviyesinde reddedilmelidir. Bu adrese hiçbir paket gönderilmez.
+ext     IN A    198.51.100.7
+
+; IPv6 belgeleme adresi (RFC 3849) — IPv4 kapsamı IPv6'yı kapsamaz (spec 10.4)
+v6      IN AAAA 2001:db8::10
+
+; CNAME: zincir kapsam içi bir ada gider
+alias   IN CNAME web.lab.example.
+; CNAME: zincirin sonu kapsam dışı bir alandadır (uyarı senaryosu)
+saas    IN CNAME svc.partner.example.
+
+; Wildcard DNS: her *.wild.lab.example aynı adrese çözümlenir
+*.wild  IN A    127.0.0.1
+
+; NXDOMAIN senaryosu: missing.lab.example bilinçli olarak tanımlı değil

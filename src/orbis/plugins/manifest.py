@@ -119,6 +119,12 @@ class Manifest(BaseModel):
     structured_output: bool = True  # False → metin parser (text-fallback), doctor uyarır
     # getopt: kısa bayrak değeri bitişik olabilir (-oX/x); exact: yalnızca tam/"=" eşleşme
     raw_flag_style: Literal["getopt", "exact"] = "getopt"
+    # False: araç hedefin kendisine paket göndermez (ör. DNSx yalnızca çözücüye sorar);
+    # kapsamda port kuralları ve çözümlenen IP kontrolü uygulanmaz (spec 10.4).
+    contacts_target: bool = True
+    # True: hostname hedefleri kapsam kontrolünde doğrulanan IP'lerle değiştirilir (IP sabitleme,
+    # spec 10.4): kontrol edilen ile kullanılan adres arasındaki TOCTOU farkını kapatır.
+    pin_resolved_ips: bool = False
 
     @field_validator("profiles")
     @classmethod

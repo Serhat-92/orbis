@@ -1,0 +1,107 @@
+{
+  "status": "OK",
+  "tool_version": null,
+  "warnings": [],
+  "observations": [
+    {
+      "type": "dns_resolution",
+      "subject_key": "a.wild.lab.example",
+      "attributes": {
+        "name": "a.wild.lab.example",
+        "rcode": "NOERROR",
+        "a": [
+          "192.0.2.10"
+        ],
+        "aaaa": [],
+        "cname": [],
+        "ttl": 60,
+        "resolver": "192.0.2.10:15353",
+        "probe": false,
+        "wildcard": true,
+        "wildcard_parent": "wild.lab.example"
+      },
+      "locator": "line:1",
+      "parser_id": "dnsx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "dns_resolution",
+      "subject_key": "orbis-wildcard-probe-q7x2.wild.lab.example",
+      "attributes": {
+        "name": "orbis-wildcard-probe-q7x2.wild.lab.example",
+        "rcode": "NOERROR",
+        "a": [
+          "192.0.2.10"
+        ],
+        "aaaa": [],
+        "cname": [],
+        "ttl": 60,
+        "resolver": "192.0.2.10:15353",
+        "probe": true,
+        "wildcard": false
+      },
+      "locator": "line:2",
+      "parser_id": "dnsx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "dns_resolution",
+      "subject_key": "web.lab.example",
+      "attributes": {
+        "name": "web.lab.example",
+        "rcode": "NOERROR",
+        "a": [
+          "192.0.2.10"
+        ],
+        "aaaa": [],
+        "cname": [],
+        "ttl": 60,
+        "resolver": "192.0.2.10:15353",
+        "probe": false,
+        "wildcard": false
+      },
+      "locator": "line:3",
+      "parser_id": "dnsx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "dns_resolution",
+      "subject_key": "b.wild.lab.example",
+      "attributes": {
+        "name": "b.wild.lab.example",
+        "rcode": "NOERROR",
+        "a": [
+          "192.0.2.10"
+        ],
+        "aaaa": [],
+        "cname": [],
+        "ttl": 60,
+        "resolver": "192.0.2.10:15353",
+        "probe": false,
+        "wildcard": true,
+        "wildcard_parent": "wild.lab.example"
+      },
+      "locator": "line:4",
+      "parser_id": "dnsx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "dns_resolution",
+      "subject_key": "orbis-wildcard-probe-q7x2.lab.example",
+      "attributes": {
+        "name": "orbis-wildcard-probe-q7x2.lab.example",
+        "rcode": "NXDOMAIN",
+        "a": [],
+        "aaaa": [],
+        "cname": [],
+        "ttl": null,
+        "resolver": "192.0.2.10:15353",
+        "probe": true,
+        "wildcard": false
+      },
+      "locator": "line:5",
+      "parser_id": "dnsx_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

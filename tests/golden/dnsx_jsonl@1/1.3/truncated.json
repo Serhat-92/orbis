@@ -1,0 +1,73 @@
+{
+  "status": "PARTIAL",
+  "tool_version": null,
+  "warnings": [
+    "Kayıt atlandı: 1 satır ayrıştırılamadı"
+  ],
+  "observations": [
+    {
+      "type": "dns_resolution",
+      "subject_key": "ext.lab.example",
+      "attributes": {
+        "name": "ext.lab.example",
+        "rcode": "NOERROR",
+        "a": [
+          "198.51.100.7"
+        ],
+        "aaaa": [],
+        "cname": [],
+        "ttl": 60,
+        "resolver": "192.0.2.10:15353",
+        "probe": false,
+        "wildcard": false
+      },
+      "locator": "line:1",
+      "parser_id": "dnsx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "dns_resolution",
+      "subject_key": "saas.lab.example",
+      "attributes": {
+        "name": "saas.lab.example",
+        "rcode": "NOERROR",
+        "a": [
+          "198.51.100.8"
+        ],
+        "aaaa": [],
+        "cname": [
+          "svc.partner.example"
+        ],
+        "ttl": 60,
+        "resolver": "192.0.2.10:15353",
+        "probe": false,
+        "wildcard": false
+      },
+      "locator": "line:2",
+      "parser_id": "dnsx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "dns_resolution",
+      "subject_key": "alias.lab.example",
+      "attributes": {
+        "name": "alias.lab.example",
+        "rcode": "NOERROR",
+        "a": [
+          "192.0.2.10"
+        ],
+        "aaaa": [],
+        "cname": [
+          "web.lab.example"
+        ],
+        "ttl": 60,
+        "resolver": "192.0.2.10:15353",
+        "probe": false,
+        "wildcard": false
+      },
+      "locator": "line:3",
+      "parser_id": "dnsx_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

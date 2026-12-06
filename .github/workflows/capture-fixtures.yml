@@ -1,0 +1,65 @@
+name: Capture fixtures
+
+# Parser fixture'larını lab ortamında GERÇEK araç çıktılarından yakalar ve artefakt olarak yükler.
+# Araçlar yalnızca lab'a (127.0.0.1) ve lab CoreDNS'e (127.0.0.1:15353) karşı çalışır.
+on:
+  workflow_dispatch:
+    inputs:
+      tools:
+        description: "Yakalanacak araçlar (boşluklu liste; boş = hepsi)"
+        required: false
+        default: "dnsx"
+  push:
+    branches: ["faz-3/dns"]
+    paths:
+      - "lab/**"
+      - "scripts/capture_fixtures.py"
+      - "src/orbis/parsers/dnsx_jsonl.py"
+      - "src/orbis/adapters/dnsx/**"
+      - ".github/workflows/capture-fixtures.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    env:
+      ORBIS_LAB_URL: http://127.0.0.1:18080/
+      ORBIS_LAB_DNS: 127.0.0.1:15353
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: stable
+          cache: false
+      - name: dnsx v1.3.1
+        run: |
+          go install github.com/projectdiscovery/dnsx/cmd/dnsx@v1.3.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Laboratuvarı başlat
+        run: docker compose -f lab/docker-compose.yml up -d --wait
+      - name: Lab DNS'i doğrula
+        run: |
+          dig +short @127.0.0.1 -p 15353 web.lab.example
+          dig +short @127.0.0.1 -p 15353 ext.lab.example
+          dig @127.0.0.1 -p 15353 missing.lab.example | grep status
+          dig @127.0.0.1 -p 15353 example.com | grep status
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --python 3.12 --extra dev --frozen
+      - name: Fixture yakala
+        run: uv run python scripts/capture_fixtures.py ${{ github.event.inputs.tools || 'dnsx' }}
+      - name: Fixture'ları günlüğe yaz (artefakt indirilemeyen ağlar için)
+        run: |
+          echo "ORBIS-FIXTURES-BEGIN"
+          tar -czf - -C tests/fixtures dnsx | base64 -w0
+          echo
+          echo "ORBIS-FIXTURES-END"
+          sha256sum tests/fixtures/dnsx/*/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: captured-fixtures
+          path: tests/fixtures/dnsx/
+          if-no-files-found: error
+      - if: always()
+        run: docker compose -f lab/docker-compose.yml logs dns | tail -50 && docker compose -f lab/docker-compose.yml down -v

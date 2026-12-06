@@ -96,6 +96,7 @@ def test_whatweb_aggression_risk_and_redirects() -> None:
 def test_httpx_targets_bound_to_flags() -> None:
     spec = HttpxAdapter().build(ScanRequest(targets=("192.0.2.10", "http://app.example.com/")), WD)
     assert spec.argv[1:5] == ("-u", "192.0.2.10", "-u", "http://app.example.com/")
+    assert spec.argv[-1] == "-duc"  # güncelleme kontrolü GitHub'a bağlanmasın
     deep = HttpxAdapter().build(ScanRequest(targets=("192.0.2.10",), profile="deep"), WD)
     assert deep.ports == "80,443,8000,8008,8080,8443,8888,9090"
 

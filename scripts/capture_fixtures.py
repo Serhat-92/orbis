@@ -40,6 +40,7 @@ LAB_HOST = "127.0.0.1"
 LAB_URL = f"http://{LAB_HOST}:18080/"
 LAB_SSH = f"http://{LAB_HOST}:12222/"
 LAB_PORTS = "18080,12222"
+LAB_DNS = os.environ.get("ORBIS_LAB_DNS", "127.0.0.1:15353")  # lab CoreDNS (sistem çözücüsü değil)
 
 _PRIVATE = re.compile(
     r"\b(?:172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})\b"
@@ -50,11 +51,12 @@ _PRIVATE = re.compile(
 class Capture:
     tool: str
     name: str
-    target: str
+    target: str | tuple[str, ...]
     options: dict[str, object]
     raw_args: tuple[str, ...] = ()
     variant: str = "normal"
     profile: str = "standard"
+    derive_partial: bool = True
 
 
 CAPTURES = [
@@ -71,9 +73,48 @@ CAPTURES = [
     Capture("whatweb", "empty", LAB_SSH, {}, variant="empty"),  # HTTP olmayan lab portu
     Capture("httpx", "basic", LAB_URL, {}),
     Capture("httpx", "empty", LAB_URL, {}, raw_args=("-mc", "599"), variant="empty"),
+    # DNSx: yalnızca lab CoreDNS'e sorar (forward yok). 198.51.100.x yalnızca DNS yanıtında yer alır.
+    Capture(
+        "dnsx",
+        "basic",
+        (
+            "web.lab.example",
+            "ssh.lab.example",
+            "ext.lab.example",
+            "alias.lab.example",
+            "saas.lab.example",
+            "v6.lab.example",
+            "missing.lab.example",
+        ),
+        {"resolver": LAB_DNS},
+    ),
+    Capture(
+        "dnsx",
+        "wildcard",
+        ("a.wild.lab.example", "b.wild.lab.example", "web.lab.example"),
+        {"resolver": LAB_DNS},
+        derive_partial=False,
+    ),
+    Capture(
+        "dnsx",
+        "nxdomain",
+        ("missing.lab.example",),
+        {"resolver": LAB_DNS},
+        variant="nxdomain",
+        derive_partial=False,
+    ),
+    # Lab zonu dışındaki ad: CoreDNS REFUSED döner (özyineleme yok) → boş çıktı
+    Capture("dnsx", "empty", ("x.refused.example",), {"resolver": LAB_DNS}, variant="empty"),
 ]
 
-EXT = {"nmap": ".xml", "ffuf": ".json", "whatweb": ".json", "httpx": ".jsonl", "gobuster": ".txt"}
+EXT = {
+    "nmap": ".xml",
+    "ffuf": ".json",
+    "whatweb": ".json",
+    "httpx": ".jsonl",
+    "gobuster": ".txt",
+    "dnsx": ".jsonl",
+}
 
 
 def sanitize(text: str, workspace: Path) -> str:
@@ -93,7 +134,12 @@ def truncate(text: str) -> str:
 async def capture(app: Application, c: Capture) -> None:
     prepared = await app.scans.prepare(
         c.tool,
-        ScanRequest(targets=(c.target,), profile=c.profile, options=c.options, raw_args=c.raw_args),
+        ScanRequest(
+            targets=(c.target,) if isinstance(c.target, str) else c.target,
+            profile=c.profile,
+            options=c.options,
+            raw_args=c.raw_args,
+        ),
     )
     if not prepared.allowed:
         raise SystemExit(f"{c.tool}/{c.name}: kapsam reddi: {prepared.rejection}")
@@ -128,7 +174,7 @@ async def capture(app: Application, c: Capture) -> None:
         print(f"  {path.relative_to(ROOT)} ({variant}, {len(content)} bayt)")
 
     write(c.name, text, c.variant)
-    if c.variant == "normal":  # kısmi varyant normal çıktıdan türetilir
+    if c.variant == "normal" and c.derive_partial:  # kısmi varyant normal çıktıdan türetilir
         write(
             "truncated" if c.tool != "nmap" else "lab_services_truncated",
             truncate(text),
@@ -151,6 +197,11 @@ async def main() -> None:
             )
         )
         app.scope.add_rule(app.scope.build_rule(LAB_PORTS, RuleAction.INCLUDE, kind=RuleKind.PORT))
+        # DNSx adları (DNS sorgusu yalnızca lab çözücüsüne gider)
+        for name in ("*.lab.example", "*.refused.example"):
+            app.scope.add_rule(
+                app.scope.build_rule(name, RuleAction.INCLUDE, (TestType.ACTIVE_DISCOVERY,))
+            )
         only = set(sys.argv[1:])
         for c in CAPTURES:
             if only and c.tool not in only:

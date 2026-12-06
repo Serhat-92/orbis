@@ -1,0 +1,3 @@
+token: -l
+summary: Sorgulanacak adlar (platform tarafından eklenir; hedefler ve wildcard sondaları).
+takes_value: true

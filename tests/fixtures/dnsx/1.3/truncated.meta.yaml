@@ -1,0 +1,28 @@
+tool: dnsx
+tool_version: 1.3.1
+variant: partial
+source: lab (lab/docker-compose.yml)
+argv:
+- dnsx
+- -l
+- web.lab.example,ssh.lab.example,ext.lab.example,alias.lab.example,saas.lab.example,v6.lab.example,missing.lab.example,orbis-wildcard-probe-q7x2.lab.example
+- -rl
+- '50'
+- -t
+- '20'
+- -retry
+- '2'
+- -r
+- 192.0.2.10:15353
+- -json
+- -o
+- WORKSPACE/scans/0001/raw.jsonl
+- -resp
+- -rcode
+- noerror,nxdomain
+- -silent
+- -nc
+- -duc
+captured_at: '2026-12-06T20:16:20Z'
+sanitized: 127.0.0.1→192.0.2.10, localhost→lab.example.com, mutlak yollar kaldırıldı
+note: basic.jsonl dosyasının ilk %60'ı (yarıda kalan çalıştırma)

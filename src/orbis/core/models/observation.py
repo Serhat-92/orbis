@@ -40,6 +40,8 @@ def service_key(ip: str, transport: str, port: int) -> str:
 
 
 OBS_ENDPOINT = "endpoint"
+# DNS yanıtı (DNSx): subject = sorgulanan ad; a/aaaa/cname/rcode/wildcard nitelikleri
+OBS_DNS = "dns_resolution"
 OBS_TECHNOLOGY = "technology"
 
 

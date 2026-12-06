@@ -18,6 +18,7 @@ from importlib.metadata import EntryPoint, entry_points
 from typing import Any
 
 from orbis.adapters.base import Adapter
+from orbis.adapters.dnsx.adapter import DnsxAdapter
 from orbis.adapters.ffuf.adapter import FfufAdapter
 from orbis.adapters.gobuster.adapter import GobusterAdapter
 from orbis.adapters.httpx.adapter import HttpxAdapter
@@ -39,6 +40,7 @@ BUILTIN: tuple[Callable[..., Any], ...] = (
     WhatWebAdapter,
     HttpxAdapter,
     GobusterAdapter,
+    DnsxAdapter,
 )
 
 

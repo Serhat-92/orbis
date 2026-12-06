@@ -1,0 +1,3 @@
+token: -rcode
+summary: Yanıt koduna göre filtre; platform NOERROR ve NXDOMAIN kayıtlarını ister.
+takes_value: true

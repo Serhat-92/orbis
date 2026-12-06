@@ -8,7 +8,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from orbis.core.models.enums import TestType
-from orbis.scope.evaluator import ScopeEvaluator, system_resolver
+from orbis.scope.evaluator import ScopeEvaluator
+from orbis.scope.resolver import system_resolver
 from orbis.scope.rules import RuleAction, RuleKind, ScopeRule, ScopeSettings
 from tests.conftest import static_resolver
 

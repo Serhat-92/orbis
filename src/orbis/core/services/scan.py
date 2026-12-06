@@ -37,7 +37,8 @@ from orbis.core.exceptions import (
     ScopeViolationError,
     ToolNotFoundError,
 )
-from orbis.core.models.enums import ParseStatus, Risk, ScanState, TestType
+from orbis.core.models.enums import ParseStatus, Risk, ScanState
+from orbis.core.models.observation import OBS_DNS, Observation
 from orbis.core.services.scope import ScopeService
 from orbis.execution.lifecycle import Lifecycle
 from orbis.execution.process import is_root, minimal_env
@@ -70,6 +71,8 @@ class PreparedScan:
     warnings: list[str] = field(default_factory=list)
     rejection: str | None = None
     elevated: bool = False  # yalnızca bu araç süreci sudo ile yükseltilir
+    # IP sabitleme: hostname → kapsam kontrolünde doğrulanan adresler (spec 10.4)
+    pins: dict[str, tuple[str, ...]] = field(default_factory=dict)
     lifecycle: Lifecycle = field(default_factory=Lifecycle)
 
     @property
@@ -135,6 +138,7 @@ class ScanService:
     ) -> PreparedScan:
         adapter = self.adapter(tool_id)
         request = self._resolve_wordlist(adapter, request)
+        request = self._resolve_dns_resolver(adapter, request)
         if dry_run:
             short_id = None
             with self.db.session() as s:
@@ -154,10 +158,32 @@ class ScanService:
                 self._finish_rejected(short_id, f"validation: {exc}")
             raise
 
+        manifest = getattr(adapter, "manifest", None)
+        contacts = getattr(manifest, "contacts_target", True)
         decisions = [
-            self.scope.check(t, spec.test_type, ports=spec.ports, scan=short_id)
+            self.scope.check(
+                t, spec.test_type, ports=spec.ports, scan=short_id, contacts_target=contacts
+            )
             for t in spec.targets
         ]
+        pins: dict[str, tuple[str, ...]] = {}
+        if getattr(manifest, "pin_resolved_ips", False) and all(d.allowed for d in decisions):
+            pinned: list[str] = []
+            for target, decision in zip(spec.targets, decisions, strict=True):
+                if decision.resolved_addresses:
+                    pins[target] = decision.resolved_addresses
+                    pinned += [a for a in decision.resolved_addresses if a not in pinned]
+                elif target not in pinned:
+                    pinned.append(target)
+            if pins:
+                request = dataclasses.replace(request, targets=tuple(pinned))
+                spec = adapter.build(request, workdir)
+                decisions = [
+                    self.scope.check(
+                        t, spec.test_type, ports=spec.ports, scan=short_id, contacts_target=contacts
+                    )
+                    for t in spec.targets
+                ]
         explanations = adapter.explain(spec)
         privilege_problem: str | None = None
         elevated = False
@@ -194,6 +220,11 @@ class ScanService:
             coverage=adapter.coverage(spec),
             lifecycle=lifecycle,
         )
+        prepared.pins = pins
+        for name, addrs in pins.items():
+            prepared.warnings.append(
+                f"IP sabitleme: {name} → {', '.join(addrs)} (doğrulanan adres taranır)"
+            )
         for d in decisions:
             prepared.warnings.extend(d.warnings)
         if elevate and not spec.requires_root:
@@ -406,7 +437,6 @@ class ScanService:
         self._write_command_json(workdir, prepared, None, imported_from=str(src))
         checksums = self._checksums(workdir)
         _, status, stats = self._store(prepared, workdir, checksums, pr, raw, ScanState.COMPLETED)
-        self._mark_scope(short_id)
         self._update(
             short_id,
             state=ScanState.COMPLETED.value,
@@ -422,33 +452,28 @@ class ScanService:
         )
         return ScanOutcome(short_id, ScanState.COMPLETED, status, None, pr, stats, workdir)
 
-    def _mark_scope(self, short_id: str) -> None:
-        """İçe aktarılan hostların kapsam durumu: in_scope veya candidate (spec 10.5)."""
+    def recompute_scope(self) -> dict[str, int]:
+        """Envanterin kapsam durumlarını kurallardan yeniden hesaplar (spec 10.5).
+
+        Keşfedilen ama kapsam kurallarınca tanımlı olmayan her ad/IP ``candidate`` olur;
+        adaylar öneri motorunun ve taramaların girdisi olamaz.
+        """
         evaluator = self.scope.evaluator()
-        evaluator.resolver = None
-
-        def fn(s: Session) -> None:
-            from sqlalchemy import select  # noqa: PLC0415
-
-            from orbis.storage.tables import EntityObservation, Host  # noqa: PLC0415
-
-            scan = ScanRepository(s).get(short_id)
-            assert scan is not None  # noqa: S101
-            host_ids = s.scalars(
-                select(EntityObservation.entity_id)
-                .join(ObservationRow, ObservationRow.id == EntityObservation.observation_id)
-                .where(ObservationRow.scan_id == scan.id, EntityObservation.entity_type == "host")
-            ).all()
-            for hid in set(host_ids):
-                host = s.get(Host, hid)
-                if host is None:
-                    continue
-                d = evaluator.evaluate(host.ip, TestType.ACTIVE_DISCOVERY)
-                host.scope_status = "in_scope" if d.allowed else "candidate"
-
-        self.db.write(fn)
+        return self.db.write(
+            lambda s: InventoryRepository(s).recompute_scope(evaluator.target_status)
+        )
 
     # ------------------------------------------------------------- iç
+    def _resolve_dns_resolver(self, adapter: Adapter, request: ScanRequest) -> ScanRequest:
+        """DNS araçları: açık çözücü verilmemişse ``dns.resolver`` yapılandırması kullanılır."""
+        manifest = getattr(adapter, "manifest", None)
+        if manifest is None or manifest.contacts_target or "resolver" in request.options:
+            return request
+        configured = self.config.get("dns.resolver")
+        if not configured:
+            return request
+        return dataclasses.replace(request, options={**request.options, "resolver": configured})
+
     def _resolve_wordlist(self, adapter: Adapter, request: ScanRequest) -> ScanRequest:
         manifest = getattr(adapter, "manifest", None)
         if manifest is None or not manifest.requires_wordlist:
@@ -619,6 +644,27 @@ class ScanService:
 
         parser = get_parser(primary.parser)
         pr = parser.parse(raw, ParseContext(short_id, prepared.tool_version, prepared.spec.targets))
+        # Sabitlenen adların ad → IP ilişkisi kaybolmasın: platform çözücüsünün yanıtı, kendi
+        # kaynağıyla (orbis-resolver@1) bu taramanın gözlemi olarak kaydedilir.
+        for name, addrs in prepared.pins.items():
+            pr.observations.append(
+                Observation(
+                    OBS_DNS,
+                    name,
+                    {
+                        "name": name,
+                        "rcode": "NOERROR",
+                        "a": [a for a in addrs if ":" not in a],
+                        "aaaa": [a for a in addrs if ":" in a],
+                        "cname": [],
+                        "probe": False,
+                        "wildcard": False,
+                        "source": "scope-check",
+                    },
+                    "scope-decision",
+                    "orbis-resolver@1",
+                )
+            )
         refine = getattr(self.adapter(prepared.tool_id), "refine_coverage", None)
         if callable(refine):
             prepared.coverage = refine(prepared.spec, pr.observations)
@@ -681,6 +727,8 @@ class ScanService:
             return InventoryRepository(s).derive_from(rows)
 
         stats = self.db.write(store) if pr.status is not ParseStatus.FAILED else {}
+        if stats:
+            self.recompute_scope()
         event = PARSE_FAILED if pr.status is ParseStatus.FAILED else PARSE_COMPLETED
         self.bus.emit(
             event,

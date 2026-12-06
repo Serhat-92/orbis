@@ -1,0 +1,3 @@
+token: -timeout
+summary: Sorgu başına zaman aşımı (ör. 5s).
+takes_value: true

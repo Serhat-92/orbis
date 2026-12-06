@@ -63,6 +63,18 @@ orbis diff 0001 0004                             # Yeni / Değişti / Kaldırıl
 orbis diff --last 2 --tool nmap --changes-only
 ```
 
+### DNS ve aday akışı (Faz 3)
+
+```bash
+orbis config set dns.resolver 127.0.0.1:15353      # isteğe bağlı: belirli bir çözücü (sistem çözücüsü değil)
+orbis scan run dnsx web.lab.example ext.lab.example
+orbis scope candidates                             # keşfedilen, kapsam kararı bekleyen ad/IP'ler
+orbis scope candidates accept 198.51.100.7         # veya: reject … (sonra karar vermek için hiçbir şey yapmayın)
+```
+
+Kapsam içi bir ad kapsam dışı bir IP'ye çözümlenirse ağ taraması reddedilir; adaylar hiçbir
+öneri veya taramanın girdisi olmaz.
+
 Bir varlık yalnızca yeni tarama onu aynı kapsamla (port aralığı, wordlist) tamamladıysa
 "Kaldırıldı" sayılır; aksi hâlde "Doğrulanamadı" gösterilir.
 ```

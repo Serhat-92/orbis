@@ -8,6 +8,7 @@ from rich.tree import Tree
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.intelligence.correlation import describe
+from orbis.storage.tables import Finding
 
 app = typer.Typer(help="Türetilmiş varlık envanteri.", no_args_is_help=True)
 
@@ -154,11 +155,25 @@ def list_cmd(
     console.print(t)
 
 
+def _finding_label(f: Finding) -> Text:
+    label = Text("◆ ", style="magenta")
+    label.append(f"{f.short_id} ")
+    label.append_text(safe(f.severity))
+    label.append(" · ")
+    label.append_text(safe(f.title))
+    label.append_text(safe(f"  ({f.confidence}, {f.status})", "dim"))
+    return label
+
+
 @app.command("show")
 def show_cmd(ip: str) -> None:
     """Varlık ağacı ve kaynakları (kanıt zinciri)."""
     view = STATE.app.inventory.show(ip)
     h = view.host
+    ep_findings = STATE.app.findings.for_endpoints(
+        [ep.id for eps in view.endpoints.values() for ep in eps]
+    )
+    svc_findings = STATE.app.findings.for_services([s.id for s in view.services])
     root = Tree(Text(f"{h.ip}  {', '.join(h.hostnames or [])}", style="bold"))
     root.add(
         Text(f"İlk: {h.first_seen:%Y-%m-%d %H:%M}  Son: {h.last_seen:%Y-%m-%d %H:%M}", style="dim")
@@ -181,6 +196,8 @@ def show_cmd(ip: str) -> None:
             label.append("  ")
             label.append_text(safe(prod))
         node = root.add(label)
+        for f in svc_findings.get(s.id, []):
+            node.add(_finding_label(f))
         for conflict in view.conflicts.get(s.id, []):
             node.add(safe(f"⚠ çelişki · {describe(conflict)}", "yellow"))
         for ep in view.endpoints.get(s.id, []):
@@ -196,7 +213,9 @@ def show_cmd(ip: str) -> None:
                 ep_label.append("  [")
                 ep_label.append_text(safe(techs, "magenta"))
                 ep_label.append("]")
-            node.add(ep_label)
+            ep_node = node.add(ep_label)
+            for f in ep_findings.get(ep.id, []):
+                ep_node.add(_finding_label(f))
         grouped: dict[tuple[str, str, str, str], list[str]] = {}
         for src in view.service_sources.get(s.id, []):
             key = (src.scan_short_id, src.tool_id, src.parser_id, src.evidence_path or "?")

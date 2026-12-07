@@ -4,6 +4,21 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 3 — bulgular)
+- Finding modeli ve durum geçmişi (göç `0005`, yükseltme öncesi otomatik yedek).
+- Bulgular gözlemlerden düzenlenebilir `rules/findings.yaml` ile türetilir (mevcut araçların
+  hiçbiri doğrudan bulgu raporlamaz). Başlık, tür ve önem derecesi kural dosyasındadır;
+  gelen kurallar `info` varsayılanlıdır: yönetim paneli, sürüm kontrol meta verisi, yedek
+  yolu, yapılandırma dosyası, dizin listeleme, sunucu sürümü açıklama.
+- Parmak izi `sha256(tür | kanonik konum | kural)` (spec 8.5): aynı parmak izi tek kayıt; ilk
+  gözlem `creates`, sonrakiler `supports`, `last_seen` ilerler. Güven: tek araç dolaylı
+  `tentative`, doğrudan işaret veya iki bağımsız araç `firm`, kullanıcı doğrulaması `confirmed`.
+- `orbis findings list/show/status`: durum makinesi (spec 7.6), her değişiklik kim/ne zaman/not
+  ile kaydedilir ve denetlenir; `false_positive`/`accepted_risk` için not zorunlu. Taramalar
+  durumu değiştirmez; `resolved` sonrası yeniden görülen bulgu `show` içinde işaretlenir.
+- Rapor: "Bulgular" bölümü (kanıt dosyası, konum, komut) ve önem derecesine göre özet;
+  `assets show` bulguları endpoint/servis altında gösterir.
+
 ### Added (Faz 3 — korelasyon ve çelişkiler)
 - Çelişki işaretleme (spec 8.4): servis durum/ürün/sürüm ve teknoloji sürümü için her aracın
   en son iddiası karşılaştırılır; farklıysa nitelik `conflicts` listesine girer. Gösterilen değer

@@ -2,7 +2,8 @@
 
 Faz 1: Scan, Evidence, Observation, Coverage, Host, Service, EntityObservation.
 Faz 2: Endpoint, Technology, Report; Service.tunnel.
-Faz 3: Hostname, HostnameResolution; Service.conflicts, AttributeResolution, EntityAlias.
+Faz 3: Hostname, HostnameResolution; Service.conflicts, AttributeResolution, EntityAlias;
+       Finding, FindingStatusChange.
 Şema değişiklikleri yalnızca Alembic göçleriyle yapılır (storage/migrations).
 """
 
@@ -26,7 +27,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from orbis.core.models.ids import new_id, utcnow
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 class Base(DeclarativeBase):
@@ -279,3 +280,59 @@ class EntityAlias(Base):
     canonical_id: Mapped[str] = mapped_column(String(36), index=True)
     note: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = _dt()
+
+
+class Finding(Base):
+    """Bulgu (spec 7.3, 7.6). Doğal anahtar: parmak izi (spec 8.5).
+
+    Kaynak gözlemler ``EntityObservation`` ile bağlanır (ilk gözlem ``creates``, sonrakiler
+    ``supports``). Önem derecesi ve başlık kural dosyasından veya araçtan gelir; platform
+    kendi önem derecesini uydurmaz.
+    """
+
+    __tablename__ = "findings"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    short_id: Mapped[str] = mapped_column(String(16), unique=True)  # F-0001
+    fingerprint: Mapped[str] = mapped_column(String(64), unique=True)
+    type: Mapped[str] = mapped_column(String(64))
+    source_id: Mapped[str] = mapped_column(String(128))  # kural kimliği / şablon kimliği
+    title: Mapped[str] = mapped_column(Text)
+    severity: Mapped[str] = mapped_column(String(16))
+    confidence: Mapped[str] = mapped_column(String(16))
+    status: Mapped[str] = mapped_column(String(16), default="open")
+    location: Mapped[str] = mapped_column(String(2048))  # kanonik konum anahtarı
+    host_id: Mapped[str | None] = mapped_column(
+        ForeignKey("hosts.id", ondelete="SET NULL"), index=True
+    )
+    service_id: Mapped[str | None] = mapped_column(
+        ForeignKey("services.id", ondelete="SET NULL"), index=True
+    )
+    endpoint_id: Mapped[str | None] = mapped_column(
+        ForeignKey("endpoints.id", ondelete="SET NULL"), index=True
+    )
+    description: Mapped[str] = mapped_column(Text, default="")
+    first_seen: Mapped[datetime] = _dt()
+    last_seen: Mapped[datetime] = _dt()
+
+    changes: Mapped[list[FindingStatusChange]] = relationship(
+        back_populates="finding", order_by="FindingStatusChange.created_at"
+    )
+
+
+class FindingStatusChange(Base):
+    """Durum değişiklikleri kullanıcı eylemidir: kim, ne zaman, hangi notla (spec 7.6)."""
+
+    __tablename__ = "finding_status_changes"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    finding_id: Mapped[str] = mapped_column(
+        ForeignKey("findings.id", ondelete="CASCADE"), index=True
+    )
+    old_status: Mapped[str] = mapped_column(String(16))
+    new_status: Mapped[str] = mapped_column(String(16))
+    actor: Mapped[str] = mapped_column(String(128))
+    note: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = _dt()
+
+    finding: Mapped[Finding] = relationship(back_populates="changes")

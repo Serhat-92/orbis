@@ -15,13 +15,22 @@ from orbis.core.exceptions import InputError
 from orbis.core.models.ids import utcnow
 from orbis.core.services.scope import ScopeService
 from orbis.intelligence.correlation import describe
+from orbis.intelligence.findings import SEVERITIES
 from orbis.reporting.markdown import command_code, digest, render
 from orbis.scope.rules import RuleAction
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
 from orbis.storage.repositories.correlation import CorrelationRepository
+from orbis.storage.repositories.findings import FindingRepository
 from orbis.storage.repositories.inventory import InventoryRepository
-from orbis.storage.tables import EntityObservation, Evidence, ObservationRow, Report, Scan
+from orbis.storage.tables import (
+    EntityObservation,
+    Evidence,
+    Finding,
+    ObservationRow,
+    Report,
+    Scan,
+)
 from orbis.workspace.layout import WorkspaceLayout, safe_join
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
@@ -145,6 +154,7 @@ class ReportService:
                     }
                 )
             techs = repo.technologies()
+            findings_ctx = self._findings(s, root)
 
         auth = sf.authorization
         return {
@@ -160,10 +170,12 @@ class ReportService:
                 "endpoints": len(endpoints),
                 "technologies": len(techs),
                 "scans": len(scans),
+                "findings": _finding_summary(findings_ctx),
             },
             "hosts": hosts_ctx,
             "orphan_endpoints": orphans,
             "discoveries": discoveries,
+            "findings": findings_ctx,
             "scans": [
                 {
                     "short_id": sc.short_id,
@@ -177,6 +189,43 @@ class ReportService:
             ],
         }
 
+    def _findings(self, s: Session, root: str) -> list[dict[str, Any]]:
+        repo = FindingRepository(s, rules=[])
+        out: list[dict[str, Any]] = []
+        rank = {sev: i for i, sev in enumerate(reversed(SEVERITIES))}
+        items = sorted(
+            s.scalars(select(Finding)), key=lambda f: (rank.get(f.severity, 99), f.short_id)
+        )
+        for f in items:
+            evidence = []
+            for row in repo.sources(f.id):
+                scan = s.get(Scan, row.scan_id)
+                ev = s.get(Evidence, row.evidence_id) if row.evidence_id else None
+                evidence.append(
+                    {
+                        "tool": scan.tool_id if scan else "?",
+                        "scan": scan.short_id if scan else "?",
+                        "path": ev.path if ev else "?",
+                        "locator": row.locator,
+                        "command": command_code(scan.argv, root) if scan and scan.argv else None,
+                    }
+                )
+            last = f.changes[-1] if f.changes else None
+            out.append(
+                {
+                    "id": f.short_id,
+                    "severity": f.severity,
+                    "title": f.title,
+                    "location": f.location,
+                    "confidence": f.confidence,
+                    "status": f.status,
+                    "note": last.note if last and last.note else None,
+                    "description": f.description or None,
+                    "evidence": evidence,
+                }
+            )
+        return out
+
     def _sources(self, s: Session) -> dict[str, dict[str, list[ObservationRow]]]:
         out: dict[str, dict[str, list[ObservationRow]]] = defaultdict(lambda: defaultdict(list))
         q = (
@@ -187,6 +236,16 @@ class ReportService:
         for etype, eid, row in s.execute(q):
             out[etype][eid].append(row)
         return out
+
+
+def _finding_summary(findings: list[dict[str, Any]]) -> str:
+    if not findings:
+        return "0"
+    counts: dict[str, int] = defaultdict(int)
+    for f in findings:
+        counts[f["severity"]] += 1
+    parts = [f"{counts[sev]} {sev}" for sev in reversed(SEVERITIES) if counts[sev]]
+    return f"{len(findings)} ({', '.join(parts)})"
 
 
 def _fmt_sources(rows: list[ObservationRow], scans: dict[str, Scan]) -> str:

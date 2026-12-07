@@ -30,7 +30,7 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | Scan Diff Engine (bölüm 9) ve `orbis diff` | ✔ `faz-3/coverage` |
 | Hostname ve HostnameResolution; DNSx adaptörü | ✔ `faz-3/dns` |
 | Korelasyon Seviye 1 ve 2; birleştirme/ayırma; çelişki işaretleme | ✔ Seviye 1–2 `faz-3/dns`; birleştirme/ayırma ve çelişki işaretleme `faz-3/correlation` |
-| Finding modeli, parmak izi ve durum yaşam döngüsü | ☐ |
+| Finding modeli, parmak izi ve durum yaşam döngüsü | ✔ `faz-3/findings` — kural dosyasıyla türetme; Seviye 3 benzer bulgu önerileri ☐ |
 | DNS çözümleme farkında kapsam kontrolü (10.4) ve aday akışı (10.5) | ✔ `faz-3/dns` |
 | `first_seen` / `last_seen` ve tarama geçmişi görünümleri | ◐ alanlar var; görünümler ☐ |
 | Rapora "Değişiklikler" bölümü (Ek E §4) | ☐ |

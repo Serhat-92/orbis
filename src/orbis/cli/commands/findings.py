@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import shlex
-
 import typer
 from rich.table import Table
 from rich.text import Text
@@ -11,7 +9,7 @@ from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.core.services.findings import normalize_finding_id
 from orbis.intelligence.findings import STATUSES
-from orbis.reporting.markdown import shorten_paths
+from orbis.reporting.markdown import shorten_command
 from orbis.security.redaction import redact_argv
 from orbis.storage.tables import Finding
 
@@ -120,7 +118,7 @@ def show_cmd(finding_id: str = typer.Argument(..., help="Örnek: F-0001")) -> No
             safe(f"tarama {s.scan_short_id} · {s.tool} · {s.evidence_path or '?'} ({s.locator})")
         )
         if s.argv:
-            cmd = shlex.join(shorten_paths(redact_argv(s.argv), root_dir))
+            cmd = shorten_command(redact_argv(s.argv), root_dir)
             node.add(safe(cmd, "dim"))
     if view.changes:
         hist = root.add(Text("Durum geçmişi"))

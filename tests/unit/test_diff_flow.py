@@ -184,7 +184,7 @@ async def test_report_marks_stale_inventory(lab: Application, fake_nmap_path: Pa
 def test_report_commands_hide_home_directory(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    from orbis.reporting.markdown import command_code, shorten_paths
+    from orbis.reporting.markdown import command_code, shorten_command, shorten_paths
 
     monkeypatch.setenv("HOME", "/home/alice")
     argv = ["ffuf", "-w", "/home/alice/lists/w.txt", "-o", "/ws/scans/0001/raw.json"]
@@ -196,3 +196,8 @@ def test_report_commands_hide_home_directory(
         "<workspace>/scans/0001/raw.json",
     ]
     assert "alice" not in command_code(argv, "/ws").text
+    # ~ tırnak dışında kalır (yapıştırınca genişler); boşluklu yol yine alıntılanır
+    assert shorten_command(["ffuf", "-w", "/home/alice/my lists/w.txt"]) == (
+        "ffuf -w ~/'my lists/w.txt'"
+    )
+    assert "-w ~/lists/w.txt" in command_code(argv, "/ws").text

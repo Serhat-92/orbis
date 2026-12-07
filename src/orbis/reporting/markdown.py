@@ -84,11 +84,23 @@ def shorten_paths(tokens: list[str], workspace_root: str | None = None) -> list[
     return out
 
 
-def command_code(argv: list[str], workspace_root: str | None = None) -> Code:
-    """Komutu maskeleyerek ve yerel yolları kısaltarak basar."""
+def shorten_command(tokens: list[str], workspace_root: str | None = None) -> str:
+    """Yolları kısaltıp kabuk için alıntılar. ``~/`` tırnağın dışında kalır, böylece komut
+    kopyalanıp yapıştırıldığında genişler."""
     import shlex  # noqa: PLC0415
 
-    return Code(shlex.join(shorten_paths(redact_argv([str(a) for a in argv]), workspace_root)))
+    out = []
+    for short in shorten_paths(tokens, workspace_root):
+        if short.startswith("~/"):
+            out.append("~/" + shlex.quote(short[2:]) if short[2:] else "~/")
+        else:
+            out.append(shlex.quote(short))
+    return " ".join(out)
+
+
+def command_code(argv: list[str], workspace_root: str | None = None) -> Code:
+    """Komutu maskeleyerek ve yerel yolları kısaltarak basar."""
+    return Code(shorten_command(redact_argv([str(a) for a in argv]), workspace_root))
 
 
 def render(context: dict[str, Any]) -> str:

@@ -45,7 +45,7 @@
 | Servis | Ürün / Sürüm | Kaynaklar | İlk görülme |
 |---|---|---|---|
 {% for s in h.services %}
-| {{ s.transport }}/{{ s.port }} {{ s.name }} | {{ s.product_version }} | {{ s.sources }} | {{ s.first_seen }} |
+| {{ s.transport }}/{{ s.port }} {{ s.name }}{% if s.stale %} {{ Raw("⚠") }} son çalışmada {{ s.stale }}{% endif %} | {{ s.product_version }} | {{ s.sources }} | {{ s.first_seen }} |
 {% endfor %}
 
 {% for s in h.services if s.conflicts %}
@@ -61,7 +61,7 @@
 | URL | Durum | Boyut | Başlık | Teknolojiler |
 |---|---|---|---|---|
 {% for e in s.endpoints %}
-| {{ e.url }} | {{ e.status_code }} | {{ e.content_length }} | {{ e.title }} | {{ e.technologies }} |
+| {{ e.url }}{% if e.stale %} {{ Raw("⚠") }} son çalışmada {{ e.stale }}{% endif %} | {{ e.status_code }} | {{ e.content_length }} | {{ e.title }} | {{ e.technologies }} |
 {% endfor %}
 
 {% endfor %}

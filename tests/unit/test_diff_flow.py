@@ -169,3 +169,30 @@ async def test_report_changes_section(lab: Application, fake_nmap_path: Path) ->
     assert "| REMOVED | 192.0.2.10  tcp/12222 |" in text
     assert "| Önceki çalışmaya göre değişiklik | 1 kaldırılan |" in text
     assert "UNCHANGED |" not in text  # değişmeyenler rapora girmez
+
+
+async def test_report_marks_stale_inventory(lab: Application, fake_nmap_path: Path) -> None:
+    """Gerçek demo bulgusu: envanter son bilinen durumu tutar; rapor tablosu bayat satırı
+    son çalışmadaki statüsüyle işaretlemeli, yoksa değişiklikler bölümüyle çelişir."""
+    await scan(lab, fake_nmap_path, "nmap/7.993/lab_services.xml")
+    await scan(lab, fake_nmap_path, "synthetic/nmap/7.993/lab_narrow_18080.xml")
+    text = lab.reports.generate("md", name="stale").path.read_text()
+    assert "| tcp/12222 ssh ⚠ son çalışmada UNVERIFIED |" in text
+    assert "| tcp/18080 http |" in text  # değişmeyen işaretlenmez
+
+
+def test_report_commands_hide_home_directory(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from orbis.reporting.markdown import command_code, shorten_paths
+
+    monkeypatch.setenv("HOME", "/home/alice")
+    argv = ["ffuf", "-w", "/home/alice/lists/w.txt", "-o", "/ws/scans/0001/raw.json"]
+    assert shorten_paths(argv, "/ws") == [
+        "ffuf",
+        "-w",
+        "~/lists/w.txt",
+        "-o",
+        "<workspace>/scans/0001/raw.json",
+    ]
+    assert "alice" not in command_code(argv, "/ws").text

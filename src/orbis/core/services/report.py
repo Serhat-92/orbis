@@ -89,6 +89,10 @@ class ReportService:
     def _context(self) -> dict[str, Any]:
         sf = self.scope.load()
         root = str(self.layout.root.resolve())
+        changes = self._changes()
+        # Son çalışmada REMOVED/UNVERIFIED olan varlıklar tablolarda da işaretlenir;
+        # envanter son bilinen durumu tutar, rapor bunu bayat olarak göstermeli.
+        stale = changes["stale"] if changes else {}
         with self.db.session() as s:
             repo = InventoryRepository(s)
             scans = {sc.id: sc for sc in s.scalars(select(Scan).order_by(Scan.short_id))}
@@ -115,7 +119,8 @@ class ReportService:
                             or None,
                             "sources": _fmt_sources(src["service"].get(svc.id, []), scans),
                             "first_seen": svc.first_seen,
-                            "endpoints": [_ep_ctx(e) for e in eps],
+                            "stale": stale.get(f"{h.ip}:{svc.transport}/{svc.port}"),
+                            "endpoints": [_ep_ctx(e, stale) for e in eps],
                             "conflicts": [
                                 describe(v) for v in corr.service_views(svc).values() if v.conflict
                             ]
@@ -135,7 +140,7 @@ class ReportService:
                 )
 
             endpoints = repo.endpoints()
-            orphans = [_ep_ctx(e) for e in endpoints if e.id not in linked]
+            orphans = [_ep_ctx(e, stale) for e in endpoints if e.id not in linked]
             discoveries = []
             for e in endpoints:
                 rows = src["endpoint"].get(e.id, [])
@@ -161,7 +166,6 @@ class ReportService:
             findings_ctx = self._findings(s, root)
 
         auth = sf.authorization
-        changes = self._changes()
         return {
             "workspace": self.layout.name,
             "generated_at": utcnow(),
@@ -208,6 +212,11 @@ class ReportService:
             "old": result.old_label,
             "new": result.new_label,
             "summary": summary_text(result, include_unchanged=False),
+            "stale": {
+                e.key: e.status.value
+                for e in result.entries
+                if e.status in (DiffStatus.REMOVED, DiffStatus.UNVERIFIED)
+            },
             "entries": [
                 {
                     "status": e.status.value,
@@ -287,10 +296,11 @@ def _fmt_sources(rows: list[ObservationRow], scans: dict[str, Scan]) -> str:
     return ", ".join(f"{tool} ({', '.join(ids)})" for tool, ids in by_tool.items()) or "—"
 
 
-def _ep_ctx(e: Any) -> dict[str, Any]:
+def _ep_ctx(e: Any, stale: dict[str, str] | None = None) -> dict[str, Any]:
     techs = sorted(f"{t.name} {t.version}" if t.version else t.name for t in (e.technologies or []))
     return {
         "url": e.url,
+        "stale": (stale or {}).get(e.url),
         "status_code": e.status_code,
         "content_length": e.content_length,
         "title": e.title,

@@ -20,10 +20,9 @@ from orbis.workflow.loader import Issue, load_workflow
 from orbis.workflow.schema import Workflow
 from orbis.workflow.types import TARGET_FIELDS
 from orbis.workflow.validation import (
-    REF,
-    REF_PATH,
     AdapterInfo,
     Validation,
+    _refs_of,
     validate,
 )
 
@@ -140,11 +139,8 @@ class WorkflowService:
                 if info is None:
                     continue
                 for key in TARGET_FIELDS & set(s.with_):
-                    val = s.with_[key]
-                    refs = REF.findall(val) if isinstance(val, str) else []
-                    if any(
-                        (m := REF_PATH.match(r.strip())) and m.group("input") == name for r in refs
-                    ):
+                    refs = _refs_of(s.with_[key])
+                    if any(r.kind == "inputs" and r.name == name for r in refs):
                         seen.add((info.test_type, info.contacts_target))
             for test_type, contacts in sorted(seen, key=lambda x: x[0].value):
                 check.decisions.append(self._scope_check(value, test_type, contacts))

@@ -74,3 +74,8 @@ E7016:
   details: Profil adaptörde tanımlı olmalı, timeout adaptörün üst sınırını aşmamalı; approval
     auto yalnızca PASİF ve AKTİF-HAFİF adımlarda geçerlidir.
   title: Adaptör kısıtı ihlali
+E7017:
+  details: Bir ${…} başvurusu çalışma anında çözülemedi (girdi verilmedi, değer boş, adım
+    sonucu yok) veya değer metin/sayı değil. Boş metinle sessizce devam edilmez.
+  fix: Eksik girdiyi --input ad=değer ile verin.
+  title: Workflow değeri yerleştirilemedi

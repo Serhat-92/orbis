@@ -30,7 +30,7 @@ Plan: [plans/faz-4.md](plans/faz-4.md).
 |---|---|
 | 0 `faz-4/hardening` (Faz 3 artık riskleri R5, R13) | ☐ |
 | 1 `faz-4/schema` — şema, güvenli yükleme, statik doğrulama, `workflow validate/show` | ✔ |
-| 2 `faz-4/expressions` — yerleştirme, `when`, regex (T7) | ☐ |
+| 2 `faz-4/expressions` — yerleştirme, `when` (T7) | ✔ — `regex` operatörü bilinçli olarak yok (ReDoS; google-re2 eklenmedi) |
 | 3 `faz-4/state` — çalışma/görev durumu (göç `0006`) | ☐ |
 | 4 `faz-4/executor` — doğrusal + `for_each` yürütme | ☐ |
 | 5 `faz-4/approvals` | ☐ |
@@ -46,9 +46,10 @@ Plan: [plans/faz-4.md](plans/faz-4.md).
   (`test_cycle_rejected_and_named`, `test_type_mismatch_for_each`, `test_input_type_must_feed_target`).
 - [ ] `resume` tamamlanan görevleri tekrarlamadan devam ediyor (3, 8).
 - [ ] Host başına eşzamanlılık sınırı testle doğrulanıyor (6).
-- [ ] Workflow içinde kod çalıştırma girişimleri (T7) reddediliyor — yükleme düzeyi ✔
-  (`tests/security/test_workflow_load.py`, `test_only_dotted_paths_are_references`);
-  yerleştirme düzeyi dal 2'de.
+- [x] Workflow içinde kod çalıştırma girişimleri (T7) reddediliyor: yükleme
+  (`tests/security/test_workflow_load.py`), dilbilgisi ve yerleştirme
+  (`tests/security/test_workflow_t7.py`, Hypothesis), yerleştirilen değerin CLI ile aynı
+  doğrulamadan geçmesi (`test_injected_values_hit_adapter_validation`).
 
 ## Faz 3 (v0.3.0) durumu — tamamlandı
 

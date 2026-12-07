@@ -4,6 +4,16 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Fixed (Faz 4 — sertleştirme, R5 ve R13)
+- Kısmen başarısız olup 0 ile çıkan araçlar artık `complete` coverage üretmez (R5): FFUF'ta
+  `Errors: N` > 0 veya 429 → `partial` (429 endpoint sayılmaz; tüm profillerde `-mc` 429
+  içerir), Gobuster'da stderr `[ERROR]` → `partial`, httpx/WhatWeb'de yanıt vermeyen hedef →
+  `failed`. Lab'a her zaman 429 döndüren `/slow` yolu eklendi.
+- Web araçlarında DNS rebinding (R13): ad içeren URL'ler kapsam kontrolünde doğrulanan IP'ye
+  sabitlenir, ad `Host` başlığı (FFUF/httpx'te https için `-sni`) olur; sonuçlar ada geri
+  çevrilir. Sabitlenemeyen durumlarda süreç başlamadan hemen önce kapsam ve DNS yeniden
+  kontrol edilir; yanıt değiştiyse tarama başlamaz.
+
 ### Added (Faz 4 — çalışma durumu)
 - Workflow çalışma ve görev tabloları (göç `0006`; kısa kimlik `R-0001`).
 - Görev ve çalışma durum makineleri (spec 11.6, 11.7); geçersiz geçiş E7018. Spec'e iki

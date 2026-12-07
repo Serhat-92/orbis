@@ -46,6 +46,10 @@ class CommandSpec:
     ports: str | None = None  # kapsam port kontrolü için açık port listesi
     raw_args: tuple[str, ...] = ()
     env_overrides: Mapping[str, str] = field(default_factory=dict)
+    # IP sabitleme (R13): (sabitlenmiş köken, özgün köken), ör.
+    # ("http://192.0.2.10:8080", "http://app.example.com:8080"). Gözlemler saklanmadan önce
+    # özgün kökene çevrilir; böylece envanter ad üzerinden kalır.
+    url_pins: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.argv, tuple) or not all(isinstance(a, str) for a in self.argv):
@@ -59,6 +63,22 @@ class ParamExplanation:
     token: str
     summary: str
     kb_ref: str | None
+
+
+@dataclass(frozen=True)
+class PinPlan:
+    """Web aracı için IP sabitleme kararı (spec 10.4, R13).
+
+    ``request`` dolu: hedefler kapsam kontrolünde doğrulanan IP'ye çevrildi, ad ``Host``
+    başlığı (ve https için SNI) olarak gönderilir. ``recheck`` dolu: sabitleme mümkün değil
+    (SNI desteklemeyen araçta https, birden çok ad); süreç başlamadan hemen önce kapsam ve DNS
+    yanıtı yeniden kontrol edilir, değişmişse tarama başlamaz.
+    """
+
+    request: ScanRequest | None = None
+    url_pins: tuple[tuple[str, str], ...] = ()
+    recheck: tuple[str, ...] = ()
+    reason: str = ""
 
 
 @dataclass(frozen=True)

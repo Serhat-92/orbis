@@ -1,7 +1,7 @@
 # Risk kaydı
 
 Kaynak: proje tanıtımı v2.0, Bölüm 19. Her faz sonunda gözden geçirilir. Bu sürüm:
-**v0.3.0 (Faz 3 sonu, 2026-12-07)**. Aşağıda yalnızca Faz 3'ün sorumlu olduğu iki risk
+**v0.3.0 (Faz 3 sonu, 2026-12-07)**; R5 ve R13 `faz-4/hardening` dalında güncellendi. Aşağıda yalnızca Faz 3'ün sorumlu olduğu iki risk
 ayrıntılıdır; diğerlerinin durumu tablodadır.
 
 ## R5 — Diff yanlış "kaldırıldı" sonucu verir
@@ -9,7 +9,7 @@ ayrıntılıdır; diğerlerinin durumu tablodadır.
 | | |
 |---|---|
 | Olasılık / Etki | Orta → **Düşük** / Yüksek |
-| Durum | **Büyük ölçüde azaltıldı**; bilinen bir artık risk var (aşağıda) |
+| Durum | **Azaltıldı**; küçük artık risk (aşağıda) |
 
 **Önlemlerin gerçek durumu**
 
@@ -22,18 +22,19 @@ ayrıntılıdır; diğerlerinin durumu tablodadır.
 | Laboratuvar senaryosu | ✔ Gerçek Nmap ile dar ikinci tarama → `UNVERIFIED` (CI); gerçek Nmap+WhatWeb+FFUF demosu: `/admin` gerçekten silindi → `REMOVED`, durdurulan SSH dar taramada → `UNVERIFIED`. | `test_narrow_rescan_is_unverified_with_real_nmap`, [demo.md](demo.md) |
 | Çalışma eşleme | ✔ `diff --last 2` araç+hedef bazında eşler (önceden farklı araçların taramaları kıyaslanabiliyordu). | `test_last_runs_pairs_same_tool_and_targets` |
 | Rapor tutarlılığı | ✔ Envanter tablolarında son çalışmada `REMOVED`/`UNVERIFIED` olan satırlar işaretlenir. | `test_report_marks_stale_inventory` |
+| Kısmen başarısız ama 0 ile çıkan araç | ✔ (`faz-4/hardening`) FFUF: son `Errors: N` > 0 veya bir 429 → `partial`; 429 hiçbir zaman endpoint değil (tüm profillerde `-mc` 429 içerir). Gobuster: stderr'de `[ERROR]` → `partial`. httpx/WhatWeb: yanıt vermeyen hedef → `failed`. Lab'da gerçek örnek: FFUF 10/10 istek hatası, çıkış 0, sonuç yok. | `tests/unit/test_partial_coverage.py`, lab: `test_rate_limited_path_makes_ffuf_coverage_partial` |
 
-**Artık risk.** Araç kendi içinde kısmen başarısız olup 0 ile çıkarsa (ör. FFUF bağlantı
-hataları, hız sınırlama/429, WAF), coverage `complete` sayılır ve bulunamayan yollar
-`REMOVED` görünebilir. Öneri (Faz 4 veya sonrası): FFUF/httpx çıktısındaki hata
-sayaçlarını coverage sonucuna yansıtmak (`errors > 0` → `partial`).
+**Artık risk (küçük).** Gobuster'ın çalışma ortası hata biçimi ikilideki biçim dizelerinden
+alındı; lab'da üretilemedi (fixture sentetik). WAF'ın 200 ile "engellendi" sayfası döndürmesi
+gibi araç dışı başarısızlıklar tespit edilemez; bunlar için `-ac` (auto-calibration) veya
+manuel inceleme gerekir.
 
 ## R13 — Kenar durumlarında kapsam kontrolü atlatılır (DNS, yönlendirme)
 
 | | |
 |---|---|
 | Olasılık / Etki | Orta → **Düşük** / Yüksek |
-| Durum | **Azaltıldı**; web araçlarında DNS yeniden çözümleme artık riski var |
+| Durum | **Azaltıldı**; SNI desteklemeyen araçlarda https için dar bir pencere kalır |
 
 **Önlemlerin gerçek durumu**
 
@@ -42,15 +43,15 @@ sayaçlarını coverage sonucuna yansıtmak (`errors > 0` → `partial`).
 | 10.4: ağ düzeyi işlemde ad → çözümlenen IP de kapsamda olmalı | ✔ Kapsam içi ad kapsam dışı IP'ye çözümlenirse tarama reddedilir; Execution Engine'e hiç ulaşılmaz, hiçbir süreç başlamaz. | `test_out_of_scope_resolution_never_reaches_engine` (lab, CoreDNS) |
 | Belirli çözücü | ✔ `dns.resolver` ile (dnspython); sistem çözücüsüne dokunulmaz. | `scope/resolver.py`, `test_resolver.py` |
 | CNAME zinciri | ✔ Zincirin sonu kapsam dışıysa uyarı. | `test_dnsx_resolves_links_and_flags` |
-| Önizleme ile yürütme arası (TOCTOU) | ◐ Nmap'te kapsam kontrolünde çözümlenen IP'ler argv'ye sabitlenir (`pin_resolved_ips`). | `test_ip_pinning.py` |
+| Önizleme ile yürütme arası (TOCTOU) | ✔ Nmap: çözümlenen IP'ler argv'ye sabitlenir. Web araçları (`faz-4/hardening`): FFUF ve httpx IP + `Host` + `-sni`; WhatWeb ve Gobuster http'de IP + `Host`. Sabitlenemezse süreç başlamadan hemen önce kapsam ve DNS yeniden kontrol edilir; yanıt değiştiyse tarama başlamaz. Sonuçlar ada geri çevrilir. | `test_ip_pinning.py`, `tests/unit/test_web_pinning.py`, lab: `test_web_tool_pinned_to_lab_ip_and_stored_by_name` |
 | 10.5: adaylar | ✔ Keşfedilen kapsam dışı ad/IP `candidate`; hiçbir öneri veya taramanın girdisi olamaz. | `test_candidate_ip_never_reaches_execution_engine`, `test_candidates_never_feed_suggestions` |
 | Yönlendirme takibi varsayılan kapalı | ✔ WhatWeb `--follow-redirect=never`; FFUF `-r`, httpx `-fr/-fhr`, Gobuster `-r` yasak bayrak. Yönlendirme hedefi yalnızca kaydedilir, otomatik taranmaz. | `adapters/*/manifest.yaml`, `test_forbidden_raw_flags`, `test_whatweb_aggression_risk_and_redirects` |
 | DNS araçları | ✔ DNSx yalnızca çözücüye sorgu gönderir (`contacts_target: false`); hedefe paket göndermediği lab testinde doğrulanır. | `test_dnsx_resolves_links_and_flags` |
 
-**Artık risk.** Web araçları (FFUF, WhatWeb, httpx, Gobuster) bir ad içeren URL'yi kendileri
-yeniden çözümler; kapsam kontrolü ile istek arasında DNS yanıtı değişirse (DNS rebinding)
-kapsam dışı bir IP'ye istek gidebilir. Nmap'teki IP sabitlemenin web araçlarına uygulanması
-(ör. `Host` başlığıyla IP URL'si) Faz 4 planında ayrı bir görev olarak yer alır.
+**Artık risk (küçük).** WhatWeb ve Gobuster TLS SNI ayarlayamadığı için https adları
+sabitlenmez; yeniden kontrol pencereyi milisaniyelere indirir ama kapatmaz. Aynı durum bir
+taramada birden çok ad (tek Host başlığı) ve httpx'e URL değil yalın ad verildiğinde geçerli.
+Bu durumlarda önizlemede uyarı gösterilir; tam sabitleme için FFUF/httpx tercih edilebilir.
 
 ## Diğer riskler (özet)
 

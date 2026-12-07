@@ -1,0 +1,57 @@
+{
+  "status": "OK",
+  "tool_version": null,
+  "warnings": [
+    "Hız sınırı: /results/1 429 (endpoint sayılmadı)"
+  ],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/admin",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/admin",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/admin",
+        "params": [],
+        "status_code": 301,
+        "content_length": 169,
+        "title": null,
+        "redirect_to": "http://192.0.2.10:18080/admin/",
+        "content_type": "text/html",
+        "ip": null,
+        "words": 5,
+        "lines": 8,
+        "fuzz_input": "admin"
+      },
+      "locator": "/results/0",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/robots.txt",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/robots.txt",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/robots.txt",
+        "params": [],
+        "status_code": 200,
+        "content_length": 51,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "text/plain",
+        "ip": null,
+        "words": 4,
+        "lines": 4,
+        "fuzz_input": "robots.txt"
+      },
+      "locator": "/results/2",
+      "parser_id": "ffuf_json@1",
+      "observed_at": null
+    }
+  ]
+}

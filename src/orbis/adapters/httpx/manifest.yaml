@@ -21,6 +21,9 @@ produces: [endpoint, technology]
 capabilities: [http_probe, technology_detection]
 
 scope_test_type: active-web
+# Ad içeren URL'ler kapsam kontrolünde doğrulanan IP'ye sabitlenir (Host başlığı; R13).
+pin_resolved_ips: true
+
 risk: active-light
 target_kinds: [url, hostname, ip]
 

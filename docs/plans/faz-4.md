@@ -233,6 +233,14 @@ kimliği run durumuna yazılır, resume önce temizler.
 
 ### 0. `faz-4/hardening` — Faz 3 artık riskleri (bağımsız)
 
+> **Durum: tamamlandı.** Plandan farklar: 429 için lab'da her zaman 429 döndüren bir yol
+> kullanıldı (çalışmalar arasında açılıp kapanan hız sınırı lab dosyalarını test içinden
+> değiştirmeyi gerektirirdi); "sonraki çalışmada UNVERIFIED" kısmı gerçek FFUF çıktısıyla birim
+> testinde. DNS rebinding, CoreDNS'te güvenilir biçimde zamanlanamadığı için çözücüsü kontrol
+> sonrası değişen birim testiyle; CoreDNS'li lab testi sabitlenmiş isteğin doğruluğunu sınar.
+> WhatWeb ve Gobuster SNI ayarlayamaz: https'te sabitleme yerine başlamadan hemen önce yeniden
+> kontrol.
+
 **Kapsam**
 - R5: FFUF/httpx çıktısındaki hata sayaçları > 0 ise coverage `partial` (kısmen başarısız ama
   0 ile çıkan tarama yanlış `REMOVED` üretmesin).

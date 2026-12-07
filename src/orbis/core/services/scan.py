@@ -11,6 +11,7 @@ import shutil
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from sqlalchemy.orm import Session
 
@@ -44,7 +45,8 @@ from orbis.execution.lifecycle import Lifecycle
 from orbis.execution.process import is_root, minimal_env
 from orbis.execution.runner import ExecResult, ExecutionEngine, sha256_file
 from orbis.execution.validation import validate_wordlist
-from orbis.intelligence.coverage import FAILED, coverage_result, nmap_claims
+from orbis.intelligence.coverage import coverage_result, nmap_claims, worst
+from orbis.normalize.pinning import unpin_observation, unpin_url
 from orbis.parsers.base import ParseContext, ParseResult, get_parser
 from orbis.plugins.manifest import version_satisfies
 from orbis.scope.evaluator import ScopeDecision
@@ -73,6 +75,9 @@ class PreparedScan:
     elevated: bool = False  # yalnızca bu araç süreci sudo ile yükseltilir
     # IP sabitleme: hostname → kapsam kontrolünde doğrulanan adresler (spec 10.4)
     pins: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    # Sabitlenemeyen hedefler: başlamadan hemen önce kapsam ve DNS yeniden kontrol edilir
+    # (hedef → kontroldeki adresler; R13)
+    recheck: dict[str, tuple[str, ...]] = field(default_factory=dict)
     lifecycle: Lifecycle = field(default_factory=Lifecycle)
 
     @property
@@ -167,23 +172,59 @@ class ScanService:
             for t in spec.targets
         ]
         pins: dict[str, tuple[str, ...]] = {}
+        recheck: tuple[str, ...] = ()
+        warnings_pre: list[str] = []
+        pin_plan = getattr(adapter, "pin_request", None)
         if getattr(manifest, "pin_resolved_ips", False) and all(d.allowed for d in decisions):
-            pinned: list[str] = []
-            for target, decision in zip(spec.targets, decisions, strict=True):
-                if decision.resolved_addresses:
-                    pins[target] = decision.resolved_addresses
-                    pinned += [a for a in decision.resolved_addresses if a not in pinned]
-                elif target not in pinned:
-                    pinned.append(target)
-            if pins:
-                request = dataclasses.replace(request, targets=tuple(pinned))
-                spec = adapter.build(request, workdir)
-                decisions = [
-                    self.scope.check(
-                        t, spec.test_type, ports=spec.ports, scan=short_id, contacts_target=contacts
+            if callable(pin_plan):
+                # Web araçları (R13): URL'deki ad doğrulanan IP'ye, ad Host başlığına
+                plan = pin_plan(dataclasses.replace(request, targets=spec.targets), decisions)
+                if plan is not None and plan.request is not None:
+                    for d in decisions:
+                        host = urlsplit(d.target).hostname
+                        if host and d.resolved_addresses:
+                            pins[host] = d.resolved_addresses
+                    request = plan.request
+                    spec = dataclasses.replace(
+                        adapter.build(request, workdir), url_pins=plan.url_pins
                     )
-                    for t in spec.targets
-                ]
+                    decisions = [
+                        self.scope.check(
+                            t,
+                            spec.test_type,
+                            ports=spec.ports,
+                            scan=short_id,
+                            contacts_target=contacts,
+                        )
+                        for t in spec.targets
+                    ]
+                elif plan is not None:
+                    recheck = plan.recheck
+                    warnings_pre.append(
+                        f"IP sabitlenemedi ({plan.reason}); başlamadan hemen önce kapsam ve DNS "
+                        "yanıtı yeniden kontrol edilecek."
+                    )
+            else:
+                pinned: list[str] = []
+                for target, decision in zip(spec.targets, decisions, strict=True):
+                    if decision.resolved_addresses:
+                        pins[target] = decision.resolved_addresses
+                        pinned += [a for a in decision.resolved_addresses if a not in pinned]
+                    elif target not in pinned:
+                        pinned.append(target)
+                if pins:
+                    request = dataclasses.replace(request, targets=tuple(pinned))
+                    spec = adapter.build(request, workdir)
+                    decisions = [
+                        self.scope.check(
+                            t,
+                            spec.test_type,
+                            ports=spec.ports,
+                            scan=short_id,
+                            contacts_target=contacts,
+                        )
+                        for t in spec.targets
+                    ]
         explanations = adapter.explain(spec)
         privilege_problem: str | None = None
         elevated = False
@@ -221,6 +262,9 @@ class ScanService:
             lifecycle=lifecycle,
         )
         prepared.pins = pins
+        by_target = {d.target: d.resolved_addresses for d in decisions}
+        prepared.recheck = {t: by_target.get(t, ()) for t in recheck}
+        prepared.warnings.extend(warnings_pre)
         for name, addrs in pins.items():
             prepared.warnings.append(
                 f"IP sabitleme: {name} → {', '.join(addrs)} (doğrulanan adres taranır)"
@@ -306,6 +350,7 @@ class ScanService:
         spec = prepared.spec
         workdir = self.layout.scan_dir(short_id)
         lifecycle = prepared.lifecycle
+        self._recheck(prepared)
         lifecycle.to(ScanState.READY)
         self.audit.write(
             "approval", scan=short_id, decision="approved", via=approved_via, argv=list(spec.argv)
@@ -378,6 +423,41 @@ class ScanService:
             raise PrivilegeError(
                 "sudo kimliği önbellekte değil.",
                 fix="Önce terminalde `sudo -v` çalıştırın, sonra komutu tekrarlayın.",
+            )
+
+    def _recheck(self, prepared: PreparedScan) -> None:
+        """Sabitlenemeyen hedefler (R13): onaydan sonra, süreç başlamadan hemen önce kapsamı
+        yeniden değerlendirir. Ad artık kapsam dışına çözümleniyorsa veya DNS yanıtı önizlemedeki
+        kontrolden farklıysa tarama başlamaz (DNS rebinding penceresi daraltılır)."""
+        if not prepared.recheck:
+            return
+        manifest = getattr(self.adapter(prepared.tool_id), "manifest", None)
+        contacts = getattr(manifest, "contacts_target", True)
+        for target, before in prepared.recheck.items():
+            d = self.scope.check(
+                target,
+                prepared.spec.test_type,
+                ports=prepared.spec.ports,
+                scan=prepared.short_id,
+                contacts_target=contacts,
+            )
+            changed = set(d.resolved_addresses) != set(before)
+            if d.allowed and not changed:
+                continue
+            reason = (
+                d.reason
+                if not d.allowed
+                else (
+                    f"DNS yanıtı değişti: {', '.join(before) or '—'} → "
+                    f"{', '.join(d.resolved_addresses) or '—'}"
+                )
+            )
+            assert prepared.short_id is not None  # noqa: S101
+            prepared.lifecycle.to(ScanState.REJECTED)
+            self._finish_rejected(prepared.short_id, f"recheck: {reason}")
+            raise ScopeViolationError(
+                f"Tarama başlatılmadı: {target} ({reason})",
+                why="Kapsam kontrolü ile süreç başlangıcı arasında DNS yanıtı değişti (R13).",
             )
 
     # ------------------------------------------------------------- içe aktarma
@@ -677,9 +757,23 @@ class ScanService:
                     "orbis-resolver@1",
                 )
             )
-        refine = getattr(self.adapter(prepared.tool_id), "refine_coverage", None)
+        adapter = self.adapter(prepared.tool_id)
+        refine = getattr(adapter, "refine_coverage", None)
         if callable(refine):
             prepared.coverage = refine(prepared.spec, pr.observations)
+        # R5: araç kısmen başarısız olup 0 ile çıkabilir (FFUF istek hataları, 429, yanıt
+        # vermeyen hedef). Adaptör ham çıktıya ve stderr'e bakarak coverage'ı düşürebilir.
+        assess = getattr(adapter, "assess_coverage", None)
+        if callable(assess):
+            prepared.coverage = assess(prepared.spec, workdir, pr, prepared.coverage)
+        # R13: sabitlenmiş (IP) URL'ler saklanmadan önce özgün ada çevrilir; coverage da
+        # ad üzerinden kaydedilir (diff ve envanter ad anahtarıyla çalışır).
+        pins = prepared.spec.url_pins
+        if pins:
+            pr.observations = [unpin_observation(o, pins) for o in pr.observations]
+            prepared.coverage = [
+                dataclasses.replace(c, target=unpin_url(c.target, pins)) for c in prepared.coverage
+            ]
         return self._store(prepared, workdir, checksums, pr, raw, exec_state)
 
     def _store(
@@ -732,8 +826,9 @@ class ScanService:
                         target_key=claim.target,
                         check=claim.check,
                         domain=claim.domain,
-                        # Talep kendi sonucunu taşıyorsa (yanıt vermeyen host), o geçerli.
-                        result=FAILED if claim.result == FAILED else result,
+                        # Talep kendi sonucunu taşıyorsa (yanıt vermeyen host, kısmi hata),
+                        # taramanın genel sonucuyla en kötüsü geçerli.
+                        result=worst(result, claim.result),
                     )
                 )
             return InventoryRepository(s).derive_from(rows)

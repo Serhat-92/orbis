@@ -1,0 +1,24 @@
+
+        /'___\  /'___\           /'___\       
+       /\ \__/ /\ \__/  __  __  /\ \__/       
+       \ \ ,__\\ \ ,__\/\ \/\ \ \ \ ,__\      
+        \ \ \_/ \ \ \_/\ \ \_\ \ \ \ \_/      
+         \ \_\   \ \_\  \ \____/  \ \_\       
+          \/_/    \/_/   \/___/    \/_/       
+
+       2.1.0-dev
+________________________________________________
+
+ :: Method           : GET
+ :: URL              : http://192.0.2.10:18080/FUZZ
+ :: Wordlist         : FUZZ: REPO/lab/wordlist-ratelimit.txt
+ :: Output file      : ratelimited.json
+ :: File format      : json
+ :: Follow redirects : false
+ :: Calibration      : false
+ :: Timeout          : 10
+ :: Threads          : 40
+ :: Matcher          : Response status: 200,204,301,302,307,401,403,429
+________________________________________________
+
+:: Progress: [0/3] :: Job [1/1] :: 0 req/sec :: Duration: [0:00:00] :: Errors: 0 :::: Progress: [1/3] :: Job [1/1] :: 0 req/sec :: Duration: [0:00:00] :: Errors: 0 :::: Progress: [2/3] :: Job [1/1] :: 0 req/sec :: Duration: [0:00:00] :: Errors: 0 :::: Progress: [3/3] :: Job [1/1] :: 0 req/sec :: Duration: [0:00:00] :: Errors: 0 :::: Progress: [3/3] :: Job [1/1] :: 0 req/sec :: Duration: [0:00:00] :: Errors: 0 :::: Progress: [3/3] :: Job [1/1] :: 0 req/sec :: Duration: [0:00:00] :: Errors: 0 ::

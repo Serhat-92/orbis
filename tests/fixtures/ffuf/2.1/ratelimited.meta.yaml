@@ -1,0 +1,27 @@
+tool: ffuf
+tool_version: 2.1.0
+variant: rate-limited (bir yol 429 döndürür; -mc 429 içerir)
+source: lab (lab/nginx.conf `location = /slow { return 429; }`)
+argv:
+- ffuf
+- -u
+- http://192.0.2.10:18080/FUZZ
+- -w
+- REPO/lab/wordlist-ratelimit.txt
+- -t
+- '40'
+- -rate
+- '50'
+- -mc
+- 200,204,301,302,307,401,403,429
+- -of
+- json
+- -o
+- WORKSPACE/scans/0002/raw.json
+- -noninteractive
+captured_at: '2026-12-07T16:45:00Z'
+sanitized: 127.0.0.1→192.0.2.10, mutlak yollar kaldırıldı
+notes: >
+  ratelimited.stderr.log bu çalışmanın stderr'idir (Errors: 0). errors.stderr.log ayrı bir
+  çalışmadan: FFUF lab SSH portuna (127.0.0.1:12222, HTTP konuşmaz) yönlendirildi; 10 isteğin
+  10'u hata, çıkış kodu 0, sonuç yok (R5'in gerçek örneği).

@@ -40,7 +40,17 @@ elif name == "httpx":
     out, fixture = args[args.index("-o") + 1], "httpx/1.13/basic.jsonl"
 else:
     out, fixture = args[args.index("-o") + 1], "gobuster/3.8/basic.txt"
+# Testler bindir'e "fixture-<araç>" (fixture yolu) ve "stderr-<araç>" (stderr'e yazılacak
+# gerçek çıktı, fixtures/ altına göreli) koyarak davranışı seçebilir.
+override = os.path.join(bindir, f"fixture-{name}")
+if os.path.exists(override):
+    fixture = open(override).read().strip()
 shutil.copyfile(os.path.join(fixtures, fixture), out)
+stderr_src = os.path.join(bindir, f"stderr-{name}")
+if os.path.exists(stderr_src):
+    with open(os.path.join(fixtures, open(stderr_src).read().strip()), "rb") as fh:
+        sys.stderr.buffer.write(fh.read())
+        sys.stderr.flush()
 with open(out + ".argv", "w") as f:
     f.write("\x00".join(sys.argv))
 print(":: Progress: [10/10] :: Job [1/1] ::", flush=True)

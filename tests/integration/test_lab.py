@@ -7,7 +7,14 @@ import pytest
 from orbis.adapters.base import ScanRequest
 from orbis.core.application import Application
 from orbis.core.models.enums import ParseStatus
-from tests.integration.conftest import LAB_HOST, LAB_PORTS, LAB_WEB_PORT, require_tool, run_scan
+from tests.integration.conftest import (
+    LAB_DIR,
+    LAB_HOST,
+    LAB_PORTS,
+    LAB_WEB_PORT,
+    require_tool,
+    run_scan,
+)
 
 pytestmark = pytest.mark.integration
 
@@ -116,3 +123,17 @@ async def test_narrow_rescan_is_unverified_with_real_nmap(lab_app: Application) 
     assert entries[f"{LAB_HOST}:tcp/12222"] is DiffStatus.UNVERIFIED
     assert entries[f"{LAB_HOST}:tcp/{LAB_WEB_PORT}"] is DiffStatus.UNCHANGED
     assert DiffStatus.REMOVED not in entries.values()
+
+
+async def test_rate_limited_path_makes_ffuf_coverage_partial(
+    lab_app: Application, lab_url: str
+) -> None:
+    """R5: lab'da /slow her zaman 429 döndürür. Gerçek FFUF 0 ile çıkar; tarama ``partial``
+    coverage kaydeder ve 429 bir endpoint olarak envantere girmez."""
+    require_tool("ffuf")
+    out = await run_scan(lab_app, "ffuf", lab_url, wordlist=str(LAB_DIR / "wordlist-ratelimit.txt"))
+    assert out.parse_status is ParseStatus.OK
+    paths = {e.path for e in lab_app.inventory.endpoints()}
+    assert {"/admin", "/robots.txt"} <= paths and "/slow" not in paths
+    snap = lab_app.diffs.snapshot([out.short_id])
+    assert {c.result for c in snap.coverage} == {"partial"}

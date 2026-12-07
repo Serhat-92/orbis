@@ -22,6 +22,9 @@ produces: [endpoint]
 capabilities: [content_discovery]
 
 scope_test_type: active-web
+# Ad içeren URL'ler kapsam kontrolünde doğrulanan IP'ye sabitlenir (Host başlığı; R13).
+pin_resolved_ips: true
+
 risk: active
 target_kinds: [url]
 max_targets: 1
@@ -30,15 +33,17 @@ requires_wordlist: true
 profiles:
   fast:
     description: "Küçük wordlist, 20 iş parçacığı, saniyede 100 istek"
-    args: ["-t", "20", "-rate", "100"]
+    # FFUF'un varsayılan eşleşme listesi + 429 (hız sınırı görünür olsun; R5)
+    args: ["-t", "20", "-rate", "100", "-mc", "200-299,301,302,307,401,403,405,429,500"]
     risk: active
   standard:
     description: "Orta wordlist, saniyede 50 istek, anlamlı durum kodları"
-    args: ["-t", "40", "-rate", "50", "-mc", "200,204,301,302,307,401,403"]
+    args: ["-t", "40", "-rate", "50", "-mc", "200,204,301,302,307,401,403,429"]
     risk: active
   deep:
     description: "Büyük wordlist, uzantılar ve 2 seviye özyineleme"
-    args: ["-t", "40", "-rate", "30", "-recursion", "-recursion-depth", "2", "-e", ".php,.txt,.bak"]
+    args: ["-t", "40", "-rate", "30", "-mc", "200-299,301,302,307,401,403,405,429,500",
+           "-recursion", "-recursion-depth", "2", "-e", ".php,.txt,.bak"]
     risk: active
 
 # Dosya okuyan/yazan, komut çalıştıran veya yönlendirme takibi açan bayraklar.

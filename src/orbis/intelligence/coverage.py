@@ -20,6 +20,15 @@ COMPLETE = "complete"
 PARTIAL = "partial"
 FAILED = "failed"
 
+_SEVERITY = {COMPLETE: 0, PARTIAL: 1, FAILED: 2}
+
+
+def worst(*results: str | None) -> str:
+    """Birden çok kaynağın coverage sonucundan en kötüsü (``None`` yok sayılır)."""
+    present = [r for r in results if r is not None]
+    return max(present, key=lambda r: _SEVERITY[r]) if present else COMPLETE
+
+
 # Bu check'lerde coverage alanı bir port listesidir: "ports:22,80,8000-8100".
 PORT_CHECKS = frozenset({"tcp_ports", "udp_ports", "sctp_ports", "service_version"})
 # Bu check'lerde iki çalışma ancak alan (domain) birebir aynıysa karşılaştırılabilir.

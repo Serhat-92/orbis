@@ -1,10 +1,13 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from orbis.adapters.base import CommandSpec, CoverageClaim, OutputFile, ScanRequest
-from orbis.adapters.common import ManifestAdapter
+from orbis.adapters.common import ManifestAdapter, degrade, read_text_lossy, same_url
 from orbis.core.models.enums import Risk
+from orbis.intelligence.coverage import FAILED
+from orbis.parsers.base import ParseResult
 
 
 def _aggression(args: list[str]) -> int:
@@ -23,6 +26,9 @@ def _aggression(args: list[str]) -> int:
 class WhatWebAdapter(ManifestAdapter):
     id = "whatweb"
     manifest_file = Path(__file__).with_name("manifest.yaml")
+    host_header_flag = "--header"
+    sni_flag = None
+    host_header_template = "Host:{}"
 
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
         targets = self.targets(request)
@@ -37,6 +43,7 @@ class WhatWebAdapter(ManifestAdapter):
         argv = (
             self.executable,
             *all_args,
+            *self.pin_args(request),
             *self.output_args(workdir),
             "--color=never",
             "--no-errors",
@@ -61,3 +68,26 @@ class WhatWebAdapter(ManifestAdapter):
     def coverage(self, spec: CommandSpec) -> list[CoverageClaim]:
         level = _aggression(list(spec.argv))
         return [CoverageClaim(t, "web_tech", f"aggression:{level}") for t in spec.targets]
+
+    def assess_coverage(
+        self, spec: CommandSpec, workdir: Path, pr: ParseResult, claims: list[CoverageClaim]
+    ) -> list[CoverageClaim]:
+        """R5: ``--no-errors`` ile erişilemeyen hedef JSON'da hiç görünmez (veya
+        ``http_status`` 0) ve WhatWeb 0 ile çıkar → o hedef ``failed``."""
+        answered: list[str] = []
+        try:
+            data = json.loads(read_text_lossy(workdir / "raw.json") or "[]")
+        except ValueError:
+            data = []
+        for rec in data if isinstance(data, list) else []:
+            if (
+                isinstance(rec, dict)
+                and isinstance(rec.get("target"), str)
+                and rec.get("http_status")
+            ):
+                answered.append(rec["target"])
+        missing = {t for t in spec.targets if not any(same_url(t, a) for a in answered)}
+        if not missing:
+            return claims
+        pr.warnings.append("Yanıt yok: " + ", ".join(sorted(missing)))
+        return degrade(claims, FAILED, missing)

@@ -8,17 +8,28 @@ ve açıklama mantığı burada tek yerde tutulur.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Sequence
+from dataclasses import replace
 from functools import cached_property
+from ipaddress import ip_address
 from pathlib import Path
 from typing import ClassVar
+from urllib.parse import urlsplit
 
-from orbis.adapters.base import CommandSpec, CoverageClaim, ParamExplanation, ScanRequest
+from orbis.adapters.base import (
+    CommandSpec,
+    CoverageClaim,
+    ParamExplanation,
+    PinPlan,
+    ScanRequest,
+)
 from orbis.core.exceptions import InputError, InvalidProfileError, InvalidTargetError
 from orbis.core.models.enums import Risk
 from orbis.execution.validation import validate_raw_args, validate_targets
 from orbis.knowledge.service import KnowledgeService
-from orbis.normalize import Target, TargetKind, normalize_url
+from orbis.normalize import Target, TargetKind, classify_target, normalize_url
 from orbis.plugins.manifest import FORBIDDEN_PROFILE_FLAGS, Manifest, load_manifest
+from orbis.scope.evaluator import ScopeDecision
 
 NO_EXPLANATION = "açıklama yok"
 
@@ -26,6 +37,11 @@ NO_EXPLANATION = "açıklama yok"
 class ManifestAdapter:
     id: ClassVar[str]
     manifest_file: ClassVar[Path]
+    # IP sabitleme (R13): Host başlığı bayrağı ve (destekleniyorsa) TLS SNI bayrağı.
+    # None → bu araç için URL sabitleme yapılmaz.
+    host_header_flag: ClassVar[str | None] = None
+    sni_flag: ClassVar[str | None] = None
+    host_header_template: ClassVar[str] = "Host: {}"
 
     def __init__(
         self,
@@ -40,6 +56,66 @@ class ManifestAdapter:
     @cached_property
     def kb(self) -> KnowledgeService:
         return self._kb or KnowledgeService()
+
+    # ------------------------------------------------------------ IP sabitleme
+    def pin_request(
+        self, request: ScanRequest, decisions: Sequence[ScopeDecision]
+    ) -> PinPlan | None:
+        """URL hedeflerindeki adı, kapsam kontrolünde doğrulanan IP'ye sabitler (R13).
+
+        Yalnızca tek bir ad (ve tek bir köken) varsa ve araç gerekli bayrakları destekliyorsa
+        sabitler; aksi hâlde yeniden kontrol (``recheck``) ister. Ad içermeyen istekte None.
+        """
+        resolved = {d.target: d.resolved_addresses for d in decisions}
+        origins: dict[str, list[str]] = {}
+        for raw in request.targets:
+            parts = urlsplit(raw)
+            if not parts.scheme or parts.hostname is None or _is_ip_literal(parts.hostname):
+                if classify_target(raw).kind is TargetKind.HOSTNAME:
+                    return PinPlan(recheck=tuple(request.targets), reason="ad hedefi (URL değil)")
+                continue
+            origins.setdefault(f"{parts.scheme}://{parts.netloc}", []).append(raw)
+        if not origins:
+            return None
+        if self.host_header_flag is None:
+            return PinPlan(recheck=tuple(request.targets), reason=f"{self.id} Host başlığı almıyor")
+        if len(origins) > 1:
+            return PinPlan(recheck=tuple(request.targets), reason="birden çok ad/köken")
+        ((origin, urls),) = origins.items()
+        parts = urlsplit(origin)
+        if parts.scheme == "https" and self.sni_flag is None:
+            return PinPlan(
+                recheck=tuple(request.targets), reason=f"{self.id} TLS SNI ayarlayamıyor"
+            )
+        addrs = next((resolved[t] for t in request.targets if resolved.get(t)), ())
+        if not addrs:
+            return PinPlan(recheck=tuple(request.targets), reason="çözümlenen adres yok")
+        ip = next((a for a in addrs if ":" not in a), addrs[0])
+        host = parts.hostname or ""
+        literal = f"[{ip}]" if ":" in ip else ip
+        pinned_origin = f"{parts.scheme}://{literal}" + (f":{parts.port}" if parts.port else "")
+        new_targets = tuple(
+            pinned_origin + t[len(origin) :] if t in urls else t for t in request.targets
+        )
+        options = dict(request.options)
+        options["pin_host_header"] = parts.netloc  # "ad" veya "ad:port" (varsayılan dışı)
+        if parts.scheme == "https":
+            options["pin_sni"] = host
+        return PinPlan(
+            request=replace(request, targets=new_targets, options=options),
+            url_pins=((pinned_origin, origin),),
+        )
+
+    def pin_args(self, request: ScanRequest) -> list[str]:
+        """``pin_request`` ile eklenen Host başlığı ve SNI bayrakları (yalnızca platform)."""
+        out: list[str] = []
+        header = request.options.get("pin_host_header")
+        if header and self.host_header_flag:
+            out += [self.host_header_flag, self.host_header_template.format(header)]
+        sni = request.options.get("pin_sni")
+        if sni and self.sni_flag:
+            out += [self.sni_flag, str(sni)]
+        return out
 
     # ------------------------------------------------------------ girdiler
     def targets(self, request: ScanRequest) -> tuple[Target, ...]:
@@ -176,3 +252,42 @@ def file_digest(path: str, limit: int = 256 * 1024 * 1024) -> str:
     except OSError:
         return "unknown"
     return h.hexdigest()[:16]
+
+
+# ------------------------------------------------------------------ kısmi başarısızlık (R5)
+
+
+def degrade(
+    claims: list[CoverageClaim], result: str, targets: set[str] | None = None
+) -> list[CoverageClaim]:
+    """Coverage taleplerini ``result`` sonucuna düşürür (yalnızca daha kötüye; ``targets``
+    verilirse yalnızca o hedefler)."""
+    from orbis.intelligence.coverage import worst  # noqa: PLC0415
+
+    return [
+        replace(c, result=worst(c.result, result)) if targets is None or c.target in targets else c
+        for c in claims
+    ]
+
+
+def read_text_lossy(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def same_url(a: str, b: str) -> bool:
+    """İki URL aynı kaynağı mı gösteriyor (normalize edilerek)?"""
+    try:
+        return normalize_url(a).key == normalize_url(b).key
+    except (InvalidTargetError, ValueError):
+        return a.rstrip("/") == b.rstrip("/")
+
+
+def _is_ip_literal(host: str) -> bool:
+    try:
+        ip_address(host.strip("[]"))
+    except ValueError:
+        return False
+    return True

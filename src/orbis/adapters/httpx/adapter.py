@@ -1,14 +1,20 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 from orbis.adapters.base import CommandSpec, CoverageClaim, OutputFile, ScanRequest
-from orbis.adapters.common import ManifestAdapter
+from orbis.adapters.common import ManifestAdapter, degrade, read_text_lossy, same_url
+from orbis.intelligence.coverage import FAILED
+from orbis.parsers.base import ParseResult
 
 
 class HttpxAdapter(ManifestAdapter):
     id = "httpx"
     manifest_file = Path(__file__).with_name("manifest.yaml")
+    host_header_flag = "-H"
+    sni_flag = "-sni"
+    host_header_template = "Host: {}"
 
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
         targets = self.targets(request)
@@ -22,6 +28,7 @@ class HttpxAdapter(ManifestAdapter):
             self.executable,
             *target_args,
             *all_args,
+            *self.pin_args(request),
             *self.output_args(workdir),
             "-silent",
             "-no-color",
@@ -48,3 +55,24 @@ class HttpxAdapter(ManifestAdapter):
         argv = spec.argv
         domain = "ports:" + argv[argv.index("-ports") + 1] if "-ports" in argv else "default"
         return [CoverageClaim(t, "http_probe", domain) for t in spec.targets]
+
+    def assess_coverage(
+        self, spec: CommandSpec, workdir: Path, pr: ParseResult, claims: list[CoverageClaim]
+    ) -> list[CoverageClaim]:
+        """R5: yanıt vermeyen girdi JSONL'de ya hiç yoktur ya ``failed: true`` → o hedef
+        ``failed`` (yalnızca yanıt veren hedefler yargı üretir)."""
+        answered: list[str] = []
+        for line in read_text_lossy(workdir / "raw.jsonl").splitlines():
+            try:
+                rec = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(rec, dict) and rec.get("failed") is not True:
+                for key in ("input", "url"):
+                    if isinstance(rec.get(key), str):
+                        answered.append(rec[key])
+        missing = {t for t in spec.targets if not any(t == a or same_url(t, a) for a in answered)}
+        if not missing:
+            return claims
+        pr.warnings.append("Yanıt yok: " + ", ".join(sorted(missing)))
+        return degrade(claims, FAILED, missing)

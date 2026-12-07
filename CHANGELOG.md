@@ -4,6 +4,17 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 4 — ifadeler)
+- Değişken yerleştirme (spec 11.4): elle yazılmış, tek geçişli şablon ayrıştırıcısı; yükleme
+  anındaki kontrol ile çalışma anı aynı dilbilgisini kullanır. Yalnızca `${inputs.x}`,
+  `${item.x}`, `${steps.id.x}`; Jinja sınırlayıcıları ve kabuk ikamesi (`$(`, ters tırnak)
+  reddedilir. Yerleştirilen değer yeniden yorumlanmaz; eksik/boş/yapısal değer hatadır (E7017).
+- `when: {step, status, has_results}` bildirimsel koşulu.
+- Adım → `ScanRequest`: CLI ile birebir aynı biçim; `ScanService.prepare` aynı doğrulamaları
+  (girdi, profil, kapsam, IP sabitleme) uygular. Kapsam dışı veya enjekte edilmiş değer CLI ile
+  aynı hatayla reddedilir.
+- T7 güvenlik testleri ve Hypothesis özellik testleri.
+
 ### Added (Faz 4 — workflow şeması)
 - Workflow tanım şeması (spec 11.3, Ek D): katı Pydantic modelleri; bilinmeyen alan hatadır.
   Yeniden deneme yalnızca geçici nedenlerde (`TIMEOUT`, `TRANSIENT_EXIT`, `NETWORK`); kapsam

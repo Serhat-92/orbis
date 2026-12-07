@@ -70,6 +70,12 @@ manifeste alan eklemek mevcut adaptör testlerini etkiler (göç gerekmez, manif
 
 ### 2. `faz-4/expressions` — değişken yerleştirme, koşullar, regex (T7)
 
+> **Durum: tamamlandı (regex hariç).** `google-re2` incelendi: BSD lisanslı; Python
+> 3.12–3.14 için Linux x86_64/aarch64 (glibc), macOS arm64 ve Windows tekerlekleri var;
+> Alpine (musl) ve Intel macOS için tekerlek yok (kaynaktan derleme: C++ araç zinciri, RE2,
+> Abseil); tip saplamaları yok. Bağımlılık eklemek kullanıcı kararı; karar verilene kadar
+> `regex` operatörü yoktur.
+
 **Kapsam**
 - `${inputs.x}`, `${item.alan}`, `${steps.id.alan}` için katı dilbilgisi (elle yazılmış küçük
   ayrıştırıcı; nokta yolu dışında hiçbir şey yok: aritmetik, indeks, çağrı, filtre yok).

@@ -96,6 +96,7 @@ orbis scope candidates [accept|reject <değer>] # keşfedilen, kapsam kararı be
 orbis assets resolve <ip:tcp/port> --attr product --value nginx   # çelişkide öncelikli değer
 orbis assets merge <kanonik> <takma-ad> · orbis assets unmerge <takma-ad>
 orbis findings list|show F-0001 · orbis findings status F-0001 false_positive --note "…"
+orbis workflow validate|show web-recon.yaml --input target=10.10.10.5   # Faz 4: yalnızca doğrulama ve özet
 orbis --json <komut>                           # betikler için JSON çıktı
 ```
 

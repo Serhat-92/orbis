@@ -4,6 +4,21 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 4 — workflow şeması)
+- Workflow tanım şeması (spec 11.3, Ek D): katı Pydantic modelleri; bilinmeyen alan hatadır.
+  Yeniden deneme yalnızca geçici nedenlerde (`TIMEOUT`, `TRANSIENT_EXIT`, `NETWORK`); kapsam
+  reddi, kullanıcı reddi ve doğrulama hataları reddedilir.
+- Güvenli yükleme (T7): YAML takma adları, açık etiketler (`!!python/…`), 16 düzeyi aşan iç
+  içe yapı ve 256 KiB üstü dosyalar reddedilir. `on/off/yes/no` bool sayılmaz (spec'in kendi
+  `retry: {on: [TIMEOUT]}` örneği aksi hâlde bozuluyordu).
+- Statik doğrulama, tüm sorunlar birlikte: `needs` ve döngü (döngü adım adım adlandırılır),
+  adaptör/builtin varlığı, manifest `consumes`/`produces` ile tip uyumu, `${…}` başvuruları
+  (yalnızca `inputs.x`, `item.x`, `steps.id.x`), `builtin/select` ve `builtin/report`
+  seçenekleri, profil, timeout üst sınırı, `approval: auto` kısıtı, `min_platform`.
+- `orbis workflow validate|show <dosya> [--input ad=değer]`: çalıştırmadan önceki özet (adımlar,
+  en yüksek risk, gerekli test türleri, onay gerektiren adımlar, girdilerin kapsam kontrolü).
+  Hiçbir şey çalıştırmaz; kapsam kararları denetim günlüğüne yazılmaz. Hata kodları E7010–E7016.
+
 ## [0.3.0] - 2026-12-07
 
 Faz 3 — Workspace Intelligence. Kapanış kontrolü ve gerçek araçlarla demo:

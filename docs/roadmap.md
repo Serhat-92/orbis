@@ -22,6 +22,34 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | 14 | CLI: init, scope, scan services, history, assets | ✔ |
 | 15 | audit.jsonl + terminal çıktısı temizleme (T9) | ✔ |
 
+## Faz 4 (v0.4.0) durumu
+
+Plan: [plans/faz-4.md](plans/faz-4.md).
+
+| Dal | Durum |
+|---|---|
+| 0 `faz-4/hardening` (Faz 3 artık riskleri R5, R13) | ☐ |
+| 1 `faz-4/schema` — şema, güvenli yükleme, statik doğrulama, `workflow validate/show` | ✔ |
+| 2 `faz-4/expressions` — yerleştirme, `when`, regex (T7) | ☐ |
+| 3 `faz-4/state` — çalışma/görev durumu (göç `0006`) | ☐ |
+| 4 `faz-4/executor` — doğrusal + `for_each` yürütme | ☐ |
+| 5 `faz-4/approvals` | ☐ |
+| 6 `faz-4/concurrency` | ☐ |
+| 7 `faz-4/retry` | ☐ |
+| 8 `faz-4/resume` | ☐ |
+| 9 `faz-4/templates` | ☐ |
+
+### Faz 4 bitti tanımı
+
+- [ ] Bir aracın sonucuna bağlı sonraki işlem kontrollü şekilde gerçekleştirilebiliyor (4, 5).
+- [x] Döngülü veya tip uyumsuz bir workflow yüklenirken reddediliyor
+  (`test_cycle_rejected_and_named`, `test_type_mismatch_for_each`, `test_input_type_must_feed_target`).
+- [ ] `resume` tamamlanan görevleri tekrarlamadan devam ediyor (3, 8).
+- [ ] Host başına eşzamanlılık sınırı testle doğrulanıyor (6).
+- [ ] Workflow içinde kod çalıştırma girişimleri (T7) reddediliyor — yükleme düzeyi ✔
+  (`tests/security/test_workflow_load.py`, `test_only_dotted_paths_are_references`);
+  yerleştirme düzeyi dal 2'de.
+
 ## Faz 3 (v0.3.0) durumu — tamamlandı
 
 | Kapsam | Durum |

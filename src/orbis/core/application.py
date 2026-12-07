@@ -17,6 +17,7 @@ from orbis.core.services.report import ReportService
 from orbis.core.services.scan import ScanService
 from orbis.core.services.scope import ScopeService
 from orbis.core.services.suggestions import SuggestionService
+from orbis.core.services.workflows import WorkflowService
 from orbis.core.services.workspace import WorkspaceService
 from orbis.execution.runner import ExecutionEngine
 from orbis.knowledge.service import KnowledgeService
@@ -122,6 +123,18 @@ class Application:
     @cached_property
     def findings(self) -> FindingService:
         return FindingService(self.db, self.audit)
+
+    @cached_property
+    def workflows(self) -> WorkflowService:
+        # Kapsam yalnızca --input verildiğinde (aktif workspace gerektirir) ve kayıt düşmeden
+        # sorgulanır: show/validate hiçbir şey çalıştırmaz.
+        return WorkflowService(
+            adapters=lambda: self.adapters,
+            health=self.health,
+            scope_check=lambda value, test_type, contacts: self.scope.check(
+                value, test_type, record=False, contacts_target=contacts
+            ),
+        )
 
     @cached_property
     def diffs(self) -> DiffService:

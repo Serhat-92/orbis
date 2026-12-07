@@ -38,6 +38,13 @@ Faz 4'te **yok**: TUI (Faz 5), plugin SDK (Faz 6), Nuclei, uzak yürütme, zaman
 
 ### 1. `faz-4/schema` — şema, yükleme ve statik doğrulama
 
+> **Durum: tamamlandı.** Plandan farklar: manifestlerde `consumes`/`produces` zaten vardı;
+> yeni alan eklenmedi, tip kontrolü bu sözcüklerle ve küçük bir uyumluluk tablosuyla
+> (`workflow/types.py`; seçilen `service` → `web_service`) yapıldı. `${…}` başvurularının
+> biçim ve kapsam kontrolü (yalnızca nokta yolu) bu dala çekildi; yerleştirme dal 2'de.
+> Spec'in Ek D örneği YAML 1.1'de `on:` anahtarı yüzünden bozuluyordu; yükleyici `on/off/yes/no`
+> değerlerini bool saymaz.
+
 **Kapsam**
 - Pydantic modelleri (`extra="forbid"`): `Workflow`, `Input`, `Step`, `Retry`, `Settings`;
   Ek D'deki tüm alanlar (`needs`, `for_each`, `when`, `approval`, `timeout`, `retry`,

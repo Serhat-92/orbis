@@ -79,3 +79,11 @@ E7017:
     sonucu yok) veya değer metin/sayı değil. Boş metinle sessizce devam edilmez.
   fix: Eksik girdiyi --input ad=değer ile verin.
   title: Workflow değeri yerleştirilemedi
+E7018:
+  details: Workflow görev veya çalışma durumu yalnızca durum makinesindeki geçişlerle
+    değişir (spec 11.6); son durumlardan çıkış yoktur.
+  title: Geçersiz durum geçişi
+E7019:
+  details: Çalışma, başladığı andaki workflow kopyasıyla devam eder. Kopya veya kaynak
+    dosya doğrulamadan sonra değiştiyse işlem reddedilir.
+  title: Workflow kopyası değişmiş

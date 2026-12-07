@@ -28,7 +28,7 @@ Plan: [plans/faz-4.md](plans/faz-4.md).
 
 | Dal | Durum |
 |---|---|
-| 0 `faz-4/hardening` (Faz 3 artık riskleri R5, R13) | ☐ |
+| 0 `faz-4/hardening` (Faz 3 artık riskleri R5, R13) | ✔ |
 | 1 `faz-4/schema` — şema, güvenli yükleme, statik doğrulama, `workflow validate/show` | ✔ |
 | 2 `faz-4/expressions` — yerleştirme, `when` (T7) | ✔ — `regex` operatörü bilinçli olarak yok (ReDoS; google-re2 eklenmedi) |
 | 3 `faz-4/state` — çalışma/görev durumu (göç `0006`) | ✔ |

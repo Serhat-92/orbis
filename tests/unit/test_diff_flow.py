@@ -13,7 +13,7 @@ from orbis.cli.main import app as cli
 from orbis.cli.state import STATE
 from orbis.core.application import Application
 from orbis.core.exceptions import InputError
-from orbis.core.models.enums import TestType
+from orbis.core.models.enums import ScanState, TestType
 from orbis.intelligence.diff import DiffStatus
 from orbis.scope.rules import RuleAction
 
@@ -65,6 +65,27 @@ async def test_same_ports_rescan_reports_removed(lab: Application, fake_nmap_pat
     assert by_key(lab, first, second)[SSH] is DiffStatus.REMOVED
     # Ters yön: eskide kapsanmıştı ve yoktu → gerçekten yeni
     assert by_key(lab, second, first)[SSH] is DiffStatus.NEW
+
+
+async def test_timed_out_rescan_gives_no_coverage(lab: Application, fake_nmap_path: Path) -> None:
+    """Faz 3 bitti tanımı: zaman aşımına uğrayan tarama coverage sağlamaz.
+
+    İkinci tarama SSH'nin kapsandığını ve bulunmadığını söyleyen tam bir XML yazar, sonra
+    takılır ve zaman aşımına uğrar. Sonuç ``partial`` olmalı; SSH asla REMOVED olmamalı.
+    """
+    first = await scan(lab, fake_nmap_path, "nmap/7.993/lab_services.xml")
+    (fake_nmap_path / "nmap-fixture").write_text("synthetic/nmap/7.993/lab_12222_gone.xml")
+    (fake_nmap_path / "nmap-sleep").write_text("30")
+    p = await lab.scans.prepare(
+        "nmap", ScanRequest(targets=("192.0.2.10",), options={"timeout": 1})
+    )
+    out = await lab.scans.execute(p, approved_via="--yes")
+    assert out.state is ScanState.TIMEOUT
+    snap = lab.diffs.snapshot([out.short_id])
+    assert {c.result for c in snap.coverage} == {"partial"}
+    st = by_key(lab, first, out.short_id)
+    assert st[SSH] is DiffStatus.UNVERIFIED
+    assert DiffStatus.REMOVED not in st.values()
 
 
 async def test_imported_scan_participates_in_diff(lab: Application, fake_nmap_path: Path) -> None:

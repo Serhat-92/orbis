@@ -17,6 +17,7 @@ from orbis.core.services.report import ReportService
 from orbis.core.services.scan import ScanService
 from orbis.core.services.scope import ScopeService
 from orbis.core.services.suggestions import SuggestionService
+from orbis.core.services.workflow_runs import WorkflowRunStore
 from orbis.core.services.workflows import WorkflowService
 from orbis.core.services.workspace import WorkspaceService
 from orbis.execution.runner import ExecutionEngine
@@ -135,6 +136,10 @@ class Application:
                 value, test_type, record=False, contacts_target=contacts
             ),
         )
+
+    @cached_property
+    def workflow_runs(self) -> WorkflowRunStore:
+        return WorkflowRunStore(self.db, self.layout, self.audit)
 
     @cached_property
     def diffs(self) -> DiffService:

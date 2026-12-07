@@ -4,6 +4,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 4 — çalışma durumu)
+- Workflow çalışma ve görev tabloları (göç `0006`; kısa kimlik `R-0001`).
+- Görev ve çalışma durum makineleri (spec 11.6, 11.7); geçersiz geçiş E7018. Spec'e iki
+  netleştirme: `REJECTED` ayrı bir son durumdur (kapsam reddi yeniden denenmez);
+  `INTERRUPTED` yalnızca onaya (`AWAITING_APPROVAL`) döner.
+- Çalışma deposu: workflow dosyasının bayt bayt kopyası ve SHA-256'sı (değiştirilmiş kopya
+  E7019); her geçiş doğrulanır, deneme sayılır ve denetlenir; `state.json` aynası atomik yazılır
+  ve yazılamazsa geçiş geri alınır; çökme sonrası `RUNNING` görevler `INTERRUPTED` olur.
+
 ### Added (Faz 4 — ifadeler)
 - Değişken yerleştirme (spec 11.4): elle yazılmış, tek geçişli şablon ayrıştırıcısı; yükleme
   anındaki kontrol ile çalışma anı aynı dilbilgisini kullanır. Yalnızca `${inputs.x}`,

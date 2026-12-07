@@ -4,6 +4,7 @@ Faz 1: Scan, Evidence, Observation, Coverage, Host, Service, EntityObservation.
 Faz 2: Endpoint, Technology, Report; Service.tunnel.
 Faz 3: Hostname, HostnameResolution; Service.conflicts, AttributeResolution, EntityAlias;
        Finding, FindingStatusChange.
+Faz 4: WorkflowRun, WorkflowTask.
 Şema değişiklikleri yalnızca Alembic göçleriyle yapılır (storage/migrations).
 """
 
@@ -27,7 +28,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from orbis.core.models.ids import new_id, utcnow
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 
 class Base(DeclarativeBase):
@@ -336,3 +337,52 @@ class FindingStatusChange(Base):
     created_at: Mapped[datetime] = _dt()
 
     finding: Mapped[Finding] = relationship(back_populates="changes")
+
+
+class WorkflowRun(Base):
+    """Bir workflow çalıştırması (spec 11.7). Durumun tek doğru kaynağı; run dizinindeki
+    ``state.json`` yalnızca insan/kurtarma için aynadır."""
+
+    __tablename__ = "workflow_runs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    short_id: Mapped[str] = mapped_column(String(16), unique=True)  # R-0001
+    workflow_id: Mapped[str] = mapped_column(String(64))
+    workflow_version: Mapped[int] = mapped_column(Integer)
+    workflow_sha256: Mapped[str] = mapped_column(String(64))  # çalışma anındaki kopyanın özeti
+    source_path: Mapped[str] = mapped_column(Text)  # kullanıcının verdiği dosya (bilgi amaçlı)
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
+    status: Mapped[str] = mapped_column(String(16), default="PENDING")
+    reason: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = _dt()
+    updated_at: Mapped[datetime] = _dt()
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    tasks: Mapped[list[WorkflowTask]] = relationship(
+        back_populates="run", order_by="WorkflowTask.created_at", cascade="all, delete-orphan"
+    )
+
+
+class WorkflowTask(Base):
+    """Bir adımın bir öğe için görevi. ``for_each`` yoksa ``item_key`` boştur."""
+
+    __tablename__ = "workflow_tasks"
+    __table_args__ = (UniqueConstraint("run_id", "step_id", "item_key"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    run_id: Mapped[str] = mapped_column(
+        ForeignKey("workflow_runs.id", ondelete="CASCADE"), index=True
+    )
+    step_id: Mapped[str] = mapped_column(String(64))
+    item_key: Mapped[str] = mapped_column(String(2048), default="")
+    status: Mapped[str] = mapped_column(String(24), default="PENDING")
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    scan_short_id: Mapped[str | None] = mapped_column(String(16))  # son denemenin taraması
+    reason: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = _dt()
+    updated_at: Mapped[datetime] = _dt()
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    run: Mapped[WorkflowRun] = relationship(back_populates="tasks")

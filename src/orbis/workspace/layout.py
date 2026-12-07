@@ -93,6 +93,15 @@ class WorkspaceLayout:
     def imports_dir(self) -> Path:
         return self.root / "imports"
 
+    @property
+    def workflow_runs_dir(self) -> Path:
+        return self.root / "workflows" / "runs"
+
+    def run_dir(self, short_id: str) -> Path:
+        if not re.fullmatch(r"R-[0-9]{4,}", short_id):
+            raise PathTraversalError(f"Geçersiz çalışma kimliği: {short_id!r}")
+        return safe_join(self.workflow_runs_dir, short_id)
+
     def scan_dir(self, short_id: str) -> Path:
         if not re.fullmatch(r"[0-9]{4,}", short_id):
             raise PathTraversalError(f"Geçersiz tarama kimliği: {short_id!r}")

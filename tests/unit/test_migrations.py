@@ -17,8 +17,8 @@ from orbis.storage.tables import Scan
 def test_fresh_database_reaches_head(tmp_path: Path) -> None:
     db = Database(tmp_path / "project.db")
     assert db.initialize() is None
-    assert db.current_revision() == db.head_revision() == "0005"
-    assert db.schema_version() == 5
+    assert db.current_revision() == db.head_revision() == "0006"
+    assert db.schema_version() == 6
     with db.engine.connect() as c:
         assert c.execute(text("PRAGMA journal_mode")).scalar() == "wal"
         assert c.execute(text("PRAGMA foreign_keys")).scalar() == 1
@@ -65,7 +65,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "0099"
-down_revision = "0005"
+down_revision = "0006"
 branch_labels = None
 depends_on = None
 
@@ -112,7 +112,7 @@ def test_upgrade_takes_backup_and_keeps_data(
 
     db2 = Database(path)
     backup = db2.initialize()
-    assert backup is not None and backup.name.startswith("project.db.bak-0005-")
+    assert backup is not None and backup.name.startswith("project.db.bak-0006-")
     assert db2.current_revision() == "0099"
     db2.dispose()
 
@@ -121,7 +121,7 @@ def test_upgrade_takes_backup_and_keeps_data(
         assert "note" in cols
         assert c.execute("SELECT short_id FROM scans").fetchall() == [("0001",)]
     with closing(sqlite3.connect(backup)) as c:
-        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0005",)
+        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0006",)
         assert "note" not in [r[1] for r in c.execute("PRAGMA table_info(scans)")]
 
 
@@ -186,4 +186,17 @@ def test_upgrade_from_0004_adds_findings(tmp_path: Path) -> None:
     with db.engine.connect() as c:
         assert c.execute(text("SELECT count(*) FROM findings")).scalar() == 0
         assert c.execute(text("SELECT count(*) FROM finding_status_changes")).scalar() == 0
+    db.dispose()
+
+
+def test_upgrade_from_0005_adds_workflow_tables(tmp_path: Path) -> None:
+    from alembic import command
+
+    db = Database(tmp_path / "project.db")
+    db._run(db._alembic_config(), lambda c: command.upgrade(c, "0005"))
+    backup = db.initialize()
+    assert backup is not None and backup.name.startswith("project.db.bak-0005-")
+    with db.engine.connect() as c:
+        assert c.execute(text("SELECT count(*) FROM workflow_runs")).scalar() == 0
+        assert c.execute(text("SELECT count(*) FROM workflow_tasks")).scalar() == 0
     db.dispose()

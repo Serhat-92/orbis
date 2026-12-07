@@ -176,3 +176,36 @@ def file_digest(path: str, limit: int = 256 * 1024 * 1024) -> str:
     except OSError:
         return "unknown"
     return h.hexdigest()[:16]
+
+
+# ------------------------------------------------------------------ kısmi başarısızlık (R5)
+
+
+def degrade(
+    claims: list[CoverageClaim], result: str, targets: set[str] | None = None
+) -> list[CoverageClaim]:
+    """Coverage taleplerini ``result`` sonucuna düşürür (yalnızca daha kötüye; ``targets``
+    verilirse yalnızca o hedefler)."""
+    from dataclasses import replace  # noqa: PLC0415
+
+    from orbis.intelligence.coverage import worst  # noqa: PLC0415
+
+    return [
+        replace(c, result=worst(c.result, result)) if targets is None or c.target in targets else c
+        for c in claims
+    ]
+
+
+def read_text_lossy(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def same_url(a: str, b: str) -> bool:
+    """İki URL aynı kaynağı mı gösteriyor (normalize edilerek)?"""
+    try:
+        return normalize_url(a).key == normalize_url(b).key
+    except (InvalidTargetError, ValueError):
+        return a.rstrip("/") == b.rstrip("/")

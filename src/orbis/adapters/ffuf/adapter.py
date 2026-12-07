@@ -1,9 +1,15 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from orbis.adapters.base import CommandSpec, CoverageClaim, OutputFile, ScanRequest
-from orbis.adapters.common import ManifestAdapter, file_digest
+from orbis.adapters.common import ManifestAdapter, degrade, file_digest, read_text_lossy
+from orbis.intelligence.coverage import PARTIAL
+from orbis.parsers.base import ParseResult
+
+# İlerleme satırı (stderr, \r ile ayrılır): ":: Progress: [10/10] :: … :: Errors: 10 ::"
+_ERRORS = re.compile(r"Errors:\s*(\d+)")
 
 
 class FfufAdapter(ManifestAdapter):
@@ -49,3 +55,24 @@ class FfufAdapter(ManifestAdapter):
         if "-recursion-depth" in argv:
             domain += f";depth:{argv[argv.index('-recursion-depth') + 1]}"
         return [CoverageClaim(t, "web_paths", domain) for t in spec.targets]
+
+    def assess_coverage(
+        self, spec: CommandSpec, workdir: Path, pr: ParseResult, claims: list[CoverageClaim]
+    ) -> list[CoverageClaim]:
+        """R5: FFUF istek hatalarında ve 429'da da 0 ile çıkar; sonuç listesi eksik kalır.
+
+        Son ilerleme satırındaki ``Errors: N`` > 0 veya en az bir 429 yanıtı → ``partial``:
+        bulunamayan yollar bir sonraki diff'te REMOVED değil UNVERIFIED olur.
+        """
+        counts = _ERRORS.findall(read_text_lossy(workdir / "stderr.log"))
+        errors = int(counts[-1]) if counts else 0
+        limited = sum(1 for w in pr.warnings if w.startswith("Hız sınırı"))
+        reasons = []
+        if errors:
+            reasons.append(f"{errors} istek hatası")
+        if limited:
+            reasons.append(f"{limited} yanıt 429 (hız sınırı)")
+        if not reasons:
+            return claims
+        pr.warnings.append("Coverage kısmi: " + ", ".join(reasons))
+        return degrade(claims, PARTIAL)

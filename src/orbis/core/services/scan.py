@@ -44,7 +44,7 @@ from orbis.execution.lifecycle import Lifecycle
 from orbis.execution.process import is_root, minimal_env
 from orbis.execution.runner import ExecResult, ExecutionEngine, sha256_file
 from orbis.execution.validation import validate_wordlist
-from orbis.intelligence.coverage import FAILED, coverage_result, nmap_claims
+from orbis.intelligence.coverage import coverage_result, nmap_claims, worst
 from orbis.parsers.base import ParseContext, ParseResult, get_parser
 from orbis.plugins.manifest import version_satisfies
 from orbis.scope.evaluator import ScopeDecision
@@ -677,9 +677,15 @@ class ScanService:
                     "orbis-resolver@1",
                 )
             )
-        refine = getattr(self.adapter(prepared.tool_id), "refine_coverage", None)
+        adapter = self.adapter(prepared.tool_id)
+        refine = getattr(adapter, "refine_coverage", None)
         if callable(refine):
             prepared.coverage = refine(prepared.spec, pr.observations)
+        # R5: araç kısmen başarısız olup 0 ile çıkabilir (FFUF istek hataları, 429, yanıt
+        # vermeyen hedef). Adaptör ham çıktıya ve stderr'e bakarak coverage'ı düşürebilir.
+        assess = getattr(adapter, "assess_coverage", None)
+        if callable(assess):
+            prepared.coverage = assess(prepared.spec, workdir, pr, prepared.coverage)
         return self._store(prepared, workdir, checksums, pr, raw, exec_state)
 
     def _store(
@@ -732,8 +738,9 @@ class ScanService:
                         target_key=claim.target,
                         check=claim.check,
                         domain=claim.domain,
-                        # Talep kendi sonucunu taşıyorsa (yanıt vermeyen host), o geçerli.
-                        result=FAILED if claim.result == FAILED else result,
+                        # Talep kendi sonucunu taşıyorsa (yanıt vermeyen host, kısmi hata),
+                        # taramanın genel sonucuyla en kötüsü geçerli.
+                        result=worst(result, claim.result),
                     )
                 )
             return InventoryRepository(s).derive_from(rows)

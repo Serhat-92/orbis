@@ -10,6 +10,8 @@ from orbis.core.models.enums import ParseStatus
 from orbis.parsers._web import as_int, endpoint_observation, load_json
 from orbis.parsers.base import ParseContext, ParseResult, register
 
+RATE_LIMITED = 429
+
 
 class FfufJsonParser:
     id = "ffuf_json"
@@ -34,6 +36,11 @@ class FfufJsonParser:
             loc = f"/results/{i}"
             if not isinstance(item, dict) or not isinstance(item.get("url"), str):
                 result.warnings.append(f"Kayıt atlandı: {loc} url yok")
+                continue
+            if as_int(item.get("status")) == RATE_LIMITED:
+                # Hız sınırı bir yanıt değil, yanıt alınamadığının işaretidir: endpoint sayılmaz.
+                # Taramanın coverage'ı adaptörde (assess_coverage) kısmi işaretlenir (R5).
+                result.warnings.append(f"Hız sınırı: {loc} 429 (endpoint sayılmadı)")
                 continue
             try:
                 obs = endpoint_observation(

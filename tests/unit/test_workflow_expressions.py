@@ -227,10 +227,17 @@ async def test_injected_values_hit_adapter_validation(
     assert from_wf.value.code == from_cli.value.code
 
 
-async def test_profile_from_input_is_checked(scoped: Application, wf: Any) -> None:
+async def test_profile_from_input_is_checked(scoped: Application, wf: Any, wordlist: Path) -> None:
+    """Girdiden gelen profil de manifest profillerine karşı doğrulanır (CLI ile aynı E1007).
+
+    Wordlist açıkça verilir: aksi hâlde sonuç, makinede SecLists kurulu olup olmamasına
+    bağlı olurdu (FFUF önce wordlist'i çözer).
+    """
+    step = wf.step("dirs").model_copy(
+        update={"with_": {**wf.step("dirs").with_, "wordlist": str(wordlist)}}
+    )
     req = step_request(
-        wf.step("dirs"),
-        Context(inputs={"dir_profile": "turbo"}, item={"url": "http://192.0.2.10/"}),
+        step, Context(inputs={"dir_profile": "turbo"}, item={"url": "http://192.0.2.10/"})
     )
     with pytest.raises(InvalidProfileError):
         await scoped.scans.prepare("ffuf", req, dry_run=True)

@@ -98,6 +98,11 @@ manifeste alan eklemek mevcut adaptör testlerini etkiler (göç gerekmez, manif
 
 ### 3. `faz-4/state` — çalışma ve görev durumu
 
+> **Durum: tamamlandı.** Plandan farklar: `REJECTED` (kapsam reddi) ayrı bir son durum olarak
+> eklendi; `INTERRUPTED` doğrudan `RUNNING`'e dönemez, önce onaya döner. Ayna, işlem içinde
+> commit'ten önce yazılır: yazılamazsa geçiş geri alınır. Kaynak dosya doğrulamadan sonra
+> değişmişse çalışma hiç başlatılmaz.
+
 **Kapsam**
 - Göç `0006`: `workflow_runs` (id, kısa kimlik `R-0001`, workflow id/sürüm, dosya SHA-256,
   girdiler, durum, zamanlar) ve `workflow_tasks` (adım id, `for_each` öğe anahtarı, durum,

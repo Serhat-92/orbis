@@ -152,3 +152,29 @@ async def test_in_scope_name_scanned_and_linked(
     view = dns_app.inventory.show(LAB_HOST)
     assert LAB_WEB_PORT in {s.port for s in view.services}
     assert "web.lab.example" in (view.host.hostnames or [])
+
+
+async def test_web_tool_pinned_to_lab_ip_and_stored_by_name(
+    dns_app: Application, engine: CountingEngine
+) -> None:
+    """R13: FFUF ve WhatWeb adı kendileri çözmez; lab çözücüsüyle doğrulanan IP'ye bağlanır,
+    ad Host başlığıyla gider. Sonuçlar ad üzerinden saklanır."""
+    require_tool("ffuf")
+    require_tool("whatweb")
+    url = f"http://web.lab.example:{LAB_WEB_PORT}/"
+    wordlist = str(Path(__file__).parents[2] / "lab" / "wordlist-small.txt")
+    for tool, opts in (("ffuf", {"wordlist": wordlist}), ("whatweb", {})):
+        p = await dns_app.scans.prepare(tool, ScanRequest(targets=(url,), options=opts))
+        assert p.allowed, p.rejection
+        assert p.spec.url_pins == (
+            (f"http://{LAB_HOST}:{LAB_WEB_PORT}", f"http://web.lab.example:{LAB_WEB_PORT}"),
+        )
+        out = await dns_app.scans.execute(p, approved_via="--yes")
+        assert out.state.value == "COMPLETED"
+        # Başlatılan süreç adı değil doğrulanan IP'yi hedefledi
+        joined = " ".join(engine.started[-1])
+        assert f"http://{LAB_HOST}:{LAB_WEB_PORT}/" in joined
+        assert f"web.lab.example:{LAB_WEB_PORT}" in joined  # yalnızca Host başlığında
+    urls = {e.url for e in dns_app.inventory.endpoints()}
+    assert f"http://web.lab.example:{LAB_WEB_PORT}/admin" in urls
+    assert not any(LAB_HOST in u for u in urls)

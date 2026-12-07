@@ -26,6 +26,9 @@ def _aggression(args: list[str]) -> int:
 class WhatWebAdapter(ManifestAdapter):
     id = "whatweb"
     manifest_file = Path(__file__).with_name("manifest.yaml")
+    host_header_flag = "--header"
+    sni_flag = None
+    host_header_template = "Host:{}"
 
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
         targets = self.targets(request)
@@ -40,6 +43,7 @@ class WhatWebAdapter(ManifestAdapter):
         argv = (
             self.executable,
             *all_args,
+            *self.pin_args(request),
             *self.output_args(workdir),
             "--color=never",
             "--no-errors",

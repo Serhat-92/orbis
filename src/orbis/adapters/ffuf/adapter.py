@@ -15,6 +15,9 @@ _ERRORS = re.compile(r"Errors:\s*(\d+)")
 class FfufAdapter(ManifestAdapter):
     id = "ffuf"
     manifest_file = Path(__file__).with_name("manifest.yaml")
+    host_header_flag = "-H"
+    sni_flag = "-sni"
+    host_header_template = "Host: {}"
 
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
         (target,) = self.targets(request)
@@ -30,6 +33,7 @@ class FfufAdapter(ManifestAdapter):
             "-w",
             wordlist,
             *all_args,
+            *self.pin_args(request),
             *self.output_args(workdir),
             "-noninteractive",
         )

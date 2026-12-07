@@ -22,6 +22,9 @@ produces: [endpoint]
 capabilities: [content_discovery]
 
 scope_test_type: active-web
+# Ad içeren URL'ler kapsam kontrolünde doğrulanan IP'ye sabitlenir (Host başlığı; R13).
+pin_resolved_ips: true
+
 risk: active
 target_kinds: [url]
 max_targets: 1

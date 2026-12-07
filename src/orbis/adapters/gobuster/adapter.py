@@ -11,6 +11,9 @@ from orbis.parsers.base import ParseResult
 class GobusterAdapter(ManifestAdapter):
     id = "gobuster"
     manifest_file = Path(__file__).with_name("manifest.yaml")
+    host_header_flag = "-H"
+    sni_flag = None
+    host_header_template = "Host: {}"
 
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
         (target,) = self.targets(request)
@@ -26,6 +29,7 @@ class GobusterAdapter(ManifestAdapter):
             "-w",
             wordlist,
             *all_args,
+            *self.pin_args(request),
             *self.output_args(workdir),
             "-q",
             "--no-progress",

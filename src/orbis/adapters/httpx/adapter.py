@@ -12,6 +12,9 @@ from orbis.parsers.base import ParseResult
 class HttpxAdapter(ManifestAdapter):
     id = "httpx"
     manifest_file = Path(__file__).with_name("manifest.yaml")
+    host_header_flag = "-H"
+    sni_flag = "-sni"
+    host_header_template = "Host: {}"
 
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
         targets = self.targets(request)
@@ -25,6 +28,7 @@ class HttpxAdapter(ManifestAdapter):
             self.executable,
             *target_args,
             *all_args,
+            *self.pin_args(request),
             *self.output_args(workdir),
             "-silent",
             "-no-color",

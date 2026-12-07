@@ -10,7 +10,8 @@ from orbis.core.models.enums import ScanState as S
 TRANSITIONS: dict[S, frozenset[S]] = {
     S.PENDING: frozenset({S.VALIDATING}),
     S.VALIDATING: frozenset({S.AWAITING_APPROVAL, S.READY, S.REJECTED}),
-    S.AWAITING_APPROVAL: frozenset({S.READY, S.DECLINED}),
+    # REJECTED: onaydan sonra, süreç başlamadan önceki kapsam yeniden kontrolü (R13)
+    S.AWAITING_APPROVAL: frozenset({S.READY, S.DECLINED, S.REJECTED}),
     S.READY: frozenset({S.RUNNING, S.CANCELLED}),
     S.RUNNING: frozenset({S.COMPLETED, S.FAILED, S.TIMEOUT, S.CANCELLED}),
 }

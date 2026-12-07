@@ -16,6 +16,7 @@ from orbis.cli.commands import (
     scan,
     scope,
     suggest,
+    workflow,
     workspace,
 )
 from orbis.cli.render.console import err_console, print_error
@@ -69,6 +70,7 @@ app.add_typer(scope.app, name="scope")
 app.add_typer(scan.app, name="scan")
 app.add_typer(assets.app, name="assets")
 app.add_typer(findings.app, name="findings")
+app.add_typer(workflow.app, name="workflow")
 app.add_typer(misc.kb_app, name="kb")
 app.add_typer(suggest.app, name="suggest")
 app.add_typer(extras.report_app, name="report")

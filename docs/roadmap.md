@@ -22,7 +22,7 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | 14 | CLI: init, scope, scan services, history, assets | ✔ |
 | 15 | audit.jsonl + terminal çıktısı temizleme (T9) | ✔ |
 
-## Faz 3 (v0.3.0) durumu
+## Faz 3 (v0.3.0) durumu — tamamlandı
 
 | Kapsam | Durum |
 |---|---|
@@ -32,20 +32,35 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | Korelasyon Seviye 1 ve 2; birleştirme/ayırma; çelişki işaretleme | ✔ Seviye 1–2 `faz-3/dns`; birleştirme/ayırma ve çelişki işaretleme `faz-3/correlation` |
 | Finding modeli, parmak izi ve durum yaşam döngüsü | ✔ `faz-3/findings` — kural dosyasıyla türetme; Seviye 3 benzer bulgu önerileri ☐ |
 | DNS çözümleme farkında kapsam kontrolü (10.4) ve aday akışı (10.5) | ✔ `faz-3/dns` |
-| `first_seen` / `last_seen` ve tarama geçmişi görünümleri | ◐ alanlar var; görünümler ☐ |
-| Rapora "Değişiklikler" bölümü (Ek E §4) | ☐ |
+| `first_seen` / `last_seen` ve tarama geçmişi görünümleri | ◐ `orbis history`, `assets list` İlk/Son görülme sütunları, `assets show` kaynak taramaları; varlık bazlı zaman çizelgesi görünümü ☐ (Faz 5 TUI'ye ertelendi) |
+| Rapora "Değişiklikler" bölümü (Ek E §4) | ✔ `chore/faz-3-gaps` — `diff --last 2` ile aynı çalışma eşleme |
 
-### Faz 3 bitti tanımı
+### Faz 3 bitti tanımı (kapanış kontrolü, 2026-12-07)
 
-- [x] Aynı lab hedefinin farklı zamanlardaki sonuçları karşılaştırılabiliyor (`orbis diff`).
-- [x] Dar kapsamlı ikinci tarama, kapsamadığı servisleri `UNVERIFIED` gösteriyor; hiçbir koşulda
-  `REMOVED` göstermiyor (`tests/unit/test_diff_flow.py`, `tests/property/test_diff_props.py`,
-  lab: `test_narrow_rescan_is_unverified_with_real_nmap`).
-- [x] İki araçtan gelen aynı servis tek kayıt, iki kaynak olarak görünüyor
-  (`tests/unit/test_curation.py::test_nmap_and_whatweb_same_service_one_record_two_sources`).
-- [x] Kapsam dışı IP'ye çözümlenen bir alan adı ağ taramasında reddediliyor; Execution Engine'e hiç ulaşılmıyor
-  (`tests/security/test_candidates.py`, lab: `tests/integration/test_lab_dns.py`).
-- [x] Normalizasyon fonksiyonlarının Hypothesis testleri geçiyor (Faz 1'den).
+- [x] Aynı lab hedefinin farklı zamanlardaki sonuçları `orbis diff` ile karşılaştırılabiliyor
+  (`test_diff_cli`; gerçek araçlarla [demo.md](demo.md)).
+- [x] Dar kapsamlı ikinci tarama kapsamadığı servisleri `UNVERIFIED` gösteriyor, hiçbir koşulda
+  `REMOVED` göstermiyor (`test_narrow_rescan_unverified_never_removed`,
+  `test_narrow_rescan_is_unverified_never_removed`; lab: `test_narrow_rescan_is_unverified_with_real_nmap`).
+- [x] Başarısız/zaman aşımına uğramış tarama coverage sağlamıyor (`test_coverage_result`,
+  uçtan uca `test_timed_out_rescan_gives_no_coverage`).
+- [x] İki araçtan gelen aynı servis tek kayıt, iki kaynak
+  (`test_nmap_and_whatweb_same_service_one_record_two_sources`).
+- [x] Çelişen bilgi iki değeri de saklıyor ve işaretliyor (`test_product_conflict_flagged_nmap_preferred`,
+  `test_conflict_priority_and_alternatives`).
+- [x] Kapsam dışı IP'ye çözümlenen alan adına ağ taraması reddediliyor
+  (lab: `test_out_of_scope_resolution_never_reaches_engine`).
+- [x] Adaylar hiçbir tarama veya öneri girdisi olamıyor (`test_candidate_ip_never_reaches_execution_engine`,
+  `test_candidates_never_feed_suggestions`).
+- [x] Finding parmak izi, tekrar tespiti ve durum yaşam döngüsü; `false_positive` yeni taramada durum
+  değiştirmiyor (`test_same_fingerprint_is_one_record_with_supports`,
+  `test_status_lifecycle_is_recorded_and_audited`, `test_false_positive_is_sticky_and_needs_note`).
+- [x] Normalizasyon Hypothesis testleri ve "kapsanmayan anahtar asla REMOVED olmaz" özellik testi
+  (`tests/property/test_normalize_props.py`, `test_uncovered_never_removed`).
+- [x] Her Finding → Observation → Evidence zinciri veri bütünlüğü testiyle doğrulanıyor
+  (`test_every_finding_traces_to_evidence_chain`).
+
+Risk durumu (R5, R13): [risks.md](risks.md).
 
 ## Faz 2 (v0.2.0) durumu
 

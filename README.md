@@ -3,80 +3,100 @@
 > Modüler siber güvenlik keşif ve orkestrasyon platformu — **yalnızca yetkili hedefler için.**
 > PyPI dağıtım adı `orbis-recon`; komut ve Python paketi `orbis`.
 
-orbis, güvenlik araçlarını (ilk sürümde Nmap) **kapsam kontrollü**, **önizlemeli** ve
-**kanıt bağlantılı** biçimde çalıştıran bir CLI'dır. Her araç çıktısı değişmez
-gözlemlere dönüştürülür; host ve servis envanteri bu gözlemlerden türetilir.
+orbis, güvenlik araçlarını (Nmap, FFUF, WhatWeb, httpx, Gobuster, DNSx) **kapsam kontrollü**,
+**önizlemeli** ve **kanıt bağlantılı** biçimde çalıştıran bir CLI'dır. Her araç çıktısı
+değişmez gözlemlere dönüştürülür; host, servis, endpoint ve bulgu envanteri bu gözlemlerden
+türetilir ve zaman içinde güvenilir biçimde karşılaştırılır.
 
 > ⚠ **Sorumlu kullanım.** orbis yalnızca kendi sistemlerinizde, yazılı izinli testlerde,
 > laboratuvar ve CTF ortamlarında kullanılmalıdır. Kapsam yöneticisi bir korkuluktur;
 > yasal izin belgesi değildir. Yetkisiz tarama Türkiye'de TCK md. 243–245 kapsamında suçtur.
+> orbis istismar modülü içermez ve kendi zafiyet imza veritabanını geliştirmez.
+
+## Neden orbis?
+
+Recon araçlarını zincirleyen başka projeler de var; orbis'i ayıran üç şey var. **Önizleme:**
+çalıştırılacak komut, her parametrenin anlamı, kapsam kararı ve kaydedilecek coverage çalışmadan
+önce gösterilir; çalıştırılan komut önizlenenle birebir aynıdır. **Kanıt:** rapordaki her servis,
+endpoint ve bulgu, onu üreten taramaya, ham çıktı dosyasına, dosya içindeki konuma ve maskelenmiş
+komuta kadar izlenebilir. **Kapsam farkında diff:** bir şey yalnızca yeni çalışma onu gerçekten
+kapsadıysa ve bulamadıysa "kaldırıldı" sayılır; dar bir ikinci tarama "doğrulanamadı" der,
+yanlış alarm vermez.
 
 ## Durum
 
-`v0.2.0` — Faz 2: çoklu araç (Nmap, FFUF, WhatWeb, httpx, Gobuster), öneri motoru,
-Markdown rapor, içe aktarma (bkz. [docs/roadmap.md](docs/roadmap.md)).
+`v0.3.0` — Faz 3 (Workspace Intelligence): coverage kayıtları ve kapsam farkında diff, DNS ve
+aday akışı, korelasyon ve çelişki işaretleme, bulgular ve durum yaşam döngüsü. Sonraki: Faz 4
+(workflow motoru; plan: `docs/plans/faz-4.md`). Ayrıntı: [docs/roadmap.md](docs/roadmap.md),
+gerçek araçlarla uçtan uca kayıt: [docs/demo.md](docs/demo.md).
 
-## Kurulum (geliştirme)
+## Kurulum
 
 ```bash
+git clone https://github.com/Serhat-92/orbis && cd orbis
 uv sync --extra dev            # veya: python -m venv .venv && pip install -e '.[dev]'
-orbis doctor          # nmap kurulu ve destekleniyor mu?
+orbis doctor                   # hangi araçlar kurulu, hangi sürüm, yanlış program var mı?
 ```
 
 Dış araçlar ve wordlist'ler paketlenmez; sistem paket yöneticinizle kurun (`orbis doctor`
 eksikleri ve yanlış programları — ör. Python `httpx` CLI'ı — gösterir). SecLists varsa
 wordlist'ler otomatik bulunur; yoksa: `orbis config set wordlists.web.standard <yol>`.
 
-## İlk kullanım
+## 5 dakikada ilk kullanım (yerel laboratuvar)
+
+Depodaki laboratuvar yalnızca `127.0.0.1` üzerinde iki port açar (nginx `18080`, OpenSSH `12222`):
 
 ```bash
-orbis init htb-lab-01                         # workspace + tek seferlik kullanım beyanı
-orbis scope add 10.10.10.5 --tests active-discovery,active-web
-orbis scope exclude 10.10.10.1
-orbis scope check 10.10.10.5                  # karar ve nedeni (hiçbir şey çalıştırmaz)
-orbis scan services 10.10.10.5 --profile fast --dry-run   # yalnızca önizle
-orbis scan services 10.10.10.5 --profile fast              # önizle → onayla → çalıştır
-orbis history
-orbis assets list
-orbis assets show 10.10.10.5                  # her servis için kanıt zinciri
-orbis kb param nmap -- -sV
+docker compose -f lab/docker-compose.yml up -d --wait
+
+orbis init lab                                         # workspace + tek seferlik kullanım beyanı
+orbis scope add 127.0.0.1 --tests active-discovery,active-web
+orbis scope add 12222,18080 --kind port                # yalnızca lab portları
+orbis scan services 127.0.0.1 --ports 12222,18080      # önizle → onayla → çalıştır
+orbis suggest                                          # ör. [1] whatweb → http://127.0.0.1:18080/
+orbis suggest run 1
+orbis scan run ffuf http://127.0.0.1:18080/ --wordlist lab/wordlist-small.txt
+orbis assets show 127.0.0.1                            # tek ağaç, her bilginin kaynağı
+orbis findings list
+orbis report generate --format markdown                # reports/…md, kanıt bağlantılı
 ```
 
-### Web keşfi ve öneriler (Faz 2)
+Port kuralı varken portları açıkça vermeyen bir tarama (`--profile fast` → en yaygın 100 port)
+çalıştırılmadan reddedilir: aynı makinedeki lab dışı servislere dokunmaz.
+
+## Değişiklikleri karşılaştırma
+
+Lab'da `/admin` silinip `/secret` eklendikten ve SSH durdurulduktan sonra, Nmap yalnızca 18080'e
+**daha dar** bir profille tekrar çalıştırıldığında ([tam kayıt](docs/demo.md)):
+
+```text
+$ orbis diff --last 2 --changes-only
+Karşılaştırma: tarama 0001+0002+0003 → 0004+0005+0006
+  NEW           http://127.0.0.1:18080/secret        301
+  CHANGED       http://127.0.0.1:18080/robots.txt    content_length: 51 → 851
+  REMOVED       http://127.0.0.1:18080/admin         (aynı wordlist ile kontrol edildi, bulunamadı)
+  UNVERIFIED    127.0.0.1  tcp/12222                 (yeni çalışma bu portu tamamlanmış olarak kapsamadı)
+Özet: 1 yeni, 1 değişen, 1 kaldırılan, 1 doğrulanamayan, 8 değişmeyen
+```
+
+SSH gerçekten durduruldu ama ikinci tarama 12222'yi kapsamadı; orbis bunu "kaldırıldı" değil
+"doğrulanamadı" olarak gösterir. Aynı karşılaştırma raporun "Değişiklikler" bölümündedir.
+
+## Komutlar (özet)
 
 ```bash
-orbis scan services 10.10.10.5 --profile fast   # bittiğinde sonraki adımlar önerilir
-orbis suggest                                   # ör. [1] whatweb → http://10.10.10.5/
-orbis suggest run 1                             # önizle → onayla → çalıştır
-orbis scan web http://10.10.10.5/ --tool httpx  # teknoloji tespiti
-orbis scan run ffuf http://10.10.10.5/ -w /usr/share/seclists/Discovery/Web-Content/common.txt
-orbis assets list --type endpoint
-orbis import nmap ./eski-tarama.xml             # platform dışı tarama (origin=import)
-orbis report generate --name htb-lab-01         # reports/htb-lab-01.md, kanıt bağlantılı
-orbis --json history                            # betikler için JSON çıktı
-```
-
-### Değişiklikleri karşılaştırma (Faz 3)
-
-```bash
-orbis diff 0001 0004                             # Yeni / Değişti / Kaldırıldı / Doğrulanamadı
-orbis diff --last 2 --tool nmap --changes-only
-```
-
-### DNS ve aday akışı (Faz 3)
-
-```bash
-orbis config set dns.resolver 127.0.0.1:15353      # isteğe bağlı: belirli bir çözücü (sistem çözücüsü değil)
-orbis scan run dnsx web.lab.example ext.lab.example
-orbis scope candidates                             # keşfedilen, kapsam kararı bekleyen ad/IP'ler
-orbis scope candidates accept 198.51.100.7         # veya: reject … (sonra karar vermek için hiçbir şey yapmayın)
-```
-
-Kapsam içi bir ad kapsam dışı bir IP'ye çözümlenirse ağ taraması reddedilir; adaylar hiçbir
-öneri veya taramanın girdisi olmaz.
-
-Bir varlık yalnızca yeni tarama onu aynı kapsamla (port aralığı, wordlist) tamamladıysa
-"Kaldırıldı" sayılır; aksi hâlde "Doğrulanamadı" gösterilir.
+orbis scope check <hedef>                      # karar ve nedeni (hiçbir şey çalıştırmaz)
+orbis scan services <ip> --ports 22,80 --dry-run
+orbis scan web <url> --tool whatweb|httpx
+orbis scan run ffuf|gobuster|dnsx …
+orbis import nmap ./eski-tarama.xml            # platform dışı tarama (origin=import)
+orbis history · orbis assets list [--type service|endpoint|technology]
+orbis diff 0001 0004 [--type service] [--changes-only] · orbis diff --last 2 [--tool nmap]
+orbis scope candidates [accept|reject <değer>] # keşfedilen, kapsam kararı bekleyen ad/IP'ler
+orbis assets resolve <ip:tcp/port> --attr product --value nginx   # çelişkide öncelikli değer
+orbis assets merge <kanonik> <takma-ad> · orbis assets unmerge <takma-ad>
+orbis findings list|show F-0001 · orbis findings status F-0001 false_positive --note "…"
+orbis --json <komut>                           # betikler için JSON çıktı
 ```
 
 Root gerektiren parametreler (`-sS`, `-O` …) için platform root olarak çalışmaz; yalnızca araç
@@ -92,7 +112,7 @@ orbis scan services 10.10.10.5 --advanced --raw-args "-sS" --sudo
 | Önlem | Nerede |
 |---|---|
 | Varsayılan ret, exclude her zaman kazanır, test türü ve zaman penceresi | `scope/evaluator.py` |
-| Alan adı → çözümlenen IP de kapsamda olmalı (ağ düzeyi işlemler) | `scope/evaluator.py` |
+| Alan adı → çözümlenen IP de kapsamda olmalı (ağ düzeyi işlemler); Nmap'te IP sabitleme | `scope/evaluator.py`, `scope/resolver.py` |
 | `ScopeDecision` olmadan süreç başlatılamaz; karar nesnesi taklit edilemez | `execution/runner.py` |
 | Shell yok, argv tuple, `--` seçenek sonu, `-` ile başlayan hedef reddi (T1/T2) | `execution/`, `adapters/nmap` |
 | `subprocess` yalnızca `execution/` içinde (Ruff banned-api) | `pyproject.toml` |
@@ -103,6 +123,9 @@ orbis scan services 10.10.10.5 --advanced --raw-args "-sS" --sudo
 | Web araçlarında yönlendirme takibi kapalı; dosya okuyan/yazan veya komut çalıştıran bayraklar yasak (ffuf `-input-cmd`, WhatWeb `--custom-plugin` …) | `adapters/*/manifest.yaml` |
 | Raporda her değişken kaçışlanır (T8) ve maskelenir (T6); rapor yalnızca `reports/` altına yazılır | `reporting/` |
 | Öneri ve workflow filtrelerinde `eval` yok (ADR-006); adaylar hiçbir zaman öneri girdisi değildir | `workflow/` |
+| Rapordaki komutlarda workspace ve ev dizini yolları kısaltılır (`<workspace>`, `~/`) | `reporting/markdown.py` |
+
+Risk durumu: [docs/risks.md](docs/risks.md).
 
 ## Geliştirme
 
@@ -110,8 +133,11 @@ orbis scan services 10.10.10.5 --advanced --raw-args "-sS" --sudo
 ruff check . && ruff format --check .
 mypy
 pytest --cov --cov-report=json && python scripts/coverage_gate.py   # birim + özellik + güvenlik + kapsam eşikleri
-pytest -m integration       # gerçek nmap ile (localhost)
+docker compose -f lab/docker-compose.yml up -d --wait                # yalnızca 127.0.0.1 portları
+ORBIS_LAB_URL=http://127.0.0.1:18080/ ORBIS_LAB_DNS=127.0.0.1:15353 pytest -m integration
 ```
+
+Entegrasyon testleri yalnızca laboratuvara karşı çalışır (CI'da her PR'da).
 
 ## Lisans
 

@@ -4,6 +4,26 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
+Faz 3 — Workspace Intelligence. Kapanış kontrolü ve gerçek araçlarla demo:
+[docs/demo.md](docs/demo.md); risk durumu: [docs/risks.md](docs/risks.md).
+
+### Added (Faz 3 — kapanış)
+- Raporda "Değişiklikler" bölümü (Ek E §4) ve özet satırı; UNCHANGED satırlar gösterilmez.
+- Rapor tablolarında son çalışmada `REMOVED`/`UNVERIFIED` olan satırlar "⚠ son çalışmada …"
+  ile işaretlenir.
+- `report generate --format markdown` (`md` takma adı).
+- `docs/demo.md` (lab'a karşı gerçek Nmap/WhatWeb/FFUF ile uçtan uca kayıt), `docs/risks.md`.
+
+### Changed
+- `orbis diff --last 2` artık son iki *taramayı* değil, her (araç, hedef kümesi) için en son
+  tarama ile bir öncekini karşılaştırır; profil farklı olabilir.
+
+### Fixed
+- Rapordaki ve `findings show` içindeki komutlar `$HOME` altındaki yolları (ör. wordlist)
+  olduğu gibi gösteriyor, kullanıcı adını sızdırıyordu; artık `~/…` (tırnak dışında).
+
 ### Added (Faz 3 — bulgular)
 - Finding modeli ve durum geçmişi (göç `0005`, yükseltme öncesi otomatik yedek).
 - Bulgular gözlemlerden düzenlenebilir `rules/findings.yaml` ile türetilir (mevcut araçların
@@ -143,5 +163,6 @@ PyPI yayını henüz yapılmadı.
 ### Fixed (Faz 1)
 - Süreç pipe transport'ları GC'ye bırakılmadan kapatılıyor (fd sızıntısı).
 
-[Unreleased]: https://github.com/Serhat-92/orbis/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Serhat-92/orbis/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.2.0

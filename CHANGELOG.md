@@ -14,6 +14,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   (girdi, profil, kapsam, IP sabitleme) uygular. Kapsam dışı veya enjekte edilmiş değer CLI ile
   aynı hatayla reddedilir.
 - T7 güvenlik testleri ve Hypothesis özellik testleri.
+- Filtrelerde `regex` operatörü bilinçli olarak yok (Python `re` ReDoS'a açık); açık bir
+  hata mesajıyla reddedilir.
 
 ### Added (Faz 4 — workflow şeması)
 - Workflow tanım şeması (spec 11.3, Ek D): katı Pydantic modelleri; bilinmeyen alan hatadır.

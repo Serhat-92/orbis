@@ -37,6 +37,13 @@ def validate_where(where: Mapping[str, Any], fields: frozenset[str]) -> None:
         if not isinstance(cond, Mapping) or not cond:
             raise FilterError(f"{field}: koşul bir operatör sözlüğü olmalı")
         for op in cond:
+            if op == "regex":
+                raise FilterError(
+                    "regex operatörü desteklenmiyor",
+                    why="Python 're' ReDoS'a açık; zaman sınırlı bir motor (google-re2) "
+                    "Faz 4'te eklenmedi (karar: docs/plans/faz-4.md).",
+                    fix="eq, in, contains veya not_in kullanın.",
+                )
             if op not in OPERATORS:
                 raise FilterError(f"Bilinmeyen operatör: {op!r}")
 

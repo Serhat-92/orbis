@@ -73,8 +73,9 @@ manifeste alan eklemek mevcut adaptör testlerini etkiler (göç gerekmez, manif
 > **Durum: tamamlandı (regex hariç).** `google-re2` incelendi: BSD lisanslı; Python
 > 3.12–3.14 için Linux x86_64/aarch64 (glibc), macOS arm64 ve Windows tekerlekleri var;
 > Alpine (musl) ve Intel macOS için tekerlek yok (kaynaktan derleme: C++ araç zinciri, RE2,
-> Abseil); tip saplamaları yok. Bağımlılık eklemek kullanıcı kararı; karar verilene kadar
-> `regex` operatörü yoktur.
+> Abseil); tip saplamaları yok. **Karar (2026-12-07): `regex` operatörü Faz 4'te yok.** Ek D ve
+> planlanan üç şablon yalnızca `eq`/`in` kullanıyor; operatör açık bir hata mesajıyla reddedilir.
+> İhtiyaç doğarsa (ör. Faz 6 plugin'leri) yeniden değerlendirilir.
 
 **Kapsam**
 - `${inputs.x}`, `${item.alan}`, `${steps.id.alan}` için katı dilbilgisi (elle yazılmış küçük

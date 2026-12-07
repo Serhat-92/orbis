@@ -97,3 +97,12 @@ def test_render_concatenates_parts(chunks: list[str]) -> None:
     ctx = Context(inputs={"a": "A"}, item={"url": "U"}, steps={"s": {"n": 7}})
     expected = text.replace("${inputs.a}", "A").replace("${item.url}", "U")
     assert render(text, ctx) == expected.replace("${steps.s.n}", "7")
+
+
+def test_regex_operator_is_refused_with_reason(app: Application) -> None:
+    """ReDoS: zaman sınırlı motor eklenmedi; regex açık bir nedenle reddedilir."""
+    data = yaml.safe_load(EK_D.read_text().replace("on: [TIMEOUT]", "'on': [TIMEOUT]"))
+    data["steps"][1]["with"]["where"] = {"name": {"regex": "^(a+)+$"}}
+    v = validate(parse_workflow(yaml.safe_dump(data)), adapter_infos(app.adapters), "0.4.0")
+    [err] = [i for i in v.errors if i.where == "steps.http_services.with.where"]
+    assert err.code == "E7010" and "regex operatörü desteklenmiyor" in err.message

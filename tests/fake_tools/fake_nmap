@@ -22,3 +22,9 @@ with open(out, "wb") as dst:
 with open(out + ".argv", "w") as f:
     f.write("\x00".join(sys.argv))
 print("Stats: 0:00:01 elapsed; About 50.00% done", flush=True)
+# Bindir'de 'nmap-sleep' varsa çıktıyı yazdıktan sonra bekle (zaman aşımı senaryosu)
+_sleep = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "nmap-sleep")
+if os.path.exists(_sleep):
+    import time
+
+    time.sleep(float(open(_sleep).read().strip() or "30"))

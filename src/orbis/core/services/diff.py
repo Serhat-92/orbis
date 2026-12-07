@@ -64,6 +64,34 @@ class DiffService:
             )
         return [x.short_id for x in reversed(scans)]
 
+    def last_runs(self, tool: str | None = None) -> tuple[list[str], list[str]]:
+        """Son iki çalışma: aynı araç ve aynı hedef kümesiyle yapılmış her tamamlanmış tarama
+        çiftinden en sonuncusu (yeni) ve bir öncekisi (eski).
+
+        Profil farklı olabilir (dar ikinci tarama tam da bu yüzden UNVERIFIED üretir); farklı
+        hedeflere yapılan taramalar birbirinin "öncekisi" sayılmaz.
+        """
+        with self.db.session() as s:
+            q = select(Scan).where(Scan.state == "COMPLETED")
+            if tool:
+                q = q.where(Scan.tool_id == tool)
+            scans = s.scalars(q.order_by(Scan.created_at)).all()
+        groups: dict[tuple[str, tuple[str, ...]], list[str]] = {}
+        for sc in scans:
+            key = (sc.tool_id, tuple(sorted(str(t) for t in sc.targets or [])))
+            groups.setdefault(key, []).append(sc.short_id)
+        old, new = [], []
+        for ids in groups.values():
+            if len(ids) >= 2:
+                old.append(ids[-2])
+                new.append(ids[-1])
+        if not new:
+            raise InputError(
+                "Karşılaştırma için aynı araç ve hedefle en az iki tamamlanmış tarama gerekli.",
+                fix="orbis history  ·  orbis diff 0001 0004",
+            )
+        return sorted(old), sorted(new)
+
     def compare(self, old_ids: Sequence[str], new_ids: Sequence[str]) -> DiffResult:
         if set(old_ids) & set(new_ids):
             raise InputError("Eski ve yeni taramalar kesişmemeli.")

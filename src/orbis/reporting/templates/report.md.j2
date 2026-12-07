@@ -19,6 +19,7 @@
 | Teknoloji | {{ summary.technologies }} |
 | Tarama | {{ summary.scans }} |
 | Bulgu | {{ summary.findings }} |
+| Önceki çalışmaya göre değişiklik | {% if summary.changes %}{{ summary.changes }}{% else %}{{ Raw("—") }}{% endif %} |
 
 ## 2. Varlıklar
 
@@ -44,7 +45,7 @@
 | Servis | Ürün / Sürüm | Kaynaklar | İlk görülme |
 |---|---|---|---|
 {% for s in h.services %}
-| {{ s.transport }}/{{ s.port }} {{ s.name }} | {{ s.product_version }} | {{ s.sources }} | {{ s.first_seen }} |
+| {{ s.transport }}/{{ s.port }} {{ s.name }}{% if s.stale %} {{ Raw("⚠") }} son çalışmada {{ s.stale }}{% endif %} | {{ s.product_version }} | {{ s.sources }} | {{ s.first_seen }} |
 {% endfor %}
 
 {% for s in h.services if s.conflicts %}
@@ -60,7 +61,7 @@
 | URL | Durum | Boyut | Başlık | Teknolojiler |
 |---|---|---|---|---|
 {% for e in s.endpoints %}
-| {{ e.url }} | {{ e.status_code }} | {{ e.content_length }} | {{ e.title }} | {{ e.technologies }} |
+| {{ e.url }}{% if e.stale %} {{ Raw("⚠") }} son çalışmada {{ e.stale }}{% endif %} | {{ e.status_code }} | {{ e.content_length }} | {{ e.title }} | {{ e.technologies }} |
 {% endfor %}
 
 {% endfor %}
@@ -99,7 +100,26 @@
 {{ Raw("*Bulgu yok.*") }}
 
 {% endfor %}
-## 4. Keşifler ve kanıtlar
+## 4. Değişiklikler{% if changes %} (tarama {{ changes.old }} → {{ changes.new }}){% endif %}
+
+
+{% if changes %}
+{{ Raw("*Kapsam farkında karşılaştırma: yeni çalışmanın kapsamadığı hiçbir şey REMOVED sayılmaz; kapsanmayanlar UNVERIFIED'dır.*") }}
+
+{% if changes.entries %}
+| Statü | Varlık | Ayrıntı |
+|---|---|---|
+{% for e in changes.entries %}
+| {{ e.status }} | {{ e.entity }} | {{ e.detail }} |
+{% endfor %}
+{% else %}
+{{ Raw("*Fark yok.*") }}
+{% endif %}
+{% else %}
+{{ Raw("*Karşılaştırılacak önceki çalışma yok (aynı araç ve hedefle en az iki tarama gerekir).*") }}
+{% endif %}
+
+## 5. Keşifler ve kanıtlar
 
 {% for d in discoveries %}
 ### D-{{ "%04d" | format(loop.index) }} · {{ d.url }}
@@ -115,7 +135,7 @@
 {{ Raw("*Henüz web keşfi yok.*") }}
 
 {% endfor %}
-## 5. Ek: Çalıştırılan komutlar
+## 6. Ek: Çalıştırılan komutlar
 
 | # | Zaman | Araç | Komut | Durum |
 |---|---|---|---|---|

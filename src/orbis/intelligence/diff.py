@@ -426,3 +426,34 @@ def diff(
         )
         summary.append((check, where))
     return DiffResult(old.label, new.label, entries, summary)
+
+
+SUMMARY_WORDS = {
+    DiffStatus.NEW: "yeni",
+    DiffStatus.NEW_FIRST_COVERAGE: "ilk kez kapsanan",
+    DiffStatus.CHANGED: "değişen",
+    DiffStatus.REMOVED: "kaldırılan",
+    DiffStatus.UNVERIFIED: "doğrulanamayan",
+    DiffStatus.UNCHANGED: "değişmeyen",
+}
+
+
+def entity_label(kind: EntityKind, key: str) -> str:
+    """Kullanıcıya gösterilen varlık adı (CLI ve rapor ortak)."""
+    if kind is EntityKind.SERVICE:
+        host, _, rest = key.rpartition(":")
+        return f"{host}  {rest}"
+    if kind is EntityKind.TECHNOLOGY:
+        url, _, name = key.rpartition("#")
+        return f"{url}  [{name}]"
+    return key
+
+
+def summary_text(result: DiffResult, include_unchanged: bool = True) -> str:
+    counts = result.counts()
+    parts = [
+        f"{counts[s]} {SUMMARY_WORDS[s]}"
+        for s in DiffStatus
+        if counts[s] and (include_unchanged or s is not DiffStatus.UNCHANGED)
+    ]
+    return ", ".join(parts) if parts else "fark yok"

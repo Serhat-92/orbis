@@ -13,7 +13,7 @@ from orbis.cli.main import app as cli
 from orbis.cli.state import STATE
 from orbis.core.application import Application
 from orbis.core.exceptions import InputError
-from orbis.core.models.enums import TestType
+from orbis.core.models.enums import ScanState, TestType
 from orbis.intelligence.diff import DiffStatus
 from orbis.scope.rules import RuleAction
 
@@ -67,6 +67,27 @@ async def test_same_ports_rescan_reports_removed(lab: Application, fake_nmap_pat
     assert by_key(lab, second, first)[SSH] is DiffStatus.NEW
 
 
+async def test_timed_out_rescan_gives_no_coverage(lab: Application, fake_nmap_path: Path) -> None:
+    """Faz 3 bitti tanımı: zaman aşımına uğrayan tarama coverage sağlamaz.
+
+    İkinci tarama SSH'nin kapsandığını ve bulunmadığını söyleyen tam bir XML yazar, sonra
+    takılır ve zaman aşımına uğrar. Sonuç ``partial`` olmalı; SSH asla REMOVED olmamalı.
+    """
+    first = await scan(lab, fake_nmap_path, "nmap/7.993/lab_services.xml")
+    (fake_nmap_path / "nmap-fixture").write_text("synthetic/nmap/7.993/lab_12222_gone.xml")
+    (fake_nmap_path / "nmap-sleep").write_text("30")
+    p = await lab.scans.prepare(
+        "nmap", ScanRequest(targets=("192.0.2.10",), options={"timeout": 1})
+    )
+    out = await lab.scans.execute(p, approved_via="--yes")
+    assert out.state is ScanState.TIMEOUT
+    snap = lab.diffs.snapshot([out.short_id])
+    assert {c.result for c in snap.coverage} == {"partial"}
+    st = by_key(lab, first, out.short_id)
+    assert st[SSH] is DiffStatus.UNVERIFIED
+    assert DiffStatus.REMOVED not in st.values()
+
+
 async def test_imported_scan_participates_in_diff(lab: Application, fake_nmap_path: Path) -> None:
     from tests.conftest import FIXTURES
 
@@ -116,3 +137,67 @@ def test_diff_cli(isolated_home: Path, fake_nmap_path: Path) -> None:
         if STATE._app is not None:
             STATE._app.close()
         STATE._app = None
+
+
+async def test_last_runs_pairs_same_tool_and_targets(
+    lab: Application, fake_nmap_path: Path
+) -> None:
+    """`--last 2`: her araç+hedef kümesi için en son tarama ile bir öncekisi eşlenir."""
+    lab.scope.add_rule(lab.scope.build_rule("192.0.2.11", RuleAction.INCLUDE))
+    a1 = await scan(lab, fake_nmap_path, "nmap/7.993/lab_services.xml")
+    p = await lab.scans.prepare("nmap", ScanRequest(targets=("192.0.2.11",)))
+    other = (await lab.scans.execute(p, approved_via="--yes")).short_id
+    with pytest.raises(InputError):
+        lab.diffs.last_runs()  # her hedef için tek tarama: eşlenecek çift yok
+    a2 = await scan(lab, fake_nmap_path, "synthetic/nmap/7.993/lab_narrow_18080.xml")
+    assert lab.diffs.last_runs() == ([a1], [a2])  # farklı hedefli tarama karışmaz
+    assert lab.diffs.last_runs("nmap") == ([a1], [a2])
+    with pytest.raises(InputError):
+        lab.diffs.last_runs("ffuf")
+    assert other not in (a1, a2)
+
+
+async def test_report_changes_section(lab: Application, fake_nmap_path: Path) -> None:
+    empty = lab.reports.generate("markdown", name="r0").path.read_text()
+    assert "*Karşılaştırılacak önceki çalışma yok" in empty
+    first = await scan(lab, fake_nmap_path, "nmap/7.993/lab_services.xml")
+    second = await scan(lab, fake_nmap_path, "synthetic/nmap/7.993/lab_12222_gone.xml")
+    r = lab.reports.generate("markdown", name="r1")
+    assert r.path.suffix == ".md" and r.format == "md"
+    text = r.path.read_text()
+    assert f"## 4. Değişiklikler (tarama {first} → {second})" in text
+    assert "| REMOVED | 192.0.2.10  tcp/12222 |" in text
+    assert "| Önceki çalışmaya göre değişiklik | 1 kaldırılan |" in text
+    assert "UNCHANGED |" not in text  # değişmeyenler rapora girmez
+
+
+async def test_report_marks_stale_inventory(lab: Application, fake_nmap_path: Path) -> None:
+    """Gerçek demo bulgusu: envanter son bilinen durumu tutar; rapor tablosu bayat satırı
+    son çalışmadaki statüsüyle işaretlemeli, yoksa değişiklikler bölümüyle çelişir."""
+    await scan(lab, fake_nmap_path, "nmap/7.993/lab_services.xml")
+    await scan(lab, fake_nmap_path, "synthetic/nmap/7.993/lab_narrow_18080.xml")
+    text = lab.reports.generate("md", name="stale").path.read_text()
+    assert "| tcp/12222 ssh ⚠ son çalışmada UNVERIFIED |" in text
+    assert "| tcp/18080 http |" in text  # değişmeyen işaretlenmez
+
+
+def test_report_commands_hide_home_directory(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from orbis.reporting.markdown import command_code, shorten_command, shorten_paths
+
+    monkeypatch.setenv("HOME", "/home/alice")
+    argv = ["ffuf", "-w", "/home/alice/lists/w.txt", "-o", "/ws/scans/0001/raw.json"]
+    assert shorten_paths(argv, "/ws") == [
+        "ffuf",
+        "-w",
+        "~/lists/w.txt",
+        "-o",
+        "<workspace>/scans/0001/raw.json",
+    ]
+    assert "alice" not in command_code(argv, "/ws").text
+    # ~ tırnak dışında kalır (yapıştırınca genişler); boşluklu yol yine alıntılanır
+    assert shorten_command(["ffuf", "-w", "/home/alice/my lists/w.txt"]) == (
+        "ffuf -w ~/'my lists/w.txt'"
+    )
+    assert "-w ~/lists/w.txt" in command_code(argv, "/ws").text

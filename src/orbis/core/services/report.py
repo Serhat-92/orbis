@@ -13,8 +13,10 @@ from sqlalchemy.orm import Session
 
 from orbis.core.exceptions import InputError
 from orbis.core.models.ids import utcnow
+from orbis.core.services.diff import DiffService
 from orbis.core.services.scope import ScopeService
 from orbis.intelligence.correlation import describe
+from orbis.intelligence.diff import DiffStatus, entity_label, summary_text
 from orbis.intelligence.findings import SEVERITIES
 from orbis.reporting.markdown import command_code, digest, render
 from orbis.scope.rules import RuleAction
@@ -35,6 +37,7 @@ from orbis.workspace.layout import WorkspaceLayout, safe_join
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 SUPPORTED_FORMATS = ("md",)
+FORMAT_ALIASES = {"markdown": "md"}
 
 
 @dataclass(frozen=True)
@@ -54,6 +57,7 @@ class ReportService:
         self.audit = audit
 
     def generate(self, fmt: str = "md", name: str | None = None) -> ReportResult:
+        fmt = FORMAT_ALIASES.get(fmt.lower(), fmt.lower())
         if fmt not in SUPPORTED_FORMATS:
             raise InputError(
                 f"Desteklenmeyen rapor biçimi: {fmt}",
@@ -85,6 +89,10 @@ class ReportService:
     def _context(self) -> dict[str, Any]:
         sf = self.scope.load()
         root = str(self.layout.root.resolve())
+        changes = self._changes()
+        # Son çalışmada REMOVED/UNVERIFIED olan varlıklar tablolarda da işaretlenir;
+        # envanter son bilinen durumu tutar, rapor bunu bayat olarak göstermeli.
+        stale = changes["stale"] if changes else {}
         with self.db.session() as s:
             repo = InventoryRepository(s)
             scans = {sc.id: sc for sc in s.scalars(select(Scan).order_by(Scan.short_id))}
@@ -111,7 +119,8 @@ class ReportService:
                             or None,
                             "sources": _fmt_sources(src["service"].get(svc.id, []), scans),
                             "first_seen": svc.first_seen,
-                            "endpoints": [_ep_ctx(e) for e in eps],
+                            "stale": stale.get(f"{h.ip}:{svc.transport}/{svc.port}"),
+                            "endpoints": [_ep_ctx(e, stale) for e in eps],
                             "conflicts": [
                                 describe(v) for v in corr.service_views(svc).values() if v.conflict
                             ]
@@ -131,7 +140,7 @@ class ReportService:
                 )
 
             endpoints = repo.endpoints()
-            orphans = [_ep_ctx(e) for e in endpoints if e.id not in linked]
+            orphans = [_ep_ctx(e, stale) for e in endpoints if e.id not in linked]
             discoveries = []
             for e in endpoints:
                 rows = src["endpoint"].get(e.id, [])
@@ -171,7 +180,9 @@ class ReportService:
                 "technologies": len(techs),
                 "scans": len(scans),
                 "findings": _finding_summary(findings_ctx),
+                "changes": changes["summary"] if changes else None,
             },
+            "changes": changes,
             "hosts": hosts_ctx,
             "orphan_endpoints": orphans,
             "discoveries": discoveries,
@@ -186,6 +197,34 @@ class ReportService:
                     "parse_status": sc.parse_status,
                 }
                 for sc in scans.values()
+            ],
+        }
+
+    def _changes(self) -> dict[str, Any] | None:
+        """Son iki çalışma arasındaki farklar (Ek E §4); UNCHANGED satırlar gösterilmez."""
+        diffs = DiffService(self.db)
+        try:
+            old, new = diffs.last_runs()
+        except InputError:
+            return None
+        result = diffs.compare(old, new)
+        return {
+            "old": result.old_label,
+            "new": result.new_label,
+            "summary": summary_text(result, include_unchanged=False),
+            "stale": {
+                e.key: e.status.value
+                for e in result.entries
+                if e.status in (DiffStatus.REMOVED, DiffStatus.UNVERIFIED)
+            },
+            "entries": [
+                {
+                    "status": e.status.value,
+                    "entity": entity_label(e.kind, e.key),
+                    "detail": e.detail,
+                }
+                for e in result.entries
+                if e.status is not DiffStatus.UNCHANGED
             ],
         }
 
@@ -257,10 +296,11 @@ def _fmt_sources(rows: list[ObservationRow], scans: dict[str, Scan]) -> str:
     return ", ".join(f"{tool} ({', '.join(ids)})" for tool, ids in by_tool.items()) or "—"
 
 
-def _ep_ctx(e: Any) -> dict[str, Any]:
+def _ep_ctx(e: Any, stale: dict[str, str] | None = None) -> dict[str, Any]:
     techs = sorted(f"{t.name} {t.version}" if t.version else t.name for t in (e.technologies or []))
     return {
         "url": e.url,
+        "stale": (stale or {}).get(e.url),
         "status_code": e.status_code,
         "content_length": e.content_length,
         "title": e.title,

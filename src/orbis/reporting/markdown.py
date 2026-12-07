@@ -13,6 +13,7 @@ import hashlib
 from dataclasses import dataclass
 from datetime import datetime
 from importlib import resources
+from pathlib import Path
 from typing import Any
 
 from jinja2 import Environment, StrictUndefined
@@ -68,14 +69,38 @@ def md_escape(value: object) -> str:
     return text.translate(_MD_SPECIAL)
 
 
-def command_code(argv: list[str], workspace_root: str | None = None) -> Code:
-    """Komutu maskeleyerek ve workspace yolunu ``<workspace>`` ile kısaltarak basar."""
+def shorten_paths(tokens: list[str], workspace_root: str | None = None) -> list[str]:
+    """Workspace yolunu ``<workspace>``, ev dizinini ``~`` ile değiştirir.
+
+    Rapor paylaşılabilir bir belgedir; kullanıcı adı ve dizin yapısı sızmamalı (T6).
+    """
+    home = str(Path.home())
+    out = []
+    for token in tokens:
+        text = token.replace(workspace_root, "<workspace>") if workspace_root else token
+        if len(home) > 1:
+            text = text.replace(home + "/", "~/")
+        out.append(text)
+    return out
+
+
+def shorten_command(tokens: list[str], workspace_root: str | None = None) -> str:
+    """Yolları kısaltıp kabuk için alıntılar. ``~/`` tırnağın dışında kalır, böylece komut
+    kopyalanıp yapıştırıldığında genişler."""
     import shlex  # noqa: PLC0415
 
-    tokens = redact_argv([str(a) for a in argv])
-    if workspace_root:
-        tokens = [t.replace(workspace_root, "<workspace>") for t in tokens]
-    return Code(shlex.join(tokens))
+    out = []
+    for short in shorten_paths(tokens, workspace_root):
+        if short.startswith("~/"):
+            out.append("~/" + shlex.quote(short[2:]) if short[2:] else "~/")
+        else:
+            out.append(shlex.quote(short))
+    return " ".join(out)
+
+
+def command_code(argv: list[str], workspace_root: str | None = None) -> Code:
+    """Komutu maskeleyerek ve yerel yolları kısaltarak basar."""
+    return Code(shorten_command(redact_argv([str(a) for a in argv]), workspace_root))
 
 
 def render(context: dict[str, Any]) -> str:

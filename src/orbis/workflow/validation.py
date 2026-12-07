@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from orbis.core.models.enums import Risk, TestType
+from orbis.workflow.expressions import ExpressionError, Ref, parse_template, references
 from orbis.workflow.filters import FilterError, validate_where
 from orbis.workflow.loader import Issue
 from orbis.workflow.schema import BUILTINS, Step, Workflow
@@ -34,14 +35,6 @@ SELECT_WITH_KEYS = frozenset({"from", "entity", "where"})
 REPORT_WITH_KEYS = frozenset({"format", "include"})
 REPORT_FORMATS = frozenset({"md", "markdown"})
 REPORT_INCLUDES = frozenset({"assets", "findings", "diff_with_previous"})
-
-# ``${…}`` başvurusu: yalnızca nokta yolu. Aritmetik, indeks, çağrı yok (ADR-006, T7).
-REF = re.compile(r"\$\{([^{}]*)\}")
-_IDENT = r"[a-z_][a-z0-9_]*"
-REF_PATH = re.compile(
-    rf"^(?:inputs\.(?P<input>{_IDENT})|item\.(?P<item>{_IDENT})"
-    rf"|steps\.(?P<step>{_IDENT})\.(?P<field>{_IDENT}))$"
-)
 
 
 @dataclass(frozen=True)
@@ -95,14 +88,23 @@ def _version(text: str) -> tuple[int, ...]:
     return tuple(int(x or 0) for x in m.groups())
 
 
-def _refs(value: Any) -> list[str]:
-    if isinstance(value, str):
-        return REF.findall(value)
-    if isinstance(value, list):
-        return [r for v in value for r in _refs(v)]
-    if isinstance(value, dict):
-        return [r for v in value.values() for r in _refs(v)]
-    return []
+def _refs_of(value: Any) -> list[Ref]:
+    """Geçersiz şablonları yok sayar (hatası adım doğrulamasında ayrıca raporlanır)."""
+    try:
+        return references(value)
+    except ExpressionError:
+        return []
+
+
+def _single_ref(value: Any) -> Ref | None:
+    """Değer tam olarak tek bir başvuruysa onu döndürür (``"${inputs.p}"``)."""
+    if not isinstance(value, str):
+        return None
+    try:
+        parts = parse_template(value.strip())
+    except ExpressionError:
+        return None
+    return parts[0] if len(parts) == 1 and isinstance(parts[0], Ref) else None
 
 
 class _Validator:
@@ -164,19 +166,33 @@ class _Validator:
         return order
 
     def _unused_inputs(self) -> None:
-        used = {
-            m.group("input")
-            for s in self.wf.steps
-            for r in _refs(s.with_)
-            if (m := REF_PATH.match(r.strip())) and m.group("input")
-        }
+        used = {r.name for s in self.wf.steps for r in _refs_of(s.with_) if r.kind == "inputs"}
         for name in self.wf.inputs:
             if name not in used:
                 self.warn("E7013", f"inputs.{name}", "hiçbir adımda kullanılmıyor")
 
     # ------------------------------------------------------------------ adım
+    def _templates(self, s: Step, where: str) -> None:
+        """Her ``with`` değeri dilbilgisine uymalı (builtin'ler dahil; T7)."""
+
+        def walk(value: Any, path: str) -> None:
+            if isinstance(value, str):
+                try:
+                    parse_template(value)
+                except ExpressionError as exc:
+                    self.err("E7013", path, exc.what)
+            elif isinstance(value, list):
+                for i, v in enumerate(value):
+                    walk(v, f"{path}.{i}")
+            elif isinstance(value, dict):
+                for k, v in value.items():
+                    walk(v, f"{path}.{k}")
+
+        walk(s.with_, f"{where}.with")
+
     def _step(self, s: Step) -> None:
         where = f"steps.{s.id}"
+        self._templates(s, where)
         anc = self.ancestors.get(s.id, set())
         if s.when is not None and s.when.step not in anc:
             self.err(
@@ -309,57 +325,44 @@ class _Validator:
                 )
 
         for key, value in w.items():
-            for raw in _refs(value):
+            for ref in _refs_of(value):
                 self._ref(
-                    s,
-                    f"{where}.with.{key}",
-                    raw.strip(),
-                    anc,
-                    info if key in TARGET_FIELDS else None,
+                    s, f"{where}.with.{key}", ref, anc, info if key in TARGET_FIELDS else None
                 )
 
         prof = w.get("profile")
-        if isinstance(prof, str) and not REF.search(prof) and prof not in info.profiles:
+        if isinstance(prof, str) and not _refs_of(prof) and prof not in info.profiles:
             self.err(
                 "E7016", f"{where}.with.profile", f"{s.uses} profilleri: {', '.join(info.profiles)}"
             )
 
     def _ref(
-        self, s: Step, where: str, ref: str, anc: set[str], target_of: AdapterInfo | None
+        self, s: Step, where: str, ref: Ref, anc: set[str], target_of: AdapterInfo | None
     ) -> None:
-        m = REF_PATH.match(ref)
-        if m is None:
-            self.err(
-                "E7013",
-                where,
-                f"geçersiz başvuru ${{{ref}}} (yalnızca inputs.x, item.x, steps.id.x)",
-            )
-            return
-        if m.group("input"):
-            name = m.group("input")
-            inp = self.wf.inputs.get(name)
+        if ref.kind == "inputs":
+            inp = self.wf.inputs.get(ref.name)
             if inp is None:
-                self.err("E7013", where, f"bilinmeyen girdi: {name}")
+                self.err("E7013", where, f"bilinmeyen girdi: {ref.name}")
             elif target_of is not None and not (
                 INPUT_FEEDS.get(inp.type, frozenset()) & set(target_of.consumes)
             ):
                 self.err(
                     "E7012",
                     where,
-                    f"{name} ({inp.type}) {s.uses} girdisine "
+                    f"{ref.name} ({inp.type}) {s.uses} girdisine "
                     f"({', '.join(target_of.consumes)}) uymuyor",
                 )
             elif target_of is None and where.endswith(".profile") and inp.type != "profile":
-                self.err("E7012", where, f"{name} ({inp.type}) bir profil değil")
-        elif m.group("item"):
+                self.err("E7012", where, f"{ref.name} ({inp.type}) bir profil değil")
+        elif ref.kind == "item":
             if s.for_each is None:
                 self.err("E7013", where, "${item.…} yalnızca for_each adımlarında kullanılabilir")
                 return
             ent = self.item_entity.get(s.for_each)
-            if ent and m.group("item") not in SELECTABLE_FIELDS.get(ent, frozenset()):
-                self.err("E7013", where, f"{ent} öğesinde '{m.group('item')}' alanı yok")
-        elif m.group("step") not in anc:
-            self.err("E7013", where, f"{m.group('step')} bu adımın bağımlılıklarında değil")
+            if ent and ref.name not in SELECTABLE_FIELDS.get(ent, frozenset()):
+                self.err("E7013", where, f"{ent} öğesinde '{ref.name}' alanı yok")
+        elif ref.name not in anc:
+            self.err("E7013", where, f"{ref.name} bu adımın bağımlılıklarında değil")
 
     def _risk(self, s: Step, info: AdapterInfo) -> Risk:
         """Adımın risk düzeyi: profilin riski. Profil bir girdiden geliyorsa girdinin
@@ -367,12 +370,11 @@ class _Validator:
         prof = s.with_.get("profile", "standard")
         if not isinstance(prof, str):
             return Risk.max(*info.profiles.values())
-        ref = REF.fullmatch(prof.strip())
-        if ref is None:
+        ref = _single_ref(prof)
+        if ref is None and not _refs_of(prof):
             # Bilinmeyen profil zaten E7016; onay kontrolü için standart profilin riski
             return info.profiles.get(prof) or info.profiles["standard"]
-        m = REF_PATH.match(ref.group(1).strip())
-        inp = self.wf.inputs.get(m.group("input")) if m and m.group("input") else None
+        inp = self.wf.inputs.get(ref.name) if ref is not None and ref.kind == "inputs" else None
         if inp is not None and inp.default in info.profiles:
             self.warn(
                 "E7016",

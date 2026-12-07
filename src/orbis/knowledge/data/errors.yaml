@@ -47,3 +47,30 @@ E4003:
 E5001:
   details: Araç çalıştı ama çıktı bozuk veya beklenmeyen biçimde. Ham dosya saklanır.
   title: Çıktı ayrıştırılamadı
+E7010:
+  details: Workflow dosyası şemaya uymuyor. Bilinmeyen alanlar (yazım hataları), YAML takma
+    adları (*ref), açık YAML etiketleri (!!python/…) ve aşırı iç içe yapı reddedilir (T7).
+  fix: orbis workflow validate <dosya>
+  title: Workflow şeması geçersiz
+E7011:
+  details: Adımların needs ilişkileri döngüsüz bir grafik (DAG) oluşturmalıdır.
+  fix: Döngüdeki adımlardan birinin needs listesini düzeltin.
+  title: Workflow'da döngü
+E7012:
+  details: Bir adımın tükettiği veri tipi, beslendiği adımın ürettiği tiplerle uyumlu
+    olmalıdır (ör. dizin keşfi bir web servisi ister).
+  title: Workflow tip uyumsuzluğu
+E7013:
+  details: needs, for_each, from, when ve ${…} başvuruları var olan girdilere ve bağımlı
+    olunan adımlara işaret etmelidir. ${…} yalnızca inputs.x, item.x, steps.id.x biçimindedir.
+  title: Workflow başvurusu geçersiz
+E7014:
+  fix: orbis plugin list ile kurulu adaptörleri görün.
+  title: Bilinmeyen adaptör veya builtin
+E7015:
+  details: Workflow, kurulu orbis sürümünden daha yeni bir platform istiyor (min_platform).
+  title: Platform sürümü yetersiz
+E7016:
+  details: Profil adaptörde tanımlı olmalı, timeout adaptörün üst sınırını aşmamalı; approval
+    auto yalnızca PASİF ve AKTİF-HAFİF adımlarda geçerlidir.
+  title: Adaptör kısıtı ihlali

@@ -19,7 +19,7 @@ plugin_app = typer.Typer(help="Plugin'ler.", no_args_is_help=True)
 
 @report_app.command("generate")
 def report_generate(
-    fmt: str = typer.Option("md", "--format", "-f", help="md (html, json: Faz 5)"),
+    fmt: str = typer.Option("md", "--format", "-f", help="md | markdown (html, json: Faz 5)"),
     name: str | None = typer.Option(None, "--name", help="Dosya adı (reports/ altında)"),
 ) -> None:
     """Kanıt bağlantılı rapor üret."""

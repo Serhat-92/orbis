@@ -9,7 +9,13 @@ from rich.text import Text
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.core.exceptions import InputError
-from orbis.intelligence.diff import DiffResult, DiffStatus, EntityKind
+from orbis.intelligence.diff import (
+    SUMMARY_WORDS,
+    DiffResult,
+    DiffStatus,
+    EntityKind,
+    entity_label,
+)
 
 STATUS_STYLE = {
     DiffStatus.NEW: "bold green",
@@ -19,14 +25,6 @@ STATUS_STYLE = {
     DiffStatus.UNVERIFIED: "magenta",
     DiffStatus.UNCHANGED: "dim",
 }
-SUMMARY_WORDS = {
-    DiffStatus.NEW: "yeni",
-    DiffStatus.NEW_FIRST_COVERAGE: "ilk kez kapsanan",
-    DiffStatus.CHANGED: "değişen",
-    DiffStatus.REMOVED: "kaldırılan",
-    DiffStatus.UNVERIFIED: "doğrulanamayan",
-    DiffStatus.UNCHANGED: "değişmeyen",
-}
 
 
 def _ids(value: str) -> list[str]:
@@ -34,16 +32,6 @@ def _ids(value: str) -> list[str]:
     if not ids:
         raise typer.BadParameter("Tarama kimliği boş olamaz.")
     return ids
-
-
-def _entity_label(kind: EntityKind, key: str) -> str:
-    if kind is EntityKind.SERVICE:
-        host, _, rest = key.rpartition(":")
-        return f"{host}  {rest}"
-    if kind is EntityKind.TECHNOLOGY:
-        url, _, name = key.rpartition("#")
-        return f"{url}  [{name}]"
-    return key
 
 
 def _json(result: DiffResult, entries: list[object]) -> dict[str, object]:
@@ -59,7 +47,9 @@ def _json(result: DiffResult, entries: list[object]) -> dict[str, object]:
 def diff_command(
     old: str | None = typer.Argument(None, help="Eski tarama(lar): 0001 veya 0001,0002"),
     new: str | None = typer.Argument(None, help="Yeni tarama(lar)"),
-    last: int | None = typer.Option(None, "--last", help="Son N tamamlanmış taramayı karşılaştır"),
+    last: int | None = typer.Option(
+        None, "--last", help="Son iki çalışma: her araç+hedef için en son tarama ile bir öncekini"
+    ),
     tool: str | None = typer.Option(None, "--tool", help="--last ile: yalnızca bu araç"),
     kind: list[EntityKind] = typer.Option(
         [], "--type", help="Yalnızca bu varlık türleri (birden çok verilebilir)"
@@ -72,9 +62,8 @@ def diff_command(
         if old or new:
             raise InputError("--last ile tarama kimlikleri birlikte verilemez.")
         if last != 2:
-            raise InputError("--last şimdilik yalnızca 2 olabilir (son iki tarama).")
-        pair = svc.last_scans(2, tool)
-        old_ids, new_ids = [pair[0]], [pair[1]]
+            raise InputError("--last şimdilik yalnızca 2 olabilir (son iki çalışma).")
+        old_ids, new_ids = svc.last_runs(tool)
     elif old and new:
         old_ids, new_ids = _ids(old), _ids(new)
     else:
@@ -126,7 +115,7 @@ def diff_command(
     for e in entries:
         table.add_row(
             Text(e.status.value, style=STATUS_STYLE[e.status]),
-            safe(_entity_label(e.kind, e.key)),
+            safe(entity_label(e.kind, e.key)),
             safe(e.detail),
         )
     if entries:

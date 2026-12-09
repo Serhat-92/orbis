@@ -305,7 +305,9 @@ async def test_service_tool_health_and_scope(app: Application, tmp_path: Path) -
     svc = WorkflowService(
         adapters=lambda: app.adapters,
         health=health,
-        scope_check=lambda v, t, c: app.scope.check(v, t, record=False, contacts_target=c),
+        scope_check=lambda v, t, c, p: app.scope.check(
+            v, t, ports=p, record=False, contacts_target=c
+        ),
     )
     r = await svc.inspect(_write(tmp_path), {"target": "192.0.2.10"})
     assert r.validation.ok
@@ -335,7 +337,7 @@ def test_cli_validate_and_show(app: Application, tmp_path: Path) -> None:
     STATE._app, STATE.workspace = app, "lab"
     runner = CliRunner()
     good, newer = _write(tmp_path), tmp_path / "newer.yaml"
-    newer.write_text(EK_D.read_text())
+    newer.write_text(EK_D.read_text().replace('min_platform: "0.4.0"', 'min_platform: "9.9.0"'))
     broken = tmp_path / "broken.yaml"
     broken.write_text("id: x\nname: x\nversion: 1\nsteps: [{id: a, uses: nmap, aprovall: auto}]\n")
     try:
@@ -373,3 +375,27 @@ def test_cli_validate_and_show(app: Application, tmp_path: Path) -> None:
     finally:
         STATE._app = None
         STATE.workspace = None
+
+
+async def test_input_scope_check_uses_step_ports(app: Application, tmp_path: Path) -> None:
+    """Sürüm demosunda bulunan hata: kapsamda port kuralı varken girdinin kapsam kontrolü
+    adımın port listesi olmadan yapılıyor ve gerçek önizleme izin verse bile ret üretiyordu
+    (``workflow run`` 3 ile çıkardı). Port listesi girdilerden yerleştirilir."""
+    from orbis.scope.rules import RuleKind
+    from orbis.workflow.templates import templates_dir
+
+    app.scope.add_rule(
+        app.scope.build_rule(
+            "192.0.2.10", RuleAction.INCLUDE, (TestType.ACTIVE_DISCOVERY, TestType.ACTIVE_WEB)
+        )
+    )
+    app.scope.add_rule(app.scope.build_rule("22,80", RuleAction.INCLUDE, kind=RuleKind.PORT))
+    src = templates_dir() / "web-recon-basic.yaml"
+    ok = await app.workflows.inspect(
+        src, {"target": "192.0.2.10", "ports": "22,80"}, check_tools=False
+    )
+    assert [d.allowed for d in ok.inputs[0].decisions] == [True]
+    outside = await app.workflows.inspect(
+        src, {"target": "192.0.2.10", "ports": "22,3306"}, check_tools=False
+    )
+    assert [d.allowed for d in outside.inputs[0].decisions] == [False]  # 3306 kapsam dışı

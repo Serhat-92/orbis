@@ -25,10 +25,11 @@ yanlış alarm vermez.
 
 ## Durum
 
-`v0.3.0` — Faz 3 (Workspace Intelligence): coverage kayıtları ve kapsam farkında diff, DNS ve
-aday akışı, korelasyon ve çelişki işaretleme, bulgular ve durum yaşam döngüsü. Sonraki: Faz 4
-(workflow motoru; plan: `docs/plans/faz-4.md`). Ayrıntı: [docs/roadmap.md](docs/roadmap.md),
-gerçek araçlarla uçtan uca kayıt: [docs/demo.md](docs/demo.md).
+`v0.4.0` — Faz 4 (Workflow Engine): araçlar arasında kontrollü, devam ettirilebilir otomasyon.
+Workflow'lar onay kapıları, eşzamanlılık sınırları, yeniden deneme ve devam ettirme ile çalışır;
+her görev doğrudan CLI ile aynı kapsam ve önizleme yolundan geçer ([docs/workflows.md](docs/workflows.md)).
+Faz 3'ten: kapsam farkında diff, DNS ve aday akışı, korelasyon, bulgular. Ayrıntı:
+[docs/roadmap.md](docs/roadmap.md), gerçek araçlarla uçtan uca kayıt: [docs/demo.md](docs/demo.md).
 
 ## Kurulum
 
@@ -59,6 +60,12 @@ orbis scan run ffuf http://127.0.0.1:18080/ --wordlist lab/wordlist-small.txt
 orbis assets show 127.0.0.1                            # tek ağaç, her bilginin kaynağı
 orbis findings list
 orbis report generate --format markdown                # reports/…md, kanıt bağlantılı
+```
+
+Aynı keşif tek komutla, workflow olarak (FFUF adımı onay ister):
+
+```bash
+orbis workflow run web-recon-basic -i target=127.0.0.1 -i ports=12222,18080
 ```
 
 Port kuralı varken portları açıkça vermeyen bir tarama (`--profile fast` → en yaygın 100 port)

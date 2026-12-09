@@ -1,7 +1,7 @@
 # Risk kaydı
 
 Kaynak: proje tanıtımı v2.0, Bölüm 19. Her faz sonunda gözden geçirilir. Bu sürüm:
-**v0.3.0 (Faz 3 sonu, 2026-12-07)**; R5 ve R13 `faz-4/hardening` dalında güncellendi. Aşağıda yalnızca Faz 3'ün sorumlu olduğu iki risk
+**v0.4.0 (Faz 4 sonu, 2026-12-10)**. R5 ve R13 `faz-4/hardening` dalında güncellendi; Faz 4'ün getirdiği yeni risk (W1) aşağıda. Aşağıda yalnızca Faz 3'ün sorumlu olduğu iki risk
 ayrıntılıdır; diğerlerinin durumu tablodadır.
 
 ## R5 — Diff yanlış "kaldırıldı" sonucu verir
@@ -53,17 +53,38 @@ sabitlenmez; yeniden kontrol pencereyi milisaniyelere indirir ama kapatmaz. Ayn�
 taramada birden çok ad (tek Host başlığı) ve httpx'e URL değil yalın ad verildiğinde geçerli.
 Bu durumlarda önizlemede uyarı gösterilir; tam sabitleme için FFUF/httpx tercih edilebilir.
 
+## W1 — Workflow, kapsam kontrolünü dolaylı yoldan atlatır (Faz 4, yeni)
+
+| | |
+|---|---|
+| Olasılık / Etki | Orta → **Düşük** / Yüksek |
+| Durum | **Azaltıldı** |
+
+Otomasyon, bir adımın çıktısını sonrakinin girdisi yapar; kapsam dışı veya aday bir varlık,
+kötü niyetli bir workflow dosyası ya da enjekte edilmiş bir girdi bu zincirle bir araca
+ulaşabilirdi.
+
+| Önlem | Durum | Kanıt |
+|---|---|---|
+| Yürütücü süreç başlatmaz, adaptör çağırmaz; her görev `ScanService` (girdi doğrulaması, kapsam kararı, IP sabitleme, önizleme) üzerinden | ✔ Mimari test: `workflow` paketi `execution`, `subprocess`, `eval` içe aktaramaz | `test_workflow_package_never_touches_execution` |
+| `builtin/select` yalnızca bu çalışmanın taramalarından, yalnızca kapsam içi varlıkları seçer; adaylar asla | ✔ | `test_for_each_only_in_scope_items`, `test_out_of_scope_entities_are_never_selected` |
+| Workflow dosyası güvenilmeyen girdi (T7): takma ad, etiket, ifade dili yok | ✔ | `tests/security/test_workflow_load.py`, `test_workflow_t7.py` (Hypothesis) |
+| Yerleştirilen değer CLI ile aynı doğrulamadan geçer | ✔ `-oX …`, `;id`, `$(id)` hiçbir sürece ulaşmaz | `test_injected_values_hit_adapter_validation`, `test_injected_input_never_reaches_a_process` |
+| Onaylanan komut = çalıştırılan komut | ✔ Farklıysa görev yeniden onaya döner | `test_ek_d_pauses_for_approval_then_completes` |
+| MÜDAHALECİ adımlar toplu onayla geçemez | ✔ | `test_intrusive_cannot_be_approved_in_bulk_or_weakly` |
+| Girdi kapsam kontrolü adımın portlarıyla | ✔ (sürüm demosunda bulunan hata düzeltildi) | `test_input_scope_check_uses_step_ports` |
+
 ## Diğer riskler (özet)
 
-| ID | Durum (v0.3.0) |
+| ID | Durum (v0.4.0) |
 |---|---|
-| R1 Kapsam büyümesi | Faz kapıları uygulanıyor; Faz 3 küçük dallarla (coverage, dns, correlation, findings, gaps) kapandı. |
+| R1 Kapsam büyümesi | Faz kapıları uygulanıyor. Faz 4'te plan dalları 4–8 kullanıcı kararıyla tek dalda birleşti; birleştirme planda kayıtlı, ertelenenler (`--dry-run`, başarısızlık sorusu) sonraki dalda tamamlandı. |
 | R2 Parser kırılması | Gerçek lab çıktılarıyla sürüm bazlı fixture'lar, golden testler, `doctor` sürüm kontrolü. |
 | R3 Ayrışma | Önizleme, kanıt zinciri ve kapsam farkında diff teslim edildi ([demo.md](demo.md)). |
 | R4 Gobuster çıktısı | `text-fallback` olarak işaretli; FFUF öncelikli. |
 | R6 Kötüye kullanım | İstismar modülü yok; varsayılan ret; onay; `init` kullanım beyanı. |
 | R7 Kötü niyetli plugin | Faz 6. |
-| R8 SQLite kilitleri | WAL; tek yazıcı (`Database.write`). Workflow paralelliği Faz 4'te yeniden değerlendirilecek. |
+| R8 SQLite kilitleri | WAL; tek yazıcı. Workflow görevleri tek olay döngüsünde paralel çalışır, yazmalar `Database.write` ile sıralanır; eşzamanlılık testlerinde (aynı anda 3 tarama) kilit hatası yok. Planlanan ayrı stres testi yazılmadı; artık risk düşük. Ayrı terminaldeki `resume`/`cancel` çalışma kilidiyle (flock) ayrışır. |
 | R9 Root gereksinimi | Varsayılan profiller root istemez; yalnızca araç süreci `sudo` ile. |
 | R10 Tek geliştirici | ADR'ler, roadmap, demo belgesi. |
 | R11 TUI | Faz 5. |

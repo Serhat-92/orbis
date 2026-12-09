@@ -1,4 +1,9 @@
-# Uçtan uca demo — orbis v0.3.0
+# Uçtan uca demolar
+
+İki kayıt: **v0.3.0** kapsam farkında diff (aşağıda) ve **v0.4.0** aynı keşfin
+[workflow ile](#v040-aynı-keşif-bir-workflow-ile) yürütülmesi.
+
+# v0.3.0: kapsam farkında diff
 
 Bu belge, `lab/` laboratuvarına karşı **gerçek araçlarla** (Nmap 7.993, WhatWeb 0.6.4,
 FFUF 2.1.0) yapılmış bir çalışmanın kaydıdır. Çıktılar düzenlenmemiştir; yalnızca yerel
@@ -369,3 +374,171 @@ Demo ilk çalıştırıldığında beklenmeyen dört sonuç çıktı; hepsi düz
    değişiklikler bölümüyle çelişiyordu (`test_report_marks_stale_inventory`).
 4. Rapordaki komutlar ev dizinini (kullanıcı adını) içeriyordu; artık `~/…`
    (`test_report_commands_hide_home_directory`).
+
+---
+
+# v0.4.0: aynı keşif bir workflow ile
+
+Aynı laboratuvar, bu kez elle sırayla çalıştırılan komutlar yerine paketle gelen
+`web-recon-basic` şablonuyla (Ek D) yürütüldü. Gerçek Nmap 7.993, WhatWeb 0.6.4 ve FFUF 2.1.0;
+yalnızca lab hedefleri (`127.0.0.1`, portlar `12222` ve `18080`). Tarih: 2026-12-10.
+
+## W1. Kurulum ve şablonlar
+
+```text
+$ orbis --version
+orbis 0.4.0
+[exit 0]
+$ orbis scope add 127.0.0.1 --tests active-discovery,active-web
+✔ r1: include ip 127.0.0.1  [active-discovery, active-web]
+$ orbis scope add 12222,18080 --kind port
+✔ r2: include port 12222,18080  [passive, active-discovery, active-web, intrusive]
+$ orbis config set wordlists.web.standard lab/wordlist-small.txt
+✔ wordlists.web.standard = lab/wordlist-small.txt
+$ orbis workflow list
+  ŞABLON             AD                 ADIM    ZORUNLU GİRDİ    AÇIKLAMA                                     
+  dns-recon          DNS keşfi          2       name             Bir alan adını yapılandırılmış çözücüyle     
+                                                                 çözümler, ad → IP bağlantılarını ve CNAME    
+                                                                 zincirlerini kaydeder, wildcard DNS'i        
+                                                                 işaretler ve rapor üretir. Tarama yapmaz.    
+  quick-inventory    Hızlı envanter     2       target           Hedefte servis ve sürüm keşfi yapar,         
+                                                                 sonuçları envantere işler ve kanıt           
+                                                                 bağlantılı bir rapor üretir. Web keşfi veya  
+                                                                 dizin taraması yapmaz.                       
+  web-recon-basic    Temel web keşfi    5       target           Hedefte servis keşfi yapar, açık HTTP        
+                                                                 servislerini seçer, her biri için teknoloji  
+                                                                 tespiti ve (onaylı) dizin keşfi çalıştırır,  
+                                                                 sonunda rapor üretir.                        
+Örnek: orbis workflow show web-recon-basic -i target=10.10.10.5
+```
+
+## W2. Çalıştırmadan önce: risk özeti ve kuru çalıştırma
+
+`show`, Ek D'deki çalıştırma öncesi özeti verir; `--dry-run` girdilerden belirlenebilen adımları
+gerçek önizleme yoluyla gösterir. İkisi de hiçbir şey başlatmaz:
+
+```text
+$ orbis workflow run web-recon-basic -i target=127.0.0.1 -i ports=12222,18080 --dry-run
+Workflow: Temel web keşfi (web-recon-basic v1)
+Adımlar: 5   En yüksek risk: AKTİF   Gerekli test türleri: active-discovery, active-web
+Onay gerektiren adımlar: dirs (her çalıştırmada, her http_services öğesi için)
+Kapsam kontrolü: ✔ 127.0.0.1 [active-discovery] (r1)
+  ADIM             ARAÇ              RİSK           ONAY                ÇOĞALTMA                 
+  services         nmap              AKTİF-HAFİF    onaysız             —                        
+  http_services    builtin/select    —              onaysız             —                        
+  tech             whatweb           AKTİF-HAFİF    onaysız             her http_services öğesi  
+  dirs             ffuf              AKTİF          her çalıştırmada    her http_services öğesi  
+  report           builtin/report    —              onaysız             —                        
+Uyarılar
+  E7016 steps.dirs.with.profile: risk varsayılan profil 'standard' ile hesaplandı; başka profil verilirse 
+değişebilir
+Kuru çalıştırma — çalışma oluşmadı, hiçbir süreç başlamadı:
+  services · AKTİF-HAFİF
+    nmap -sV --max-rate 300 -p 12222,18080 -oX <workdir>/raw.xml --stats-every 10s -- 127.0.0.1
+    kapsam: ✔ 127.0.0.1 (include:r1)
+  http_services (builtin/select): builtin: çalışma anında
+  tech (whatweb): her http_services öğesi için, çalışma anında
+  dirs (ffuf): her http_services öğesi için, çalışma anında
+  report (builtin/report): builtin: çalışma anında
+```
+
+## W3. Çalıştırma: onay kapısında durur
+
+Etkileşimsiz modda Nmap ve WhatWeb (AKTİF-HAFİF) onaysız çalışır; FFUF (AKTİF) onay ister ve
+**başlatılmaz**. Çalışma `PAUSED` olur, çıkış kodu 5:
+
+```text
+$ orbis workflow run web-recon-basic -i target=127.0.0.1 -i ports=12222,18080 --yes --non-interactive
+…
+Çalışma R-0001 (web-recon-basic v1): PAUSED
+  onay bekleniyor
+  GÖREV                        DURUM                DENEME    TARAMA    AYRINTI        
+  services                     COMPLETED            1         0001                     
+  http_services                COMPLETED            1         —                        
+  report                       WAITING_DEPS         0         —                        
+  tech[127.0.0.1:tcp/18080]    COMPLETED            1         0002                     
+  dirs[127.0.0.1:tcp/18080]    AWAITING_APPROVAL    0         —         onay bekliyor  
+Onay için: orbis workflow approve R-0001 <görev|adım> [--all]
+[exit 5]
+```
+
+## W4. Onay ve tamamlanma
+
+```text
+$ orbis workflow approve R-0001 dirs --all --non-interactive
+✔ Onaylandı: dirs[127.0.0.1:tcp/18080]
+  dirs[127.0.0.1:tcp/18080]: RUNNING
+  dirs[127.0.0.1:tcp/18080]: COMPLETED
+  report: RUNNING
+  report: COMPLETED
+Çalışma R-0001 (web-recon-basic v1): COMPLETED
+  GÖREV                        DURUM        DENEME    TARAMA    AYRINTI  
+  services                     COMPLETED    1         0001               
+  http_services                COMPLETED    1         —                  
+  report                       COMPLETED    1         —                  
+  tech[127.0.0.1:tcp/18080]    COMPLETED    1         0002               
+  dirs[127.0.0.1:tcp/18080]    COMPLETED    1         0003
+[exit 0]
+
+$ orbis workflow history
+  ÇALIŞMA    WORKFLOW              DURUM        BAŞLANGIÇ           SÜRE     GÖREVLER     
+  R-0001     web-recon-basic v1    COMPLETED    2026-12-09 23:40    17 sn    5 completed
+```
+
+## W5. Tek varlık ağacı
+
+Aynı servis üç aracın kaynağıyla; bulgular endpoint'lerin altında:
+
+```text
+$ orbis assets show 127.0.0.1
+127.0.0.1  localhost
+├── İlk: 2026-12-09 23:40  Son: 2026-12-09 23:41
+├── 12222/tcp ssh  OpenSSH 10.3
+│   └── kaynak: tarama 0001 · nmap · nmap_xml@1 · scans/0001/raw.xml (/nmaprun/host[1]/ports/port[1])
+└── 18080/tcp http  nginx 1.27.5
+    ├── ◆ F-0001 info · Sunucu yazılımı sürümünü açıklıyor  (firm, open)
+    ├── 200 /  [nginx 1.27.5]
+    ├── 301 /admin
+    │   └── ◆ F-0002 info · Yönetim paneli erişilebilir  (tentative, open)
+    ├── 301 /assets
+    ├── 301 /backup
+    │   └── ◆ F-0003 info · Yedek dizini veya dosyası erişilebilir  (tentative, open)
+    ├── 200 /index.html
+    ├── 200 /robots.txt
+    ├── 301 /uploads
+    ├── kaynak: tarama 0001 · nmap · nmap_xml@1 · scans/0001/raw.xml (/nmaprun/host[1]/ports/port[2])
+    ├── kaynak: tarama 0002 · whatweb · whatweb_json@1 · scans/0002/raw.json (/0)
+    └── kaynak: tarama 0003 · ffuf · ffuf_json@1 · scans/0003/raw.json (6 kayıt)
+```
+
+## W6. Rapor (workflow özetiyle)
+
+`builtin/report` adımının ürettiği raporun başı (değiştirilmeden):
+
+#### 1. Özet
+
+| Ölçüt | Değer |
+|---|---|
+| Host | 1 |
+| Açık servis | 2 |
+| Endpoint | 7 |
+| Teknoloji | 1 |
+| Tarama | 3 |
+| Bulgu | 3 (3 info) |
+| Önceki çalışmaya göre değişiklik | — |
+
+**Workflow çalışması:** R-0001 (web-recon-basic v1)
+
+| Görev | Durum | Deneme | Tarama | Ayrıntı |
+|---|---|---|---|---|
+| services | COMPLETED | 1 | 0001 |  |
+| http\_services | COMPLETED | 1 | — |  |
+| tech\[127.0.0.1:tcp/18080\] | COMPLETED | 1 | 0002 |  |
+| dirs\[127.0.0.1:tcp/18080\] | COMPLETED | 1 | 0003 |  |
+
+## W7. Bu demoda bulunan ve düzeltilen hata
+
+Kapsamda port kuralı varken `workflow show`/`run`, hedef girdisini adımın port listesi olmadan
+kontrol ediyor ve gerçek önizleme izin verse bile reddediyordu; `workflow run` hiç başlamadan 3
+ile çıkardı. Port listesi artık girdilerden yerleştirilip kapsam kontrolüne veriliyor
+(`test_input_scope_check_uses_step_ports`). Yukarıdaki kayıt düzeltmeden sonra alındı.

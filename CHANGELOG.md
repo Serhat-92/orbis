@@ -4,6 +4,17 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-10
+
+Faz 4 — Workflow Engine. Kullanım: [docs/workflows.md](docs/workflows.md); lab'a karşı gerçek
+araçlarla kayıt: [docs/demo.md](docs/demo.md#v040-aynı-keşif-bir-workflow-ile); risk durumu:
+[docs/risks.md](docs/risks.md).
+
+### Fixed (sürüm demosu)
+- Kapsamda port kuralı varken `workflow show`/`run` hedef girdisini adımın port listesi olmadan
+  kontrol ediyor, gerçek önizleme izin verse bile reddediyordu (`run` 3 ile çıkardı). Port listesi
+  artık girdilerden yerleştirilip kapsam kontrolüne veriliyor; ret satırı nedenini gösteriyor.
+
 ### Added (Faz 4 — şablonlar)
 - Paketle gelen üç şablon: `web-recon-basic` (Ek D), `quick-inventory`, `dns-recon` (tarama yok).
   `workflow run|show|validate` şablon adı veya dosya yolu alır.
@@ -240,6 +251,7 @@ PyPI yayını henüz yapılmadı.
 ### Fixed (Faz 1)
 - Süreç pipe transport'ları GC'ye bırakılmadan kapatılıyor (fd sızıntısı).
 
-[Unreleased]: https://github.com/Serhat-92/orbis/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Serhat-92/orbis/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.2.0

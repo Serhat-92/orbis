@@ -16,6 +16,7 @@ from orbis.adapters.base import Adapter
 from orbis.core.models.enums import TestType
 from orbis.plugins.health import HealthReport
 from orbis.scope.evaluator import ScopeDecision
+from orbis.workflow.expressions import Context, ExpressionError, render
 from orbis.workflow.loader import Issue, load_workflow
 from orbis.workflow.schema import Workflow
 from orbis.workflow.types import TARGET_FIELDS
@@ -50,6 +51,16 @@ class WorkflowReport:
         return self.validation.workflow
 
 
+def _ports(with_: Mapping[str, Any], inputs: Mapping[str, Any]) -> str | None:
+    raw = with_.get("ports")
+    if raw is None:
+        return None
+    try:
+        return render(str(raw), Context(inputs=inputs))
+    except ExpressionError:
+        return None  # çalışma anında belli olur (ör. ${steps.…}); gerçek önizleme kontrol eder
+
+
 def adapter_infos(adapters: Mapping[str, Adapter]) -> dict[str, AdapterInfo]:
     out: dict[str, AdapterInfo] = {}
     for aid, adapter in adapters.items():
@@ -74,7 +85,7 @@ class WorkflowService:
         self,
         adapters: Callable[[], Mapping[str, Adapter]],
         health: Callable[[], Coroutine[Any, Any, dict[str, HealthReport]]] | None = None,
-        scope_check: Callable[[str, TestType, bool], ScopeDecision] | None = None,
+        scope_check: Callable[[str, TestType, bool, str | None], ScopeDecision] | None = None,
         platform_version: str = __version__,
     ) -> None:
         self._adapters = adapters
@@ -131,9 +142,13 @@ class WorkflowService:
             out.append(check)
             if self._scope_check is None:
                 continue
-            # Girdiyi hedef olarak kullanan adımların test türleri ve araçların hedefe dokunup
-            # dokunmadığı (spec 10.4) ile, doğrudan CLI'daki kontrolün aynısı
-            seen: set[tuple[TestType, bool]] = set()
+            # Girdiyi hedef olarak kullanan adımların test türleri, araçların hedefe dokunup
+            # dokunmadığı (spec 10.4) ve adımın port listesiyle: doğrudan CLI'daki kontrolün aynısı.
+            # Port listesi girdilerden geliyorsa yerleştirilir; port kurallı kapsamlarda portsuz
+            # kontrol, gerçek önizleme izin verse bile yanlışlıkla ret üretirdi.
+            values = {n: i.default for n, i in wf.inputs.items() if i.default is not None}
+            values.update(given)
+            seen: set[tuple[TestType, bool, str | None]] = set()
             for s in wf.steps:
                 info = infos.get(s.uses)
                 if info is None:
@@ -141,9 +156,9 @@ class WorkflowService:
                 for key in TARGET_FIELDS & set(s.with_):
                     refs = _refs_of(s.with_[key])
                     if any(r.kind == "inputs" and r.name == name for r in refs):
-                        seen.add((info.test_type, info.contacts_target))
-            for test_type, contacts in sorted(seen, key=lambda x: x[0].value):
-                check.decisions.append(self._scope_check(value, test_type, contacts))
+                        seen.add((info.test_type, info.contacts_target, _ports(s.with_, values)))
+            for test_type, contacts, ports in sorted(seen, key=lambda x: (x[0].value, x[2] or "")):
+                check.decisions.append(self._scope_check(value, test_type, contacts, ports))
         for name, inp in wf.inputs.items():
             if inp.required and name not in given:
                 result.warnings.append(

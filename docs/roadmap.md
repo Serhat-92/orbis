@@ -22,7 +22,7 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | 14 | CLI: init, scope, scan services, history, assets | ✔ |
 | 15 | audit.jsonl + terminal çıktısı temizleme (T9) | ✔ |
 
-## Faz 4 (v0.4.0) durumu
+## Faz 4 (v0.4.0) durumu — dallar tamamlandı, sürüm bekliyor
 
 Plan: [plans/faz-4.md](plans/faz-4.md).
 
@@ -37,7 +37,7 @@ Plan: [plans/faz-4.md](plans/faz-4.md).
 | 6 `faz-4/concurrency` | → 4'e birleştirildi |
 | 7 `faz-4/retry` | → 4'e birleştirildi |
 | 8 `faz-4/resume` | → 4'e birleştirildi |
-| 9 `faz-4/templates` | ☐ |
+| 9 `faz-4/templates` — şablonlar, list/history, --dry-run, başarısızlık sorusu | ✔ |
 
 ### Faz 4 bitti tanımı
 

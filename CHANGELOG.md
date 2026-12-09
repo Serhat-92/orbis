@@ -4,6 +4,17 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 4 — şablonlar)
+- Paketle gelen üç şablon: `web-recon-basic` (Ek D), `quick-inventory`, `dns-recon` (tarama yok).
+  `workflow run|show|validate` şablon adı veya dosya yolu alır.
+- `orbis workflow list` ve `orbis workflow history`.
+- `workflow run --dry-run`: girdilerden belirlenebilen araç adımlarının önizlemesi; çalışma,
+  tarama kaydı veya süreç oluşmaz.
+- Etkileşimli modda son başarısızlıkta yeniden dene / atla / durdur sorusu (11.6).
+- "Tümünü onayla" devam ettirmede hatırlanır; yalnızca hiç başlamamış görevleri kapsar.
+- Workflow'dan üretilen raporlar çalışma özetini içerir.
+- `docs/workflows.md`.
+
 ### Added (Faz 4 — yürütücü)
 - Workflow yürütücüsü (spec 11.2–11.8): `needs` sırasıyla DAG, bağımsız dallar paralel,
   `for_each` ile öğe başına görev, bildirimsel `when`, SKIPPED/BLOCKED. Her araç görevi

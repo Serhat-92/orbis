@@ -245,6 +245,12 @@ kimliği run durumuna yazılır, resume önce temizler.
 
 ### 9. `faz-4/templates` — şablonlar, geçmiş, belgeler
 
+> **Durum: tamamlandı.** Plandan farklar: şablonlar `min_platform` taşımaz ve Nmap kullananlar
+> `ports` girdisi alır (port kurallı kapsamlar için); `web-recon-basic` lab testi önceki dalda
+> eklenmişti, burada pakettaki şablona geçirildi ve diğer iki şablonun lab testleri eklendi.
+> v0.4.0 sürümü ayrı bir sürüm PR'ında yapılacak (v0.3.0'daki gibi); `docs/demo.md`'nin workflow
+> bölümü de o PR'da, lab'a karşı gerçek çıktıyla yazılacak.
+
 **Kapsam**
 - 3 şablon: `web-recon-basic` (Ek D), `quick-inventory` (yalnızca servis keşfi + rapor),
   `dns-recon` (DNSx → aday listesi; tarama yok).

@@ -87,3 +87,7 @@ E7019:
   details: Çalışma, başladığı andaki workflow kopyasıyla devam eder. Kopya veya kaynak
     dosya doğrulamadan sonra değiştiyse işlem reddedilir.
   title: Workflow kopyası değişmiş
+E7020:
+  details: Bir workflow çalışması aynı anda yalnızca tek süreçte yürütülebilir (kilit dosyası).
+  fix: orbis workflow status <run>  ·  durdurmak için orbis workflow cancel <run>
+  title: Çalışma başka bir süreçte yürütülüyor

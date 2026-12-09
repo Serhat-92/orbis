@@ -56,7 +56,14 @@ class ReportService:
         self.scope = scope
         self.audit = audit
 
-    def generate(self, fmt: str = "md", name: str | None = None) -> ReportResult:
+    def generate(
+        self,
+        fmt: str = "md",
+        name: str | None = None,
+        workflow: dict[str, Any] | None = None,
+    ) -> ReportResult:
+        """``workflow``: rapor bir workflow çalışmasından üretiliyorsa o çalışmanın özeti
+        (``{"run", "workflow", "tasks": [{"task", "status", "attempts", "scan", "reason"}]}``)."""
         fmt = FORMAT_ALIASES.get(fmt.lower(), fmt.lower())
         if fmt not in SUPPORTED_FORMATS:
             raise InputError(
@@ -76,7 +83,9 @@ class ReportService:
         self.layout.reports_dir.mkdir(parents=True, exist_ok=True)
         path = safe_join(self.layout.reports_dir, f"{base}.{fmt}")
 
-        text = render(self._context())
+        context = self._context()
+        context["workflow"] = workflow
+        text = render(context)
         path.write_text(text, encoding="utf-8")
         path.chmod(0o600)
         sha = digest(text)

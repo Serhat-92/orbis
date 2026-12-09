@@ -1,0 +1,28 @@
+# orbis şablonu: DNS keşfi. DNSx yalnızca çözücüye sorar; hedefe hiçbir paket gönderilmez ve
+# hiçbir tarama yapılmaz. Kapsam dışına çözümlenen adresler aday listesine düşer
+# (orbis scope candidates); kapsama alınmaları kullanıcı kararıdır (spec 10.5).
+id: dns-recon
+name: "DNS keşfi"
+version: 1
+description: >
+  Bir alan adını yapılandırılmış çözücüyle çözümler, ad → IP bağlantılarını ve CNAME
+  zincirlerini kaydeder, wildcard DNS'i işaretler ve rapor üretir. Tarama yapmaz.
+
+inputs:
+  name:
+    type: hostname
+    required: true
+    description: "Kapsamda tanımlı alan adı (ör. web.lab.example)"
+
+steps:
+  - id: resolve
+    uses: dnsx
+    with:
+      targets: "${inputs.name}"
+
+  - id: report
+    uses: builtin/report
+    needs: [resolve]
+    with:
+      format: markdown
+      include: [assets]

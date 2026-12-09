@@ -1,0 +1,40 @@
+# orbis şablonu: hızlı envanter. Yalnızca servis keşfi (AKTİF-HAFİF) ve rapor; web aracı yok,
+# onay gerektiren adım yok.
+id: quick-inventory
+name: "Hızlı envanter"
+version: 1
+description: >
+  Hedefte servis ve sürüm keşfi yapar, sonuçları envantere işler ve kanıt bağlantılı bir rapor
+  üretir. Web keşfi veya dizin taraması yapmaz.
+
+inputs:
+  target:
+    type: network_target
+    required: true
+    description: "Kapsamda tanımlı IP, CIDR veya alan adı"
+  ports:
+    type: string
+    default: "21,22,25,53,80,110,143,443,445,3306,3389,5432,8000,8080,8443"
+    description: "Nmap port listesi (ör. 22,80,8000-8100)"
+  profile:
+    type: profile
+    default: standard
+
+settings:
+  on_failure: stop
+
+steps:
+  - id: services
+    uses: nmap
+    with:
+      targets: "${inputs.target}"
+      ports: "${inputs.ports}"
+      profile: "${inputs.profile}"
+    timeout: 1800
+
+  - id: report
+    uses: builtin/report
+    needs: [services]
+    with:
+      format: markdown
+      include: [assets, diff_with_previous]

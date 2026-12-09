@@ -62,6 +62,8 @@ from orbis.workspace.locks import RunLock
 
 T = TaskState
 ApprovalAnswer = Literal["yes", "all", "no", "later", "strong"]
+FailureAnswer = Literal["retry", "skip", "stop", "policy"]
+APPROVE_ALL_VIAS = frozenset({"workflow:approve-all", "approve-all", "interactive-all"})
 
 # Görev bu durumlardaysa (ve yürütülmüyorsa) adımı açısından "sonuçlandı"
 SETTLED = frozenset(
@@ -123,6 +125,7 @@ class _Live:
     inputs: dict[str, Any]
     approve_all: set[str] = field(default_factory=set)
     asked: set[str] = field(default_factory=set)
+    stop: bool = False  # kullanıcı başarısız bir görevde "durdur" dedi
     running: dict[str, asyncio.Task[None]] = field(default_factory=dict)
 
 
@@ -196,6 +199,43 @@ class WorkflowExecutor:
             return await self._execute_locked(run_id)
         finally:
             lock.release()
+
+    # ================================================================== kuru çalıştırma
+    async def dry_run(
+        self, wf: Workflow, inputs: Mapping[str, str] | None = None
+    ) -> list[DryRunStep]:
+        """Çalıştırmadan önizleme: çalışma kaydı ve görev oluşmaz, hiçbir süreç başlamaz.
+
+        Yalnızca girdilerden belirlenebilen araç adımları önizlenir; ``for_each`` öğeleri ve
+        ``${steps.…}`` değerleri çalışma anında belli olur, bu adımlar açıklamayla listelenir.
+        """
+        given = dict(inputs or {})
+        for name, inp in wf.inputs.items():
+            if inp.default is not None:
+                given.setdefault(name, inp.default)
+        out: list[DryRunStep] = []
+        for step in wf.steps:
+            if step.is_builtin:
+                out.append(DryRunStep(step.id, step.uses, None, "builtin: çalışma anında"))
+                continue
+            if step.for_each is not None:
+                out.append(
+                    DryRunStep(
+                        step.id, step.uses, None, f"her {step.for_each} öğesi için, çalışma anında"
+                    )
+                )
+                continue
+            try:
+                request = step_request(step, Context(inputs=given))
+                prepared = await self.scans.prepare(step.uses, request, dry_run=True)
+            except (OrbisError, ValueError) as exc:
+                reason = exc.what if isinstance(exc, OrbisError) else str(exc)
+                out.append(DryRunStep(step.id, step.uses, None, f"önizlenemedi: {reason}"))
+                continue
+            preview = self._as_preview(_Live(wf, "dry-run", given), step.id, step, prepared)
+            note = "" if prepared.allowed else f"REDDEDİLECEK: {prepared.rejection}"
+            out.append(DryRunStep(step.id, step.uses, preview, note))
+        return out
 
     # ================================================================== kullanıcı kararları
     def _resolve(self, run_id: str, ref: str, all_items: bool) -> list[TaskView]:
@@ -294,11 +334,16 @@ class WorkflowExecutor:
         if view.status is not RunState.RUNNING:
             view = self.store.transition_run(run_id, RunState.RUNNING)
         live = _Live(wf, run_id, dict(view.inputs))
+        # "Tümünü onayla" kararı görevlerin onay yolunda saklıdır; devam ettirmede yeniden kurulur
+        live.approve_all = {t.step_id for t in view.tasks if t.approved_via in APPROVE_ALL_VIAS}
         limit = min(self.max_parallel, wf.settings.max_parallel)
         sem = asyncio.Semaphore(limit)
         restore = self._install_sigterm()
         try:
             await self._loop(live, sem)
+            if live.stop:  # kullanıcı başarısız görevde "durdur" dedi (11.6)
+                await self._cancel_all(live, "kullanıcı durdurdu")
+                return self.store.get(run_id)
         except asyncio.CancelledError:
             await self._cancel_all(live)
             raise
@@ -323,6 +368,8 @@ class WorkflowExecutor:
                 exc = task.exception()
                 if exc is not None:
                     raise exc
+            if live.stop:
+                return
 
     def _finish(self, live: _Live) -> RunView:
         view = self.store.get(live.run)
@@ -340,7 +387,7 @@ class WorkflowExecutor:
             )
         return self.store.transition_run(live.run, RunState.COMPLETED)
 
-    async def _cancel_all(self, live: _Live) -> None:
+    async def _cancel_all(self, live: _Live, reason: str = "iptal edildi") -> None:
         for task in live.running.values():
             task.cancel()
         await asyncio.gather(*live.running.values(), return_exceptions=True)
@@ -351,7 +398,7 @@ class WorkflowExecutor:
                 self.store.transition_task(
                     live.run, t.step_id, T.CANCELLED, item_key=t.item_key, reason="iptal edildi"
                 )
-        self.store.transition_run(live.run, RunState.CANCELLED, "iptal edildi")
+        self.store.transition_run(live.run, RunState.CANCELLED, reason)
         self.ui.notify(f"{live.run} iptal edildi; çalışan araçlar süreç gruplarıyla sonlandırıldı.")
 
     def _install_sigterm(self) -> Callable[[], None]:
@@ -453,7 +500,7 @@ class WorkflowExecutor:
         if t.status is T.AWAITING_APPROVAL:
             if t.approved_via:
                 return True
-            if t.step_id in live.approve_all and not _intrusive(t):
+            if _covered_by_approve_all(live, t):
                 return True
             return self.ui.interactive and t.label not in live.asked
         return False
@@ -567,7 +614,23 @@ class WorkflowExecutor:
 
     def _report(self, live: _Live, step: Step) -> dict[str, Any]:
         name = f"{live.run}-{step.id}".lower()
-        result = self.reports.generate("md", name=name)
+        view = self.store.get(live.run)
+        summary = {
+            "run": live.run,
+            "workflow": f"{live.wf.id} v{live.wf.version}",
+            "tasks": [
+                {
+                    "task": t.label,
+                    "status": t.status.value,
+                    "attempts": t.attempts,
+                    "scan": t.scan_short_id,
+                    "reason": t.reason,
+                }
+                for t in view.tasks
+                if t.step_id != step.id
+            ],
+        }
+        result = self.reports.generate("md", name=name, workflow=summary)
         return {
             "report": str(result.path.relative_to(self.store.layout.root)),
             "sha256": result.sha256,
@@ -593,13 +656,36 @@ class WorkflowExecutor:
                 self.store.update_task(
                     live.run, t.step_id, t.item_key, approved_via="workflow:auto"
                 )
-                await self._run_attempts(live, self._fresh(live, t), step, request, sem)
+                t = self._fresh(live, t)
+        if t.status is T.AWAITING_APPROVAL:
+            via = await self._approval(live, t, step, request)
+            if via is None:
                 return
-        # AWAITING_APPROVAL
-        via = await self._approval(live, t, step, request)
-        if via is None:
-            return
         await self._run_attempts(live, self._fresh(live, t), step, request, sem)
+        await self._after_failure(live, t, step, request, sem)
+
+    async def _after_failure(
+        self, live: _Live, t: TaskView, step: Step, request: ScanRequest, sem: asyncio.Semaphore
+    ) -> None:
+        """Spec 11.6: son başarısızlıkta kullanıcıya yeniden dene / atla / durdur sorulur
+        (etkileşimli modda). Kapsam reddi ve kullanıcı reddi asla yeniden denenmez."""
+        ask = getattr(self.ui, "ask_failure", None)
+        while self.ui.interactive and callable(ask):
+            t = self._fresh(live, t)
+            if t.status not in (T.FAILED, T.TIMEOUT):
+                return
+            answer: FailureAnswer = await asyncio.to_thread(ask, t.label, t.status.value, t.reason)
+            self.audit.write("workflow.failure_decision", run=live.run, task=t.label, answer=answer)
+            if answer == "retry":
+                await self._run_attempts(
+                    live, t, step, request, sem
+                )  # kullanıcı kararıyla bir deneme daha
+                continue
+            if answer == "skip":
+                self._set(live, t, T.SKIPPED, "kullanıcı atladı")
+            elif answer == "stop":
+                live.stop = True
+            return
 
     async def _preview(
         self, live: _Live, t: TaskView, step: Step, request: ScanRequest
@@ -609,7 +695,7 @@ class WorkflowExecutor:
         except OrbisError as exc:
             self._set(live, t, T.REJECTED, f"doğrulama: {exc}")
             return None
-        preview = self._as_preview(live, t, step, prepared)
+        preview = self._as_preview(live, t.label, step, prepared)
         self._save_preview(live, t, preview, prepared)
         if not prepared.allowed:
             self._set(live, t, T.REJECTED, f"kapsam: {prepared.rejection}")
@@ -617,11 +703,11 @@ class WorkflowExecutor:
         return preview
 
     def _as_preview(
-        self, live: _Live, t: TaskView, step: Step, prepared: PreparedScan
+        self, live: _Live, label: str, step: Step, prepared: PreparedScan
     ) -> TaskPreview:
         return TaskPreview(
             run=live.run,
-            label=t.label,
+            label=label,
             step=step.id,
             tool=step.uses,
             risk=prepared.spec.risk,
@@ -666,7 +752,7 @@ class WorkflowExecutor:
         if t.approved_via:
             return t.approved_via
         intrusive = _intrusive(t)
-        if step.id in live.approve_all and not intrusive:
+        if _covered_by_approve_all(live, t):
             via = "workflow:approve-all"
         else:
             if not self.ui.interactive or t.label in live.asked:
@@ -685,7 +771,11 @@ class WorkflowExecutor:
                 return None
             if answer == "all" and not intrusive:
                 live.approve_all.add(step.id)
-            via = "interactive-strong" if intrusive else "interactive"
+            via = (
+                "interactive-strong"
+                if intrusive
+                else ("interactive-all" if answer == "all" else "interactive")
+            )
         self.store.update_task(live.run, t.step_id, t.item_key, approved_via=via)
         self.audit.write("workflow.approved", run=live.run, task=t.label, via=via)
         return via
@@ -712,6 +802,7 @@ class WorkflowExecutor:
         request: ScanRequest,
         sem: asyncio.Semaphore,
     ) -> None:
+        """En az bir deneme; ardından ``retry`` politikasına göre geçici hatalarda tekrar."""
         approved = list((t.preview or {}).get("argv", []))
         via = t.approved_via or "workflow:auto"
         retry = step.retry
@@ -771,7 +862,9 @@ class WorkflowExecutor:
                 self.scans.discard(prepared, "workflow: komut onaylanan önizlemeden farklı")
                 self._set(live, t, T.INTERRUPTED, "komut onaylanan önizlemeden farklı")
                 self.store.update_task(live.run, t.step_id, t.item_key, approved_via=None)
-                self._save_preview(live, t, self._as_preview(live, t, step, prepared), prepared)
+                self._save_preview(
+                    live, t, self._as_preview(live, t.label, step, prepared), prepared
+                )
                 self._set(live, t, T.AWAITING_APPROVAL, "önizleme değişti; yeniden onay")
                 return None
             self.store.update_task(live.run, t.step_id, t.item_key, scan_short_id=prepared.short_id)
@@ -833,6 +926,14 @@ class WorkflowExecutor:
 
 
 @dataclass(frozen=True)
+class DryRunStep:
+    step: str
+    uses: str
+    preview: TaskPreview | None
+    note: str = ""
+
+
+@dataclass(frozen=True)
 class _Attempt:
     exit_code: int | None
 
@@ -841,6 +942,12 @@ def _next(state: TaskState) -> frozenset[TaskState]:
     from orbis.workflow.state import TASK_TRANSITIONS  # noqa: PLC0415
 
     return TASK_TRANSITIONS[state]
+
+
+def _covered_by_approve_all(live: _Live, t: TaskView) -> bool:
+    """ "Tümünü onayla" yalnızca o adımın hiç başlamamış, MÜDAHALECİ olmayan görevlerini kapsar;
+    yarım kalıp yeniden çalışacak görev (deneme > 0) her zaman kendi onayını ister (11.7)."""
+    return t.step_id in live.approve_all and not _intrusive(t) and t.attempts == 0
 
 
 def _intrusive(t: TaskView) -> bool:

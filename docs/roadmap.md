@@ -22,7 +22,7 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | 14 | CLI: init, scope, scan services, history, assets | ✔ |
 | 15 | audit.jsonl + terminal çıktısı temizleme (T9) | ✔ |
 
-## Faz 4 (v0.4.0) durumu — dallar tamamlandı, sürüm bekliyor
+## Faz 4 (v0.4.0) durumu — tamamlandı
 
 Plan: [plans/faz-4.md](plans/faz-4.md).
 

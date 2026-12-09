@@ -37,6 +37,7 @@ class SpyEngine(ExecutionEngine):
         decisions: Sequence[ScopeDecision],
         workdir: Path,
         on_line: Any = None,
+        on_spawn: Any = None,
     ) -> ExecResult:
         self.runs.append(spec)
         raise AssertionError("Execution Engine'e ulaşılmamalıydı")

@@ -42,9 +42,11 @@ class CountingEngine(ExecutionEngine):
         decisions: Sequence[ScopeDecision],
         workdir: Path,
         on_line: Any = None,
+        on_spawn: Any = None,
     ) -> ExecResult:
+        # Workflow yürütücüsü on_spawn ile süreç grubu kimliğini alır; aynen iletilir.
         self.started.append(spec.argv)
-        return await super().run(spec, decisions, workdir, on_line)
+        return await super().run(spec, decisions, workdir, on_line, on_spawn)
 
 
 @pytest.fixture

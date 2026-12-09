@@ -125,6 +125,10 @@ kaynak, JSON yalnızca insan/kurtarma için ayna.
 
 ### 4. `faz-4/executor` — yürütücü (4–8 birleştirildi)
 
+> **Durum: tamamlandı.** Ayrıca ertelenen: başarısız görevde etkileşimli "yeniden dene / atla /
+> durdur" sorusu (şimdilik `on_failure` politikası uygulanır) ve "tümünü onayla" seçiminin
+> devam ettirmeler arasında saklanması → `faz-4/templates` (CLI cilası).
+>
 > **Plan güncellemesi (2026-12-10).** Kullanıcı kararıyla 4 (yürütme), 5 (onaylar),
 > 6 (eşzamanlılık), 7 (yeniden deneme) ve 8 (devam ettirme) tek dalda yapılır; aşağıdaki
 > bölümlerin kapsam ve kabul kriterleri bu dalındır. 9 (`faz-4/templates`) ayrı kalır.

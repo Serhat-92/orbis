@@ -4,6 +4,25 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 4 — yürütücü)
+- Workflow yürütücüsü (spec 11.2–11.8): `needs` sırasıyla DAG, bağımsız dallar paralel,
+  `for_each` ile öğe başına görev, bildirimsel `when`, SKIPPED/BLOCKED. Her araç görevi
+  `ScanService` üzerinden çalışır (girdi doğrulaması, kapsam kararı, IP sabitleme, önizleme).
+- `builtin/select` yalnızca bu çalışmanın taramalarından ve yalnızca kapsam içi varlıkları
+  seçer (adaylar hiçbir zaman girdi olmaz); `builtin/report` çalışma raporu yazar.
+- Onay kapıları: `auto`/`required`/`by_risk`; her görevin önizlemesi ve kapsam kararı ayrı
+  kaydedilir, çalıştırılan argv onaylananla birebir aynı olmak zorunda. MÜDAHALECİ adımlar
+  tek tek güçlü onay ister. Etkileşimsiz modda çalışma duraklar (çıkış 5).
+- Sınırlar: global eşzamanlı süreç (`workflow.max_parallel`, varsayılan 3; `settings.max_parallel`
+  daraltır), host başına 1 aktif tarama.
+- Hata politikası: `on_failure: stop|continue`; yalnızca `TIMEOUT` ve adaptörün geçici çıkış
+  kodları üstel beklemeyle yeniden denenir; REJECTED/DECLINED asla.
+- Devam ettirme: çalışma kilidi, çökme sonrası INTERRUPTED, yetim araç süreç grubunun
+  sonlandırılması, yarım görevin onayla yeniden çalışması; tamamlanan görevler tekrar çalışmaz.
+- Ctrl+C ve `workflow cancel`: çalışan araçlar süreç gruplarıyla sonlandırılır, çalışma CANCELLED.
+- CLI: `orbis workflow run|resume|approve|decline|status|cancel`; `run` önce risk özeti ve onay.
+- Göç `0007` (görev verileri). Hata kodu E7020.
+
 ### Fixed (Faz 4 — sertleştirme, R5 ve R13)
 - Kısmen başarısız olup 0 ile çıkan araçlar artık `complete` coverage üretmez (R5): FFUF'ta
   `Errors: N` > 0 veya 429 → `partial` (429 endpoint sayılmaz; tüm profillerde `-mc` 429

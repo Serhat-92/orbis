@@ -32,11 +32,11 @@ Plan: [plans/faz-4.md](plans/faz-4.md).
 | 1 `faz-4/schema` — şema, güvenli yükleme, statik doğrulama, `workflow validate/show` | ✔ |
 | 2 `faz-4/expressions` — yerleştirme, `when` (T7) | ✔ — `regex` operatörü bilinçli olarak yok (ReDoS; google-re2 eklenmedi) |
 | 3 `faz-4/state` — çalışma/görev durumu (göç `0006`) | ✔ |
-| 4 `faz-4/executor` — doğrusal + `for_each` yürütme | ☐ |
-| 5 `faz-4/approvals` | ☐ |
-| 6 `faz-4/concurrency` | ☐ |
-| 7 `faz-4/retry` | ☐ |
-| 8 `faz-4/resume` | ☐ |
+| 4 `faz-4/executor` — yürütme, onaylar, eşzamanlılık, yeniden deneme, devam ettirme (4–8) | ☐ |
+| 5 `faz-4/approvals` | → 4'e birleştirildi |
+| 6 `faz-4/concurrency` | → 4'e birleştirildi |
+| 7 `faz-4/retry` | → 4'e birleştirildi |
+| 8 `faz-4/resume` | → 4'e birleştirildi |
 | 9 `faz-4/templates` | ☐ |
 
 ### Faz 4 bitti tanımı

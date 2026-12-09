@@ -123,7 +123,30 @@ manifeste alan eklemek mevcut adaptör testlerini etkiler (göç gerekmez, manif
 **Tahmin:** 1 hafta. **Riskler:** iki kaynak (DB + JSON) arasında tutarsızlık → DB tek doğru
 kaynak, JSON yalnızca insan/kurtarma için ayna.
 
-### 4. `faz-4/executor` — doğrusal + çoğaltmalı yürütme (v2)
+### 4. `faz-4/executor` — yürütücü (4–8 birleştirildi)
+
+> **Plan güncellemesi (2026-12-10).** Kullanıcı kararıyla 4 (yürütme), 5 (onaylar),
+> 6 (eşzamanlılık), 7 (yeniden deneme) ve 8 (devam ettirme) tek dalda yapılır; aşağıdaki
+> bölümlerin kapsam ve kabul kriterleri bu dalındır. 9 (`faz-4/templates`) ayrı kalır.
+>
+> Bu dalda netleşen tasarım kararları (planda eksikti):
+> - **Onay ile çalıştırma arasında komut değişmez.** Onay için `prepare` dry-run önizlemesi
+>   alınır; argv (tarama dizini yolu `<workdir>` ile değiştirilmiş) ve kapsam kararları göreve
+>   ve denetim günlüğüne yazılır. Çalıştırırken gerçek `prepare` yapılır ve argv onaylanan ile
+>   birebir karşılaştırılır; farklıysa (ör. DNS değişti, sabitlenen IP farklı) görev çalışmaz,
+>   yeniden onaya döner.
+> - **Görev verileri kalıcı** (göç `0007`): `for_each` öğesi, adım çıktısı (seçilen öğeler,
+>   tarama kimliği), onaylanan önizleme, onay yolu ve çalışan aracın süreç grubu kimliği.
+>   Devam ettirmede yarım kalan aracın süreç grubu, komut satırı doğrulanarak sonlandırılır.
+> - **Başka terminalden `cancel`:** çalışmayı yürüten süreç kilit dosyasındaki pid ile bulunur
+>   (komut satırı `orbis` mi diye doğrulanarak) ve SIGTERM alır; çalışmıyorsa durum doğrudan
+>   `CANCELLED` olur.
+> - **Host sınırı anahtarı** taramanın hedefidir (sabitlenmişse IP). CIDR ile o aralıktaki bir
+>   IP'nin çakışması tespit edilmez; belgelenir.
+> - **`retry.on: NETWORK`:** araçlardan güvenilir bir ağ hatası sinyali yok; yüklemede uyarı
+>   verilir, şimdilik tetiklenmez.
+> - **Ertelenen:** `workflow run --dry-run` (`for_each` öğeleri çalışma anında belli olduğundan
+>   yalnızca ilk düzey önizlenebilir) → `faz-4/templates`.
 
 **Kapsam**
 - Topolojik sırada tek tek yürütme; `for_each` ile görev çoğaltma (öğe anahtarı kararlı:

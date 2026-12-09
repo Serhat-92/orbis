@@ -28,7 +28,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from orbis.core.models.ids import new_id, utcnow
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 
 class Base(DeclarativeBase):
@@ -380,6 +380,12 @@ class WorkflowTask(Base):
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     scan_short_id: Mapped[str | None] = mapped_column(String(16))  # son denemenin taraması
     reason: Mapped[str] = mapped_column(Text, default="")
+    # Faz 4 yürütücü (göç 0007)
+    item: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # for_each öğesi
+    output: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # adım çıktısı
+    preview: Mapped[dict[str, Any] | None] = mapped_column(JSON)  # onaylanan önizleme
+    approved_via: Mapped[str | None] = mapped_column(String(32))
+    pgid: Mapped[int | None] = mapped_column(Integer)  # çalışan aracın süreç grubu
     created_at: Mapped[datetime] = _dt()
     updated_at: Mapped[datetime] = _dt()
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

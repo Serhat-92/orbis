@@ -116,6 +116,7 @@ def test_resume_after_sigkill(lab: Application, fake_nmap_path: Path, tmp_path: 
     assert len(a_scans) == 1  # tamamlanan görev tekrar çalışmadı
     events = [e["event"] for e in lab.audit.read()]
     assert "workflow.run_interrupted" in events and "workflow.orphan_killed" in events
+    _only_fake_tools(lab)
 
 
 def test_resume_of_finished_run_is_refused(lab: Application, tmp_path: Path) -> None:
@@ -237,6 +238,12 @@ def _start_slow_run(
     return proc, run.short_id, pgid, int(child_file.read_text())
 
 
+def _only_fake_tools(lab: Application) -> None:
+    """Kural güvencesi: alt süreçteki orbis de sahte nmap'i (7.95) kullandı, gerçeğini değil."""
+    versions = {s.tool_version for s in lab.inventory.history(500)}
+    assert versions <= {"7.95", None}, versions
+
+
 def test_ctrl_c_cancels_run_and_kills_process_groups(
     lab: Application, fake_nmap_path: Path, tmp_path: Path
 ) -> None:
@@ -246,6 +253,7 @@ def test_ctrl_c_cancels_run_and_kills_process_groups(
     run = lab.workflow_runs.get(run_id)
     assert run.status is RunState.CANCELLED and run.task("a").status is T.CANCELLED
     assert not _group_alive(pgid) and not _alive(child)
+    _only_fake_tools(lab)
 
 
 def test_cancel_from_another_process(
@@ -257,3 +265,4 @@ def test_cancel_from_another_process(
     run = lab.workflow_runs.get(run_id)
     assert run.status is RunState.CANCELLED
     assert not _group_alive(pgid) and not _alive(child)
+    _only_fake_tools(lab)

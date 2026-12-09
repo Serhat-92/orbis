@@ -132,3 +132,22 @@ def test_explain_profile_tokens_documented(cls: type, opts: dict[str, str]) -> N
         )
         missing = [e.token for e in a.explain(spec) if e.summary == NO_EXPLANATION]
         assert missing == [], f"{a.id}/{profile}: {missing}"
+
+
+@pytest.mark.parametrize("url", ["http://192.0.2.10:18080/", "http://192.0.2.10:18080/FUZZ"])
+def test_ffuf_fuzz_keyword_appears_once(url: str) -> None:
+    """Ek D şablonu hedefi ``${item.url}FUZZ`` yazar; adaptör FUZZ'u kendisi ekler. Lab'da
+    (CI) bulunan hata: çift FUZZ (``…/FUZZ/FUZZ``) yalnızca ``/backup/backup`` buluyordu."""
+    spec = FfufAdapter().build(
+        ScanRequest(targets=(url,), options={"wordlist": __file__}), Path("/w")
+    )
+    assert spec.argv[spec.argv.index("-u") + 1] == "http://192.0.2.10:18080/FUZZ"
+    assert " ".join(spec.argv).count("FUZZ") == 1
+    assert spec.targets == ("http://192.0.2.10:18080/",)  # kapsam ve coverage aynı kök
+
+
+@pytest.mark.parametrize("url", ["http://192.0.2.10/FUZZ/x", "http://192.0.2.10/a/FUZZFUZZ"])
+def test_ffuf_fuzz_elsewhere_is_refused(url: str) -> None:
+    """(Sorgu dizesi URL normalizasyonunda zaten atılır; ``?q=FUZZ`` adaptöre hiç ulaşmaz.)"""
+    with pytest.raises(InputError, match="FUZZ"):
+        FfufAdapter().build(ScanRequest(targets=(url,), options={"wordlist": __file__}), Path("/w"))

@@ -103,6 +103,9 @@ async def test_ek_d_pauses_for_approval_then_completes(lab: Application, tmp_pat
     dirs = run.task("dirs", "192.0.2.10:tcp/18080")
     assert dirs.scan_short_id is None and dirs.attempts == 0
     assert dirs.preview and dirs.preview["argv"][0] == "ffuf"
+    argv = dirs.preview["argv"]
+    assert argv[argv.index("-u") + 1] == "http://192.0.2.10:18080/FUZZ"  # tek FUZZ (Ek D)
+    assert " ".join(argv).count("FUZZ") == 1
     assert any(d[1] for d in dirs.preview["decisions"])
     previews = [e for e in lab.audit.read() if e["event"] == "workflow.preview"]
     assert {e["task"] for e in previews} >= {"services", "tech[192.0.2.10:tcp/18080]"}

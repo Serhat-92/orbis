@@ -19,7 +19,7 @@ import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import UTC
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -86,6 +86,8 @@ class RunView:
     inputs: Mapping[str, Any]
     reason: str
     tasks: Sequence[TaskView]
+    created_at: datetime | None = None
+    finished_at: datetime | None = None
 
     def task(self, step_id: str, item_key: str = "") -> TaskView:
         for t in self.tasks:
@@ -148,6 +150,8 @@ class WorkflowRunStore:
             status=RunState(run.status),
             inputs=dict(run.inputs or {}),
             reason=run.reason,
+            created_at=run.created_at,
+            finished_at=run.finished_at,
             tasks=[
                 WorkflowRunStore._task_view(t)
                 for t in sorted(run.tasks, key=lambda x: (x.created_at, x.step_id, x.item_key))

@@ -178,3 +178,24 @@ async def test_web_tool_pinned_to_lab_ip_and_stored_by_name(
     urls = {e.url for e in dns_app.inventory.endpoints()}
     assert f"http://web.lab.example:{LAB_WEB_PORT}/admin" in urls
     assert not any(LAB_HOST in u for u in urls)
+
+
+async def test_dns_recon_template_lists_candidates_without_scanning(
+    dns_app: Application, engine: CountingEngine
+) -> None:
+    """dns-recon şablonu: DNSx yalnızca lab çözücüsüne sorar; kapsam dışı IP'ye çözümlenen ad
+    aday listesine düşer, hiçbir tarama yapılmaz ve 198.51.100.x'e hiçbir süreç başlamaz."""
+    require_tool("dnsx")
+    from orbis.core.services.workflow_executor import SilentUI
+    from orbis.workflow.loader import load_workflow
+    from orbis.workflow.state import RunState
+    from orbis.workflow.templates import templates_dir
+
+    src = templates_dir() / "dns-recon.yaml"
+    run = await dns_app.workflow_executor(SilentUI()).start(
+        load_workflow(src), src, {"name": "ext.lab.example"}
+    )
+    assert run.status is RunState.COMPLETED, [(t.label, t.status, t.reason) for t in run.tasks]
+    assert len(engine.started) == 1 and engine.started[0][0].endswith("dnsx")
+    assert OUT_OF_SCOPE not in " ".join(engine.started[0])
+    assert OUT_OF_SCOPE in {c.value for c in dns_app.candidates.list().items}

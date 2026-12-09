@@ -21,6 +21,16 @@
 | Bulgu | {{ summary.findings }} |
 | Önceki çalışmaya göre değişiklik | {% if summary.changes %}{{ summary.changes }}{% else %}{{ Raw("—") }}{% endif %} |
 
+{% if workflow %}
+**Workflow çalışması:** {{ workflow.run }} ({{ workflow.workflow }})
+
+| Görev | Durum | Deneme | Tarama | Ayrıntı |
+|---|---|---|---|---|
+{% for t in workflow.tasks %}
+| {{ t.task }} | {{ t.status }} | {{ t.attempts }} | {{ t.scan }} | {{ t.reason }} |
+{% endfor %}
+
+{% endif %}
 ## 2. Varlıklar
 
 {% for h in hosts %}

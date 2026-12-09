@@ -5,11 +5,29 @@ from pathlib import Path
 
 from orbis.adapters.base import CommandSpec, CoverageClaim, OutputFile, ScanRequest
 from orbis.adapters.common import ManifestAdapter, degrade, file_digest, read_text_lossy
+from orbis.core.exceptions import InputError
 from orbis.intelligence.coverage import PARTIAL
 from orbis.parsers.base import ParseResult
 
 # İlerleme satırı (stderr, \r ile ayrılır): ":: Progress: [10/10] :: … :: Errors: 10 ::"
+FUZZ = "FUZZ"
 _ERRORS = re.compile(r"Errors:\s*(\d+)")
+
+
+def fuzz_base(url: str) -> str:
+    """Workflow şablonları hedefi ``${item.url}FUZZ`` olarak yazar (Ek D); CLI ise kök URL verir.
+    Adaptör FUZZ'u kendisi ekler: sonda tek bir ``/FUZZ`` varsa kaldırılır (çift FUZZ olmasın),
+    başka bir konumda FUZZ reddedilir. Kapsam ve coverage her iki yolda da aynı kök URL'yi görür.
+    """
+    if FUZZ not in url:
+        return url
+    if url.count(FUZZ) != 1 or not url.endswith("/" + FUZZ):
+        raise InputError(
+            f"FUZZ yalnızca URL yolunun sonunda ve bir kez kullanılabilir: {url}",
+            fix="Örnek: http://hedef/ veya http://hedef/FUZZ",
+            code="E1001",
+        )
+    return url[: -len(FUZZ)]
 
 
 class FfufAdapter(ManifestAdapter):
@@ -21,10 +39,11 @@ class FfufAdapter(ManifestAdapter):
 
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
         (target,) = self.targets(request)
+        value = fuzz_base(target.value)
         wordlist = self.wordlist_option(request)
         args, risk = self.profile_args(request)
         raw = self.raw_args(request)
-        base = target.value if target.value.endswith("/") else target.value + "/"
+        base = value if value.endswith("/") else value + "/"
         all_args = [*args, *raw]
         argv = (
             self.executable,
@@ -40,7 +59,7 @@ class FfufAdapter(ManifestAdapter):
         return CommandSpec(
             tool_id=self.id,
             argv=argv,
-            targets=(target.value,),
+            targets=(value,),
             test_type=self.manifest.scope_test_type,
             outputs=(OutputFile("primary", Path("raw.json"), self.primary_parser()),),
             timeout_s=self.timeout(request),

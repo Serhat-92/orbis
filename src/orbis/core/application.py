@@ -17,6 +17,11 @@ from orbis.core.services.report import ReportService
 from orbis.core.services.scan import ScanService
 from orbis.core.services.scope import ScopeService
 from orbis.core.services.suggestions import SuggestionService
+from orbis.core.services.workflow_executor import (
+    DEFAULT_MAX_PARALLEL,
+    ExecutorUI,
+    WorkflowExecutor,
+)
 from orbis.core.services.workflow_runs import WorkflowRunStore
 from orbis.core.services.workflows import WorkflowService
 from orbis.core.services.workspace import WorkspaceService
@@ -140,6 +145,22 @@ class Application:
     @cached_property
     def workflow_runs(self) -> WorkflowRunStore:
         return WorkflowRunStore(self.db, self.layout, self.audit)
+
+    def workflow_executor(self, ui: ExecutorUI | None = None) -> WorkflowExecutor:
+        """Global eşzamanlı süreç sınırı: ``workflow.max_parallel`` (varsayılan 3, spec 11.5);
+        workflow'un ``settings.max_parallel`` değeri yalnızca daraltabilir."""
+        raw = self.config.get("workflow.max_parallel")
+        limit = int(raw) if raw and raw.isdigit() and int(raw) > 0 else DEFAULT_MAX_PARALLEL
+        return WorkflowExecutor(
+            db=self.db,
+            scans=self.scans,
+            store=self.workflow_runs,
+            scope=self.scope,
+            reports=self.reports,
+            audit=self.audit,
+            max_parallel=limit,
+            ui=ui,
+        )
 
     @cached_property
     def diffs(self) -> DiffService:

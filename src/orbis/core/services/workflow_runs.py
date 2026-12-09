@@ -65,6 +65,15 @@ class TaskView:
     attempts: int
     scan_short_id: str | None
     reason: str
+    item: Mapping[str, Any] | None = None
+    output: Mapping[str, Any] | None = None
+    preview: Mapping[str, Any] | None = None
+    approved_via: str | None = None
+    pgid: int | None = None
+
+    @property
+    def label(self) -> str:
+        return f"{self.step_id}[{self.item_key}]" if self.item_key else self.step_id
 
 
 @dataclass(frozen=True)
@@ -140,16 +149,25 @@ class WorkflowRunStore:
             inputs=dict(run.inputs or {}),
             reason=run.reason,
             tasks=[
-                TaskView(
-                    t.step_id,
-                    t.item_key,
-                    TaskState(t.status),
-                    t.attempts,
-                    t.scan_short_id,
-                    t.reason,
-                )
+                WorkflowRunStore._task_view(t)
                 for t in sorted(run.tasks, key=lambda x: (x.created_at, x.step_id, x.item_key))
             ],
+        )
+
+    @staticmethod
+    def _task_view(t: WorkflowTask) -> TaskView:
+        return TaskView(
+            t.step_id,
+            t.item_key,
+            TaskState(t.status),
+            t.attempts,
+            t.scan_short_id,
+            t.reason,
+            item=t.item,
+            output=t.output,
+            preview=t.preview,
+            approved_via=t.approved_via,
+            pgid=t.pgid,
         )
 
     @staticmethod
@@ -180,6 +198,10 @@ class WorkflowRunStore:
                     "attempts": t.attempts,
                     "scan": t.scan_short_id,
                     "reason": t.reason,
+                    "item_data": t.item,
+                    "output": t.output,
+                    "approved_via": t.approved_via,
+                    "pgid": t.pgid,
                     "started_at": _iso(t.started_at),
                     "finished_at": _iso(t.finished_at),
                 }
@@ -281,7 +303,13 @@ class WorkflowRunStore:
         return view
 
     # ------------------------------------------------------------------ görev
-    def add_task(self, short_id: str, step_id: str, item_key: str = "") -> RunView:
+    def add_task(
+        self,
+        short_id: str,
+        step_id: str,
+        item_key: str = "",
+        item: Mapping[str, Any] | None = None,
+    ) -> RunView:
         def fn(s: Session) -> RunView:
             run = self._run(s, short_id)
             if is_terminal_run(RunState(run.status)):
@@ -304,6 +332,7 @@ class WorkflowRunStore:
                     status=TaskState.PENDING.value,
                     attempts=0,
                     reason="",
+                    item=dict(item) if item is not None else None,
                     created_at=now,
                     updated_at=now,
                 )
@@ -359,6 +388,32 @@ class WorkflowRunStore:
             reason=reason,
         )
         return view
+
+    def update_task(
+        self,
+        short_id: str,
+        step_id: str,
+        item_key: str = "",
+        **fields: Any,
+    ) -> RunView:
+        """Durum dışı görev verileri: ``output``, ``preview``, ``approved_via``, ``pgid``,
+        ``scan_short_id``.
+        Durum yalnızca ``transition_task`` ile değişir."""
+        allowed = {"output", "preview", "approved_via", "pgid", "scan_short_id"}
+        unknown = set(fields) - allowed
+        if unknown:
+            raise ValueError(f"güncellenemez alan: {', '.join(sorted(unknown))}")
+
+        def fn(s: Session) -> RunView:
+            run = self._run(s, short_id)
+            task = self._task(s, run, step_id, item_key)
+            for key, value in fields.items():
+                setattr(task, key, dict(value) if isinstance(value, Mapping) else value)
+            task.updated_at = utcnow()
+            self._mirror(s, run)
+            return self._view(run)
+
+        return self.db.write(fn)
 
     def mark_interrupted(
         self, short_id: str, reason: str = "süreç beklenmedik biçimde sona erdi"

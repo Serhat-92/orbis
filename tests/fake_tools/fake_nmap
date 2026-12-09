@@ -22,9 +22,36 @@ with open(out, "wb") as dst:
 with open(out + ".argv", "w") as f:
     f.write("\x00".join(sys.argv))
 print("Stats: 0:00:01 elapsed; About 50.00% done", flush=True)
-# Bindir'de 'nmap-sleep' varsa çıktıyı yazdıktan sonra bekle (zaman aşımı senaryosu)
-_sleep = os.path.join(os.path.dirname(os.path.abspath(sys.argv[0])), "nmap-sleep")
-if os.path.exists(_sleep):
-    import time
 
-    time.sleep(float(open(_sleep).read().strip() or "30"))
+import time
+
+_bindir = os.path.dirname(os.path.abspath(sys.argv[0]))
+_target = sys.argv[-1]
+
+
+def _marker(name):
+    """Önce hedefe özel işaret (nmap-sleep-192.0.2.11), sonra genel (nmap-sleep)."""
+    for candidate in (f"{name}-{_target}", name):
+        path = os.path.join(_bindir, candidate)
+        if os.path.exists(path):
+            return open(path).read().strip()
+    return None
+
+
+_timeline = _marker("nmap-timeline")  # zaman çizelgesi dosyası: eşzamanlılık testleri
+if _timeline:
+    with open(_timeline, "a") as fh:
+        fh.write(f"start {_target} {time.time()} {os.getpid()}\n")
+_fork = _marker("nmap-fork")  # aynı süreç grubunda bir çocuk: grup sonlandırma testleri
+if _fork:
+    import subprocess
+
+    child = subprocess.Popen(["sleep", "60"])
+    with open(_fork, "w") as fh:
+        fh.write(str(child.pid))
+_sleep = _marker("nmap-sleep")  # çıktıyı yazdıktan sonra bekle (zaman aşımı / yavaş araç)
+if _sleep:
+    time.sleep(float(_sleep or "30"))
+if _timeline:
+    with open(_timeline, "a") as fh:
+        fh.write(f"end {_target} {time.time()} {os.getpid()}\n")

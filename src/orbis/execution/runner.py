@@ -88,7 +88,10 @@ class ExecutionEngine:
         decisions: Sequence[ScopeDecision],
         workdir: Path,
         on_line: LineCallback | None = None,
+        on_spawn: Callable[[int], None] | None = None,
     ) -> ExecResult:
+        """``on_spawn``: süreç başlar başlamaz süreç grubu kimliğiyle çağrılır (araç kendi
+        oturumunda başlar, pgid = pid). Devam ettirmede yetim süreçleri bulmak içindir."""
         check_decisions(spec, decisions)
         executable = shutil.which(spec.argv[0], path=minimal_env().get("PATH"))
         if executable is None:
@@ -96,7 +99,9 @@ class ExecutionEngine:
                 f"Araç bulunamadı: {spec.argv[0]}",
                 fix=f"`orbis doctor` ile kontrol edin ve {spec.argv[0]} kurun.",
             )
-        return await self._exec(spec.argv, workdir, spec.timeout_s, spec.env_overrides, on_line)
+        return await self._exec(
+            spec.argv, workdir, spec.timeout_s, spec.env_overrides, on_line, on_spawn
+        )
 
     async def probe(self, argv: Sequence[str], timeout_s: float = 10.0) -> tuple[int, str]:
         """Yerel, hedefsiz komutlar (ör. ``nmap --version``) için.
@@ -132,6 +137,7 @@ class ExecutionEngine:
         timeout_s: float,
         env_overrides: object,
         on_line: LineCallback | None,
+        on_spawn: Callable[[int], None] | None = None,
     ) -> ExecResult:
         workdir.mkdir(parents=True, exist_ok=True)
         stdout_path = workdir / "stdout.log"
@@ -152,6 +158,8 @@ class ExecutionEngine:
             env=minimal_env(overrides),
             start_new_session=True,
         )
+        if on_spawn is not None:
+            on_spawn(proc.pid)
         limit_hit = asyncio.Event()
 
         async def pump(stream: asyncio.StreamReader, path: Path, name: str) -> None:

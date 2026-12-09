@@ -322,7 +322,11 @@ class ScanService:
 
     # ------------------------------------------------------------ yürütme
     async def execute(
-        self, prepared: PreparedScan, *, approved_via: str = "interactive"
+        self,
+        prepared: PreparedScan,
+        *,
+        approved_via: str = "interactive",
+        on_spawn: Callable[[int], None] | None = None,
     ) -> ScanOutcome:
         if prepared.short_id is None:
             raise ExecutionError("Dry-run önizlemesi çalıştırılamaz.")
@@ -367,7 +371,12 @@ class ScanService:
             )
 
         try:
-            result = await self.engine.run(spec, prepared.decisions, workdir, on_line=on_line)
+            if on_spawn is None:
+                result = await self.engine.run(spec, prepared.decisions, workdir, on_line=on_line)
+            else:
+                result = await self.engine.run(
+                    spec, prepared.decisions, workdir, on_line=on_line, on_spawn=on_spawn
+                )
         except asyncio.CancelledError:
             lifecycle.to(ScanState.CANCELLED)
             self._update(short_id, state=ScanState.CANCELLED.value, failure_reason="cancelled")
@@ -632,6 +641,16 @@ class ScanService:
                 setattr(scan, k, v)
 
         self.db.write(fn)
+
+    def discard(self, prepared: PreparedScan, reason: str) -> None:
+        """Hazırlanmış ama çalıştırılmayacak tarama (ör. onaylanan önizlemeyle uyuşmuyor):
+        ayrılan kayıt REJECTED olarak kapanır; hiçbir süreç başlamaz."""
+        if prepared.short_id is None:
+            return
+        if prepared.lifecycle.can(ScanState.REJECTED):
+            prepared.lifecycle.to(ScanState.REJECTED)
+        self._finish_rejected(prepared.short_id, reason)
+        self.audit.write("scan.discarded", scan=prepared.short_id, reason=reason)
 
     def _finish_rejected(self, short_id: str, reason: str) -> None:
         self._update(short_id, state=ScanState.REJECTED.value, failure_reason=reason)

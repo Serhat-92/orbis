@@ -1,0 +1,82 @@
+# Lab sürümü: Ek D (web-recon-basic) + lab kapsamının istediği açık port listesi.
+# Yalnızca lab hedefleri: 127.0.0.1, portlar 12222 ve 18080 (lab/docker-compose.yml).
+id: web-recon-basic
+name: "Temel web keşfi"
+version: 1
+description: >
+  Hedefte servis keşfi yapar, açık HTTP servislerini seçer, her biri için
+  teknoloji tespiti ve (onaylı) dizin keşfi çalıştırır, sonunda rapor üretir.
+min_platform: "0.3.0"
+
+inputs:
+  target:
+    type: network_target
+    required: true
+    description: "Kapsamda tanımlı IP veya alan adı"
+  dir_profile:
+    type: profile
+    default: standard
+
+settings:
+  max_parallel: 2              # bu workflow için global sınırı daraltır
+  on_failure: continue         # varsayılan; adım bazında ezilebilir
+
+steps:
+  # 1) Servis keşfi
+  - id: services
+    uses: nmap
+    with:
+      targets: "${inputs.target}"
+      ports: "12222,18080"
+      profile: standard
+    timeout: 1800
+    on_failure: stop           # servis keşfi başarısızsa devam etmenin anlamı yok
+
+  # 2) Açık HTTP servislerini seç (yalnızca in_scope varlıklar döner)
+  - id: http_services
+    uses: builtin/select
+    needs: [services]
+    with:
+      from: services
+      where:
+        name: { in: [http, https, http-proxy, http-alt] }
+        state: { eq: open }
+
+  # 3) Her HTTP servisi için teknoloji tespiti (düşük risk, onaysız)
+  - id: tech
+    uses: whatweb
+    needs: [http_services]
+    for_each: http_services
+    when:
+      step: http_services
+      has_results: true
+    approval: auto
+    with:
+      url: "${item.url}"
+      profile: standard
+
+  # 4) Her HTTP servisi için dizin keşfi (aktif, onaylı)
+  - id: dirs
+    uses: ffuf
+    needs: [http_services]
+    for_each: http_services
+    when:
+      step: http_services
+      has_results: true
+    approval: required
+    with:
+      url: "${item.url}FUZZ"   # item.url sonu '/' ile biter (normalizasyon kuralı)
+      profile: "${inputs.dir_profile}"
+    retry:
+      max_attempts: 2
+      on: [TIMEOUT]
+      backoff_seconds: 30
+    timeout: 1800
+
+  # 5) Rapor
+  - id: report
+    uses: builtin/report
+    needs: [tech, dirs]
+    with:
+      format: markdown
+      include: [assets, findings, diff_with_previous]

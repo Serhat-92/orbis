@@ -93,7 +93,8 @@ def _print_summary(report: WorkflowReport) -> None:
     for c in report.inputs:
         for d in c.decisions:
             mark, style = ("✔", "green") if d.allowed else ("✖", "red")
-            rule = ", ".join(d.matched_rule_ids) or d.reason
+            # İzin: eşleşen kural; ret: nedeni (ret eden kuralın kimliği yanıltıcı olurdu)
+            rule = (", ".join(d.matched_rule_ids) or d.reason) if d.allowed else d.reason
             console.print(
                 safe(f"Kapsam kontrolü: {mark} {c.value} [{d.test_type.value}] ({rule})", style)
             )

@@ -137,8 +137,8 @@ class Application:
         return WorkflowService(
             adapters=lambda: self.adapters,
             health=self.health,
-            scope_check=lambda value, test_type, contacts: self.scope.check(
-                value, test_type, record=False, contacts_target=contacts
+            scope_check=lambda value, test_type, contacts, ports: self.scope.check(
+                value, test_type, ports=ports, record=False, contacts_target=contacts
             ),
         )
 

@@ -38,6 +38,11 @@ dl.meta dd { margin: 0; }
 .finding { border: 1px solid var(--line); border-radius: 6px; padding: .25rem 1rem .75rem; margin: 1rem 0; }
 .finding h3 { margin-top: .75rem; }
 ul.evidence { padding-left: 1.2rem; }
+@media screen and (max-width: 40rem) {
+  body { padding: .75rem; }
+  table { display: block; overflow-x: auto; }
+  .stale, .badge { white-space: normal; }
+}
 footer { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .5rem; }
 @media print {
   body { max-width: none; padding: 0; font-size: 11pt; color: #000; }

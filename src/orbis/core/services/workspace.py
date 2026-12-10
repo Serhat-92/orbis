@@ -12,6 +12,7 @@ from orbis.core.exceptions import (
     WorkspaceNotFoundError,
 )
 from orbis.core.models.ids import utcnow
+from orbis.i18n import _
 from orbis.scope.rules import ScopeFile
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
@@ -44,7 +45,7 @@ class WorkspaceService:
         validate_workspace_name(name)
         layout = self.layout(name)
         if layout.workspace_file.exists():
-            raise WorkspaceExistsError(f"Workspace zaten var: {name}")
+            raise WorkspaceExistsError(_("Workspace zaten var: {name}").format(name=name))
         layout.create()
         meta = {
             "name": name,
@@ -70,7 +71,7 @@ class WorkspaceService:
     def use(self, name: str) -> WorkspaceLayout:
         layout = self.layout(name)
         if not layout.workspace_file.is_file():
-            raise WorkspaceNotFoundError(f"Workspace bulunamadı: {name}")
+            raise WorkspaceNotFoundError(_("Workspace bulunamadı: {name}").format(name=name))
         self.config_dir.mkdir(parents=True, exist_ok=True)
         self._active_file.write_text(name, encoding="utf-8")
         return layout
@@ -81,11 +82,11 @@ class WorkspaceService:
             name = self._active_file.read_text(encoding="utf-8").strip() or None
         if not name:
             raise NoActiveWorkspaceError(
-                "Aktif workspace yok.", fix="orbis init <ad> veya orbis workspace use <ad>"
+                _("Aktif workspace yok."), fix=_("orbis init <ad> veya orbis workspace use <ad>")
             )
         layout = self.layout(name)
         if not layout.workspace_file.is_file():
-            raise WorkspaceNotFoundError(f"Workspace bulunamadı: {name}")
+            raise WorkspaceNotFoundError(_("Workspace bulunamadı: {name}").format(name=name))
         return layout
 
     def info(self, layout: WorkspaceLayout) -> WorkspaceInfo:

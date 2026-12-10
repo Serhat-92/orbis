@@ -6,7 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from orbis.core.application import Application
+# Testler kaynak dilde (Türkçe) çalışır; İngilizce testleri dili kendisi seçer (set_language).
+os.environ["ORBIS_LANG"] = "tr"
+
+from orbis.core.application import Application  # noqa: E402
 
 TESTS = Path(__file__).parent
 FIXTURES = TESTS / "fixtures"

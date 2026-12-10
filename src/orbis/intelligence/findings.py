@@ -24,6 +24,7 @@ import yaml
 
 from orbis.core.exceptions import OrbisError
 from orbis.core.models.observation import OBS_ENDPOINT, OBS_TECHNOLOGY
+from orbis.i18n import _
 from orbis.intelligence.correlation import WEB_SERVER_TECHNOLOGIES
 from orbis.workflow.filters import matches, validate_where
 
@@ -89,31 +90,39 @@ def fingerprint(finding_type: str, location: str, source_id: str) -> str:
 def load_rules(path: Path = RULES_FILE) -> list[FindingRule]:
     data = yaml.safe_load(path.read_text(encoding="utf-8")) or []
     if not isinstance(data, list):
-        raise FindingRuleError(f"{path.name}: kural listesi bekleniyordu")
+        raise FindingRuleError(_("{name}: kural listesi bekleniyordu").format(name=path.name))
     rules: list[FindingRule] = []
     seen: set[str] = set()
     for item in data:
         if not isinstance(item, Mapping):
-            raise FindingRuleError(f"{path.name}: her kural bir sözlük olmalı")
+            raise FindingRuleError(_("{name}: her kural bir sözlük olmalı").format(name=path.name))
         rid = str(item.get("id", ""))
         if not rid or rid in seen:
-            raise FindingRuleError(f"{path.name}: eksik veya tekrarlanan kural kimliği {rid!r}")
+            raise FindingRuleError(
+                _("{name}: eksik veya tekrarlanan kural kimliği {rid!r}").format(
+                    name=path.name, rid=rid
+                )
+            )
         seen.add(rid)
         when = item.get("when") or {}
         obs = when.get("observation")
         if obs not in FIELDS:
-            raise FindingRuleError(f"{rid}: when.observation {', '.join(FIELDS)} olmalı")
+            raise FindingRuleError(
+                _("{rid}: when.observation {v1} olmalı").format(rid=rid, v1=", ".join(FIELDS))
+            )
         where = when.get("where") or {}
         validate_where(where, FIELDS[obs])
         severity = str(item.get("severity", "info"))
         if severity not in SEVERITIES:
-            raise FindingRuleError(f"{rid}: önem derecesi {', '.join(SEVERITIES)} olmalı")
+            raise FindingRuleError(
+                _("{rid}: önem derecesi {v1} olmalı").format(rid=rid, v1=", ".join(SEVERITIES))
+            )
         signal = str(item.get("signal", "indirect"))
         if signal not in SIGNALS:
-            raise FindingRuleError(f"{rid}: signal direct veya indirect olmalı")
+            raise FindingRuleError(_("{rid}: signal direct veya indirect olmalı").format(rid=rid))
         for key in ("type", "title"):
             if not item.get(key):
-                raise FindingRuleError(f"{rid}: {key} zorunlu")
+                raise FindingRuleError(_("{rid}: {key} zorunlu").format(rid=rid, key=key))
         rules.append(
             FindingRule(
                 id=rid,

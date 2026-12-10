@@ -8,9 +8,10 @@ from rich.text import Text
 
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
+from orbis.i18n import _
 from orbis.plugins.health import Health
 
-kb_app = typer.Typer(help="Yerleşik bilgi sistemi.", no_args_is_help=True)
+kb_app = typer.Typer(help=_("Yerleşik bilgi sistemi."), no_args_is_help=True)
 
 
 def history_command(limit: int = typer.Option(30, "--limit")) -> None:
@@ -36,15 +37,24 @@ def history_command(limit: int = typer.Option(30, "--limit")) -> None:
         )
         return
     if not scans:
-        console.print("Henüz tarama yok.")
+        console.print(_("Henüz tarama yok."))
         return
     t = Table(header_style="bold")
-    for c in ("ID", "Araç", "Profil", "Hedefler", "Durum", "Ayrıştırma", "Risk", "Zaman"):
+    for c in (
+        "ID",
+        _("Araç"),
+        _("Profil"),
+        "Hedefler",
+        _("Durum"),
+        _("Ayrıştırma"),
+        _("Risk"),
+        _("Zaman"),
+    ):
         t.add_column(c)
     for s in scans:
         t.add_row(
             s.short_id,
-            s.tool_id + (" (içe aktarım)" if s.origin == "import" else ""),
+            s.tool_id + (_(" (içe aktarım)") if s.origin == "import" else ""),
             s.profile,
             safe(", ".join(s.targets)),
             s.state,
@@ -87,7 +97,7 @@ def doctor_command() -> None:
         )
     else:
         t = Table(header_style="bold")
-        for c in ("Araç", "Sürüm", "Durum", "Notlar"):
+        for c in (_("Araç"), _("Sürüm"), _("Durum"), "Notlar"):
             t.add_column(c)
         for r in reports.values():
             label, style = _STATUS_STYLE[r.status]
@@ -102,7 +112,9 @@ def doctor_command() -> None:
             )
         console.print(t)
         for p in rejected:
-            console.print(safe(f"✖ Plugin reddedildi: {p.id} — {p.error}", "red"))
+            console.print(
+                safe(_("✖ Plugin reddedildi: {id} — {error}").format(id=p.id, error=p.error), "red")
+            )
     if any(r.status in (Health.MISS, Health.FAIL) for r in reports.values()) or rejected:
         raise typer.Exit(1)
 
@@ -112,7 +124,7 @@ def kb_tool(tool: str) -> None:
     """Araç açıklaması."""
     e = STATE.app.knowledge.tool(tool)
     if e is None:
-        console.print(f"Bilgi yok: {tool}")
+        console.print(_("Bilgi yok: {tool}").format(tool=tool))
         raise typer.Exit(1)
     console.print(Text(e.name, style="bold"))
     console.print(Text(e.summary))
@@ -128,16 +140,18 @@ def kb_param(tool: str, param: str) -> None:
         tool, ("-" if len(param) <= 3 else "--") + param.lstrip("-")
     )
     if e is None:
-        console.print(Text(f"açıklama yok: {tool} {param}", style="yellow"))
+        console.print(
+            Text(_("açıklama yok: {tool} {param}").format(tool=tool, param=param), style="yellow")
+        )
         raise typer.Exit(1)
     console.print(Text(f"{e.tool} {e.token}", style="bold cyan"))
     console.print(Text(e.summary))
     if e.details:
         console.print(Text(e.details, style="dim"))
     if e.risk:
-        console.print(Text(f"Risk: {e.risk}", style="yellow"))
+        console.print(Text(_("Risk: {risk}").format(risk=e.risk), style="yellow"))
     if e.requires_root:
-        console.print(Text("Root (ham soket) gerektirir.", style="yellow"))
+        console.print(Text(_("Root (ham soket) gerektirir."), style="yellow"))
 
 
 @kb_app.command("error")
@@ -145,10 +159,10 @@ def kb_error(code: str) -> None:
     """Hata kodu açıklaması."""
     e = STATE.app.knowledge.error(code)
     if e is None:
-        console.print(f"Bilinmeyen hata kodu: {code}")
+        console.print(_("Bilinmeyen hata kodu: {code}").format(code=code))
         raise typer.Exit(1)
     console.print(Text(f"{e.code}  {e.title}", style="bold"))
     if e.details:
         console.print(Text(e.details))
     if e.fix:
-        console.print(Text(f"Çözüm: {e.fix}", style="green"))
+        console.print(Text(_("Çözüm: {fix}").format(fix=e.fix), style="green"))

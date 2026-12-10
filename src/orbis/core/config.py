@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 from orbis.core.exceptions import ConfigError
+from orbis.i18n import _
 from orbis.workspace.layout import config_root
 
 _KEY_RE = re.compile(r"^[a-z][a-z0-9_-]*(\.[a-z0-9][a-z0-9_-]*)+$")
@@ -49,7 +50,9 @@ class Config:
         try:
             return tomllib.loads(self.path.read_text(encoding="utf-8"))
         except tomllib.TOMLDecodeError as exc:
-            raise ConfigError(f"config.toml okunamadı: {exc}", fix=str(self.path)) from exc
+            raise ConfigError(
+                _("config.toml okunamadı: {exc}").format(exc=exc), fix=str(self.path)
+            ) from exc
 
     def get(self, key: str, default: str | None = None) -> str | None:
         env = os.environ.get("ORBIS_" + key.upper().replace(".", "_").replace("-", "_"))
@@ -80,16 +83,24 @@ class Config:
     def set(self, key: str, value: str) -> None:
         if not _KEY_RE.match(key) or not key.startswith(ALLOWED_PREFIXES):
             raise ConfigError(
-                f"Geçersiz yapılandırma anahtarı: {key!r}",
-                fix="Örnek: wordlists.web.standard, tools.httpx.executable",
+                _("Geçersiz yapılandırma anahtarı: {key!r}").format(key=key),
+                fix=_("Örnek: wordlists.web.standard, tools.httpx.executable"),
             )
         if any(h in key.lower() for h in SECRET_HINTS):
             raise ConfigError(
-                "Gizli değerler config.toml'a yazılmaz.",
-                fix="Ortam değişkeni (ORBIS_...) veya işletim sistemi anahtar zinciri kullanın.",
+                _("Gizli değerler config.toml'a yazılmaz."),
+                fix=_("Ortam değişkeni (ORBIS_...) veya işletim sistemi anahtar zinciri kullanın."),
             )
         if "\n" in value or "\x00" in value:
-            raise ConfigError("Değer satır sonu veya NUL içeremez.")
+            raise ConfigError(_("Değer satır sonu veya NUL içeremez."))
+        if key == "ui.language":
+            from orbis.i18n import SUPPORTED, normalize  # noqa: PLC0415
+
+            if normalize(value) != value:
+                raise ConfigError(
+                    _("Desteklenmeyen dil: {value!r}").format(value=value),
+                    fix="Desteklenenler: " + ", ".join(SUPPORTED),
+                )
         data = self.items()
         data[key] = value
         self.path.parent.mkdir(parents=True, exist_ok=True)
@@ -122,7 +133,7 @@ def _dump(flat: dict[str, str]) -> str:
     """Düz anahtarları basit bir TOML belgesine yazar (yalnızca string değerler)."""
     tables: dict[str, dict[str, str]] = {}
     for key, value in sorted(flat.items()):
-        table, _, leaf = key.rpartition(".")
+        table, _sep, leaf = key.rpartition(".")
         tables.setdefault(table, {})[leaf] = value
     lines: list[str] = ["# orbis kullanıcı yapılandırması — `orbis config set` ile yönetilir", ""]
     for table, values in tables.items():

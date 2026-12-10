@@ -1,97 +1,314 @@
+# Hata kodları bilgi tabanı (spec 12.5). Türkçe üst düzeyde, İngilizce `en` altında.
+# Kodun yükselttiği her hata kodu burada olmalı (tests/unit/test_i18n.py).
+E0000:
+  en:
+    title: Unexpected orbis error
+  title: Beklenmeyen orbis hatası
+E1000:
+  details: Komut satırı argümanı veya seçeneği kabul edilmedi.
+  en:
+    details: A command-line argument or option was not accepted.
+    title: Invalid input
+  title: Geçersiz girdi
 E1001:
-  details: Hedef IP, CIDR, alan adı veya http(s) URL olmalıdır. '-' ile başlayan değerler
-    ve shell meta karakterleri reddedilir.
+  details: Hedef IP, CIDR, alan adı veya http(s) URL olmalıdır. '-' ile başlayan değerler ve shell
+    meta karakterleri reddedilir.
+  en:
+    details: The target must be an IP, CIDR, domain name or http(s) URL. Values starting with '-'
+      and shell metacharacters are rejected.
+    fix: Check the target, e.g. 10.10.10.5, 10.10.10.0/24, app.lab.local
+    title: Invalid target
   fix: 'Hedefi kontrol edin: örn. 10.10.10.5, 10.10.10.0/24, app.lab.local'
   title: Geçersiz hedef
+E1002:
+  en:
+    fix: 'Pass --wordlist <path> or: orbis config set wordlists.web.standard <path>'
+    title: Invalid or missing wordlist
+  fix: '--wordlist <yol> verin veya: orbis config set wordlists.web.standard <yol>'
+  title: Geçersiz veya bulunamayan wordlist
 E1003:
   details: Yalnızca küçük harf, rakam, '.', '_' ve '-' kullanılabilir.
+  en:
+    details: Only lowercase letters, digits, '.', '_' and '-' are allowed.
+    fix: orbis init htb-lab-01
+    title: Invalid workspace name
   fix: orbis init htb-lab-01
   title: Geçersiz workspace adı
 E1004:
+  en:
+    fix: orbis workspace list
+    title: Workspace not found
   fix: orbis workspace list
   title: Workspace bulunamadı
+E1005:
+  en:
+    fix: Choose another name or run orbis workspace use <name>
+    title: Workspace already exists
+  fix: Başka bir ad seçin veya orbis workspace use <ad>
+  title: Workspace zaten var
 E1006:
+  en:
+    fix: orbis init <name> or orbis workspace use <name>
+    title: No active workspace
   fix: orbis init <ad> veya orbis workspace use <ad>
   title: Aktif workspace yok
 E1007:
+  en:
+    fix: fast, standard, deep or custom (with --raw-args)
+    title: Invalid profile
   fix: fast, standard, deep veya custom (--raw-args ile)
   title: Geçersiz profil
 E1008:
   details: Path traversal koruması (T4).
+  en:
+    details: Path traversal protection (T4).
+    title: Path points outside the workspace
   title: Yol workspace dışına işaret ediyor
+E1009:
+  details: config.toml okunamadı veya anahtar/değer geçersiz.
+  en:
+    details: config.toml could not be read or a key/value is invalid.
+    title: Configuration error
+  title: Yapılandırma hatası
+E1010:
+  details: Belirtilen çalışma, görev, servis veya bulgu workspace'te yok.
+  en:
+    details: The given run, task, service or finding does not exist in the workspace.
+    title: Record not found
+  title: Kayıt bulunamadı
+E1011:
+  en:
+    title: File to import not found or invalid
+  title: İçe aktarılacak dosya bulunamadı veya geçersiz
+E1012:
+  en:
+    fix: 'Example: 10.10.10.5:tcp/80'
+    title: Invalid service reference
+  fix: 'Örnek: 10.10.10.5:tcp/80'
+  title: Geçersiz servis belirteci
+E1013:
+  details: Çelişki çözümü yalnızca kaynakların raporladığı değerler arasından seçilir.
+  en:
+    details: A conflict can only be resolved to a value that one of the sources reported.
+    title: Value was not observed
+  title: Gözlenmemiş değer
+E1014:
+  details: Bir kayıt kendisiyle veya uyumsuz bir kayıtla birleştirilemez.
+  en:
+    details: A record cannot be merged with itself or with an incompatible record.
+    title: Invalid merge
+  title: Geçersiz birleştirme
+E1015:
+  en:
+    title: Invalid finding ID, status or severity
+  title: Geçersiz bulgu kimliği, durumu veya önem derecesi
+E1016:
+  details: Geçiş izinli olmalı; yanlış pozitif ve kabul edilen risk için not zorunludur.
+  en:
+    details: The transition must be allowed; false positives and accepted risks require a note.
+    title: Finding status change rejected
+  title: Bulgu durum geçişi reddedildi
 E1017:
   details: Rapor kopyası (--output) var olan bir dosyanın üzerine yazılmaz.
+  en:
+    details: A report copy (--output) never overwrites an existing file.
+    fix: Choose another --output path.
+    title: Output file already exists
   fix: Başka bir --output yolu verin.
   title: Çıktı dosyası zaten var
+E2000:
+  en:
+    title: Tool error
+  title: Araç hatası
 E2001:
+  en:
+    fix: Run orbis doctor to see missing tools and install them with your system package manager.
+    title: Tool not found
   fix: orbis doctor ile eksik araçları görün ve sistem paket yöneticisiyle kurun.
   title: Araç bulunamadı
 E2002:
+  en:
+    fix: Install a version within the manifest's supported_versions range.
+    title: Unsupported tool version
   fix: Manifestteki supported_versions aralığına uygun bir sürüm kurun.
   title: Araç sürümü desteklenmiyor
 E2003:
   details: Manifest Pydantic şemasıyla doğrulanır; bilinmeyen alanlar hata üretir.
+  en:
+    details: Manifests are validated against a Pydantic schema; unknown fields are errors.
+    title: Invalid manifest
   title: Manifest geçersiz
+E2004:
+  en:
+    fix: Run orbis plugin list to see installed adapters.
+    title: Adapter not found
+  fix: orbis plugin list ile kurulu adaptörleri görün.
+  title: Adaptör bulunamadı
+E3000:
+  en:
+    title: Scope error
+  title: Kapsam hatası
 E3002:
   details: Hedef kapsam dışında, hariç tutulmuş veya istenen test türüne izin verilmemiş.
+  en:
+    details: The target is out of scope, excluded, or the requested test type is not allowed.
+    fix: Run orbis scope check <target> --test <type> to see the reason.
+    title: Scope violation
   fix: orbis scope check <hedef> --test <tür> ile kararın nedenini görün.
   title: Kapsam ihlali
 E3003:
+  en:
+    fix: Check scope.yaml or the `orbis scope add` input.
+    title: Invalid scope rule
   fix: scope.yaml dosyasını veya `orbis scope add` girdisini kontrol edin.
   title: Geçersiz kapsam kuralı
+E4000:
+  en:
+    title: Execution error
+  title: Yürütme hatası
 E4001:
+  en:
+    fix: Increase --timeout or choose a narrower profile.
+    title: Timeout
   fix: --timeout ile süreyi artırın veya daha dar bir profil seçin.
   title: Zaman aşımı
 E4002:
+  en:
+    title: Output size limit exceeded
   title: Çıktı boyutu sınırı aşıldı
 E4003:
   details: Seçilen parametre ham soket (root) gerektiriyor. Platform root olarak çalışmaz.
+  en:
+    details: The selected parameter needs raw sockets (root). The platform does not run as root.
+    fix: Use a profile that does not need root or give the tool the cap_net_raw capability.
+    title: Insufficient privileges
   fix: Root gerektirmeyen bir profil kullanın veya araca cap_net_raw yeteneği tanımlayın.
   title: Yetki yetersiz
+E4005:
+  details: Tarama durumu yalnızca durum makinesindeki geçişlerle değişir (spec 6.7).
+  en:
+    details: A scan's state only changes through the state machine's transitions (spec 6.7).
+    title: Invalid scan state transition
+  title: Geçersiz tarama durum geçişi
+E5000:
+  en:
+    title: Parse error
+  title: Ayrıştırma hatası
 E5001:
   details: Araç çalıştı ama çıktı bozuk veya beklenmeyen biçimde. Ham dosya saklanır.
+  en:
+    details: The tool ran but its output is corrupt or in an unexpected format. The raw file is kept.
+    title: Output could not be parsed
   title: Çıktı ayrıştırılamadı
+E5002:
+  details: Aracın bu sürümü veya çıktı biçimi için ayrıştırıcı yok.
+  en:
+    details: No parser exists for this tool version or output format.
+    title: Parser not found
+  title: Ayrıştırıcı bulunamadı
+E6000:
+  en:
+    title: Storage error
+  title: Depolama hatası
+E6002:
+  details: Workspace bu orbis sürümünden daha yeni bir şemayla oluşturulmuş.
+  en:
+    details: The workspace was created with a newer schema than this orbis version.
+    title: Database schema version mismatch
+  title: Veritabanı şema sürümü uyumsuz
+E7003:
+  en:
+    title: Invalid filter expression
+  title: Geçersiz filtre ifadesi
+E7004:
+  en:
+    title: Invalid finding rule
+  title: Geçersiz bulgu kuralı
 E7010:
-  details: Workflow dosyası şemaya uymuyor. Bilinmeyen alanlar (yazım hataları), YAML takma
-    adları (*ref), açık YAML etiketleri (!!python/…) ve aşırı iç içe yapı reddedilir (T7).
+  details: Workflow dosyası şemaya uymuyor. Bilinmeyen alanlar (yazım hataları), YAML takma adları
+    (*ref), açık YAML etiketleri (!!python/…) ve aşırı iç içe yapı reddedilir (T7).
+  en:
+    details: The workflow file does not match the schema. Unknown fields (typos), YAML aliases (*ref),
+      explicit YAML tags (!!python/…) and excessive nesting are rejected (T7).
+    fix: orbis workflow validate <file>
+    title: Invalid workflow schema
   fix: orbis workflow validate <dosya>
   title: Workflow şeması geçersiz
 E7011:
   details: Adımların needs ilişkileri döngüsüz bir grafik (DAG) oluşturmalıdır.
+  en:
+    details: The steps' needs relations must form an acyclic graph (DAG).
+    fix: Fix the needs list of one of the steps in the cycle.
+    title: Cycle in workflow
   fix: Döngüdeki adımlardan birinin needs listesini düzeltin.
   title: Workflow'da döngü
 E7012:
-  details: Bir adımın tükettiği veri tipi, beslendiği adımın ürettiği tiplerle uyumlu
-    olmalıdır (ör. dizin keşfi bir web servisi ister).
+  details: Bir adımın tükettiği veri tipi, beslendiği adımın ürettiği tiplerle uyumlu olmalıdır (ör.
+    dizin keşfi bir web servisi ister).
+  en:
+    details: The data type a step consumes must match a type produced by the step it depends on (e.g.
+      directory discovery needs a web service).
+    title: Workflow type mismatch
   title: Workflow tip uyumsuzluğu
 E7013:
-  details: needs, for_each, from, when ve ${…} başvuruları var olan girdilere ve bağımlı
-    olunan adımlara işaret etmelidir. ${…} yalnızca inputs.x, item.x, steps.id.x biçimindedir.
+  details: needs, for_each, from, when ve ${…} başvuruları var olan girdilere ve bağımlı olunan adımlara
+    işaret etmelidir. ${…} yalnızca inputs.x, item.x, steps.id.x biçimindedir.
+  en:
+    details: needs, for_each, from, when and ${…} references must point to existing inputs and to
+      steps depended on. ${…} only takes the forms inputs.x, item.x, steps.id.x.
+    title: Invalid workflow reference
   title: Workflow başvurusu geçersiz
 E7014:
+  en:
+    fix: Run orbis plugin list to see installed adapters.
+    title: Unknown adapter or builtin
   fix: orbis plugin list ile kurulu adaptörleri görün.
   title: Bilinmeyen adaptör veya builtin
 E7015:
   details: Workflow, kurulu orbis sürümünden daha yeni bir platform istiyor (min_platform).
+  en:
+    details: The workflow requires a newer orbis than the one installed (min_platform).
+    title: Platform version too old
   title: Platform sürümü yetersiz
 E7016:
-  details: Profil adaptörde tanımlı olmalı, timeout adaptörün üst sınırını aşmamalı; approval
-    auto yalnızca PASİF ve AKTİF-HAFİF adımlarda geçerlidir.
+  details: Profil adaptörde tanımlı olmalı, timeout adaptörün üst sınırını aşmamalı; approval auto
+    yalnızca PASİF ve AKTİF-HAFİF adımlarda geçerlidir.
+  en:
+    details: 'The profile must be defined by the adapter and the timeout must not exceed the adapter''s
+      limit; approval: auto is only valid for PASSIVE and ACTIVE-LIGHT steps.'
+    title: Adapter constraint violated
   title: Adaptör kısıtı ihlali
 E7017:
-  details: Bir ${…} başvurusu çalışma anında çözülemedi (girdi verilmedi, değer boş, adım
-    sonucu yok) veya değer metin/sayı değil. Boş metinle sessizce devam edilmez.
+  details: Bir ${…} başvurusu çalışma anında çözülemedi (girdi verilmedi, değer boş, adım sonucu
+    yok) veya değer metin/sayı değil. Boş metinle sessizce devam edilmez.
+  en:
+    details: A ${…} reference could not be resolved at run time (input not given, empty value, no
+      step result) or the value is not text/number. orbis never silently continues with empty text.
+    fix: Pass the missing input with --input name=value.
+    title: Workflow value could not be substituted
   fix: Eksik girdiyi --input ad=değer ile verin.
   title: Workflow değeri yerleştirilemedi
 E7018:
-  details: Workflow görev veya çalışma durumu yalnızca durum makinesindeki geçişlerle
-    değişir (spec 11.6); son durumlardan çıkış yoktur.
+  details: Workflow görev veya çalışma durumu yalnızca durum makinesindeki geçişlerle değişir (spec
+    11.6); son durumlardan çıkış yoktur.
+  en:
+    details: Workflow task and run states only change through the state machine's transitions (spec
+      11.6); final states have no exits.
+    title: Invalid state transition
   title: Geçersiz durum geçişi
 E7019:
-  details: Çalışma, başladığı andaki workflow kopyasıyla devam eder. Kopya veya kaynak
-    dosya doğrulamadan sonra değiştiyse işlem reddedilir.
+  details: Çalışma, başladığı andaki workflow kopyasıyla devam eder. Kopya veya kaynak dosya doğrulamadan
+    sonra değiştiyse işlem reddedilir.
+  en:
+    details: A run continues with the copy of the workflow taken when it started. If the copy or
+      the source file changed after validation, the operation is refused.
+    title: Workflow copy changed
   title: Workflow kopyası değişmiş
 E7020:
   details: Bir workflow çalışması aynı anda yalnızca tek süreçte yürütülebilir (kilit dosyası).
+  en:
+    details: A workflow run can only be executed by one process at a time (lock file).
+    fix: 'orbis workflow status <run>  ·  to stop: orbis workflow cancel <run>'
+    title: Run is being executed by another process
   fix: orbis workflow status <run>  ·  durdurmak için orbis workflow cancel <run>
   title: Çalışma başka bir süreçte yürütülüyor

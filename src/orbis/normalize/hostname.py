@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from orbis.core.exceptions import InvalidTargetError
+from orbis.i18n import _
 
 _LABEL = re.compile(r"^(?!-)[a-z0-9-]{1,63}(?<!-)$")
 MAX_HOSTNAME = 253
@@ -15,11 +16,11 @@ def normalize_hostname(value: str) -> str:
     """
     v = value.strip()
     if not v or v != value:
-        raise InvalidTargetError(f"Geçersiz alan adı: {value!r}")
+        raise InvalidTargetError(_("Geçersiz alan adı: {value!r}").format(value=value))
     if v.endswith("."):
         v = v[:-1]
     if not v or ".." in v:
-        raise InvalidTargetError(f"Geçersiz alan adı: {value!r}")
+        raise InvalidTargetError(_("Geçersiz alan adı: {value!r}").format(value=value))
 
     labels: list[str] = []
     for raw in v.split("."):
@@ -28,23 +29,25 @@ def normalize_hostname(value: str) -> str:
             try:
                 label = label.encode("idna").decode("ascii")
             except UnicodeError as exc:
-                raise InvalidTargetError(f"Geçersiz uluslararası alan adı: {value!r}") from exc
+                raise InvalidTargetError(
+                    _("Geçersiz uluslararası alan adı: {value!r}").format(value=value)
+                ) from exc
             label = label.lower()
         if not _LABEL.match(label):
             raise InvalidTargetError(
-                f"Geçersiz alan adı etiketi {raw!r}: {value!r}",
-                why="Etiketler yalnızca a-z, 0-9 ve '-' içerebilir; '-' ile başlayamaz/bitemez.",
+                _("Geçersiz alan adı etiketi {raw!r}: {value!r}").format(raw=raw, value=value),
+                why=_("Etiketler yalnızca a-z, 0-9 ve '-' içerebilir; '-' ile başlayamaz/bitemez."),
             )
         labels.append(label)
 
     if labels[-1].isdigit():
         raise InvalidTargetError(
-            f"Geçersiz alan adı (sayısal TLD): {value!r}",
-            why="Sayısal üst düzey etiket bir IP adresiyle karıştırılabilir.",
+            _("Geçersiz alan adı (sayısal TLD): {value!r}").format(value=value),
+            why=_("Sayısal üst düzey etiket bir IP adresiyle karıştırılabilir."),
         )
     result = ".".join(labels)
     if len(result) > MAX_HOSTNAME:
-        raise InvalidTargetError(f"Alan adı çok uzun: {value!r}")
+        raise InvalidTargetError(_("Alan adı çok uzun: {value!r}").format(value=value))
     return result
 
 

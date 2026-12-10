@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from orbis.core.models.enums import Risk, TestType
+from orbis.i18n import _
 from orbis.workflow.expressions import ExpressionError, Ref, parse_template, references
 from orbis.workflow.filters import FilterError, validate_where
 from orbis.workflow.loader import Issue
@@ -141,7 +142,9 @@ class _Validator:
             self.err(
                 "E7015",
                 "min_platform",
-                f"bu workflow orbis ≥ {self.wf.min_platform} ister; kurulu sürüm {self.platform}",
+                _("bu workflow orbis ≥ {min_platform} ister; kurulu sürüm {platform}").format(
+                    min_platform=self.wf.min_platform, platform=self.platform
+                ),
             )
 
     def _needs_and_cycles(self) -> list[str]:
@@ -149,13 +152,13 @@ class _Validator:
         for s in self.wf.steps:
             for n in s.needs:
                 if n == s.id:
-                    self.err("E7011", f"steps.{s.id}.needs", "adım kendisine bağımlı olamaz")
+                    self.err("E7011", f"steps.{s.id}.needs", _("adım kendisine bağımlı olamaz"))
                 elif n not in self.ids:
-                    self.err("E7013", f"steps.{s.id}.needs", f"bilinmeyen adım: {n}")
+                    self.err("E7013", f"steps.{s.id}.needs", _("bilinmeyen adım: {n}").format(n=n))
         graph = {s.id: [n for n in s.needs if n in self.ids and n != s.id] for s in self.wf.steps}
         cycle = _find_cycle(graph)
         if cycle:
-            self.err("E7011", "steps", "döngü: " + " → ".join(cycle))
+            self.err("E7011", "steps", _("döngü: ") + " → ".join(cycle))
             return [st.id for st in self.wf.steps]
         order = _topo(graph)
         for sid in order:
@@ -169,7 +172,7 @@ class _Validator:
         used = {r.name for s in self.wf.steps for r in _refs_of(s.with_) if r.kind == "inputs"}
         for name in self.wf.inputs:
             if name not in used:
-                self.warn("E7013", f"inputs.{name}", "hiçbir adımda kullanılmıyor")
+                self.warn("E7013", f"inputs.{name}", _("hiçbir adımda kullanılmıyor"))
 
     # ------------------------------------------------------------------ adım
     def _templates(self, s: Step, where: str) -> None:
@@ -196,10 +199,16 @@ class _Validator:
         anc = self.ancestors.get(s.id, set())
         if s.when is not None and s.when.step not in anc:
             self.err(
-                "E7013", f"{where}.when.step", f"{s.when.step} bu adımın bağımlılıklarında değil"
+                "E7013",
+                f"{where}.when.step",
+                _("{step} bu adımın bağımlılıklarında değil").format(step=s.when.step),
             )
         if s.for_each is not None and s.for_each not in s.needs:
-            self.err("E7013", f"{where}.for_each", f"{s.for_each} needs içinde olmalı")
+            self.err(
+                "E7013",
+                f"{where}.for_each",
+                _("{for_each} needs içinde olmalı").format(for_each=s.for_each),
+            )
 
         if s.is_builtin:
             if s.uses not in BUILTINS:
@@ -213,13 +222,17 @@ class _Validator:
                 self._select(s, where, anc)
             else:
                 self._report(s, where)
-            self.v.steps.append(StepSummary(s.id, s.uses, None, "onaysız", s.for_each))
+            self.v.steps.append(StepSummary(s.id, s.uses, None, _("onaysız"), s.for_each))
             return
 
         info = self.adapters.get(s.uses)
         if info is None:
             known = ", ".join(sorted(self.adapters)) or "(yok)"
-            self.err("E7014", f"{where}.uses", f"bilinmeyen adaptör: {s.uses} (kurulu: {known})")
+            self.err(
+                "E7014",
+                f"{where}.uses",
+                _("bilinmeyen adaptör: {uses} (kurulu: {known})").format(uses=s.uses, known=known),
+            )
             self.broken.add(s.id)
             return
         self.item_entity[s.id] = next((e for e in SELECT_DEFAULT_ORDER if e in info.produces), None)
@@ -236,10 +249,14 @@ class _Validator:
                 self.err("E7010", f"{where}.with.{key}", "bilinmeyen alan")
         source = w.get("from")
         if not isinstance(source, str) or not source:
-            self.err("E7010", f"{where}.with.from", "zorunlu (kaynak adım kimliği)")
+            self.err("E7010", f"{where}.with.from", _("zorunlu (kaynak adım kimliği)"))
             return
         if source not in s.needs:
-            self.err("E7013", f"{where}.with.from", f"{source} needs içinde olmalı")
+            self.err(
+                "E7013",
+                f"{where}.with.from",
+                _("{source} needs içinde olmalı").format(source=source),
+            )
             self.broken.add(s.id)
             return
         if source in self.broken:
@@ -251,24 +268,30 @@ class _Validator:
             entity = next((e for e in SELECT_DEFAULT_ORDER if e in produced), None)
             if entity is None:
                 self.err(
-                    "E7012", f"{where}.with.from", f"{source} seçilebilir bir varlık üretmiyor"
+                    "E7012",
+                    f"{where}.with.from",
+                    _("{source} seçilebilir bir varlık üretmiyor").format(source=source),
                 )
                 return
         elif entity not in SELECTABLE_FIELDS:
             self.err(
-                "E7010", f"{where}.with.entity", f"seçilebilir: {', '.join(SELECTABLE_FIELDS)}"
+                "E7010",
+                f"{where}.with.entity",
+                _("seçilebilir: {v0}").format(v0=", ".join(SELECTABLE_FIELDS)),
             )
             return
         elif entity not in produced:
             self.err(
                 "E7012",
                 f"{where}.with.entity",
-                f"{source} '{entity}' üretmiyor ({', '.join(sorted(produced)) or '—'})",
+                _("{source} '{entity}' üretmiyor ({v2})").format(
+                    source=source, entity=entity, v2=", ".join(sorted(produced)) or "—"
+                ),
             )
         self.item_entity[s.id] = str(entity)
         where_clause = w.get("where", {})
         if not isinstance(where_clause, dict):
-            self.err("E7010", f"{where}.with.where", "bir eşleme olmalı")
+            self.err("E7010", f"{where}.with.where", _("bir eşleme olmalı"))
             return
         try:
             validate_where(normalize_where(where_clause), SELECTABLE_FIELDS[str(entity)])
@@ -307,10 +330,12 @@ class _Validator:
                 self.err("E7010", f"{where}.with.{key}", "bilinmeyen alan")
         targets = [k for k in TARGET_FIELDS if k in w]
         if not targets:
-            self.err("E7010", f"{where}.with", "hedef alanı yok (targets, target veya url)")
+            self.err("E7010", f"{where}.with", _("hedef alanı yok (targets, target veya url)"))
         if len(targets) > 1:
             self.err(
-                "E7010", f"{where}.with", f"tek hedef alanı verin: {', '.join(sorted(targets))}"
+                "E7010",
+                f"{where}.with",
+                _("tek hedef alanı verin: {v0}").format(v0=", ".join(sorted(targets))),
             )
 
         # for_each tip kontrolü: kaynak adımın ürettiği öğeler bu adaptörü besleyebilir mi?
@@ -320,8 +345,12 @@ class _Validator:
                 self.err(
                     "E7012",
                     f"{where}.for_each",
-                    f"{s.for_each} öğeleri ({', '.join(sorted(produced)) or '—'}) "
-                    f"{s.uses} girdisine ({', '.join(info.consumes)}) uymuyor",
+                    _("{for_each} öğeleri ({v1}) {uses} girdisine ({v3}) uymuyor").format(
+                        for_each=s.for_each,
+                        v1=", ".join(sorted(produced)) or "—",
+                        uses=s.uses,
+                        v3=", ".join(info.consumes),
+                    ),
                 )
 
         for key, value in w.items():
@@ -353,16 +382,28 @@ class _Validator:
                     f"({', '.join(target_of.consumes)}) uymuyor",
                 )
             elif target_of is None and where.endswith(".profile") and inp.type != "profile":
-                self.err("E7012", where, f"{ref.name} ({inp.type}) bir profil değil")
+                self.err(
+                    "E7012",
+                    where,
+                    _("{name} ({type}) bir profil değil").format(name=ref.name, type=inp.type),
+                )
         elif ref.kind == "item":
             if s.for_each is None:
-                self.err("E7013", where, "${item.…} yalnızca for_each adımlarında kullanılabilir")
+                self.err(
+                    "E7013", where, _("${item.…} yalnızca for_each adımlarında kullanılabilir")
+                )
                 return
             ent = self.item_entity.get(s.for_each)
             if ent and ref.name not in SELECTABLE_FIELDS.get(ent, frozenset()):
-                self.err("E7013", where, f"{ent} öğesinde '{ref.name}' alanı yok")
+                self.err(
+                    "E7013",
+                    where,
+                    _("{ent} öğesinde '{name}' alanı yok").format(ent=ent, name=ref.name),
+                )
         elif ref.name not in anc:
-            self.err("E7013", where, f"{ref.name} bu adımın bağımlılıklarında değil")
+            self.err(
+                "E7013", where, _("{name} bu adımın bağımlılıklarında değil").format(name=ref.name)
+            )
 
     def _risk(self, s: Step, info: AdapterInfo) -> Risk:
         """Adımın risk düzeyi: profilin riski. Profil bir girdiden geliyorsa girdinin
@@ -379,37 +420,49 @@ class _Validator:
             self.warn(
                 "E7016",
                 f"steps.{s.id}.with.profile",
-                f"risk varsayılan profil '{inp.default}' ile hesaplandı; "
-                "başka profil verilirse değişebilir",
+                _(
+                    "risk varsayılan profil '{default}' ile hesaplandı; başka profil verilirse "
+                    "değişebilir"
+                ).format(default=inp.default),
             )
             return info.profiles[str(inp.default)]
         return Risk.max(*info.profiles.values())
 
     def _approval(self, s: Step, where: str, risk: Risk) -> None:
         if risk is Risk.INTRUSIVE:
-            label = "her zaman (MÜDAHALECİ)"
+            label = _("her zaman (MÜDAHALECİ)")
         elif s.approval == "required" or (
             s.approval == "by_risk" and risk.rank >= Risk.ACTIVE.rank
         ):
-            label = "her çalıştırmada"
+            label = _("her çalıştırmada")
         else:
-            label = "onaysız"
+            label = _("onaysız")
         if s.approval == "auto" and risk.rank >= Risk.ACTIVE.rank:
             self.err(
                 "E7016",
                 f"{where}.approval",
-                f"auto yalnızca PASİF ve AKTİF-HAFİF adımlarda geçerli; bu adım {risk.label_tr}",
+                _(
+                    "auto yalnızca PASİF ve AKTİF-HAFİF adımlarda geçerli; bu adım {label_tr}"
+                ).format(label_tr=risk.label_tr),
             )
         self.v.steps.append(StepSummary(s.id, s.uses, risk, label, s.for_each))
 
     def _timeout_retry(self, s: Step, where: str, info: AdapterInfo) -> None:
         if s.timeout and info.max_timeout and s.timeout > info.max_timeout:
-            self.err("E7016", f"{where}.timeout", f"{s.uses} için üst sınır {info.max_timeout} sn")
+            self.err(
+                "E7016",
+                f"{where}.timeout",
+                _("{uses} için üst sınır {max_timeout} sn").format(
+                    uses=s.uses, max_timeout=info.max_timeout
+                ),
+            )
         if s.retry and "TRANSIENT_EXIT" in s.retry.on and not info.transient_exit_codes:
             self.warn(
                 "E7016",
                 f"{where}.retry.on",
-                f"{s.uses} geçici çıkış kodu tanımlamıyor; TRANSIENT_EXIT hiç tetiklenmez",
+                _("{uses} geçici çıkış kodu tanımlamıyor; TRANSIENT_EXIT hiç tetiklenmez").format(
+                    uses=s.uses
+                ),
             )
 
 

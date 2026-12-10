@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from sqlalchemy import select
 
 from orbis.core.exceptions import InputError
+from orbis.i18n import _
 from orbis.intelligence.diff import (
     CoverageRecord,
     DiffResult,
@@ -25,13 +26,15 @@ class DiffService:
     def snapshot(self, scan_ids: Sequence[str], label: str | None = None) -> Snapshot:
         """Bir veya daha fazla taramanın birleşik görünümü (zaman sırasıyla)."""
         if not scan_ids:
-            raise InputError("En az bir tarama kimliği gerekli.")
+            raise InputError(_("En az bir tarama kimliği gerekli."))
         with self.db.session() as s:
             scans: list[Scan] = []
             for sid in scan_ids:
                 scan = s.scalar(select(Scan).where((Scan.short_id == sid) | (Scan.id == sid)))
                 if scan is None:
-                    raise InputError(f"Tarama bulunamadı: {sid}", fix="orbis history")
+                    raise InputError(
+                        _("Tarama bulunamadı: {sid}").format(sid=sid), fix=_("orbis history")
+                    )
                 scans.append(scan)
             scans.sort(key=lambda x: x.created_at)
             ids = [x.id for x in scans]
@@ -59,8 +62,10 @@ class DiffService:
             scans = s.scalars(q.order_by(Scan.created_at.desc()).limit(n)).all()
         if len(scans) < n:
             raise InputError(
-                f"Karşılaştırma için {n} tamamlanmış tarama gerekli, {len(scans)} bulundu.",
-                fix="orbis history",
+                _("Karşılaştırma için {n} tamamlanmış tarama gerekli, {v1} bulundu.").format(
+                    n=n, v1=len(scans)
+                ),
+                fix=_("orbis history"),
             )
         return [x.short_id for x in reversed(scans)]
 
@@ -87,12 +92,12 @@ class DiffService:
                 new.append(ids[-1])
         if not new:
             raise InputError(
-                "Karşılaştırma için aynı araç ve hedefle en az iki tamamlanmış tarama gerekli.",
-                fix="orbis history  ·  orbis diff 0001 0004",
+                _("Karşılaştırma için aynı araç ve hedefle en az iki tamamlanmış tarama gerekli."),
+                fix=_("orbis history  ·  orbis diff 0001 0004"),
             )
         return sorted(old), sorted(new)
 
     def compare(self, old_ids: Sequence[str], new_ids: Sequence[str]) -> DiffResult:
         if set(old_ids) & set(new_ids):
-            raise InputError("Eski ve yeni taramalar kesişmemeli.")
+            raise InputError(_("Eski ve yeni taramalar kesişmemeli."))
         return diff(self.snapshot(old_ids), self.snapshot(new_ids))

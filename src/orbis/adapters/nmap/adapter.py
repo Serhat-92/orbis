@@ -17,6 +17,7 @@ from orbis.core.exceptions import InputError, InvalidProfileError, InvalidTarget
 from orbis.core.models.enums import Risk
 from orbis.core.models.observation import Observation
 from orbis.execution.validation import validate_raw_args, validate_targets
+from orbis.i18n import _
 from orbis.intelligence.coverage import nmap_claims
 from orbis.knowledge.service import KnowledgeService
 from orbis.normalize import TargetKind
@@ -65,21 +66,21 @@ class NmapAdapter:
         for t in targets:
             if t.kind is TargetKind.URL:
                 raise InvalidTargetError(
-                    f"Nmap URL hedefi kabul etmez: {t.value}",
-                    fix="Host adını veya IP adresini verin.",
+                    _("Nmap URL hedefi kabul etmez: {value}").format(value=t.value),
+                    fix=_("Host adını veya IP adresini verin."),
                 )
 
         if request.profile == "custom":
             if not request.raw_args:
-                raise InvalidProfileError("custom profili --raw-args gerektirir.")
+                raise InvalidProfileError(_("custom profili --raw-args gerektirir."))
             base_args: list[str] = []
             risk = Risk.ACTIVE
         else:
             profile = m.profiles.get(request.profile)
             if profile is None:
                 raise InvalidProfileError(
-                    f"Bilinmeyen profil: {request.profile!r}",
-                    fix=f"Geçerli profiller: {', '.join([*m.profiles, 'custom'])}",
+                    _("Bilinmeyen profil: {profile!r}").format(profile=request.profile),
+                    fix=_("Geçerli profiller: {v0}").format(v0=", ".join([*m.profiles, "custom"])),
                 )
             base_args = list(profile.args)
             risk = profile.risk
@@ -88,7 +89,7 @@ class NmapAdapter:
         port_opt = request.options.get("ports")
         if port_opt is not None:
             if not isinstance(port_opt, str):
-                raise InputError("ports bir metin olmalı (ör. '22,80,443').")
+                raise InputError(_("ports bir metin olmalı (ör. '22,80,443')."))
             ports = format_port_ranges(parse_port_spec(port_opt))
             base_args = _strip_port_selectors(base_args)
             base_args += ["-p", ports]

@@ -21,6 +21,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from orbis.core.exceptions import InputError
+from orbis.i18n import _
 from orbis.intelligence.correlation import value_key
 from orbis.normalize import TargetKind, classify_target
 from orbis.security.audit import AuditLog
@@ -53,17 +54,19 @@ def _service_ref(text: str) -> tuple[str, str, int]:
     m = _SERVICE_RE.match(text.strip())
     if m is None:
         raise InputError(
-            f"Servis biçimi tanınmadı: {text}",
-            fix="Örnek: 192.0.2.10:tcp/80 veya 192.0.2.10:80",
+            _("Servis biçimi tanınmadı: {text}").format(text=text),
+            fix=_("Örnek: 192.0.2.10:tcp/80 veya 192.0.2.10:80"),
             code="E1012",
         )
     host = m.group("v6") or m.group("host")
     target = classify_target(host)
     if target.kind is not TargetKind.IP:
-        raise InputError(f"Servis bir IP adresiyle belirtilmeli: {text}", code="E1012")
+        raise InputError(
+            _("Servis bir IP adresiyle belirtilmeli: {text}").format(text=text), code="E1012"
+        )
     port = int(m.group("port"))
     if not 0 < port < 65536:
-        raise InputError(f"Geçersiz port: {port}", code="E1012")
+        raise InputError(_("Geçersiz port: {port}").format(port=port), code="E1012")
     return target.value, m.group("transport") or "tcp", port
 
 
@@ -87,25 +90,34 @@ class CurationService:
             .where(Host.ip == ip, Service.transport == transport, Service.port == port)
         )
         if svc is None:
-            raise InputError(f"Servis bulunamadı: {ip}:{transport}/{port}", code="E1010")
+            raise InputError(
+                _("Servis bulunamadı: {ip}:{transport}/{port}").format(
+                    ip=ip, transport=transport, port=port
+                ),
+                code="E1010",
+            )
         return svc
 
     def resolve(self, service: str, attribute: str, value: str, note: str = "") -> Resolution:
         if attribute not in RESOLVABLE:
-            raise InputError(f"Çözülebilir nitelikler: {', '.join(RESOLVABLE)}", code="E1012")
+            raise InputError(
+                _("Çözülebilir nitelikler: {v0}").format(v0=", ".join(RESOLVABLE)), code="E1012"
+            )
         attr = f"service.{attribute}"
 
         def fn(s: Session) -> Resolution:
             svc = self._service(s, service)
-            claims, _ = CorrelationRepository(s).service_claims(svc)
+            claims, _unused = CorrelationRepository(s).service_claims(svc)
             wanted = value_key(attr, value)
             match = next((c for c in claims.get(attr, []) if c.key == wanted), None)
             if match is None:
                 seen = sorted({c.value for c in claims.get(attr, [])})
                 raise InputError(
-                    f"'{value}' bu servis için gözlenmiş bir {attribute} değeri değil.",
-                    why="Çözüm yalnızca kaynakların raporladığı değerler arasından seçilir.",
-                    fix=f"Gözlenen değerler: {', '.join(seen) or '(yok)'}",
+                    _("'{value}' bu servis için gözlenmiş bir {attribute} değeri değil.").format(
+                        value=value, attribute=attribute
+                    ),
+                    why=_("Çözüm yalnızca kaynakların raporladığı değerler arasından seçilir."),
+                    fix=_("Gözlenen değerler: {v0}").format(v0=", ".join(seen) or "(yok)"),
                     code="E1013",
                 )
             row = s.scalar(
@@ -146,7 +158,10 @@ class CurationService:
                 )
             )
             if not getattr(result, "rowcount", 0):
-                raise InputError(f"Bu servis için {attribute} çözümü yok.", code="E1010")
+                raise InputError(
+                    _("Bu servis için {attribute} çözümü yok.").format(attribute=attribute),
+                    code="E1010",
+                )
             return Resolution(f"{svc.host.ip}:{svc.transport}/{svc.port}", attribute, None)
 
         out = self.db.write(fn)
@@ -166,7 +181,7 @@ class CurationService:
             hn = s.scalar(select(Hostname).where(Hostname.name == target.value))
             if hn is not None:
                 return "hostname", hn.id, hn.name
-        raise InputError(f"Varlık bulunamadı: {value}", code="E1010")
+        raise InputError(_("Varlık bulunamadı: {value}").format(value=value), code="E1010")
 
     def merge(self, canonical: str, alias: str, note: str = "") -> Merge:
         def fn(s: Session) -> Merge:
@@ -174,27 +189,30 @@ class CurationService:
             atype, aid, aname = self._entity(s, alias)
             if ctype != atype:
                 raise InputError(
-                    "Yalnızca aynı türden kayıtlar birleştirilebilir (IP↔IP, ad↔ad).",
+                    _("Yalnızca aynı türden kayıtlar birleştirilebilir (IP↔IP, ad↔ad)."),
                     code="E1014",
                 )
             if cid == aid:
-                raise InputError("Bir kayıt kendisiyle birleştirilemez.", code="E1014")
+                raise InputError(_("Bir kayıt kendisiyle birleştirilemez."), code="E1014")
             aliases = s.scalars(select(EntityAlias).where(EntityAlias.entity_type == ctype)).all()
             if any(a.alias_id == aid for a in aliases):
                 raise InputError(
-                    f"{aname} zaten bir kayda birleştirilmiş.",
-                    fix=f"Önce ayırın: orbis assets unmerge {aname}",
+                    _("{aname} zaten bir kayda birleştirilmiş.").format(aname=aname),
+                    fix=_("Önce ayırın: orbis assets unmerge {aname}").format(aname=aname),
                     code="E1014",
                 )
             if any(a.alias_id == cid for a in aliases):
                 raise InputError(
-                    f"{cname} bir takma ad; zincir kurulamaz.",
-                    fix="Kanonik kaydı hedef olarak verin.",
+                    _("{cname} bir takma ad; zincir kurulamaz.").format(cname=cname),
+                    fix=_("Kanonik kaydı hedef olarak verin."),
                     code="E1014",
                 )
             if any(a.canonical_id == aid for a in aliases):
                 raise InputError(
-                    f"{aname} başka kayıtların kanonik kaydı; önce onları ayırın.", code="E1014"
+                    _("{aname} başka kayıtların kanonik kaydı; önce onları ayırın.").format(
+                        aname=aname
+                    ),
+                    code="E1014",
                 )
             s.add(EntityAlias(entity_type=ctype, alias_id=aid, canonical_id=cid, note=note))
             return Merge(ctype, cname, aname)
@@ -218,7 +236,9 @@ class CurationService:
                 )
             )
             if row is None:
-                raise InputError(f"{aname} birleştirilmiş bir kayıt değil.", code="E1010")
+                raise InputError(
+                    _("{aname} birleştirilmiş bir kayıt değil.").format(aname=aname), code="E1010"
+                )
             if etype == "host":
                 host = s.get(Host, row.canonical_id)
                 cname = host.ip if host else "?"

@@ -14,6 +14,7 @@ from pathlib import Path
 from types import TracebackType
 
 from orbis.core.exceptions import OrbisError
+from orbis.i18n import _
 
 try:  # pragma: no cover - platforma bağlı
     import fcntl
@@ -40,9 +41,11 @@ class RunLock:
             os.close(fd)
             pid = holder_pid(self.path)
             raise RunBusyError(
-                "Bu çalışma şu anda başka bir süreç tarafından yürütülüyor"
-                + (f" (pid {pid})." if pid else "."),
-                fix="orbis workflow status <run>  ·  durdurmak için: orbis workflow cancel <run>",
+                _("Bu çalışma şu anda başka bir süreç tarafından yürütülüyor")
+                + (_(" (pid {pid}).").format(pid=pid) if pid else "."),
+                fix=_(
+                    "orbis workflow status <run>  ·  durdurmak için: orbis workflow cancel <run>"
+                ),
             ) from exc
         os.ftruncate(fd, 0)
         os.write(fd, str(os.getpid()).encode())

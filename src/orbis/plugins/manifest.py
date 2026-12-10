@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_valida
 from orbis import PLUGIN_API
 from orbis.core.exceptions import ManifestError
 from orbis.core.models.enums import Risk, TestType, Trust
+from orbis.i18n import _
 
 TargetKindName = Literal["ip", "cidr", "hostname", "url"]
 ALL_TARGET_KINDS: tuple[TargetKindName, ...] = ("ip", "cidr", "hostname", "url")
@@ -33,9 +34,9 @@ class ToolSpec(BaseModel):
         try:
             pat = re.compile(v)
         except re.error as exc:
-            raise ValueError(f"Geçersiz version_regex: {exc}") from exc
+            raise ValueError(_("Geçersiz version_regex: {exc}").format(exc=exc)) from exc
         if pat.groups < 1:
-            raise ValueError("version_regex bir yakalama grubu içermeli")
+            raise ValueError(_("version_regex bir yakalama grubu içermeli"))
         return v
 
 
@@ -52,7 +53,7 @@ class Profile(BaseModel):
         # Çıktı ve girdi dosyası bayrakları profilde değil, adaptör tarafından eklenir.
         bad = FORBIDDEN_PROFILE_FLAGS.intersection(v)
         if bad:
-            raise ValueError(f"Profilde izin verilmeyen bayrak: {sorted(bad)}")
+            raise ValueError(_("Profilde izin verilmeyen bayrak: {v0}").format(v0=sorted(bad)))
         return v
 
 
@@ -130,14 +131,14 @@ class Manifest(BaseModel):
     @classmethod
     def standard_profile_required(cls, v: dict[str, Profile]) -> dict[str, Profile]:
         if "standard" not in v:
-            raise ValueError("Her adaptör en az 'standard' profilini tanımlamalıdır.")
+            raise ValueError(_("Her adaptör en az 'standard' profilini tanımlamalıdır."))
         return v
 
     @field_validator("output")
     @classmethod
     def primary_output_required(cls, v: dict[str, OutputSpec]) -> dict[str, OutputSpec]:
         if "primary" not in v:
-            raise ValueError("Manifest bir 'primary' çıktı tanımlamalıdır.")
+            raise ValueError(_("Manifest bir 'primary' çıktı tanımlamalıdır."))
         return v
 
     @field_validator("plugin_api")
@@ -145,7 +146,9 @@ class Manifest(BaseModel):
     def compatible_api(cls, v: str) -> str:
         if v != PLUGIN_API:
             raise ValueError(
-                f"Uyumsuz plugin_api: {v!r} (platform plugin API sürümü {PLUGIN_API!r})"
+                _("Uyumsuz plugin_api: {v!r} (platform plugin API sürümü {PLUGIN_API!r})").format(
+                    v=v, PLUGIN_API=PLUGIN_API
+                )
             )
         return v
 
@@ -155,9 +158,11 @@ def load_manifest(path: Path) -> Manifest:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         return Manifest.model_validate(data)
     except (OSError, yaml.YAMLError) as exc:
-        raise ManifestError(f"Manifest okunamadı: {path}", why=str(exc)) from exc
+        raise ManifestError(
+            _("Manifest okunamadı: {path}").format(path=path), why=str(exc)
+        ) from exc
     except ValidationError as exc:
-        raise ManifestError(f"Manifest geçersiz: {path}", why=str(exc)) from exc
+        raise ManifestError(_("Manifest geçersiz: {path}").format(path=path), why=str(exc)) from exc
 
 
 def version_satisfies(version: str, spec: str) -> bool:
@@ -176,7 +181,7 @@ def version_satisfies(version: str, spec: str) -> bool:
     for clause in (c.strip() for c in spec.split(",") if c.strip()):
         m = re.match(r"^(>=|<=|==|!=|>|<)\s*(.+)$", clause)
         if not m:
-            raise ManifestError(f"Geçersiz sürüm belirteci: {clause!r}")
+            raise ManifestError(_("Geçersiz sürüm belirteci: {clause!r}").format(clause=clause))
         op, ref = m.group(1), parse(m.group(2))
         c = cmp(v, ref)
         ok = {

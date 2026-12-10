@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 from orbis.core.models.enums import Risk, TestType
+from orbis.i18n import _
 
 
 @dataclass(frozen=True)
@@ -53,9 +54,9 @@ class CommandSpec:
 
     def __post_init__(self) -> None:
         if not isinstance(self.argv, tuple) or not all(isinstance(a, str) for a in self.argv):
-            raise TypeError("argv bir str tuple'ı olmalıdır")
+            raise TypeError(_("argv bir str tuple'ı olmalıdır"))
         if not self.argv:
-            raise ValueError("argv boş olamaz")
+            raise ValueError(_("argv boş olamaz"))
 
 
 @dataclass(frozen=True)

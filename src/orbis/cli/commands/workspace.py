@@ -7,23 +7,24 @@ from rich.text import Text
 from orbis.cli.render.console import console
 from orbis.cli.state import STATE
 from orbis.cli.terms import ensure_terms_accepted
+from orbis.i18n import _
 
-app = typer.Typer(help="Workspace yönetimi.", no_args_is_help=True)
+app = typer.Typer(help=_("Workspace yönetimi."), no_args_is_help=True)
 
 
 def init_command(
-    name: str = typer.Argument(..., help="Workspace adı (a-z, 0-9, . _ -)"),
-    advanced: bool = typer.Option(False, "--advanced", help="Advanced Mode ile başlat"),
+    name: str = typer.Argument(..., help=_("Workspace adı (a-z, 0-9, . _ -)")),
+    advanced: bool = typer.Option(False, "--advanced", help=_("Advanced Mode ile başlat")),
     accept_terms: bool = typer.Option(
-        False, "--accept-terms", help="Yetkili kullanım beyanını etkileşimsiz kabul et"
+        False, "--accept-terms", help=_("Yetkili kullanım beyanını etkileşimsiz kabul et")
     ),
 ) -> None:
     """Yeni bir workspace oluştur ve aktif yap."""
     ensure_terms_accepted(accept_terms)
     layout = STATE.app.workspaces.init(name, mode="advanced" if advanced else "beginner")
-    console.print(Text(f"✔ Workspace oluşturuldu: {name}", style="green"))
+    console.print(Text(_("✔ Workspace oluşturuldu: {name}").format(name=name), style="green"))
     console.print(Text(f"  Konum: {layout.root}", style="dim"))
-    console.print(Text("  Sonraki adım: orbis scope add <hedef>", style="dim"))
+    console.print(Text(_("  Sonraki adım: orbis scope add <hedef>"), style="dim"))
 
 
 @app.command("list")
@@ -36,7 +37,7 @@ def list_cmd() -> None:
         active = None
     names = ws.list()
     if not names:
-        console.print("Henüz workspace yok. `orbis init <ad>` ile oluşturun.")
+        console.print(_("Henüz workspace yok. `orbis init <ad>` ile oluşturun."))
         return
     for n in names:
         console.print(
@@ -48,7 +49,7 @@ def list_cmd() -> None:
 def use_cmd(name: str) -> None:
     """Aktif workspace'i seç."""
     STATE.app.workspaces.use(name)
-    console.print(Text(f"✔ Aktif workspace: {name}", style="green"))
+    console.print(Text(_("✔ Aktif workspace: {name}").format(name=name), style="green"))
 
 
 @app.command("info")
@@ -62,13 +63,13 @@ def info_cmd() -> None:
     t = Table.grid(padding=(0, 2))
     t.add_column(style="dim")
     t.add_column()
-    t.add_row("Ad", Text(info.name))
+    t.add_row(_("Ad"), Text(info.name))
     t.add_row("Konum", Text(str(info.root)))
     t.add_row("Mod", Text(info.mode))
-    t.add_row("Oluşturulma", Text(str(info.created_at or "?")))
-    t.add_row("Şema sürümü", Text(str(info.schema_version)))
-    t.add_row("Kapsam kuralı", Text(str(len(sf.rules))))
-    t.add_row("Tarama", Text(str(len(scans))))
+    t.add_row(_("Oluşturulma"), Text(str(info.created_at or "?")))
+    t.add_row(_("Şema sürümü"), Text(str(info.schema_version)))
+    t.add_row(_("Kapsam kuralı"), Text(str(len(sf.rules))))
+    t.add_row(_("Tarama"), Text(str(len(scans))))
     t.add_row("Host", Text(str(len(hosts))))
-    t.add_row("Servis", Text(str(sum(len(h.services) for h in hosts))))
+    t.add_row(_("Servis"), Text(str(sum(len(h.services) for h in hosts))))
     console.print(t)

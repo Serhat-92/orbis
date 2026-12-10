@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from orbis.core.exceptions import InvalidTargetError, ScopeRuleError
 from orbis.core.models.enums import TestType
+from orbis.i18n import _
 from orbis.normalize import normalize_cidr, normalize_hostname, normalize_ip, normalize_url
 from orbis.normalize.port import format_port_ranges, parse_port_spec
 
@@ -42,7 +43,9 @@ def canonical_rule_value(kind: RuleKind, value: str) -> str:
             case RuleKind.WILDCARD:
                 if not value.startswith("*.") or "*" in value[2:]:
                     raise ScopeRuleError(
-                        f"Wildcard kuralı '*.alan.adi' biçiminde olmalı: {value!r}"
+                        _("Wildcard kuralı '*.alan.adi' biçiminde olmalı: {value!r}").format(
+                            value=value
+                        )
                     )
                 return "*." + normalize_hostname(value[2:])
             case RuleKind.IP:
@@ -55,7 +58,7 @@ def canonical_rule_value(kind: RuleKind, value: str) -> str:
                 return format_port_ranges(parse_port_spec(value))
     except InvalidTargetError as exc:
         raise ScopeRuleError(exc.what, why=exc.why, fix=exc.fix) from exc
-    raise ScopeRuleError(f"Bilinmeyen kural türü: {kind}")  # pragma: no cover
+    raise ScopeRuleError(_("Bilinmeyen kural türü: {kind}").format(kind=kind))  # pragma: no cover
 
 
 class ScopeRule(BaseModel):
@@ -77,14 +80,14 @@ class ScopeRule(BaseModel):
         if canon != self.value:
             object.__setattr__(self, "value", canon)
         if self.valid_from and self.valid_until and self.valid_from > self.valid_until:
-            raise ValueError("valid_from, valid_until'den sonra olamaz")
+            raise ValueError(_("valid_from, valid_until'den sonra olamaz"))
         return self
 
     @field_validator("tests")
     @classmethod
     def _non_empty(cls, v: tuple[TestType, ...]) -> tuple[TestType, ...]:
         if not v:
-            raise ValueError("En az bir test türü gerekli")
+            raise ValueError(_("En az bir test türü gerekli"))
         return tuple(dict.fromkeys(v))
 
 
@@ -119,9 +122,11 @@ class ScopeFile(BaseModel):
         ids = [r.id for r in self.rules]
         dupes = {i for i in ids if ids.count(i) > 1}
         if dupes:
-            raise ValueError(f"Yinelenen kural kimlikleri: {sorted(dupes)}")
+            raise ValueError(_("Yinelenen kural kimlikleri: {v0}").format(v0=sorted(dupes)))
         if self.version != SCOPE_FILE_VERSION:
-            raise ValueError(f"Desteklenmeyen scope.yaml sürümü: {self.version}")
+            raise ValueError(
+                _("Desteklenmeyen scope.yaml sürümü: {version}").format(version=self.version)
+            )
         return self
 
     def next_rule_id(self) -> str:
@@ -137,14 +142,14 @@ class ScopeFile(BaseModel):
         try:
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
         except yaml.YAMLError as exc:
-            raise ScopeRuleError(f"scope.yaml okunamadı: {exc}") from exc
+            raise ScopeRuleError(_("scope.yaml okunamadı: {exc}").format(exc=exc)) from exc
         try:
             return cls.model_validate(data)
         except ValueError as exc:
             raise ScopeRuleError(
-                "scope.yaml şema doğrulamasından geçmedi.",
+                _("scope.yaml şema doğrulamasından geçmedi."),
                 why=str(exc),
-                fix="Dosyayı düzeltin veya `orbis scope list` ile mevcut kuralları inceleyin.",
+                fix=_("Dosyayı düzeltin veya `orbis scope list` ile mevcut kuralları inceleyin."),
             ) from exc
 
     def dump(self, path: Path) -> None:

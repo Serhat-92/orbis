@@ -50,6 +50,7 @@ from orbis.core.services.report import ReportService
 from orbis.core.services.scan import PreparedScan, ScanService
 from orbis.core.services.scope import ScopeService
 from orbis.core.services.workflow_runs import RunView, TaskView, WorkflowRunStore
+from orbis.i18n import _
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
 from orbis.storage.repositories.workflow_select import select_items
@@ -181,8 +182,8 @@ class WorkflowExecutor:
         missing = [n for n, i in wf.inputs.items() if i.required and n not in given]
         if missing:
             raise ExpressionError(
-                f"zorunlu girdi verilmedi: {', '.join(missing)}",
-                fix="--input ad=değer",
+                _("zorunlu girdi verilmedi: {v0}").format(v0=", ".join(missing)),
+                fix=_("--input ad=değer"),
                 code="E7017",
             )
         view = self.store.create_run(wf, source, given)
@@ -245,11 +246,15 @@ class WorkflowExecutor:
             return by_label
         by_step = [t for t in view.tasks if t.step_id == ref]
         if not by_step:
-            raise OrbisError(f"{run_id}: görev bulunamadı: {ref}", code="E1010")
+            raise OrbisError(
+                _("{run_id}: görev bulunamadı: {ref}").format(run_id=run_id, ref=ref), code="E1010"
+            )
         waiting = [t for t in by_step if t.status is T.AWAITING_APPROVAL]
         if len(by_step) > 1 and not all_items:
             raise OrbisError(
-                f"{ref} adımının {len(by_step)} görevi var; birini seçin veya --all kullanın.",
+                _("{ref} adımının {v1} görevi var; birini seçin veya --all kullanın.").format(
+                    ref=ref, v1=len(by_step)
+                ),
                 fix=" · ".join(t.label for t in waiting) or None,
                 code="E1010",
             )
@@ -267,12 +272,19 @@ class WorkflowExecutor:
         approved: list[TaskView] = []
         for t in tasks:
             if t.status is not T.AWAITING_APPROVAL:
-                raise OrbisError(f"{t.label} onay beklemiyor ({t.status}).", code="E7018")
+                raise OrbisError(
+                    _("{label} onay beklemiyor ({status}).").format(label=t.label, status=t.status),
+                    code="E7018",
+                )
             if _intrusive(t):
                 if all_items or not strong:
                     raise OrbisError(
-                        f"{t.label} MÜDAHALECİ: yalnızca tek tek ve güçlü onayla çalışır.",
-                        fix=f"orbis workflow approve {run_id} '{t.label}' (etkileşimli)",
+                        _("{label} MÜDAHALECİ: yalnızca tek tek ve güçlü onayla çalışır.").format(
+                            label=t.label
+                        ),
+                        fix=_("orbis workflow approve {run_id} '{label}' (etkileşimli)").format(
+                            run_id=run_id, label=t.label
+                        ),
                         code="E7018",
                     )
                 via = "interactive-strong"
@@ -287,7 +299,10 @@ class WorkflowExecutor:
         tasks = self._resolve(run_id, ref, all_items)
         for t in tasks:
             if t.status is not T.AWAITING_APPROVAL:
-                raise OrbisError(f"{t.label} onay beklemiyor ({t.status}).", code="E7018")
+                raise OrbisError(
+                    _("{label} onay beklemiyor ({status}).").format(label=t.label, status=t.status),
+                    code="E7018",
+                )
             self.store.transition_task(
                 run_id, t.step_id, T.DECLINED, item_key=t.item_key, reason="kullanıcı reddetti"
             )
@@ -308,7 +323,12 @@ class WorkflowExecutor:
         with RunLock(lock):
             view = self.store.get(run_id)
             if is_terminal_run(view.status):
-                raise OrbisError(f"{run_id} zaten bitmiş ({view.status}).", code="E7018")
+                raise OrbisError(
+                    _("{run_id} zaten bitmiş ({status}).").format(
+                        run_id=run_id, status=view.status
+                    ),
+                    code="E7018",
+                )
             if view.status is RunState.RUNNING:  # yürütücü çökmüş
                 view = self.store.mark_interrupted(run_id)
                 self._kill_orphans(view)
@@ -325,7 +345,12 @@ class WorkflowExecutor:
         wf = self.store.load_snapshot(run_id)
         view = self.store.get(run_id)
         if is_terminal_run(view.status):
-            raise OrbisError(f"{run_id} bitmiş bir çalışma ({view.status}).", code="E7018")
+            raise OrbisError(
+                _("{run_id} bitmiş bir çalışma ({status}).").format(
+                    run_id=run_id, status=view.status
+                ),
+                code="E7018",
+            )
         # Kilidi biz aldık ama çalışma RUNNING görünüyor → önceki yürütücü çöktü (11.7)
         if view.status is RunState.RUNNING or any(t.status is T.RUNNING for t in view.tasks):
             if view.status is not RunState.INTERRUPTED:
@@ -360,7 +385,7 @@ class WorkflowExecutor:
                 live.running[t.label] = asyncio.create_task(self._drive(live, t, sem), name=t.label)
             if not live.running:
                 return
-            done, _ = await asyncio.wait(
+            done, _pending = await asyncio.wait(
                 set(live.running.values()), return_when=asyncio.FIRST_COMPLETED
             )
             for label in [k for k, v in live.running.items() if v in done]:
@@ -593,7 +618,9 @@ class WorkflowExecutor:
                 produced = self._produces(source)
                 entity = next((e for e in SELECT_DEFAULT_ORDER if e in produced), None)
         if entity is None:
-            raise OrbisError(f"{step.id}: seçilecek varlık belirlenemedi", code="E7012")
+            raise OrbisError(
+                _("{id}: seçilecek varlık belirlenemedi").format(id=step.id), code="E7012"
+            )
         with self.db.session() as s:
             items = select_items(s, str(entity), scans, w.get("where"), self._name_status)
         self.audit.write(

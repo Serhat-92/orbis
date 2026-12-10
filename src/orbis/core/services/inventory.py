@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from orbis.core.exceptions import InputError
+from orbis.i18n import _
 from orbis.intelligence.correlation import AttributeView
 from orbis.normalize import normalize_ip
 from orbis.storage.database import Database
@@ -58,7 +59,7 @@ class InventoryService:
             repo = InventoryRepository(s)
             host = repo.host(key)
             if host is None:
-                raise InputError(f"Varlık bulunamadı: {ip}", code="E1010")
+                raise InputError(_("Varlık bulunamadı: {ip}").format(ip=ip), code="E1010")
             services = sorted(host.services, key=lambda x: (x.transport, x.port))
             corr = CorrelationRepository(s)
             merged_into, aliases = repo.host_aliases()

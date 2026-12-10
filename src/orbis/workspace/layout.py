@@ -10,6 +10,7 @@ from pathlib import Path
 from platformdirs import user_config_path, user_data_path
 
 from orbis.core.exceptions import InvalidWorkspaceNameError, PathTraversalError
+from orbis.i18n import _
 
 APP_NAME = "orbis"
 _NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
@@ -18,9 +19,9 @@ _NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 def validate_workspace_name(name: str) -> str:
     if not _NAME_RE.match(name) or ".." in name:
         raise InvalidWorkspaceNameError(
-            f"Geçersiz workspace adı: {name!r}",
-            why="Workspace adları yalnızca küçük harf, rakam, '.', '_' ve '-' içerebilir.",
-            fix="Örnek: htb-lab-01",
+            _("Geçersiz workspace adı: {name!r}").format(name=name),
+            why=_("Workspace adları yalnızca küçük harf, rakam, '.', '_' ve '-' içerebilir."),
+            fix=_("Örnek: htb-lab-01"),
         )
     return name
 
@@ -31,8 +32,8 @@ def safe_join(base: Path, *parts: str | os.PathLike[str]) -> Path:
     candidate = base_r.joinpath(*parts).resolve()
     if not candidate.is_relative_to(base_r):
         raise PathTraversalError(
-            f"Yol workspace dışına işaret ediyor: {candidate}",
-            why="Dosya yolu geçişi (path traversal) girişimi olabilir (T4).",
+            _("Yol workspace dışına işaret ediyor: {candidate}").format(candidate=candidate),
+            why=_("Dosya yolu geçişi (path traversal) girişimi olabilir (T4)."),
         )
     return candidate
 
@@ -99,12 +100,16 @@ class WorkspaceLayout:
 
     def run_dir(self, short_id: str) -> Path:
         if not re.fullmatch(r"R-[0-9]{4,}", short_id):
-            raise PathTraversalError(f"Geçersiz çalışma kimliği: {short_id!r}")
+            raise PathTraversalError(
+                _("Geçersiz çalışma kimliği: {short_id!r}").format(short_id=short_id)
+            )
         return safe_join(self.workflow_runs_dir, short_id)
 
     def scan_dir(self, short_id: str) -> Path:
         if not re.fullmatch(r"[0-9]{4,}", short_id):
-            raise PathTraversalError(f"Geçersiz tarama kimliği: {short_id!r}")
+            raise PathTraversalError(
+                _("Geçersiz tarama kimliği: {short_id!r}").format(short_id=short_id)
+            )
         return safe_join(self.scans_dir, short_id)
 
     def create(self) -> None:

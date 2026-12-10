@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from orbis.core.exceptions import InvalidTargetError
+from orbis.i18n import _
 from orbis.normalize.hostname import normalize_hostname
 from orbis.normalize.ip import normalize_cidr, normalize_ip
 from orbis.normalize.url import normalize_url
@@ -39,12 +40,12 @@ def classify_target(value: str) -> Target:
     ``-`` ile başlayan hiçbir değer hedef değildir (T1: argüman enjeksiyonu).
     """
     if not isinstance(value, str) or not value:
-        raise InvalidTargetError("Boş hedef.")
+        raise InvalidTargetError(_("Boş hedef."))
     if value.startswith("-"):
         raise InvalidTargetError(
-            f"Hedef '-' ile başlayamaz: {value!r}",
-            why="Araç bu değeri bir seçenek olarak yorumlayabilir (argüman enjeksiyonu, T1).",
-            fix="Ek parametreler için --raw-args (Advanced Mode) kullanın.",
+            _("Hedef '-' ile başlayamaz: {value!r}").format(value=value),
+            why=_("Araç bu değeri bir seçenek olarak yorumlayabilir (argüman enjeksiyonu, T1)."),
+            fix=_("Ek parametreler için --raw-args (Advanced Mode) kullanın."),
         )
     if "://" in value:
         return Target(TargetKind.URL, normalize_url(value).key)
@@ -56,5 +57,5 @@ def classify_target(value: str) -> Target:
         pass
     # Yalnızca rakam ve noktadan oluşan, IP olarak geçersiz değerler (ör. 010.0.0.1)
     if all(c.isdigit() or c == "." for c in value):
-        raise InvalidTargetError(f"Geçersiz IP adresi: {value!r}")
+        raise InvalidTargetError(_("Geçersiz IP adresi: {value!r}").format(value=value))
     return Target(TargetKind.HOSTNAME, normalize_hostname(value))

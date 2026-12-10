@@ -3,6 +3,7 @@ from __future__ import annotations
 import ipaddress
 
 from orbis.core.exceptions import InvalidTargetError
+from orbis.i18n import _
 
 IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
 IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
@@ -23,13 +24,13 @@ def parse_ip(value: str) -> IPAddress:
     """
     v = value.strip()
     if not v or "%" in v or v != value:
-        raise InvalidTargetError(f"Geçersiz IP adresi: {value!r}")
+        raise InvalidTargetError(_("Geçersiz IP adresi: {value!r}").format(value=value))
     try:
         addr = ipaddress.ip_address(v)
     except ValueError as exc:
         raise InvalidTargetError(
-            f"Geçersiz IP adresi: {value!r}",
-            why="IPv4 için baştaki sıfırlar belirsiz olduğundan kabul edilmez.",
+            _("Geçersiz IP adresi: {value!r}").format(value=value),
+            why=_("IPv4 için baştaki sıfırlar belirsiz olduğundan kabul edilmez."),
         ) from exc
     return _reduce(addr)
 
@@ -41,15 +42,15 @@ def normalize_ip(value: str) -> str:
 def parse_cidr(value: str) -> IPNetwork:
     v = value.strip()
     if v != value or "/" not in v or "%" in v:
-        raise InvalidTargetError(f"Geçersiz CIDR: {value!r}")
-    addr_part, _, prefix = v.partition("/")
+        raise InvalidTargetError(_("Geçersiz CIDR: {value!r}").format(value=value))
+    addr_part, _sep, prefix = v.partition("/")
     if not prefix.isdigit() or (len(prefix) > 1 and prefix.startswith("0")):
-        raise InvalidTargetError(f"Geçersiz CIDR önek uzunluğu: {value!r}")
+        raise InvalidTargetError(_("Geçersiz CIDR önek uzunluğu: {value!r}").format(value=value))
     addr = parse_ip(addr_part)
     try:
         net = ipaddress.ip_network(f"{addr}/{prefix}", strict=False)
     except ValueError as exc:
-        raise InvalidTargetError(f"Geçersiz CIDR: {value!r}") from exc
+        raise InvalidTargetError(_("Geçersiz CIDR: {value!r}").format(value=value)) from exc
     return net
 
 

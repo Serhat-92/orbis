@@ -7,15 +7,16 @@ from rich.tree import Tree
 
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
+from orbis.i18n import _
 from orbis.intelligence.correlation import describe
 from orbis.storage.tables import Finding
 
-app = typer.Typer(help="Türetilmiş varlık envanteri.", no_args_is_help=True)
+app = typer.Typer(help=_("Türetilmiş varlık envanteri."), no_args_is_help=True)
 
 
 @app.command("list")
 def list_cmd(
-    type_: str = typer.Option("host", "--type", help="host | service | endpoint | technology"),
+    type_: str = typer.Option("host", "--type", help=_("host | service | endpoint | technology")),
 ) -> None:
     """Varlıkları listele."""
     inv = STATE.app.inventory
@@ -41,7 +42,16 @@ def list_cmd(
             )
             return
         t = Table(header_style="bold")
-        for c in ("Host", "Port", "Durum", "Servis", "Ürün", "Sürüm", "Çelişki", "Son görülme"):
+        for c in (
+            "Host",
+            "Port",
+            _("Durum"),
+            _("Servis"),
+            _("Ürün"),
+            _("Sürüm"),
+            _("Çelişki"),
+            _("Son görülme"),
+        ):
             t.add_column(c)
         for s in services:
             t.add_row(
@@ -74,7 +84,7 @@ def list_cmd(
             )
             return
         t = Table(header_style="bold")
-        for c in ("URL", "Durum", "Boyut", "Başlık", "Yönlendirme"):
+        for c in ("URL", _("Durum"), "Boyut", _("Başlık"), _("Yönlendirme")):
             t.add_column(c)
         for e in eps:
             t.add_row(
@@ -102,14 +112,14 @@ def list_cmd(
             )
             return
         t = Table(header_style="bold")
-        for c in ("Teknoloji", "Sürüm", "Kategori", "URL"):
+        for c in ("Teknoloji", _("Sürüm"), "Kategori", "URL"):
             t.add_column(c)
         for x in techs:
             t.add_row(safe(x.name), safe(x.version), safe(x.category), safe(x.endpoint.url))
         console.print(t)
         return
     if type_ != "host":
-        raise typer.BadParameter("--type host, service, endpoint veya technology olmalı")
+        raise typer.BadParameter(_("--type host, service, endpoint veya technology olmalı"))
     hosts = inv.hosts()
     merged_into, aliases = inv.host_aliases()
     if STATE.json:
@@ -130,10 +140,10 @@ def list_cmd(
         )
         return
     if not hosts:
-        console.print("Envanter boş. `orbis scan services <hedef>` ile başlayın.")
+        console.print(_("Envanter boş. `orbis scan services <hedef>` ile başlayın."))
         return
     t = Table(header_style="bold")
-    for c in ("Host", "Ad", "Kapsam", "Açık servis", "İlk görülme", "Son görülme"):
+    for c in ("Host", _("Ad"), _("Kapsam"), _("Açık servis"), _("İlk görülme"), _("Son görülme")):
         t.add_column(c)
     for h in hosts:
         scope = (
@@ -176,17 +186,22 @@ def show_cmd(ip: str) -> None:
     svc_findings = STATE.app.findings.for_services([s.id for s in view.services])
     root = Tree(Text(f"{h.ip}  {', '.join(h.hostnames or [])}", style="bold"))
     root.add(
-        Text(f"İlk: {h.first_seen:%Y-%m-%d %H:%M}  Son: {h.last_seen:%Y-%m-%d %H:%M}", style="dim")
+        Text(
+            _("İlk: {first_seen:%Y-%m-%d %H:%M}  Son: {last_seen:%Y-%m-%d %H:%M}").format(
+                first_seen=h.first_seen, last_seen=h.last_seen
+            ),
+            style="dim",
+        )
     )
     if view.merged_into:
-        note = Text("birleştirildi → ", style="yellow")
+        note = Text(_("birleştirildi → "), style="yellow")
         note.append_text(safe(view.merged_into, "bold"))
-        note.append(f"  (ayırmak için: orbis assets unmerge {h.ip})", style="dim")
+        note.append(_("  (ayırmak için: orbis assets unmerge {ip})").format(ip=h.ip), style="dim")
         root.add(note)
     if view.aliases:
-        note = Text("aynı varlık: ", style="yellow")
+        note = Text(_("aynı varlık: "), style="yellow")
         note.append_text(safe(", ".join(view.aliases)))
-        note.append("  (kapsam durumları ayrı)", style="dim")
+        note.append(_("  (kapsam durumları ayrı)"), style="dim")
         root.add(note)
     for s in view.services:
         label = Text(f"{s.port}/{s.transport} ")
@@ -199,7 +214,7 @@ def show_cmd(ip: str) -> None:
         for f in svc_findings.get(s.id, []):
             node.add(_finding_label(f))
         for conflict in view.conflicts.get(s.id, []):
-            node.add(safe(f"⚠ çelişki · {describe(conflict)}", "yellow"))
+            node.add(safe(_("⚠ çelişki · {v0}").format(v0=describe(conflict)), "yellow"))
         for ep in view.endpoints.get(s.id, []):
             ep_label = Text(f"{ep.status_code or '?'} ")
             ep_label.append_text(safe(ep.path))
@@ -221,10 +236,12 @@ def show_cmd(ip: str) -> None:
             key = (src.scan_short_id, src.tool_id, src.parser_id, src.evidence_path or "?")
             grouped.setdefault(key, []).append(src.locator)
         for (scan_id, tool, parser, evidence), locators in grouped.items():
-            where = locators[0] if len(locators) == 1 else f"{len(locators)} kayıt"
+            where = locators[0] if len(locators) == 1 else _("{n} kayıt").format(n=len(locators))
             node.add(
                 Text(
-                    f"kaynak: tarama {scan_id} · {tool} · {parser} · {evidence} ({where})",
+                    _("kaynak: tarama {scan_id} · {tool} · {parser} · {evidence} ({where})").format(
+                        scan_id=scan_id, tool=tool, parser=parser, evidence=evidence, where=where
+                    ),
                     style="dim",
                 )
             )
@@ -233,18 +250,20 @@ def show_cmd(ip: str) -> None:
 
 @app.command("resolve")
 def resolve_cmd(
-    service: str = typer.Argument(..., help="Servis: 192.0.2.10:tcp/80 veya 192.0.2.10:80"),
-    attr: str = typer.Option(..., "--attr", help="state | product | version"),
-    value: str | None = typer.Option(None, "--value", help="Gözlenmiş değerlerden biri"),
-    note: str = typer.Option("", "--note", help="Neden bu değer (denetim günlüğüne yazılır)"),
+    service: str = typer.Argument(..., help=_("Servis: 192.0.2.10:tcp/80 veya 192.0.2.10:80")),
+    attr: str = typer.Option(..., "--attr", help=_("state | product | version")),
+    value: str | None = typer.Option(None, "--value", help=_("Gözlenmiş değerlerden biri")),
+    note: str = typer.Option("", "--note", help=_("Neden bu değer (denetim günlüğüne yazılır)")),
     clear: bool = typer.Option(
-        False, "--clear", help="Çözümü kaldır; güvenilirlik tablosu geçerli"
+        False, "--clear", help=_("Çözümü kaldır; güvenilirlik tablosu geçerli")
     ),
 ) -> None:
     """Çelişkili bir niteliğin öncelikli değerini seç (gözlemler silinmez)."""
     cur = STATE.app.curation
     if clear == (value is not None):
-        raise typer.BadParameter("--value veya --clear seçeneklerinden tam olarak biri verilmeli")
+        raise typer.BadParameter(
+            _("--value veya --clear seçeneklerinden tam olarak biri verilmeli")
+        )
     out = (
         cur.clear_resolution(service, attr)
         if clear
@@ -255,19 +274,23 @@ def resolve_cmd(
         return
     if out.value is None:
         console.print(
-            safe(f"{out.service} {out.attribute}: çözüm kaldırıldı, güvenilirlik tablosu geçerli.")
+            safe(
+                _("{service} {attribute}: çözüm kaldırıldı, güvenilirlik tablosu geçerli.").format(
+                    service=out.service, attribute=out.attribute
+                )
+            )
         )
     else:
         msg = safe(f"{out.service} {out.attribute} → ")
         msg.append_text(safe(out.value, "bold"))
-        msg.append(" (kullanıcı çözümü; alternatifler korunur)")
+        msg.append(_(" (kullanıcı çözümü; alternatifler korunur)"))
         console.print(msg)
 
 
 @app.command("merge")
 def merge_cmd(
-    canonical: str = typer.Argument(..., help="Kanonik kayıt (IP veya ad)"),
-    alias: str = typer.Argument(..., help="Kanonik kayda bağlanacak kayıt"),
+    canonical: str = typer.Argument(..., help=_("Kanonik kayıt (IP veya ad)")),
+    alias: str = typer.Argument(..., help=_("Kanonik kayda bağlanacak kayıt")),
     note: str = typer.Option("", "--note"),
 ) -> None:
     """İki kaydı aynı varlık olarak bağla. Geri alınabilir; kapsamı genişletmez."""
@@ -278,13 +301,13 @@ def merge_cmd(
     msg = safe(out.alias)
     msg.append(" → ")
     msg.append_text(safe(out.canonical, "bold"))
-    msg.append(" birleştirildi. Kapsam durumları ayrı kalır. Geri almak için: ")
-    msg.append_text(safe(f"orbis assets unmerge {out.alias}"))
+    msg.append(_(" birleştirildi. Kapsam durumları ayrı kalır. Geri almak için: "))
+    msg.append_text(safe(_("orbis assets unmerge {alias}").format(alias=out.alias)))
     console.print(msg)
 
 
 @app.command("unmerge")
-def unmerge_cmd(alias: str = typer.Argument(..., help="Ayrılacak takma ad kaydı")) -> None:
+def unmerge_cmd(alias: str = typer.Argument(..., help=_("Ayrılacak takma ad kaydı"))) -> None:
     """Bir birleştirmeyi geri al."""
     out = STATE.app.curation.unmerge(alias)
     if STATE.json:
@@ -293,5 +316,5 @@ def unmerge_cmd(alias: str = typer.Argument(..., help="Ayrılacak takma ad kayd�
     msg = safe(out.alias)
     msg.append(" ")
     msg.append_text(safe(out.canonical))
-    msg.append(" kaydından ayrıldı.")
+    msg.append(_(" kaydından ayrıldı."))
     console.print(msg)

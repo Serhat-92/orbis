@@ -249,7 +249,7 @@ def test_ctrl_c_cancels_run_and_kills_process_groups(
 ) -> None:
     proc, run_id, pgid, child = _start_slow_run(fake_nmap_path, tmp_path, lab)
     proc.send_signal(signal.SIGINT)  # Ctrl+C
-    assert proc.wait(timeout=30) == 130
+    assert proc.wait(timeout=30) == 4  # spec 6.3: kullanıcı iptali
     run = lab.workflow_runs.get(run_id)
     assert run.status is RunState.CANCELLED and run.task("a").status is T.CANCELLED
     assert not _group_alive(pgid) and not _alive(child)

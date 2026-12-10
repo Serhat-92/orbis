@@ -12,6 +12,7 @@ from rich.table import Table
 from rich.text import Text
 
 from orbis.cli.commands.scan import STRONG_CONFIRM
+from orbis.cli.exit_codes import ExitCode
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.core.exceptions import InputError
@@ -149,7 +150,7 @@ def validate_cmd(
     if not v.ok:
         raise typer.Exit(1)
     if blocked:
-        raise typer.Exit(3)
+        raise typer.Exit(ExitCode.SCOPE_DENIED)
 
 
 @app.command("show")
@@ -218,8 +219,8 @@ def show_cmd(
 EXIT_BY_STATUS = {
     RunState.COMPLETED: 0,
     RunState.FAILED: 1,
-    RunState.PAUSED: 5,  # onay bekliyor (etkileşimsiz mod)
-    RunState.CANCELLED: 130,
+    RunState.PAUSED: ExitCode.PENDING_APPROVAL,  # onay bekliyor (etkileşimsiz mod)
+    RunState.CANCELLED: ExitCode.CANCELLED,
 }
 STATE_STYLE = {
     TaskState.COMPLETED: "green",
@@ -347,7 +348,7 @@ def _drive(coro_factory: Callable[[], Coroutine[Any, Any, RunView]], run_id: str
             run_id = runs[-1].short_id if runs else None
         if run_id:
             _print_run(STATE.app.workflow_runs.get(run_id))
-        raise typer.Exit(130) from None
+        raise typer.Exit(ExitCode.CANCELLED) from None
     _finish(run)
 
 
@@ -384,14 +385,14 @@ def run_cmd(
         for c in blocked:
             reasons = ", ".join(d.reason for d in c.decisions if not d.allowed)
             console.print(safe(f"✖ Kapsam: {c.name}={c.value} reddedildi ({reasons})", "red"))
-        raise typer.Exit(3)
+        raise typer.Exit(ExitCode.SCOPE_DENIED)
     if not yes:
         if STATE.json or non_interactive or not sys.stdin.isatty():
             raise InputError(
                 "Etkileşimsiz modda başlatma onayı alınamaz.", fix="--yes ile onaylayın."
             )
         if not typer.confirm("Başlatılsın mı?", default=False):
-            raise typer.Exit(1)
+            raise typer.Exit(ExitCode.CANCELLED)
     given = _parse_inputs(inputs)
     executor = STATE.app.workflow_executor(_ui(non_interactive))
     _drive(lambda: executor.start(report.workflow, report.path, given), None)
@@ -528,7 +529,7 @@ def _print_dry_run(report: WorkflowReport, given: dict[str, str]) -> None:
             if d.note:
                 console.print(safe(f"    {d.note}", "red"))
     if rejected:
-        raise typer.Exit(3)
+        raise typer.Exit(ExitCode.SCOPE_DENIED)
 
 
 @app.command("list")

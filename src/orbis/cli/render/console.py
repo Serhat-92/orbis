@@ -15,6 +15,17 @@ console = Console(no_color=bool(os.environ.get("NO_COLOR")), highlight=False)
 err_console = Console(stderr=True, no_color=bool(os.environ.get("NO_COLOR")), highlight=False)
 
 
+def set_color(enabled: bool) -> None:
+    """``--no-color``: modüller konsolları adla içe aktardığı için nesneler değiştirilmez."""
+    for c in (console, err_console):
+        c.no_color = not enabled
+
+
+def set_quiet(enabled: bool) -> None:
+    """``--quiet``: stdout'taki insan okunur çıktı susar; hatalar (stderr) ve ``--json`` kalır."""
+    console.quiet = enabled
+
+
 def safe(value: object, style: str | None = None) -> Text:
     """Güvenilmeyen veriyi markup'sız, kontrol karaktersiz Text'e çevirir."""
     return Text(

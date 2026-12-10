@@ -9,6 +9,7 @@ import typer
 from rich.text import Text
 
 from orbis.adapters.base import ScanRequest
+from orbis.cli.exit_codes import ExitCode
 from orbis.cli.render.console import console, err_console
 from orbis.cli.render.preview import render_preview
 from orbis.cli.state import STATE, emit_json
@@ -70,7 +71,7 @@ def run_scan(
         console.print(render_preview(prepared, explain=show_explain))
 
     if not prepared.allowed:
-        raise typer.Exit(3)
+        raise typer.Exit(ExitCode.SCOPE_DENIED)
     if dry_run:
         if not STATE.json:
             console.print(Text("Dry-run: hiçbir şey çalıştırılmadı.", style="dim"))
@@ -82,7 +83,7 @@ def run_scan(
         err_console.print(
             Text("✖ Reddedildi; çalıştırılmadı (denetim kaydına yazıldı).", style="yellow")
         )
-        raise typer.Exit(1)
+        raise typer.Exit(ExitCode.CANCELLED)
     return _execute(prepared, via)
 
 
@@ -141,7 +142,7 @@ def _execute(prepared: PreparedScan, via: str) -> ScanOutcome:
         err_console.print(
             Text("✖ İptal edildi; araç ve alt süreçleri sonlandırıldı.", style="yellow")
         )
-        raise typer.Exit(130) from None
+        raise typer.Exit(ExitCode.CANCELLED) from None
     finally:
         unsubscribe()
 
@@ -149,8 +150,10 @@ def _execute(prepared: PreparedScan, via: str) -> ScanOutcome:
         emit_json(outcome_json(outcome))
     else:
         print_outcome(outcome)
+    if outcome.state is ScanState.CANCELLED:
+        raise typer.Exit(ExitCode.CANCELLED)
     if outcome.state is not ScanState.COMPLETED:
-        raise typer.Exit(4)
+        raise typer.Exit(ExitCode.ERROR)
     return outcome
 
 

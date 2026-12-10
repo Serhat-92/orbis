@@ -7,6 +7,7 @@ import sys
 import typer
 from rich.panel import Panel
 
+from orbis.cli.exit_codes import ExitCode
 from orbis.cli.render.console import console
 from orbis.core.models.ids import utcnow
 from orbis.workspace.layout import config_root
@@ -27,10 +28,10 @@ def ensure_terms_accepted(accept: bool = False) -> None:
     if not accept:
         if not sys.stdin.isatty():
             console.print("Etkileşimsiz ortam: --accept-terms ile kabul edin.")
-            raise typer.Exit(2)
+            raise typer.Exit(ExitCode.USAGE)
         if not typer.confirm(
             "Yalnızca yetkili hedeflerde kullanacağımı beyan ediyorum", default=False
         ):
-            raise typer.Exit(1)
+            raise typer.Exit(ExitCode.CANCELLED)
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(utcnow().isoformat(), encoding="utf-8")

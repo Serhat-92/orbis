@@ -513,7 +513,7 @@ def test_cli_run_approve_status_cancel(lab: Application, tmp_path: Path) -> None
         r = run(
             "workflow", "run", str(src), "--yes", "--non-interactive", "-i", "target=192.0.2.10"
         )
-        assert r.exit_code == 5, r.output  # onay bekliyor
+        assert r.exit_code == 6, r.output  # onay bekliyor (ExitCode.PENDING_APPROVAL)
         out = " ".join(r.output.split())
         assert "En yüksek risk: AKTİF" in out and "R-0001" in out and "AWAITING_APPROVAL" in out
         data = json.loads(run("--json", "workflow", "status", "R-0001").output)
@@ -529,7 +529,7 @@ def test_cli_run_approve_status_cancel(lab: Application, tmp_path: Path) -> None
         r = run(
             "workflow", "run", str(src), "--yes", "--non-interactive", "-i", "target=192.0.2.10"
         )
-        assert r.exit_code == 5
+        assert r.exit_code == 6
         assert "iptal edildi" in run("workflow", "cancel", "R-0002").output
         assert (
             json.loads(run("--json", "workflow", "status", "R-0002").output)["status"]

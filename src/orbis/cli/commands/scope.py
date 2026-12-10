@@ -4,6 +4,7 @@ import typer
 from rich.table import Table
 from rich.text import Text
 
+from orbis.cli.exit_codes import ExitCode
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.core.models.enums import TestType
@@ -41,7 +42,7 @@ def add_cmd(
             )
         )
         if not typer.confirm("Yine de eklensin mi?", default=False):
-            raise typer.Exit(1)
+            raise typer.Exit(ExitCode.CANCELLED)
     svc.add_rule(rule)
     console.print(
         Text(
@@ -116,7 +117,7 @@ def check_cmd(
     for w in d.warnings:
         console.print(Text(f"  ⚠ {w}", style="yellow"))
     if not d.allowed:
-        raise typer.Exit(3)
+        raise typer.Exit(ExitCode.SCOPE_DENIED)
 
 
 candidates_app = typer.Typer(

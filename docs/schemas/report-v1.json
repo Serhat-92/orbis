@@ -1,0 +1,871 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orbis.invalid/schemas/report-v1.json",
+  "$defs": {
+    "Authorization": {
+      "additionalProperties": false,
+      "properties": {
+        "reference": {
+          "title": "Reference",
+          "type": "string"
+        },
+        "valid_until": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Valid Until"
+        }
+      },
+      "required": [
+        "reference"
+      ],
+      "title": "Authorization",
+      "type": "object"
+    },
+    "ChangeEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "entity": {
+          "title": "Entity",
+          "type": "string"
+        },
+        "detail": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Detail"
+        }
+      },
+      "required": [
+        "status",
+        "entity"
+      ],
+      "title": "ChangeEntry",
+      "type": "object"
+    },
+    "Changes": {
+      "additionalProperties": false,
+      "properties": {
+        "old": {
+          "title": "Old",
+          "type": "string"
+        },
+        "new": {
+          "title": "New",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "entries": {
+          "description": "UNCHANGED satırlar dahil edilmez",
+          "items": {
+            "$ref": "#/$defs/ChangeEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        }
+      },
+      "required": [
+        "old",
+        "new",
+        "summary",
+        "entries"
+      ],
+      "title": "Changes",
+      "type": "object"
+    },
+    "Discovery": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "status_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status Code"
+        },
+        "redirect_to": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Redirect To"
+        },
+        "parser": {
+          "title": "Parser",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceRef"
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "parser",
+        "evidence"
+      ],
+      "title": "Discovery",
+      "type": "object"
+    },
+    "Endpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "stale": {
+          "anyOf": [
+            {
+              "enum": [
+                "REMOVED",
+                "UNVERIFIED"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Son çalışmada REMOVED/UNVERIFIED ise",
+          "title": "Stale"
+        },
+        "status_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status Code"
+        },
+        "content_length": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content Length"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Hedef kaynaklı; güvenilmez metin",
+          "title": "Title"
+        },
+        "technologies": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Technologies"
+        }
+      },
+      "required": [
+        "url"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    },
+    "EvidenceFile": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Workspace köküne göreli",
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "integer"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "scan": {
+          "title": "Scan",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "size",
+        "media_type",
+        "role",
+        "scan"
+      ],
+      "title": "EvidenceFile",
+      "type": "object"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "Bir bilginin ham kanıtı: workspace köküne göreli dosya, dosya içi konum, komut.",
+      "properties": {
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        },
+        "scan": {
+          "title": "Scan",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "locator": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Locator"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maskelenmiş, yolları kısaltılmış komut",
+          "title": "Command"
+        }
+      },
+      "required": [
+        "tool",
+        "scan",
+        "path"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "severity": {
+          "title": "Severity",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "location": {
+          "title": "Location",
+          "type": "string"
+        },
+        "confidence": {
+          "title": "Confidence",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "severity",
+        "title",
+        "location",
+        "confidence",
+        "status",
+        "evidence"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "Host": {
+      "additionalProperties": false,
+      "properties": {
+        "ip": {
+          "title": "Ip",
+          "type": "string"
+        },
+        "hostnames": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Hostnames",
+          "type": "array"
+        },
+        "scope_status": {
+          "title": "Scope Status",
+          "type": "string"
+        },
+        "merged_into": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Merged Into"
+        },
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Aliases",
+          "type": "array"
+        },
+        "services": {
+          "items": {
+            "$ref": "#/$defs/Service"
+          },
+          "title": "Services",
+          "type": "array"
+        }
+      },
+      "required": [
+        "ip",
+        "hostnames",
+        "scope_status",
+        "aliases",
+        "services"
+      ],
+      "title": "Host",
+      "type": "object"
+    },
+    "ScanItem": {
+      "additionalProperties": false,
+      "properties": {
+        "short_id": {
+          "title": "Short Id",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "tool": {
+          "title": "Tool",
+          "type": "string"
+        },
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Command"
+        },
+        "state": {
+          "title": "State",
+          "type": "string"
+        },
+        "parse_status": {
+          "title": "Parse Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "short_id",
+        "created_at",
+        "tool",
+        "state",
+        "parse_status"
+      ],
+      "title": "ScanItem",
+      "type": "object"
+    },
+    "ScopeRuleRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "value"
+      ],
+      "title": "ScopeRuleRef",
+      "type": "object"
+    },
+    "Service": {
+      "additionalProperties": false,
+      "properties": {
+        "transport": {
+          "title": "Transport",
+          "type": "string"
+        },
+        "port": {
+          "title": "Port",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "product_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Hedef kaynaklı banner bilgisi",
+          "title": "Product Version"
+        },
+        "sources": {
+          "title": "Sources",
+          "type": "string"
+        },
+        "first_seen": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "First Seen"
+        },
+        "stale": {
+          "anyOf": [
+            {
+              "enum": [
+                "REMOVED",
+                "UNVERIFIED"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stale"
+        },
+        "endpoints": {
+          "items": {
+            "$ref": "#/$defs/Endpoint"
+          },
+          "title": "Endpoints",
+          "type": "array"
+        },
+        "conflicts": {
+          "description": "Kaynaklar arası çelişkiler (ör. farklı sürüm)",
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "transport",
+        "port",
+        "name",
+        "sources",
+        "endpoints",
+        "conflicts"
+      ],
+      "title": "Service",
+      "type": "object"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "properties": {
+        "hosts": {
+          "title": "Hosts",
+          "type": "integer"
+        },
+        "services": {
+          "title": "Services",
+          "type": "integer"
+        },
+        "endpoints": {
+          "title": "Endpoints",
+          "type": "integer"
+        },
+        "technologies": {
+          "title": "Technologies",
+          "type": "integer"
+        },
+        "scans": {
+          "title": "Scans",
+          "type": "integer"
+        },
+        "findings": {
+          "description": "İnsan okunur bulgu özeti, ör. '2 (1 medium, 1 info)'",
+          "title": "Findings",
+          "type": "string"
+        },
+        "findings_by_severity": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Findings By Severity",
+          "type": "object"
+        },
+        "changes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Önceki çalışmaya göre değişiklik özeti",
+          "title": "Changes"
+        }
+      },
+      "required": [
+        "hosts",
+        "services",
+        "endpoints",
+        "technologies",
+        "scans",
+        "findings",
+        "findings_by_severity",
+        "changes"
+      ],
+      "title": "Summary",
+      "type": "object"
+    },
+    "WorkflowSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "run": {
+          "title": "Run",
+          "type": "string"
+        },
+        "workflow": {
+          "title": "Workflow",
+          "type": "string"
+        },
+        "tasks": {
+          "items": {
+            "$ref": "#/$defs/WorkflowTask"
+          },
+          "title": "Tasks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "run",
+        "workflow",
+        "tasks"
+      ],
+      "title": "WorkflowSummary",
+      "type": "object"
+    },
+    "WorkflowTask": {
+      "additionalProperties": false,
+      "properties": {
+        "task": {
+          "title": "Task",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "attempts": {
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "scan": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scan"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "task",
+        "status",
+        "attempts",
+        "reason"
+      ],
+      "title": "WorkflowTask",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "workspace": {
+      "title": "Workspace",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "platform_version": {
+      "title": "Platform Version",
+      "type": "string"
+    },
+    "scope_includes": {
+      "items": {
+        "$ref": "#/$defs/ScopeRuleRef"
+      },
+      "title": "Scope Includes",
+      "type": "array"
+    },
+    "scope_excludes": {
+      "items": {
+        "$ref": "#/$defs/ScopeRuleRef"
+      },
+      "title": "Scope Excludes",
+      "type": "array"
+    },
+    "authorization": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Authorization"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary"
+    },
+    "workflow": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WorkflowSummary"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "hosts": {
+      "items": {
+        "$ref": "#/$defs/Host"
+      },
+      "title": "Hosts",
+      "type": "array"
+    },
+    "orphan_endpoints": {
+      "items": {
+        "$ref": "#/$defs/Endpoint"
+      },
+      "title": "Orphan Endpoints",
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "changes": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Changes"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "discoveries": {
+      "items": {
+        "$ref": "#/$defs/Discovery"
+      },
+      "title": "Discoveries",
+      "type": "array"
+    },
+    "scans": {
+      "items": {
+        "$ref": "#/$defs/ScanItem"
+      },
+      "title": "Scans",
+      "type": "array"
+    },
+    "evidence_files": {
+      "items": {
+        "$ref": "#/$defs/EvidenceFile"
+      },
+      "title": "Evidence Files",
+      "type": "array"
+    }
+  },
+  "required": [
+    "workspace",
+    "generated_at",
+    "platform_version",
+    "scope_includes",
+    "scope_excludes",
+    "summary",
+    "hosts",
+    "orphan_endpoints",
+    "findings",
+    "discoveries",
+    "scans",
+    "evidence_files"
+  ],
+  "title": "ReportModel",
+  "type": "object"
+}

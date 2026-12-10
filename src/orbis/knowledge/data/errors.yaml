@@ -19,6 +19,10 @@ E1007:
 E1008:
   details: Path traversal koruması (T4).
   title: Yol workspace dışına işaret ediyor
+E1017:
+  details: Rapor kopyası (--output) var olan bir dosyanın üzerine yazılmaz.
+  fix: Başka bir --output yolu verin.
+  title: Çıktı dosyası zaten var
 E2001:
   fix: orbis doctor ile eksik araçları görün ve sistem paket yöneticisiyle kurun.
   title: Araç bulunamadı

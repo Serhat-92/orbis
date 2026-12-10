@@ -1,12 +1,12 @@
 # Keşif Raporu — {{ workspace }}
 
 **Oluşturulma:** {{ generated_at }}
-**Platform sürümü:** orbis {{ version }}
+**Platform sürümü:** orbis {{ platform_version }}
 **Kapsam:** {% for r in scope_includes %}{{ r.value }} ({{ r.id }}){% if not loop.last %}, {% endif %}{% else %}{{ Raw("*tanımlı değil*") }}{% endfor %}{% if scope_excludes %} — hariç: {% for r in scope_excludes %}{{ r.value }} ({{ r.id }}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
 
 
-{% if authorization_reference %}
-**Yetki referansı:** {{ authorization_reference }}{% if authorization_valid_until %} (geçerlilik: {{ authorization_valid_until }}){% endif %}
+{% if authorization %}
+**Yetki referansı:** {{ authorization.reference }}{% if authorization.valid_until %} (geçerlilik: {{ authorization.valid_until }}){% endif %}
 
 {% endif %}
 ## 1. Özet
@@ -100,7 +100,7 @@
 - **Durum:** {{ f.status }}{% if f.note %} — {{ f.note }}{% endif %}
 
 {% for e in f.evidence %}
-- **Kanıt:** {{ Code(e.path) }} ({{ e.locator }}) — {{ e.tool }}, tarama {{ e.scan }}; komut: {{ e.command }}
+- **Kanıt:** {{ Code(e.path) }} ({{ e.locator }}) — {{ e.tool }}, tarama {{ e.scan }}; komut: {{ Cmd(e.command) }}
 {% endfor %}
 {% if f.description %}
 - **Açıklama:** {{ f.description }}
@@ -132,14 +132,14 @@
 ## 5. Keşifler ve kanıtlar
 
 {% for d in discoveries %}
-### D-{{ "%04d" | format(loop.index) }} · {{ d.url }}
+### {{ d.id }} · {{ d.url }}
 
 
 - **Durum kodu:** {{ d.status_code }}{% if d.redirect_to %} → {{ d.redirect_to }}{% endif %}
 
-- **Kaynak:** {{ d.tool }} (tarama {{ d.scan }}, parser {{ d.parser }})
-- **Kanıt:** {{ Code(d.evidence) }} ({{ d.locator }})
-- **Komut:** {{ d.command }}
+- **Kaynak:** {{ d.evidence.tool }} (tarama {{ d.evidence.scan }}, parser {{ d.parser }})
+- **Kanıt:** {{ Code(d.evidence.path) }} ({{ d.evidence.locator }})
+- **Komut:** {{ Cmd(d.evidence.command) }}
 
 {% else %}
 {{ Raw("*Henüz web keşfi yok.*") }}
@@ -150,7 +150,7 @@
 | # | Zaman | Araç | Komut | Durum |
 |---|---|---|---|---|
 {% for sc in scans %}
-| {{ sc.short_id }} | {{ sc.created_at }} | {{ sc.tool }} | {{ sc.command }} | {{ sc.state }} / parse {{ sc.parse_status }} |
+| {{ sc.short_id }} | {{ sc.created_at }} | {{ sc.tool }} | {{ Cmd(sc.command) }} | {{ sc.state }} / parse {{ sc.parse_status }} |
 {% endfor %}
 
 {{ Raw("*Bu rapordaki her bilgi, workspace içindeki ham çıktı dosyalarına geri izlenebilir.\nHassas başlıklar ve kimlik bilgileri maskelenmiştir.*") }}

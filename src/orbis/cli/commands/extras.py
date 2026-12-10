@@ -19,15 +19,40 @@ plugin_app = typer.Typer(help="Plugin'ler.", no_args_is_help=True)
 
 @report_app.command("generate")
 def report_generate(
-    fmt: str = typer.Option("md", "--format", "-f", help="md | markdown (html, json: Faz 5)"),
+    fmt: str = typer.Option("md", "--format", "-f", help="md | html | json"),
     name: str | None = typer.Option(None, "--name", help="Dosya adı (reports/ altında)"),
+    output: Path | None = typer.Option(
+        None,
+        "--output",
+        "-o",
+        help="Ek kopya yolu; var olan dosyanın üzerine yazılmaz (rapor yine reports/ altında)",
+    ),
+    diff: tuple[str, str] | None = typer.Option(
+        None,
+        "--diff",
+        metavar="ESKİ YENİ",
+        help="Değişiklikler bölümünde bu taramaları karşılaştır (ör. --diff 0001 0004 veya "
+        "0001,0002 0003); varsayılan son iki çalışma",
+    ),
 ) -> None:
-    """Kanıt bağlantılı rapor üret."""
-    r = STATE.app.reports.generate(fmt, name)
+    """Kanıt bağlantılı rapor üret (Markdown, tek dosya HTML veya şemalı JSON)."""
+    from orbis.cli.commands.diff import _ids  # noqa: PLC0415
+
+    pair = (_ids(diff[0]), _ids(diff[1])) if diff else None
+    r = STATE.app.reports.generate(fmt, name, output=output, diff=pair)
     if STATE.json:
-        emit_json({"path": str(r.path), "format": r.format, "sha256": r.sha256})
+        emit_json(
+            {
+                "path": str(r.path),
+                "format": r.format,
+                "sha256": r.sha256,
+                "copy": str(r.copy) if r.copy else None,
+            }
+        )
         return
     console.print(Text(f"✔ Rapor: {r.path}", style="green"))
+    if r.copy:
+        console.print(Text(f"  Kopya: {r.copy}", style="green"))
     console.print(Text(f"  SHA-256: {r.sha256}", style="dim"))
 
 

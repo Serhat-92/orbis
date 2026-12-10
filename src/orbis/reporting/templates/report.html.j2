@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{ CSP }}">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="orbis {{ platform_version }}">
+<title>Keşif Raporu — {{ workspace }}</title>
+<style>
+:root { --fg: #1b1f24; --muted: #57606a; --line: #d0d7de; --bg-alt: #f6f8fa;
+        --crit: #8b0000; --high: #b42318; --med: #9a6700; --low: #0b5cad; --info: #57606a;
+        --warn-bg: #fff8c5; --warn-line: #d4a72c; }
+* { box-sizing: border-box; }
+body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg);
+       max-width: 72rem; margin: 0 auto; padding: 1.5rem; }
+h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.25rem; border-bottom: 2px solid var(--line); padding-bottom: .25rem; margin-top: 2rem; }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
+code, .mono { font: 13px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+              overflow-wrap: anywhere; }
+code { background: var(--bg-alt); padding: 0 .25rem; border-radius: 3px; }
+table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; }
+th, td { border: 1px solid var(--line); padding: .3rem .5rem; text-align: left; vertical-align: top;
+         overflow-wrap: anywhere; }
+th { background: var(--bg-alt); }
+dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; margin: 0 0 1rem; }
+dl.meta dt { font-weight: 600; }
+dl.meta dd { margin: 0; }
+.muted { color: var(--muted); }
+.note { border-left: 4px solid var(--warn-line); background: var(--warn-bg); padding: .4rem .75rem;
+        margin: .5rem 0; }
+.badge { display: inline-block; font-weight: 600; padding: 0 .4rem; border-radius: 3px;
+         border: 1px solid currentColor; white-space: nowrap; }
+.sev-critical { color: var(--crit); } .sev-high { color: var(--high); }
+.sev-medium { color: var(--med); } .sev-low { color: var(--low); } .sev-info, .sev-unknown { color: var(--info); }
+.stale { font-weight: 600; color: var(--high); white-space: nowrap; }
+.finding { border: 1px solid var(--line); border-radius: 6px; padding: .25rem 1rem .75rem; margin: 1rem 0; }
+.finding h3 { margin-top: .75rem; }
+ul.evidence { padding-left: 1.2rem; }
+footer { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+@media print {
+  body { max-width: none; padding: 0; font-size: 11pt; color: #000; }
+  h2 { break-after: avoid; }
+  h3 { break-after: avoid; }
+  tr, .finding, .note { break-inside: avoid; }
+  th { background: #eee; }
+  .badge, .stale, .sev-critical, .sev-high, .sev-medium, .sev-low, .sev-info { color: #000; }
+  a { color: #000; text-decoration: none; }
+  a[href]::after { content: " (" attr(href) ")"; font-size: 9pt; }
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Keşif Raporu — {{ workspace }}</h1>
+<dl class="meta">
+<dt>Oluşturulma</dt><dd>{{ generated_at }}</dd>
+<dt>Platform sürümü</dt><dd>orbis {{ platform_version }}</dd>
+<dt>Kapsam</dt><dd>{% for rule in scope_includes %}<code>{{ rule.value }}</code> ({{ rule.id }}){% if not loop.last %}, {% endif %}{% else %}<em>tanımlı değil</em>{% endfor %}{% if scope_excludes %} — hariç: {% for rule in scope_excludes %}<code>{{ rule.value }}</code> ({{ rule.id }}){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</dd>
+{% if authorization %}
+<dt>Yetki referansı</dt><dd>{{ authorization.reference }}{% if authorization.valid_until %} (geçerlilik: {{ authorization.valid_until }}){% endif %}</dd>
+{% endif %}
+<dt>Şema</dt><dd class="muted">rapor modeli v{{ schema_version }}</dd>
+</dl>
+</header>
+
+<main>
+<section id="ozet">
+<h2>1. Özet</h2>
+<table>
+<thead><tr><th scope="col">Ölçüt</th><th scope="col">Değer</th></tr></thead>
+<tbody>
+<tr><th scope="row">Host</th><td>{{ summary.hosts }}</td></tr>
+<tr><th scope="row">Açık servis</th><td>{{ summary.services }}</td></tr>
+<tr><th scope="row">Endpoint</th><td>{{ summary.endpoints }}</td></tr>
+<tr><th scope="row">Teknoloji</th><td>{{ summary.technologies }}</td></tr>
+<tr><th scope="row">Tarama</th><td>{{ summary.scans }}</td></tr>
+<tr><th scope="row">Bulgu</th><td>{{ summary.findings }}</td></tr>
+<tr><th scope="row">Önceki çalışmaya göre değişiklik</th><td>{{ summary.changes }}</td></tr>
+</tbody>
+</table>
+{% if workflow %}
+<p><strong>Workflow çalışması:</strong> {{ workflow.run }} ({{ workflow.workflow }})</p>
+<table>
+<thead><tr><th scope="col">Görev</th><th scope="col">Durum</th><th scope="col">Deneme</th><th scope="col">Tarama</th><th scope="col">Ayrıntı</th></tr></thead>
+<tbody>
+{% for t in workflow.tasks %}
+<tr><td class="mono">{{ t.task }}</td><td>{{ t.status }}</td><td>{{ t.attempts }}</td><td>{{ t.scan }}</td><td>{{ t.reason }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+</section>
+
+<section id="varliklar">
+<h2>2. Varlıklar</h2>
+{% for h in hosts %}
+<h3><span class="mono">{{ h.ip }}</span>{% if h.hostnames %} ({{ h.hostnames | join(", ") }}){% endif %}</h3>
+{% if h.scope_status != "in_scope" %}
+<p class="note">⚠ Kapsam durumu: {{ h.scope_status }}</p>
+{% endif %}
+{% if h.merged_into %}
+<p class="note">Birleştirildi → {{ h.merged_into }} (kapsam durumu bu kayda aittir)</p>
+{% endif %}
+{% if h.aliases %}
+<p class="note">Aynı varlık (birleştirilmiş): {{ h.aliases | join(", ") }}</p>
+{% endif %}
+<table>
+<thead><tr><th scope="col">Servis</th><th scope="col">Ürün / Sürüm</th><th scope="col">Kaynaklar</th><th scope="col">İlk görülme</th></tr></thead>
+<tbody>
+{% for s in h.services %}
+<tr><td class="mono">{{ s.transport }}/{{ s.port }} {{ s.name }}{% if s.stale %} <span class="stale">⚠ son çalışmada {{ s.stale }}</span>{% endif %}</td><td>{{ s.product_version }}</td><td>{{ s.sources }}</td><td>{{ s.first_seen }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% for s in h.services if s.conflicts %}
+{% for c in s.conflicts %}
+<p class="note">⚠ çelişki ({{ s.transport }}/{{ s.port }}): {{ c }}</p>
+{% endfor %}
+{% endfor %}
+{% for s in h.services if s.endpoints %}
+<p><strong>{{ s.transport }}/{{ s.port }} endpoint'leri</strong></p>
+<table>
+<thead><tr><th scope="col">URL</th><th scope="col">Durum</th><th scope="col">Boyut</th><th scope="col">Başlık</th><th scope="col">Teknolojiler</th></tr></thead>
+<tbody>
+{% for e in s.endpoints %}
+<tr><td class="mono">{{ e.url }}{% if e.stale %} <span class="stale">⚠ son çalışmada {{ e.stale }}</span>{% endif %}</td><td>{{ e.status_code }}</td><td>{{ e.content_length }}</td><td>{{ e.title }}</td><td>{{ e.technologies }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endfor %}
+{% else %}
+<p><em>Envanter boş.</em></p>
+{% endfor %}
+{% if orphan_endpoints %}
+<h3>Servise bağlanamayan endpoint'ler</h3>
+<table>
+<thead><tr><th scope="col">URL</th><th scope="col">Durum</th><th scope="col">Başlık</th></tr></thead>
+<tbody>
+{% for e in orphan_endpoints %}
+<tr><td class="mono">{{ e.url }}{% if e.stale %} <span class="stale">⚠ son çalışmada {{ e.stale }}</span>{% endif %}</td><td>{{ e.status_code }}</td><td>{{ e.title }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
+</section>
+
+{% macro evidence_link(path) %}{% set href = evidence_href(path) %}{% if href %}<a href="{{ href }}"><code>{{ path }}</code></a>{% else %}<code>{{ path }}</code>{% endif %}{% endmacro %}
+{% macro sev_badge(sev) %}{% set known = sev in SEVERITY_MARK %}<span class="badge sev-{{ sev if known else 'unknown' }}">{{ SEVERITY_MARK[sev] if known else "•" }} {{ sev }}</span>{% endmacro %}
+<section id="bulgular">
+<h2>3. Bulgular</h2>
+{% for f in findings %}
+<article class="finding">
+<h3>{{ f.id }} · {{ sev_badge(f.severity) }} · {{ f.title }}</h3>
+<dl class="meta">
+<dt>Konum</dt><dd class="mono">{{ f.location }}</dd>
+<dt>Güven</dt><dd>{{ f.confidence }}</dd>
+<dt>Durum</dt><dd>{{ f.status }}{% if f.note %} — {{ f.note }}{% endif %}</dd>
+{% if f.description %}
+<dt>Açıklama</dt><dd>{{ f.description }}</dd>
+{% endif %}
+</dl>
+<ul class="evidence">
+{% for e in f.evidence %}
+<li><strong>Kanıt:</strong> {{ evidence_link(e.path) }} ({{ e.locator }}) — {{ e.tool }}, tarama {{ e.scan }}{% if e.sha256 %}; <span class="muted">SHA-256 <code>{{ e.sha256 }}</code></span>{% endif %}<br>komut: {% if e.command %}<code>{{ e.command }}</code>{% else %}—{% endif %}</li>
+{% endfor %}
+</ul>
+</article>
+{% else %}
+<p><em>Bulgu yok.</em></p>
+{% endfor %}
+</section>
+
+<section id="degisiklikler">
+<h2>4. Değişiklikler{% if changes %} (tarama {{ changes.old }} → {{ changes.new }}){% endif %}</h2>
+{% if changes %}
+<p><em>Kapsam farkında karşılaştırma: yeni çalışmanın kapsamadığı hiçbir şey REMOVED sayılmaz; kapsanmayanlar UNVERIFIED'dır.</em></p>
+{% if changes.entries %}
+<table>
+<thead><tr><th scope="col">Statü</th><th scope="col">Varlık</th><th scope="col">Ayrıntı</th></tr></thead>
+<tbody>
+{% for e in changes.entries %}
+<tr><td class="{{ 'stale' if e.status in ('REMOVED', 'UNVERIFIED') else '' }}">{{ STATUS_MARK.get(e.status, "•") }} {{ e.status }}</td><td class="mono">{{ e.entity }}</td><td>{{ e.detail }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+{% else %}
+<p><em>Fark yok.</em></p>
+{% endif %}
+{% else %}
+<p><em>Karşılaştırılacak önceki çalışma yok (aynı araç ve hedefle en az iki tarama gerekir).</em></p>
+{% endif %}
+</section>
+
+<section id="kesifler">
+<h2>5. Keşifler ve kanıtlar</h2>
+{% for d in discoveries %}
+<h3>{{ d.id }} · <span class="mono">{{ d.url }}</span></h3>
+<dl class="meta">
+<dt>Durum kodu</dt><dd>{{ d.status_code }}{% if d.redirect_to %} → <span class="mono">{{ d.redirect_to }}</span>{% endif %}</dd>
+<dt>Kaynak</dt><dd>{{ d.evidence.tool }} (tarama {{ d.evidence.scan }}, parser {{ d.parser }})</dd>
+<dt>Kanıt</dt><dd>{{ evidence_link(d.evidence.path) }} ({{ d.evidence.locator }})</dd>
+<dt>Komut</dt><dd>{% if d.evidence.command %}<code>{{ d.evidence.command }}</code>{% else %}—{% endif %}</dd>
+</dl>
+{% else %}
+<p><em>Henüz web keşfi yok.</em></p>
+{% endfor %}
+</section>
+
+<section id="komutlar">
+<h2>6. Ek: Çalıştırılan komutlar</h2>
+<table>
+<thead><tr><th scope="col">#</th><th scope="col">Zaman</th><th scope="col">Araç</th><th scope="col">Komut</th><th scope="col">Durum</th></tr></thead>
+<tbody>
+{% for sc in scans %}
+<tr><td>{{ sc.short_id }}</td><td>{{ sc.created_at }}</td><td>{{ sc.tool }}</td><td>{% if sc.command %}<code>{{ sc.command }}</code>{% else %}—{% endif %}</td><td>{{ sc.state }} / parse {{ sc.parse_status }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</section>
+
+<section id="kanit-dosyalari">
+<h2>7. Ek: Kanıt dosyaları</h2>
+<p class="muted">Bağlantılar workspace içindeki ham çıktılara göreli yoldur; rapor <code>reports/</code> dizinindeyken çalışır. Bütünlük SHA-256 ile doğrulanabilir.</p>
+<table>
+<thead><tr><th scope="col">Dosya</th><th scope="col">Tarama</th><th scope="col">Tür</th><th scope="col">Boyut (bayt)</th><th scope="col">SHA-256</th></tr></thead>
+<tbody>
+{% for ev in evidence_files %}
+<tr><td>{{ evidence_link(ev.path) }}</td><td>{{ ev.scan }}</td><td>{{ ev.role }} · {{ ev.media_type }}</td><td>{{ ev.size }}</td><td><code>{{ ev.sha256 }}</code></td></tr>
+{% else %}
+<tr><td colspan="5"><em>Kanıt dosyası yok.</em></td></tr>
+{% endfor %}
+</tbody>
+</table>
+</section>
+</main>
+
+<footer>
+<p class="muted"><em>Bu rapordaki her bilgi, workspace içindeki ham çıktı dosyalarına geri izlenebilir. Hassas başlıklar ve kimlik bilgileri maskelenmiştir. Sayfa betik çalıştırmaz ve harici kaynak yüklemez.</em></p>
+</footer>
+</body>
+</html>

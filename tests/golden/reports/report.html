@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src &#39;none&#39;; style-src &#39;unsafe-inline&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="orbis <version>">
+<title>Keşif Raporu — lab</title>
+<style>
+:root { --fg: #1b1f24; --muted: #57606a; --line: #d0d7de; --bg-alt: #f6f8fa;
+        --crit: #8b0000; --high: #b42318; --med: #9a6700; --low: #0b5cad; --info: #57606a;
+        --warn-bg: #fff8c5; --warn-line: #d4a72c; }
+* { box-sizing: border-box; }
+body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg);
+       max-width: 72rem; margin: 0 auto; padding: 1.5rem; }
+h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
+h2 { font-size: 1.25rem; border-bottom: 2px solid var(--line); padding-bottom: .25rem; margin-top: 2rem; }
+h3 { font-size: 1.05rem; margin: 1.5rem 0 .5rem; }
+code, .mono { font: 13px/1.4 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+              overflow-wrap: anywhere; }
+code { background: var(--bg-alt); padding: 0 .25rem; border-radius: 3px; }
+table { border-collapse: collapse; width: 100%; margin: .5rem 0 1rem; }
+th, td { border: 1px solid var(--line); padding: .3rem .5rem; text-align: left; vertical-align: top;
+         overflow-wrap: anywhere; }
+th { background: var(--bg-alt); }
+dl.meta { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; margin: 0 0 1rem; }
+dl.meta dt { font-weight: 600; }
+dl.meta dd { margin: 0; }
+.muted { color: var(--muted); }
+.note { border-left: 4px solid var(--warn-line); background: var(--warn-bg); padding: .4rem .75rem;
+        margin: .5rem 0; }
+.badge { display: inline-block; font-weight: 600; padding: 0 .4rem; border-radius: 3px;
+         border: 1px solid currentColor; white-space: nowrap; }
+.sev-critical { color: var(--crit); } .sev-high { color: var(--high); }
+.sev-medium { color: var(--med); } .sev-low { color: var(--low); } .sev-info, .sev-unknown { color: var(--info); }
+.stale { font-weight: 600; color: var(--high); white-space: nowrap; }
+.finding { border: 1px solid var(--line); border-radius: 6px; padding: .25rem 1rem .75rem; margin: 1rem 0; }
+.finding h3 { margin-top: .75rem; }
+ul.evidence { padding-left: 1.2rem; }
+@media screen and (max-width: 40rem) {
+  body { padding: .75rem; }
+  table { display: block; overflow-x: auto; }
+  .stale, .badge { white-space: normal; }
+}
+footer { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+@media print {
+  body { max-width: none; padding: 0; font-size: 11pt; color: #000; }
+  h2 { break-after: avoid; }
+  h3 { break-after: avoid; }
+  tr, .finding, .note { break-inside: avoid; }
+  th { background: #eee; }
+  .badge, .stale, .sev-critical, .sev-high, .sev-medium, .sev-low, .sev-info { color: #000; }
+  a { color: #000; text-decoration: none; }
+  a[href]::after { content: " (" attr(href) ")"; font-size: 9pt; }
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Keşif Raporu — lab</h1>
+<dl class="meta">
+<dt>Oluşturulma</dt><dd><ts></dd>
+<dt>Platform sürümü</dt><dd>orbis <version></dd>
+<dt>Kapsam</dt><dd><code>192.0.2.0/24</code> (r1)</dd>
+<dt>Şema</dt><dd class="muted">rapor modeli v1.0</dd>
+</dl>
+</header>
+
+<main>
+<section id="ozet">
+<h2>1. Özet</h2>
+<table>
+<thead><tr><th scope="col">Ölçüt</th><th scope="col">Değer</th></tr></thead>
+<tbody>
+<tr><th scope="row">Host</th><td>1</td></tr>
+<tr><th scope="row">Açık servis</th><td>2</td></tr>
+<tr><th scope="row">Endpoint</th><td>7</td></tr>
+<tr><th scope="row">Teknoloji</th><td>1</td></tr>
+<tr><th scope="row">Tarama</th><td>5</td></tr>
+<tr><th scope="row">Bulgu</th><td>3 (3 info)</td></tr>
+<tr><th scope="row">Önceki çalışmaya göre değişiklik</th><td>1 doğrulanamayan</td></tr>
+</tbody>
+</table>
+<p><strong>Workflow çalışması:</strong> R-0001 (web-recon-basic v1)</p>
+<table>
+<thead><tr><th scope="col">Görev</th><th scope="col">Durum</th><th scope="col">Deneme</th><th scope="col">Tarama</th><th scope="col">Ayrıntı</th></tr></thead>
+<tbody>
+<tr><td class="mono">services</td><td>COMPLETED</td><td>1</td><td>0001</td><td></td></tr>
+<tr><td class="mono">dirs[192.0.2.10:tcp/18080]</td><td>DECLINED</td><td>0</td><td>—</td><td>&lt;b&gt;kullanıcı&lt;/b&gt; reddetti</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="varliklar">
+<h2>2. Varlıklar</h2>
+<h3><span class="mono">192.0.2.10</span> (lab.example.com)</h3>
+<table>
+<thead><tr><th scope="col">Servis</th><th scope="col">Ürün / Sürüm</th><th scope="col">Kaynaklar</th><th scope="col">İlk görülme</th></tr></thead>
+<tbody>
+<tr><td class="mono">tcp/12222 ssh <span class="stale">⚠ son çalışmada UNVERIFIED</span></td><td>OpenSSH 10.3</td><td>nmap (#0001)</td><td><ts></td></tr>
+<tr><td class="mono">tcp/18080 http</td><td>nginx 1.27.5</td><td>nmap (#0001, #0005), whatweb (#0002), httpx (#0003), ffuf (#0004)</td><td><ts></td></tr>
+</tbody>
+</table>
+<p><strong>tcp/18080 endpoint'leri</strong></p>
+<table>
+<thead><tr><th scope="col">URL</th><th scope="col">Durum</th><th scope="col">Boyut</th><th scope="col">Başlık</th><th scope="col">Teknolojiler</th></tr></thead>
+<tbody>
+<tr><td class="mono">http://192.0.2.10:18080/</td><td>200</td><td>183</td><td>orbis lab &lt;script&gt;alert(1)&lt;/script&gt;</td><td>nginx 1.27.5</td></tr>
+<tr><td class="mono">http://192.0.2.10:18080/admin</td><td>301</td><td>169</td><td>—</td><td>—</td></tr>
+<tr><td class="mono">http://192.0.2.10:18080/assets</td><td>301</td><td>169</td><td>—</td><td>—</td></tr>
+<tr><td class="mono">http://192.0.2.10:18080/backup</td><td>301</td><td>169</td><td>—</td><td>—</td></tr>
+<tr><td class="mono">http://192.0.2.10:18080/index.html</td><td>200</td><td>183</td><td>—</td><td>—</td></tr>
+<tr><td class="mono">http://192.0.2.10:18080/robots.txt</td><td>200</td><td>51</td><td>—</td><td>—</td></tr>
+<tr><td class="mono">http://192.0.2.10:18080/uploads</td><td>301</td><td>169</td><td>—</td><td>—</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="bulgular">
+<h2>3. Bulgular</h2>
+<article class="finding">
+<h3>F-0001 · <span class="badge sev-info">ℹ info</span> · Sunucu yazılımı sürümünü açıklıyor</h3>
+<dl class="meta">
+<dt>Konum</dt><dd class="mono">http://192.0.2.10:18080/#nginx</dd>
+<dt>Güven</dt><dd>firm</dd>
+<dt>Durum</dt><dd>open</dd>
+<dt>Açıklama</dt><dd>HTTP yanıtı web sunucusu yazılımının tam sürümünü içeriyor. Tek başına bir zafiyet değildir; bilinen açıklarla eşleştirmeyi kolaylaştırır.</dd>
+</dl>
+<ul class="evidence">
+<li><strong>Kanıt:</strong> <a href="../scans/0002/raw.json"><code>scans/0002/raw.json</code></a> (/0/plugins/nginx) — whatweb, tarama 0002; <span class="muted">SHA-256 <code><sha256></code></span><br>komut: <code>whatweb -a 1 &#39;--log-json=&lt;workspace&gt;/scans/0002/raw.json&#39; --color=never --no-errors --follow-redirect=never -- http://192.0.2.10:18080/</code></li>
+<li><strong>Kanıt:</strong> <a href="../scans/0003/raw.jsonl"><code>scans/0003/raw.jsonl</code></a> (line:1/tech/0) — httpx, tarama 0003; <span class="muted">SHA-256 <code><sha256></code></span><br>komut: <code>httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o &#39;&lt;workspace&gt;/scans/0003/raw.jsonl&#39; -silent -no-color -duc</code></li>
+</ul>
+</article>
+<article class="finding">
+<h3>F-0002 · <span class="badge sev-info">ℹ info</span> · Yönetim paneli erişilebilir</h3>
+<dl class="meta">
+<dt>Konum</dt><dd class="mono">http://192.0.2.10:18080/admin</dd>
+<dt>Güven</dt><dd>tentative</dd>
+<dt>Durum</dt><dd>false_positive — özel 404 &lt;i&gt;sayfası&lt;/i&gt;</dd>
+<dt>Açıklama</dt><dd>Yönetim arayüzüne benzeyen bir yol yanıt veriyor. Erişimin kimlik doğrulamayla korunup korunmadığı elle doğrulanmalı.</dd>
+</dl>
+<ul class="evidence">
+<li><strong>Kanıt:</strong> <a href="../scans/0004/raw.json"><code>scans/0004/raw.json</code></a> (/results/0) — ffuf, tarama 0004; <span class="muted">SHA-256 <code><sha256></code></span><br>komut: <code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></li>
+</ul>
+</article>
+<article class="finding">
+<h3>F-0003 · <span class="badge sev-info">ℹ info</span> · Yedek dizini veya dosyası erişilebilir</h3>
+<dl class="meta">
+<dt>Konum</dt><dd class="mono">http://192.0.2.10:18080/backup</dd>
+<dt>Güven</dt><dd>tentative</dd>
+<dt>Durum</dt><dd>open</dd>
+<dt>Açıklama</dt><dd>Yedek olduğu izlenimini veren bir yol yanıt veriyor; içeriği elle incelenmeli.</dd>
+</dl>
+<ul class="evidence">
+<li><strong>Kanıt:</strong> <a href="../scans/0004/raw.json"><code>scans/0004/raw.json</code></a> (/results/1) — ffuf, tarama 0004; <span class="muted">SHA-256 <code><sha256></code></span><br>komut: <code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></li>
+</ul>
+</article>
+</section>
+
+<section id="degisiklikler">
+<h2>4. Değişiklikler (tarama 0001 → 0005)</h2>
+<p><em>Kapsam farkında karşılaştırma: yeni çalışmanın kapsamadığı hiçbir şey REMOVED sayılmaz; kapsanmayanlar UNVERIFIED'dır.</em></p>
+<table>
+<thead><tr><th scope="col">Statü</th><th scope="col">Varlık</th><th scope="col">Ayrıntı</th></tr></thead>
+<tbody>
+<tr><td class="stale">? UNVERIFIED</td><td class="mono">192.0.2.10  tcp/12222</td><td>(yeni çalışma bu portu tamamlanmış olarak kapsamadı)</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="kesifler">
+<h2>5. Keşifler ve kanıtlar</h2>
+<h3>D-0001 · <span class="mono">http://192.0.2.10:18080/</span></h3>
+<dl class="meta">
+<dt>Durum kodu</dt><dd>200</dd>
+<dt>Kaynak</dt><dd>httpx (tarama 0003, parser httpx_jsonl@1)</dd>
+<dt>Kanıt</dt><dd><a href="../scans/0003/raw.jsonl"><code>scans/0003/raw.jsonl</code></a> (line:1)</dd>
+<dt>Komut</dt><dd><code>httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o &#39;&lt;workspace&gt;/scans/0003/raw.jsonl&#39; -silent -no-color -duc</code></dd>
+</dl>
+<h3>D-0002 · <span class="mono">http://192.0.2.10:18080/admin</span></h3>
+<dl class="meta">
+<dt>Durum kodu</dt><dd>301 → <span class="mono">http://192.0.2.10:18080/admin/</span></dd>
+<dt>Kaynak</dt><dd>ffuf (tarama 0004, parser ffuf_json@1)</dd>
+<dt>Kanıt</dt><dd><a href="../scans/0004/raw.json"><code>scans/0004/raw.json</code></a> (/results/0)</dd>
+<dt>Komut</dt><dd><code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></dd>
+</dl>
+<h3>D-0003 · <span class="mono">http://192.0.2.10:18080/assets</span></h3>
+<dl class="meta">
+<dt>Durum kodu</dt><dd>301 → <span class="mono">http://192.0.2.10:18080/assets/</span></dd>
+<dt>Kaynak</dt><dd>ffuf (tarama 0004, parser ffuf_json@1)</dd>
+<dt>Kanıt</dt><dd><a href="../scans/0004/raw.json"><code>scans/0004/raw.json</code></a> (/results/3)</dd>
+<dt>Komut</dt><dd><code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></dd>
+</dl>
+<h3>D-0004 · <span class="mono">http://192.0.2.10:18080/backup</span></h3>
+<dl class="meta">
+<dt>Durum kodu</dt><dd>301 → <span class="mono">http://192.0.2.10:18080/backup/</span></dd>
+<dt>Kaynak</dt><dd>ffuf (tarama 0004, parser ffuf_json@1)</dd>
+<dt>Kanıt</dt><dd><a href="../scans/0004/raw.json"><code>scans/0004/raw.json</code></a> (/results/1)</dd>
+<dt>Komut</dt><dd><code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></dd>
+</dl>
+<h3>D-0005 · <span class="mono">http://192.0.2.10:18080/index.html</span></h3>
+<dl class="meta">
+<dt>Durum kodu</dt><dd>200</dd>
+<dt>Kaynak</dt><dd>ffuf (tarama 0004, parser ffuf_json@1)</dd>
+<dt>Kanıt</dt><dd><a href="../scans/0004/raw.json"><code>scans/0004/raw.json</code></a> (/results/5)</dd>
+<dt>Komut</dt><dd><code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></dd>
+</dl>
+<h3>D-0006 · <span class="mono">http://192.0.2.10:18080/robots.txt</span></h3>
+<dl class="meta">
+<dt>Durum kodu</dt><dd>200</dd>
+<dt>Kaynak</dt><dd>ffuf (tarama 0004, parser ffuf_json@1)</dd>
+<dt>Kanıt</dt><dd><a href="../scans/0004/raw.json"><code>scans/0004/raw.json</code></a> (/results/4)</dd>
+<dt>Komut</dt><dd><code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></dd>
+</dl>
+<h3>D-0007 · <span class="mono">http://192.0.2.10:18080/uploads</span></h3>
+<dl class="meta">
+<dt>Durum kodu</dt><dd>301 → <span class="mono">http://192.0.2.10:18080/uploads/</span></dd>
+<dt>Kaynak</dt><dd>ffuf (tarama 0004, parser ffuf_json@1)</dd>
+<dt>Kanıt</dt><dd><a href="../scans/0004/raw.json"><code>scans/0004/raw.json</code></a> (/results/2)</dd>
+<dt>Komut</dt><dd><code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></dd>
+</dl>
+</section>
+
+<section id="komutlar">
+<h2>6. Ek: Çalıştırılan komutlar</h2>
+<table>
+<thead><tr><th scope="col">#</th><th scope="col">Zaman</th><th scope="col">Araç</th><th scope="col">Komut</th><th scope="col">Durum</th></tr></thead>
+<tbody>
+<tr><td>0001</td><td><ts></td><td>nmap 7.95</td><td><code>nmap -sV --top-ports 1000 --max-rate 300 -oX &#39;&lt;workspace&gt;/scans/0001/raw.xml&#39; --stats-every 10s -- 192.0.2.10</code></td><td>COMPLETED / parse OK</td></tr>
+<tr><td>0002</td><td><ts></td><td>whatweb 0.5.5</td><td><code>whatweb -a 1 &#39;--log-json=&lt;workspace&gt;/scans/0002/raw.json&#39; --color=never --no-errors --follow-redirect=never -- http://192.0.2.10:18080/</code></td><td>COMPLETED / parse OK</td></tr>
+<tr><td>0003</td><td><ts></td><td>httpx 1.6.9</td><td><code>httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o &#39;&lt;workspace&gt;/scans/0003/raw.jsonl&#39; -silent -no-color -duc</code></td><td>COMPLETED / parse OK</td></tr>
+<tr><td>0004</td><td><ts></td><td>ffuf 2.1.0</td><td><code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></td><td>COMPLETED / parse OK</td></tr>
+<tr><td>0005</td><td><ts></td><td>nmap 7.95</td><td><code>nmap -sV --top-ports 1000 --max-rate 300 -oX &#39;&lt;workspace&gt;/scans/0005/raw.xml&#39; --stats-every 10s -- 192.0.2.10</code></td><td>COMPLETED / parse OK</td></tr>
+</tbody>
+</table>
+</section>
+
+<section id="kanit-dosyalari">
+<h2>7. Ek: Kanıt dosyaları</h2>
+<p class="muted">Bağlantılar workspace içindeki ham çıktılara göreli yoldur; rapor <code>reports/</code> dizinindeyken çalışır. Bütünlük SHA-256 ile doğrulanabilir.</p>
+<table>
+<thead><tr><th scope="col">Dosya</th><th scope="col">Tarama</th><th scope="col">Tür</th><th scope="col">Boyut (bayt)</th><th scope="col">SHA-256</th></tr></thead>
+<tbody>
+<tr><td><a href="../scans/0001/raw.xml"><code>scans/0001/raw.xml</code></a></td><td>0001</td><td>primary · application/xml</td><td>1975</td><td><code><sha256></code></td></tr>
+<tr><td><a href="../scans/0002/raw.json"><code>scans/0002/raw.json</code></a></td><td>0002</td><td>primary · application/json</td><td>381</td><td><code><sha256></code></td></tr>
+<tr><td><a href="../scans/0003/raw.jsonl"><code>scans/0003/raw.jsonl</code></a></td><td>0003</td><td>primary · application/x-ndjson</td><td>504</td><td><code><sha256></code></td></tr>
+<tr><td><a href="../scans/0004/raw.json"><code>scans/0004/raw.json</code></a></td><td>0004</td><td>primary · application/json</td><td>3566</td><td><code><sha256></code></td></tr>
+<tr><td><a href="../scans/0005/raw.xml"><code>scans/0005/raw.xml</code></a></td><td>0005</td><td>primary · application/xml</td><td>1708</td><td><code><sha256></code></td></tr>
+</tbody>
+</table>
+</section>
+</main>
+
+<footer>
+<p class="muted"><em>Bu rapordaki her bilgi, workspace içindeki ham çıktı dosyalarına geri izlenebilir. Hassas başlıklar ve kimlik bilgileri maskelenmiştir. Sayfa betik çalıştırmaz ve harici kaynak yüklemez.</em></p>
+</footer>
+</body>
+</html>

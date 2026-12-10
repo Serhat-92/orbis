@@ -14,13 +14,15 @@ from dataclasses import dataclass
 from datetime import datetime
 from importlib import resources
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING
 
 from jinja2 import Environment, StrictUndefined
 
-from orbis import __version__
 from orbis.security.redaction import redact_argv, redact_text
 from orbis.security.sanitize import sanitize_text
+
+if TYPE_CHECKING:
+    from orbis.reporting.model import ReportModel
 
 TEMPLATE = resources.files("orbis.reporting") / "templates" / "report.md.j2"
 _MD_SPECIAL = str.maketrans(
@@ -103,7 +105,13 @@ def command_code(argv: list[str], workspace_root: str | None = None) -> Code:
     return Code(shorten_command(redact_argv([str(a) for a in argv]), workspace_root))
 
 
-def render(context: dict[str, Any]) -> str:
+def code_or_none(text: str | None) -> Code | None:
+    return Code(text) if text else None
+
+
+def render(model: ReportModel) -> str:
+    """Ortak modelden Markdown (Ek E). Model metinleri zaten temizlenmiş ve maskelenmiştir;
+    ``md_escape`` yine de uygular (idempotent, derinlemesine savunma)."""
     env = Environment(
         # Markdown çıktısı: HTML autoescape yerine her değişken md_escape ile (finalize)
         # kaçışlanır; < > & dahil (T8). Bkz. tests/security/test_report.py
@@ -114,9 +122,9 @@ def render(context: dict[str, Any]) -> str:
         lstrip_blocks=True,
         keep_trailing_newline=True,
     )
-    env.globals.update(Code=Code, Raw=Raw, command_code=command_code)
+    env.globals.update(Code=Code, Raw=Raw, Cmd=code_or_none)
     template = env.from_string(TEMPLATE.read_text(encoding="utf-8"))
-    return template.render(version=__version__, **context)
+    return template.render({name: getattr(model, name) for name in type(model).model_fields})
 
 
 def digest(text: str) -> str:

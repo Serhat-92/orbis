@@ -11,6 +11,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from orbis import __version__
 from orbis.core.exceptions import InputError
 from orbis.core.models.ids import utcnow
 from orbis.core.services.diff import DiffService
@@ -18,9 +19,13 @@ from orbis.core.services.scope import ScopeService
 from orbis.intelligence.correlation import describe
 from orbis.intelligence.diff import DiffStatus, entity_label, summary_text
 from orbis.intelligence.findings import SEVERITIES
-from orbis.reporting.markdown import command_code, digest, render
+from orbis.reporting import html as html_report
+from orbis.reporting import markdown as md_report
+from orbis.reporting.markdown import digest, shorten_command
+from orbis.reporting.model import ReportModel
 from orbis.scope.rules import RuleAction
 from orbis.security.audit import AuditLog
+from orbis.security.redaction import redact_argv
 from orbis.storage.database import Database
 from orbis.storage.repositories.correlation import CorrelationRepository
 from orbis.storage.repositories.findings import FindingRepository
@@ -36,8 +41,8 @@ from orbis.storage.tables import (
 from orbis.workspace.layout import WorkspaceLayout, safe_join
 
 _NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-SUPPORTED_FORMATS = ("md",)
-FORMAT_ALIASES = {"markdown": "md"}
+SUPPORTED_FORMATS = ("md", "html", "json")
+FORMAT_ALIASES = {"markdown": "md", "htm": "html"}
 
 
 @dataclass(frozen=True)
@@ -45,6 +50,15 @@ class ReportResult:
     path: Path
     format: str
     sha256: str
+    copy: Path | None = None
+
+
+def render(model: ReportModel, fmt: str) -> str:
+    if fmt == "md":
+        return md_report.render(model)
+    if fmt == "html":
+        return html_report.render(model)
+    return model.model_dump_json(indent=2) + "\n"
 
 
 class ReportService:
@@ -61,14 +75,20 @@ class ReportService:
         fmt: str = "md",
         name: str | None = None,
         workflow: dict[str, Any] | None = None,
+        output: Path | None = None,
+        diff: tuple[list[str], list[str]] | None = None,
     ) -> ReportResult:
-        """``workflow``: rapor bir workflow çalışmasından üretiliyorsa o çalışmanın özeti
-        (``{"run", "workflow", "tasks": [{"task", "status", "attempts", "scan", "reason"}]}``)."""
+        """Raporu ``reports/<ad>.<biçim>`` olarak yazar.
+
+        ``workflow``: rapor bir workflow çalışmasından üretiliyorsa o çalışmanın özeti
+        (``{"run", "workflow", "tasks": [{"task", "status", "attempts", "scan", "reason"}]}``).
+        ``output``: ek bir kopya (var olan dosyanın üzerine yazılmaz). ``diff``: Değişiklikler
+        bölümünde karşılaştırılacak taramalar (varsayılan: son iki çalışma)."""
         fmt = FORMAT_ALIASES.get(fmt.lower(), fmt.lower())
         if fmt not in SUPPORTED_FORMATS:
             raise InputError(
                 f"Desteklenmeyen rapor biçimi: {fmt}",
-                fix="Faz 2: md. HTML ve JSON Faz 5'te.",
+                fix="Desteklenenler: md, html, json.",
             )
         stamp = utcnow().strftime("%Y%m%dT%H%M%SZ")
         base = name or f"rapor-{stamp}"
@@ -80,32 +100,61 @@ class ReportService:
                 why="Rapor yalnızca workspace/reports altına, düz bir dosya adıyla yazılır (T4).",
                 code="E1008",
             )
+        if output is not None and (output.exists() or output.is_symlink()):
+            raise InputError(
+                f"Çıktı dosyası zaten var: {output}",
+                why="Rapor kopyası var olan bir dosyanın üzerine yazılmaz.",
+                fix="Başka bir --output yolu verin veya dosyayı kendiniz taşıyın.",
+                code="E1017",
+            )
         self.layout.reports_dir.mkdir(parents=True, exist_ok=True)
         path = safe_join(self.layout.reports_dir, f"{base}.{fmt}")
 
-        context = self._context()
-        context["workflow"] = workflow
-        text = render(context)
+        model = self.build_model(workflow=workflow, diff=diff)
+        text = render(model, fmt)
         path.write_text(text, encoding="utf-8")
         path.chmod(0o600)
         sha = digest(text)
         rel = str(path.relative_to(self.layout.root))
-        self.db.write(lambda s: s.add(Report(format=fmt, path=rel, sha256=sha, filters={})))
-        self.audit.write("report.generated", format=fmt, path=rel, sha256=sha)
-        return ReportResult(path, fmt, sha)
+        filters: dict[str, Any] = {}
+        if diff is not None:
+            filters["diff"] = {"old": diff[0], "new": diff[1]}
+        if output is not None:
+            # "x": yarış durumunda bile var olan dosya ezilmez.
+            with output.open("x", encoding="utf-8") as fh:
+                fh.write(text)
+            output.chmod(0o600)
+            filters["copy"] = str(output)
+        self.db.write(lambda s: s.add(Report(format=fmt, path=rel, sha256=sha, filters=filters)))
+        self.audit.write(
+            "report.generated",
+            format=fmt,
+            path=rel,
+            sha256=sha,
+            **({"copy": str(output)} if output is not None else {}),
+        )
+        return ReportResult(path, fmt, sha, copy=output)
 
     # ------------------------------------------------------------------ veri
-    def _context(self) -> dict[str, Any]:
+    def build_model(
+        self,
+        workflow: dict[str, Any] | None = None,
+        diff: tuple[list[str], list[str]] | None = None,
+    ) -> ReportModel:
+        """Workspace'in rapor modeli; tüm metinler model sınırında temizlenip maskelenir."""
+        return ReportModel.model_validate(self._context(diff) | {"workflow": workflow})
+
+    def _context(self, diff: tuple[list[str], list[str]] | None = None) -> dict[str, Any]:
         sf = self.scope.load()
         root = str(self.layout.root.resolve())
-        changes = self._changes()
+        changes = self._changes(diff)
         # Son çalışmada REMOVED/UNVERIFIED olan varlıklar tablolarda da işaretlenir;
         # envanter son bilinen durumu tutar, rapor bunu bayat olarak göstermeli.
         stale = changes["stale"] if changes else {}
         with self.db.session() as s:
             repo = InventoryRepository(s)
             scans = {sc.id: sc for sc in s.scalars(select(Scan).order_by(Scan.short_id))}
-            evidence = {e.id: e for e in s.scalars(select(Evidence))}
+            evidence = {e.id: e for e in s.scalars(select(Evidence).order_by(Evidence.path))}
             src = self._sources(s)
             corr = CorrelationRepository(s)
             merged_into, aliases = repo.host_aliases()
@@ -150,7 +199,7 @@ class ReportService:
 
             endpoints = repo.endpoints()
             orphans = [_ep_ctx(e, stale) for e in endpoints if e.id not in linked]
-            discoveries = []
+            discoveries: list[dict[str, Any]] = []
             for e in endpoints:
                 rows = src["endpoint"].get(e.id, [])
                 if not rows:
@@ -160,28 +209,45 @@ class ReportService:
                 ev = evidence.get(row.evidence_id) if row.evidence_id else None
                 discoveries.append(
                     {
+                        "id": f"D-{len(discoveries) + 1:04d}",
                         "url": e.url,
                         "status_code": e.status_code,
                         "redirect_to": e.redirect_to,
-                        "tool": scan.tool_id if scan else "?",
-                        "scan": scan.short_id if scan else "?",
                         "parser": row.parser_id,
-                        "evidence": ev.path if ev else "?",
-                        "locator": row.locator,
-                        "command": command_code(scan.argv, root) if scan else None,
+                        "evidence": _evidence_ref(scan, ev, row.locator, root),
                     }
                 )
             techs = repo.technologies()
             findings_ctx = self._findings(s, root)
 
+            evidence_files = [
+                {
+                    "path": ev.path,
+                    "sha256": ev.sha256,
+                    "size": ev.size,
+                    "media_type": ev.media_type,
+                    "role": ev.role,
+                    "scan": scans[ev.scan_id].short_id if ev.scan_id in scans else "?",
+                }
+                for ev in evidence.values()
+            ]
+
         auth = sf.authorization
         return {
             "workspace": self.layout.name,
             "generated_at": utcnow(),
-            "scope_includes": [r for r in sf.rules if r.action is RuleAction.INCLUDE],
-            "scope_excludes": [r for r in sf.rules if r.action is RuleAction.EXCLUDE],
-            "authorization_reference": auth.reference or None,
-            "authorization_valid_until": auth.valid_until,
+            "platform_version": __version__,
+            "scope_includes": [
+                {"id": r.id, "value": r.value} for r in sf.rules if r.action is RuleAction.INCLUDE
+            ],
+            "scope_excludes": [
+                {"id": r.id, "value": r.value} for r in sf.rules if r.action is RuleAction.EXCLUDE
+            ],
+            "authorization": (
+                {"reference": auth.reference, "valid_until": auth.valid_until}
+                if auth.reference
+                else None
+            ),
             "summary": {
                 "hosts": len(hosts_ctx),
                 "services": n_services,
@@ -189,9 +255,10 @@ class ReportService:
                 "technologies": len(techs),
                 "scans": len(scans),
                 "findings": _finding_summary(findings_ctx),
+                "findings_by_severity": _severity_counts(findings_ctx),
                 "changes": changes["summary"] if changes else None,
             },
-            "changes": changes,
+            "changes": ({k: v for k, v in changes.items() if k != "stale"} if changes else None),
             "hosts": hosts_ctx,
             "orphan_endpoints": orphans,
             "discoveries": discoveries,
@@ -201,21 +268,26 @@ class ReportService:
                     "short_id": sc.short_id,
                     "created_at": sc.created_at,
                     "tool": f"{sc.tool_id} {sc.tool_version or ''}".strip(),
-                    "command": command_code(sc.argv, root) if sc.argv else None,
+                    "command": _command(sc.argv, root),
                     "state": sc.state,
                     "parse_status": sc.parse_status,
                 }
                 for sc in scans.values()
             ],
+            "evidence_files": evidence_files,
         }
 
-    def _changes(self) -> dict[str, Any] | None:
-        """Son iki çalışma arasındaki farklar (Ek E §4); UNCHANGED satırlar gösterilmez."""
+    def _changes(self, pair: tuple[list[str], list[str]] | None = None) -> dict[str, Any] | None:
+        """İki çalışma arasındaki farklar (Ek E §4); UNCHANGED satırlar gösterilmez.
+        ``pair`` verilmezse son iki çalışma; verilirse hatalı kimlik kullanıcıya bildirilir."""
         diffs = DiffService(self.db)
-        try:
-            old, new = diffs.last_runs()
-        except InputError:
-            return None
+        if pair is not None:
+            old, new = pair
+        else:
+            try:
+                old, new = diffs.last_runs()
+            except InputError:
+                return None
         result = diffs.compare(old, new)
         return {
             "old": result.old_label,
@@ -249,15 +321,7 @@ class ReportService:
             for row in repo.sources(f.id):
                 scan = s.get(Scan, row.scan_id)
                 ev = s.get(Evidence, row.evidence_id) if row.evidence_id else None
-                evidence.append(
-                    {
-                        "tool": scan.tool_id if scan else "?",
-                        "scan": scan.short_id if scan else "?",
-                        "path": ev.path if ev else "?",
-                        "locator": row.locator,
-                        "command": command_code(scan.argv, root) if scan and scan.argv else None,
-                    }
-                )
+                evidence.append(_evidence_ref(scan, ev, row.locator, root))
             last = f.changes[-1] if f.changes else None
             out.append(
                 {
@@ -284,6 +348,33 @@ class ReportService:
         for etype, eid, row in s.execute(q):
             out[etype][eid].append(row)
         return out
+
+
+def _command(argv: list[str] | None, root: str) -> str | None:
+    """Maskelenmiş, yerel yolları kısaltılmış komut (paylaşılabilir belge, T6)."""
+    if not argv:
+        return None
+    return shorten_command(redact_argv([str(a) for a in argv]), root)
+
+
+def _evidence_ref(
+    scan: Scan | None, ev: Evidence | None, locator: str | None, root: str
+) -> dict[str, Any]:
+    return {
+        "tool": scan.tool_id if scan else "?",
+        "scan": scan.short_id if scan else "?",
+        "path": ev.path if ev else "?",
+        "sha256": ev.sha256 if ev else None,
+        "locator": locator,
+        "command": _command(scan.argv, root) if scan else None,
+    }
+
+
+def _severity_counts(findings: list[dict[str, Any]]) -> dict[str, int]:
+    counts = {sev: 0 for sev in reversed(SEVERITIES)}
+    for f in findings:
+        counts[f["severity"]] = counts.get(f["severity"], 0) + 1
+    return counts
 
 
 def _finding_summary(findings: list[dict[str, Any]]) -> str:

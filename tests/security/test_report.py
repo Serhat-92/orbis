@@ -80,6 +80,6 @@ def test_report_name_traversal(app: Application, bad: str) -> None:
 
 def test_report_format_and_empty(app: Application) -> None:
     with pytest.raises(InputError):
-        app.reports.generate("html")
+        app.reports.generate("pdf")
     text = app.reports.generate("md").path.read_text()
     assert "Envanter boş" in text and "tanımlı değil" in text

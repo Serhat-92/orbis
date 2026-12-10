@@ -1,0 +1,401 @@
+{
+  "schema_version": "1.0",
+  "workspace": "lab-ornek",
+  "generated_at": "2026-12-10T13:24:23.933722Z",
+  "platform_version": "0.4.0",
+  "scope_includes": [
+    {
+      "id": "r1",
+      "value": "127.0.0.1"
+    },
+    {
+      "id": "r2",
+      "value": "12222,18080"
+    }
+  ],
+  "scope_excludes": [],
+  "authorization": null,
+  "summary": {
+    "hosts": 1,
+    "services": 2,
+    "endpoints": 7,
+    "technologies": 1,
+    "scans": 5,
+    "findings": "3 (3 info)",
+    "findings_by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 3
+    },
+    "changes": "1 doğrulanamayan"
+  },
+  "workflow": null,
+  "hosts": [
+    {
+      "ip": "127.0.0.1",
+      "hostnames": [
+        "localhost"
+      ],
+      "scope_status": "in_scope",
+      "merged_into": null,
+      "aliases": [],
+      "services": [
+        {
+          "transport": "tcp",
+          "port": 12222,
+          "name": "ssh",
+          "product_version": "OpenSSH 10.3",
+          "sources": "nmap (#0001)",
+          "first_seen": "2026-12-10T13:23:07",
+          "stale": "UNVERIFIED",
+          "endpoints": [],
+          "conflicts": []
+        },
+        {
+          "transport": "tcp",
+          "port": 18080,
+          "name": "http",
+          "product_version": "nginx 1.27.5",
+          "sources": "nmap (#0001, #0005), whatweb (#0002), httpx (#0003), ffuf (#0004)",
+          "first_seen": "2026-12-10T13:23:07",
+          "stale": null,
+          "endpoints": [
+            {
+              "url": "http://127.0.0.1:18080/",
+              "stale": null,
+              "status_code": 200,
+              "content_length": 181,
+              "title": "orbis lab <script>alert(1)</script>",
+              "technologies": "nginx 1.27.5"
+            },
+            {
+              "url": "http://127.0.0.1:18080/admin",
+              "stale": null,
+              "status_code": 301,
+              "content_length": 169,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://127.0.0.1:18080/assets",
+              "stale": null,
+              "status_code": 301,
+              "content_length": 169,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://127.0.0.1:18080/backup",
+              "stale": null,
+              "status_code": 301,
+              "content_length": 169,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://127.0.0.1:18080/index.html",
+              "stale": null,
+              "status_code": 200,
+              "content_length": 181,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://127.0.0.1:18080/robots.txt",
+              "stale": null,
+              "status_code": 200,
+              "content_length": 51,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://127.0.0.1:18080/uploads",
+              "stale": null,
+              "status_code": 301,
+              "content_length": 169,
+              "title": null,
+              "technologies": null
+            }
+          ],
+          "conflicts": []
+        }
+      ]
+    }
+  ],
+  "orphan_endpoints": [],
+  "findings": [
+    {
+      "id": "F-0001",
+      "severity": "info",
+      "title": "Sunucu yazılımı sürümünü açıklıyor",
+      "location": "http://127.0.0.1:18080/#nginx",
+      "confidence": "firm",
+      "status": "open",
+      "note": null,
+      "description": "HTTP yanıtı web sunucusu yazılımının tam sürümünü içeriyor. Tek başına bir zafiyet değildir; bilinen açıklarla eşleştirmeyi kolaylaştırır.",
+      "evidence": [
+        {
+          "tool": "whatweb",
+          "scan": "0002",
+          "path": "scans/0002/raw.json",
+          "sha256": "6bd963536f1f65727143fc41d93b474926be174ecc27137a894cfd94c697530d",
+          "locator": "/0/plugins/nginx",
+          "command": "whatweb -a 1 '--log-json=<workspace>/scans/0002/raw.json' --color=never --no-errors --follow-redirect=never -- http://127.0.0.1:18080/"
+        },
+        {
+          "tool": "httpx",
+          "scan": "0003",
+          "path": "scans/0003/raw.jsonl",
+          "sha256": "7578da32ca13a63922a1de5cc0695797a10a5949791d5fb72818cea58c1d774b",
+          "locator": "line:1/tech/0",
+          "command": "httpx -u http://127.0.0.1:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc"
+        }
+      ]
+    },
+    {
+      "id": "F-0002",
+      "severity": "info",
+      "title": "Yönetim paneli erişilebilir",
+      "location": "http://127.0.0.1:18080/admin",
+      "confidence": "tentative",
+      "status": "open",
+      "note": null,
+      "description": "Yönetim arayüzüne benzeyen bir yol yanıt veriyor. Erişimin kimlik doğrulamayla korunup korunmadığı elle doğrulanmalı.",
+      "evidence": [
+        {
+          "tool": "ffuf",
+          "scan": "0004",
+          "path": "scans/0004/raw.json",
+          "sha256": "4ba0ad7b2fced52b3afeb7734761b73a7c56a9f71a313ca2376e94a913722aa7",
+          "locator": "/results/0",
+          "command": "ffuf -u http://127.0.0.1:18080/FUZZ -w ~/Projects/orbis/lab/wordlist-small.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+        }
+      ]
+    },
+    {
+      "id": "F-0003",
+      "severity": "info",
+      "title": "Yedek dizini veya dosyası erişilebilir",
+      "location": "http://127.0.0.1:18080/backup",
+      "confidence": "tentative",
+      "status": "open",
+      "note": null,
+      "description": "Yedek olduğu izlenimini veren bir yol yanıt veriyor; içeriği elle incelenmeli.",
+      "evidence": [
+        {
+          "tool": "ffuf",
+          "scan": "0004",
+          "path": "scans/0004/raw.json",
+          "sha256": "4ba0ad7b2fced52b3afeb7734761b73a7c56a9f71a313ca2376e94a913722aa7",
+          "locator": "/results/1",
+          "command": "ffuf -u http://127.0.0.1:18080/FUZZ -w ~/Projects/orbis/lab/wordlist-small.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+        }
+      ]
+    }
+  ],
+  "changes": {
+    "old": "0001",
+    "new": "0005",
+    "summary": "1 doğrulanamayan",
+    "entries": [
+      {
+        "status": "UNVERIFIED",
+        "entity": "127.0.0.1  tcp/12222",
+        "detail": "(yeni çalışma bu portu tamamlanmış olarak kapsamadı)"
+      }
+    ]
+  },
+  "discoveries": [
+    {
+      "id": "D-0001",
+      "url": "http://127.0.0.1:18080/",
+      "status_code": 200,
+      "redirect_to": null,
+      "parser": "httpx_jsonl@1",
+      "evidence": {
+        "tool": "httpx",
+        "scan": "0003",
+        "path": "scans/0003/raw.jsonl",
+        "sha256": "7578da32ca13a63922a1de5cc0695797a10a5949791d5fb72818cea58c1d774b",
+        "locator": "line:1",
+        "command": "httpx -u http://127.0.0.1:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc"
+      }
+    },
+    {
+      "id": "D-0002",
+      "url": "http://127.0.0.1:18080/admin",
+      "status_code": 301,
+      "redirect_to": "http://127.0.0.1:18080/admin/",
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "4ba0ad7b2fced52b3afeb7734761b73a7c56a9f71a313ca2376e94a913722aa7",
+        "locator": "/results/0",
+        "command": "ffuf -u http://127.0.0.1:18080/FUZZ -w ~/Projects/orbis/lab/wordlist-small.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0003",
+      "url": "http://127.0.0.1:18080/assets",
+      "status_code": 301,
+      "redirect_to": "http://127.0.0.1:18080/assets/",
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "4ba0ad7b2fced52b3afeb7734761b73a7c56a9f71a313ca2376e94a913722aa7",
+        "locator": "/results/3",
+        "command": "ffuf -u http://127.0.0.1:18080/FUZZ -w ~/Projects/orbis/lab/wordlist-small.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0004",
+      "url": "http://127.0.0.1:18080/backup",
+      "status_code": 301,
+      "redirect_to": "http://127.0.0.1:18080/backup/",
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "4ba0ad7b2fced52b3afeb7734761b73a7c56a9f71a313ca2376e94a913722aa7",
+        "locator": "/results/1",
+        "command": "ffuf -u http://127.0.0.1:18080/FUZZ -w ~/Projects/orbis/lab/wordlist-small.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0005",
+      "url": "http://127.0.0.1:18080/index.html",
+      "status_code": 200,
+      "redirect_to": null,
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "4ba0ad7b2fced52b3afeb7734761b73a7c56a9f71a313ca2376e94a913722aa7",
+        "locator": "/results/5",
+        "command": "ffuf -u http://127.0.0.1:18080/FUZZ -w ~/Projects/orbis/lab/wordlist-small.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0006",
+      "url": "http://127.0.0.1:18080/robots.txt",
+      "status_code": 200,
+      "redirect_to": null,
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "4ba0ad7b2fced52b3afeb7734761b73a7c56a9f71a313ca2376e94a913722aa7",
+        "locator": "/results/4",
+        "command": "ffuf -u http://127.0.0.1:18080/FUZZ -w ~/Projects/orbis/lab/wordlist-small.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0007",
+      "url": "http://127.0.0.1:18080/uploads",
+      "status_code": 301,
+      "redirect_to": "http://127.0.0.1:18080/uploads/",
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "4ba0ad7b2fced52b3afeb7734761b73a7c56a9f71a313ca2376e94a913722aa7",
+        "locator": "/results/2",
+        "command": "ffuf -u http://127.0.0.1:18080/FUZZ -w ~/Projects/orbis/lab/wordlist-small.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    }
+  ],
+  "scans": [
+    {
+      "short_id": "0001",
+      "created_at": "2026-12-10T13:23:07.731974",
+      "tool": "nmap 7.993",
+      "command": "nmap -sV --max-rate 300 -p 12222,18080 -oX '<workspace>/scans/0001/raw.xml' --stats-every 10s -- 127.0.0.1",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    },
+    {
+      "short_id": "0002",
+      "created_at": "2026-12-10T13:23:21.024304",
+      "tool": "whatweb 0.6.4",
+      "command": "whatweb -a 1 '--log-json=<workspace>/scans/0002/raw.json' --color=never --no-errors --follow-redirect=never -- http://127.0.0.1:18080/",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    },
+    {
+      "short_id": "0003",
+      "created_at": "2026-12-10T13:23:26.148611",
+      "tool": "httpx 1.13.0",
+      "command": "httpx -u http://127.0.0.1:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    },
+    {
+      "short_id": "0004",
+      "created_at": "2026-12-10T13:23:29.030658",
+      "tool": "ffuf 2.1.0",
+      "command": "ffuf -u http://127.0.0.1:18080/FUZZ -w ~/Projects/orbis/lab/wordlist-small.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    },
+    {
+      "short_id": "0005",
+      "created_at": "2026-12-10T13:23:31.482475",
+      "tool": "nmap 7.993",
+      "command": "nmap -sV --version-light -T4 --max-rate 500 -p 18080 -oX '<workspace>/scans/0005/raw.xml' --stats-every 10s -- 127.0.0.1",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "scans/0001/raw.xml",
+      "sha256": "6e5f8f845e0ebcd5b02e949b1d2e49603db60063c6c89d2a879b2abfc4c768e1",
+      "size": 2187,
+      "media_type": "application/xml",
+      "role": "primary",
+      "scan": "0001"
+    },
+    {
+      "path": "scans/0002/raw.json",
+      "sha256": "6bd963536f1f65727143fc41d93b474926be174ecc27137a894cfd94c697530d",
+      "size": 379,
+      "media_type": "application/json",
+      "role": "primary",
+      "scan": "0002"
+    },
+    {
+      "path": "scans/0003/raw.jsonl",
+      "sha256": "7578da32ca13a63922a1de5cc0695797a10a5949791d5fb72818cea58c1d774b",
+      "size": 500,
+      "media_type": "application/x-ndjson",
+      "role": "primary",
+      "scan": "0003"
+    },
+    {
+      "path": "scans/0004/raw.json",
+      "sha256": "4ba0ad7b2fced52b3afeb7734761b73a7c56a9f71a313ca2376e94a913722aa7",
+      "size": 4099,
+      "media_type": "application/json",
+      "role": "primary",
+      "scan": "0004"
+    },
+    {
+      "path": "scans/0005/raw.xml",
+      "sha256": "d6f426c8ab8626967d6108ffb7491fd02152e9f2ab6684a23a1ce70314a2f3c7",
+      "size": 1935,
+      "media_type": "application/xml",
+      "role": "primary",
+      "scan": "0005"
+    }
+  ]
+}

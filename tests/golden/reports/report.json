@@ -1,0 +1,416 @@
+{
+  "schema_version": "1.0",
+  "workspace": "lab",
+  "generated_at": "<ts>",
+  "platform_version": "<version>",
+  "scope_includes": [
+    {
+      "id": "r1",
+      "value": "192.0.2.0/24"
+    }
+  ],
+  "scope_excludes": [],
+  "authorization": null,
+  "summary": {
+    "hosts": 1,
+    "services": 2,
+    "endpoints": 7,
+    "technologies": 1,
+    "scans": 5,
+    "findings": "3 (3 info)",
+    "findings_by_severity": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "info": 3
+    },
+    "changes": "1 doğrulanamayan"
+  },
+  "workflow": {
+    "run": "R-0001",
+    "workflow": "web-recon-basic v1",
+    "tasks": [
+      {
+        "task": "services",
+        "status": "COMPLETED",
+        "attempts": 1,
+        "scan": "0001",
+        "reason": ""
+      },
+      {
+        "task": "dirs[192.0.2.10:tcp/18080]",
+        "status": "DECLINED",
+        "attempts": 0,
+        "scan": null,
+        "reason": "<b>kullanıcı</b> reddetti"
+      }
+    ]
+  },
+  "hosts": [
+    {
+      "ip": "192.0.2.10",
+      "hostnames": [
+        "lab.example.com"
+      ],
+      "scope_status": "in_scope",
+      "merged_into": null,
+      "aliases": [],
+      "services": [
+        {
+          "transport": "tcp",
+          "port": 12222,
+          "name": "ssh",
+          "product_version": "OpenSSH 10.3",
+          "sources": "nmap (#0001)",
+          "first_seen": "<ts>",
+          "stale": "UNVERIFIED",
+          "endpoints": [],
+          "conflicts": []
+        },
+        {
+          "transport": "tcp",
+          "port": 18080,
+          "name": "http",
+          "product_version": "nginx 1.27.5",
+          "sources": "nmap (#0001, #0005), whatweb (#0002), httpx (#0003), ffuf (#0004)",
+          "first_seen": "<ts>",
+          "stale": null,
+          "endpoints": [
+            {
+              "url": "http://192.0.2.10:18080/",
+              "stale": null,
+              "status_code": 200,
+              "content_length": 183,
+              "title": "orbis lab <script>alert(1)</script>",
+              "technologies": "nginx 1.27.5"
+            },
+            {
+              "url": "http://192.0.2.10:18080/admin",
+              "stale": null,
+              "status_code": 301,
+              "content_length": 169,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://192.0.2.10:18080/assets",
+              "stale": null,
+              "status_code": 301,
+              "content_length": 169,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://192.0.2.10:18080/backup",
+              "stale": null,
+              "status_code": 301,
+              "content_length": 169,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://192.0.2.10:18080/index.html",
+              "stale": null,
+              "status_code": 200,
+              "content_length": 183,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://192.0.2.10:18080/robots.txt",
+              "stale": null,
+              "status_code": 200,
+              "content_length": 51,
+              "title": null,
+              "technologies": null
+            },
+            {
+              "url": "http://192.0.2.10:18080/uploads",
+              "stale": null,
+              "status_code": 301,
+              "content_length": 169,
+              "title": null,
+              "technologies": null
+            }
+          ],
+          "conflicts": []
+        }
+      ]
+    }
+  ],
+  "orphan_endpoints": [],
+  "findings": [
+    {
+      "id": "F-0001",
+      "severity": "info",
+      "title": "Sunucu yazılımı sürümünü açıklıyor",
+      "location": "http://192.0.2.10:18080/#nginx",
+      "confidence": "firm",
+      "status": "open",
+      "note": null,
+      "description": "HTTP yanıtı web sunucusu yazılımının tam sürümünü içeriyor. Tek başına bir zafiyet değildir; bilinen açıklarla eşleştirmeyi kolaylaştırır.",
+      "evidence": [
+        {
+          "tool": "whatweb",
+          "scan": "0002",
+          "path": "scans/0002/raw.json",
+          "sha256": "<sha256>",
+          "locator": "/0/plugins/nginx",
+          "command": "whatweb -a 1 '--log-json=<workspace>/scans/0002/raw.json' --color=never --no-errors --follow-redirect=never -- http://192.0.2.10:18080/"
+        },
+        {
+          "tool": "httpx",
+          "scan": "0003",
+          "path": "scans/0003/raw.jsonl",
+          "sha256": "<sha256>",
+          "locator": "line:1/tech/0",
+          "command": "httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc"
+        }
+      ]
+    },
+    {
+      "id": "F-0002",
+      "severity": "info",
+      "title": "Yönetim paneli erişilebilir",
+      "location": "http://192.0.2.10:18080/admin",
+      "confidence": "tentative",
+      "status": "false_positive",
+      "note": "özel 404 <i>sayfası</i>",
+      "description": "Yönetim arayüzüne benzeyen bir yol yanıt veriyor. Erişimin kimlik doğrulamayla korunup korunmadığı elle doğrulanmalı.",
+      "evidence": [
+        {
+          "tool": "ffuf",
+          "scan": "0004",
+          "path": "scans/0004/raw.json",
+          "sha256": "<sha256>",
+          "locator": "/results/0",
+          "command": "ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+        }
+      ]
+    },
+    {
+      "id": "F-0003",
+      "severity": "info",
+      "title": "Yedek dizini veya dosyası erişilebilir",
+      "location": "http://192.0.2.10:18080/backup",
+      "confidence": "tentative",
+      "status": "open",
+      "note": null,
+      "description": "Yedek olduğu izlenimini veren bir yol yanıt veriyor; içeriği elle incelenmeli.",
+      "evidence": [
+        {
+          "tool": "ffuf",
+          "scan": "0004",
+          "path": "scans/0004/raw.json",
+          "sha256": "<sha256>",
+          "locator": "/results/1",
+          "command": "ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+        }
+      ]
+    }
+  ],
+  "changes": {
+    "old": "0001",
+    "new": "0005",
+    "summary": "1 doğrulanamayan",
+    "entries": [
+      {
+        "status": "UNVERIFIED",
+        "entity": "192.0.2.10  tcp/12222",
+        "detail": "(yeni çalışma bu portu tamamlanmış olarak kapsamadı)"
+      }
+    ]
+  },
+  "discoveries": [
+    {
+      "id": "D-0001",
+      "url": "http://192.0.2.10:18080/",
+      "status_code": 200,
+      "redirect_to": null,
+      "parser": "httpx_jsonl@1",
+      "evidence": {
+        "tool": "httpx",
+        "scan": "0003",
+        "path": "scans/0003/raw.jsonl",
+        "sha256": "<sha256>",
+        "locator": "line:1",
+        "command": "httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc"
+      }
+    },
+    {
+      "id": "D-0002",
+      "url": "http://192.0.2.10:18080/admin",
+      "status_code": 301,
+      "redirect_to": "http://192.0.2.10:18080/admin/",
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "<sha256>",
+        "locator": "/results/0",
+        "command": "ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0003",
+      "url": "http://192.0.2.10:18080/assets",
+      "status_code": 301,
+      "redirect_to": "http://192.0.2.10:18080/assets/",
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "<sha256>",
+        "locator": "/results/3",
+        "command": "ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0004",
+      "url": "http://192.0.2.10:18080/backup",
+      "status_code": 301,
+      "redirect_to": "http://192.0.2.10:18080/backup/",
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "<sha256>",
+        "locator": "/results/1",
+        "command": "ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0005",
+      "url": "http://192.0.2.10:18080/index.html",
+      "status_code": 200,
+      "redirect_to": null,
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "<sha256>",
+        "locator": "/results/5",
+        "command": "ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0006",
+      "url": "http://192.0.2.10:18080/robots.txt",
+      "status_code": 200,
+      "redirect_to": null,
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "<sha256>",
+        "locator": "/results/4",
+        "command": "ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    },
+    {
+      "id": "D-0007",
+      "url": "http://192.0.2.10:18080/uploads",
+      "status_code": 301,
+      "redirect_to": "http://192.0.2.10:18080/uploads/",
+      "parser": "ffuf_json@1",
+      "evidence": {
+        "tool": "ffuf",
+        "scan": "0004",
+        "path": "scans/0004/raw.json",
+        "sha256": "<sha256>",
+        "locator": "/results/2",
+        "command": "ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***"
+      }
+    }
+  ],
+  "scans": [
+    {
+      "short_id": "0001",
+      "created_at": "<ts>",
+      "tool": "nmap 7.95",
+      "command": "nmap -sV --top-ports 1000 --max-rate 300 -oX '<workspace>/scans/0001/raw.xml' --stats-every 10s -- 192.0.2.10",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    },
+    {
+      "short_id": "0002",
+      "created_at": "<ts>",
+      "tool": "whatweb 0.5.5",
+      "command": "whatweb -a 1 '--log-json=<workspace>/scans/0002/raw.json' --color=never --no-errors --follow-redirect=never -- http://192.0.2.10:18080/",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    },
+    {
+      "short_id": "0003",
+      "created_at": "<ts>",
+      "tool": "httpx 1.6.9",
+      "command": "httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    },
+    {
+      "short_id": "0004",
+      "created_at": "<ts>",
+      "tool": "ffuf 2.1.0",
+      "command": "ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    },
+    {
+      "short_id": "0005",
+      "created_at": "<ts>",
+      "tool": "nmap 7.95",
+      "command": "nmap -sV --top-ports 1000 --max-rate 300 -oX '<workspace>/scans/0005/raw.xml' --stats-every 10s -- 192.0.2.10",
+      "state": "COMPLETED",
+      "parse_status": "OK"
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "scans/0001/raw.xml",
+      "sha256": "<sha256>",
+      "size": 1975,
+      "media_type": "application/xml",
+      "role": "primary",
+      "scan": "0001"
+    },
+    {
+      "path": "scans/0002/raw.json",
+      "sha256": "<sha256>",
+      "size": 381,
+      "media_type": "application/json",
+      "role": "primary",
+      "scan": "0002"
+    },
+    {
+      "path": "scans/0003/raw.jsonl",
+      "sha256": "<sha256>",
+      "size": 504,
+      "media_type": "application/x-ndjson",
+      "role": "primary",
+      "scan": "0003"
+    },
+    {
+      "path": "scans/0004/raw.json",
+      "sha256": "<sha256>",
+      "size": 3566,
+      "media_type": "application/json",
+      "role": "primary",
+      "scan": "0004"
+    },
+    {
+      "path": "scans/0005/raw.xml",
+      "sha256": "<sha256>",
+      "size": 1708,
+      "media_type": "application/xml",
+      "role": "primary",
+      "scan": "0005"
+    }
+  ]
+}

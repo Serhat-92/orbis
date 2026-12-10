@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
+from jsonschema import Draft202012Validator
 
 from orbis.adapters.base import ScanRequest
 from orbis.core.application import Application
@@ -15,6 +18,7 @@ from tests.integration.conftest import (
     require_tool,
     run_scan,
 )
+from tests.unit.test_report_formats import SCHEMA_FILE, assert_inert
 
 pytestmark = pytest.mark.integration
 
@@ -99,13 +103,23 @@ async def test_phase2_flow_nmap_suggest_ffuf_whatweb(lab_app: Application) -> No
     report = lab_app.reports.generate("md", "lab").path.read_text()
     assert "### D-" in report and "**Kanıt:** `scans/" in report and "**Komut:** `" in report
 
+    # Faz 5: aynı gerçek workspace'ten HTML ve JSON (tarayıcıda açılabilir, etkin içerik yok).
+    html = lab_app.reports.generate("html", "lab").path.read_text()
+    assert_inert(html)
+    assert 'href="../scans/' in html and "Content-Security-Policy" in html
+    data = json.loads(lab_app.reports.generate("json", "lab").path.read_text())
+    Draft202012Validator(json.loads(SCHEMA_FILE.read_text())).validate(data)
+    assert data["discoveries"] and all(d["evidence"]["sha256"] for d in data["discoveries"])
+
 
 async def test_authorization_masked_with_real_ffuf(lab_app: Application, lab_url: str) -> None:
     require_tool("ffuf")
     await run_scan(lab_app, "ffuf", lab_url, raw_args=("-H", "Authorization: Bearer lab-s3cr3t"))
     report = lab_app.reports.generate("md", "mask").path.read_text()
+    html = lab_app.reports.generate("html", "mask").path.read_text()
+    js = lab_app.reports.generate("json", "mask").path.read_text()
     audit = lab_app.audit.path.read_text()
-    for text in (report, audit):
+    for text in (report, html, js, audit):
         assert "lab-s3cr3t" not in text and "REDACTED" in text
 
 

@@ -4,6 +4,17 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 5 — raporlar)
+- Ortak rapor modeli (`ReportModel`): Markdown, HTML ve JSON aynı veriden üretilir; maskeleme ve
+  temizleme model sınırında bir kez uygulanır. Markdown çıktısı değişmedi (golden testle bayt
+  bayt doğrulandı).
+- `report generate --format html`: tek dosya, satır içi CSS, JavaScript yok, sıkı CSP meta
+  etiketi, harici kaynak yok, yazdırma stili, renk yanında sembol + metin.
+- `report generate --format json`: `schema_version` 1.0, JSON Schema `docs/schemas/report-v1.json`;
+  kanıt yolları ve SHA-256 özetleri.
+- `report generate --output` (ek kopya, var olan dosya ezilmez — E1017) ve `--diff ESKİ YENİ`.
+- [docs/reports.md](docs/reports.md), gerçek lab'dan örnek: [docs/examples/](docs/examples/).
+
 ## [0.4.0] - 2026-12-10
 
 Faz 4 — Workflow Engine. Kullanım: [docs/workflows.md](docs/workflows.md); lab'a karşı gerçek

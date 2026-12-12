@@ -29,8 +29,8 @@ Plan: [plans/faz-5.md](plans/faz-5.md).
 | Dal | Durum |
 |---|---|
 | 1 `faz-5/reports` — HTML ve JSON rapor | ✔ ([#20](https://github.com/Serhat-92/orbis/pull/20)) |
-| 2 `faz-5/i18n` — Türkçe/İngilizce, CLI metin geçişi | ◐ inceleme bekliyor |
-| 3 `faz-5/tui-core` — Textual iskeleti | ☐ |
+| 2 `faz-5/i18n` — Türkçe/İngilizce, CLI metin geçişi | ✔ ([#21](https://github.com/Serhat-92/orbis/pull/21)) |
+| 3 `faz-5/tui-core` — Textual iskeleti | ◐ inceleme bekliyor |
 | 4 `faz-5/tui-screens` — ekranlar | ☐ |
 | 5 `faz-5/tui-actions` — eylemler | ☐ |
 | 6 `faz-5/closure` — kapanış ve v0.5.0 | ☐ |

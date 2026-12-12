@@ -25,10 +25,16 @@ from orbis.adapters.base import (
 )
 from orbis.core.config import Config
 from orbis.core.events import (
+    APPROVAL_REQUESTED,
+    ASSET_CREATED,
+    ASSET_UPDATED,
+    OBSERVATION_CREATED,
     PARSE_COMPLETED,
     PARSE_FAILED,
     SCAN_OUTPUT_LINE,
+    SCAN_PROGRESS,
     SCAN_STATE_CHANGED,
+    SCOPE_CANDIDATE_FOUND,
     EventBus,
 )
 from orbis.core.exceptions import (
@@ -40,6 +46,7 @@ from orbis.core.exceptions import (
 )
 from orbis.core.models.enums import ParseStatus, Risk, ScanState
 from orbis.core.models.observation import OBS_DNS, Observation
+from orbis.core.progress import parse_progress
 from orbis.core.services.scope import ScopeService
 from orbis.execution.lifecycle import Lifecycle
 from orbis.execution.process import is_root, minimal_env
@@ -314,6 +321,18 @@ class ScanService:
                 self._update(
                     short_id, state=ScanState.AWAITING_APPROVAL.value, argv=list(spec.argv)
                 )
+                self.bus.emit(
+                    APPROVAL_REQUESTED,
+                    workspace=self.layout.name,
+                    correlation_id=short_id,
+                    data={
+                        "source": "scan",
+                        "scan": short_id,
+                        "tool": tool_id,
+                        "risk": spec.risk.value,
+                        "strong": spec.risk is Risk.INTRUSIVE or elevated,
+                    },
+                )
         return prepared
 
     def decline(self, prepared: PreparedScan) -> None:
@@ -371,6 +390,14 @@ class ScanService:
                 correlation_id=short_id,
                 data={"stream": stream, "line": line},
             )
+            progress = parse_progress(line)
+            if progress is not None:
+                self.bus.emit(
+                    SCAN_PROGRESS,
+                    workspace=self.layout.name,
+                    correlation_id=short_id,
+                    data=progress,
+                )
 
         try:
             if on_spawn is None:
@@ -570,9 +597,19 @@ class ScanService:
         adaylar öneri motorunun ve taramaların girdisi olamaz.
         """
         evaluator = self.scope.evaluator()
-        return self.db.write(
-            lambda s: InventoryRepository(s).recompute_scope(evaluator.target_status)
+        found: list[tuple[str, str]] = []
+        counts = self.db.write(
+            lambda s: InventoryRepository(s).recompute_scope(
+                evaluator.target_status, new_candidates=found
+            )
         )
+        for kind, value in found:
+            self.bus.emit(
+                SCOPE_CANDIDATE_FOUND,
+                workspace=self.layout.name,
+                data={"value": value, "kind": kind},
+            )
+        return counts
 
     # ------------------------------------------------------------- iç
     def _resolve_dns_resolver(self, adapter: Adapter, request: ScanRequest) -> ScanRequest:
@@ -664,6 +701,18 @@ class ScanService:
 
     def _finish_rejected(self, short_id: str, reason: str) -> None:
         self._update(short_id, state=ScanState.REJECTED.value, failure_reason=reason)
+
+    def _emit_inventory(
+        self, short_id: str | None, observations: int, stats: dict[str, int]
+    ) -> None:
+        """Tarama başına toplu olaylar (spec 6.4): gözlem sayısı ve yeni/güncellenen varlıklar."""
+        common = {"workspace": self.layout.name, "correlation_id": short_id}
+        if observations:
+            self.bus.emit(OBSERVATION_CREATED, data={"count": observations}, **common)
+        for suffix, event in (("created", ASSET_CREATED), ("updated", ASSET_UPDATED)):
+            counts = {k: stats.get(f"{k}_{suffix}", 0) for k in ASSET_KINDS}
+            if any(counts.values()):
+                self.bus.emit(event, data=counts, **common)
 
     def _state_cb(self, short_id: str | None) -> Callable[[ScanState, ScanState], None]:
         def cb(old: ScanState, new: ScanState) -> None:
@@ -867,6 +916,7 @@ class ScanService:
             self.recompute_scope()
             self.refresh_correlation()
             self.refresh_findings()
+            self._emit_inventory(short_id, len(pr.observations), stats)
         event = PARSE_FAILED if pr.status is ParseStatus.FAILED else PARSE_COMPLETED
         self.bus.emit(
             event,
@@ -875,6 +925,9 @@ class ScanService:
             data={"status": pr.status.value, "observations": len(pr.observations)},
         )
         return pr, pr.status, stats
+
+
+ASSET_KINDS = ("hosts", "services", "endpoints", "technologies", "hostnames")
 
 
 MEDIA_TYPES = {

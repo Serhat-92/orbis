@@ -390,20 +390,30 @@ class InventoryRepository:
             .order_by(Hostname.name)
         ).all()
 
-    def recompute_scope(self, status_of: Callable[[str], str]) -> dict[str, int]:
+    def recompute_scope(
+        self,
+        status_of: Callable[[str], str],
+        new_candidates: list[tuple[str, str]] | None = None,
+    ) -> dict[str, int]:
         """Host ve Hostname kapsam durumlarını kurallardan yeniden hesaplar (spec 10.5).
 
         Wildcard altında kalan ve kapsamda olmayan adlar aday listesine toplu düşmez:
-        ``out_of_scope`` olarak işaretlenir.
+        ``out_of_scope`` olarak işaretlenir. ``new_candidates`` verilirse yeni aday olan kayıtlar
+        ``(host|hostname, değer)`` olarak eklenir (``scope.candidate_found`` olayı için).
         """
         counts = {"in_scope": 0, "candidate": 0, "excluded": 0, "out_of_scope": 0}
         for host in self.s.scalars(select(Host)):
+            old = host.scope_status
             host.scope_status = status_of(host.ip)
             counts[host.scope_status] += 1
+            if new_candidates is not None and host.scope_status == "candidate" != old:
+                new_candidates.append(("host", host.ip))
         for hn in self.s.scalars(select(Hostname)):
             status = status_of(hn.name)
             if hn.wildcard and status == "candidate":
                 status = "out_of_scope"
+            if new_candidates is not None and status == "candidate" != hn.scope_status:
+                new_candidates.append(("hostname", hn.name))
             hn.scope_status = status
             counts[status] += 1
         return counts

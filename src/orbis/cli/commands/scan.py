@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import re
 import shlex
 from pathlib import Path
 
@@ -13,7 +12,7 @@ from orbis.cli.exit_codes import ExitCode
 from orbis.cli.render.console import console, err_console
 from orbis.cli.render.preview import render_preview
 from orbis.cli.state import STATE, emit_json
-from orbis.core.events import SCAN_OUTPUT_LINE, Event
+from orbis.core.events import SCAN_PROGRESS, Event
 from orbis.core.exceptions import InputError
 from orbis.core.models.enums import ParseStatus, ScanState
 from orbis.core.services.scan import PreparedScan, ScanOutcome
@@ -21,7 +20,6 @@ from orbis.i18n import _
 
 app = typer.Typer(help=_("Tarama başlat (önizleme + kapsam + onay)."), no_args_is_help=True)
 
-_PROGRESS = re.compile(r"About ([0-9.]+)% done|::\s*Progress:\s*\[(\d+)/(\d+)\]")
 STRONG_CONFIRM = _("evet, müdahaleci")
 
 
@@ -130,14 +128,14 @@ def _execute(prepared: PreparedScan, via: str) -> ScanOutcome:
     a = STATE.app
     status = console.status(Text(_("Çalışıyor…")), spinner="dots")
 
-    def on_line(ev: Event) -> None:
-        m = _PROGRESS.search(str(ev.data.get("line", "")))
-        if m and m.group(1):
-            status.update(Text(_("Çalışıyor… %{v0}").format(v0=m.group(1))))
-        elif m and m.group(2):
-            status.update(Text(_("Çalışıyor… {v0}/{v1}").format(v0=m.group(2), v1=m.group(3))))
+    def on_progress(ev: Event) -> None:
+        d = ev.data
+        if "percent" in d:
+            status.update(Text(_("Çalışıyor… %{v0}").format(v0=f"{d['percent']:g}")))
+        elif "done" in d:
+            status.update(Text(_("Çalışıyor… {v0}/{v1}").format(v0=d["done"], v1=d["total"])))
 
-    unsubscribe = a.bus.subscribe(SCAN_OUTPUT_LINE, on_line)
+    unsubscribe = a.bus.subscribe(SCAN_PROGRESS, on_progress)
     try:
         if STATE.json:
             outcome = asyncio.run(a.scans.execute(prepared, approved_via=via))

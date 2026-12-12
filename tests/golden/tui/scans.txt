@@ -1,0 +1,40 @@
+ orbis ─ lab ─ Beginner ─ <clock>
+ [D]ashboard  [A]ssets  [S]cans  [W]orkflows  [F]indings  [R]eports  Sco[p]e  Settin[g]s
+━━━━━━━━━━━━━━━━━━━━━━━╸━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ Tarama  Zaman             Araç           Profil    Hedef(ler)                Durum      Ayrıştırma  Risk
+ 0005    <ts>  nmap 7.95      standard  192.0.2.10                COMPLETED  OK          active-light
+ 0004    <ts>  ffuf 2.1.0     standard  http://192.0.2.10:18080/  COMPLETED  OK          active
+ 0003    <ts>  httpx 1.6.9    standard  http://192.0.2.10:18080/  COMPLETED  OK          active-light
+ 0002    <ts>  whatweb 0.5.5  standard  http://192.0.2.10:18080/  COMPLETED  OK          active-light
+ 0001    <ts>  nmap 7.95      standard  192.0.2.10                COMPLETED  OK          active-light
+
+
+
+
+
+
+
+
+
+
+
+
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ Tarama 0005                                                                                                          │
+│ Komut: nmap -sV --top-ports 1000 --max-rate 300 -oX '<workspace>/scans/0005/raw.xml' --stats-every 10s -- 192.0.2.10 │
+│ Ham çıktı: scans/0005/                                                                                               │
+│ Çıkış kodu: 0                                                                                                        │
+│ Neden: —                                                                                                             │
+│ Kaynak: platform                                                                                                     │
+│ Bitiş: <ts>                                                                                              │
+│                                                                                                                      │
+│ Kanıt dosyaları                                                                                                      │
+│   scans/0005/raw.xml  1708 B  primary                                                                                │
+│     SHA-256 <sha256>                                         │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+│                                                                                                                      │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Hazır. Kısayollar için ?

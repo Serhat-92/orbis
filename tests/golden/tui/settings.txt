@@ -1,0 +1,40 @@
+ orbis ─ lab ─ Beginner ─ <clock>
+ [D]ashboard  [A]ssets  [S]cans  [W]orkflows  [F]indings  [R]eports  Sco[p]e  Settin[g]s
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸━━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ Workspace'ler (Enter: bu oturumda aç)                      Arayüz
+  Ad                                                        Dil: tr  (ORBIS_LANG / orbis config set ui.language)
+  lab  ● açık                                               Tema: textual-dark  (t)
+                                                            NO_COLOR: hayır
+
+
+ Yapılandırma (config.toml, salt okunur)
+  Anahtar          Değer
+  (tanımlı değil)
+
+ Araç sağlığı
+  Araç   Durum   Sürüm  Açıklama
+  httpx  ✖ FAIL  —      beklenmeyen sürüm çıktısı
+  nmap   ✔ OK    7.993  hazır
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Hazır. Kısayollar için ?

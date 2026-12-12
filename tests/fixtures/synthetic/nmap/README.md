@@ -20,3 +20,9 @@ Gerçek `tests/fixtures/nmap/7.993/lab_services.xml` çıktısından türetilmi�
 |---|---|---|
 | `7.993/lab_narrow_18080.xml` | Yalnızca 18080 tarandı (`scaninfo services="18080"`), 12222 portu yok | 12222 → `UNVERIFIED` (asla `REMOVED` değil) |
 | `7.993/lab_12222_gone.xml` | Aynı portlar tarandı, 12222 artık açık değil | 12222 → `REMOVED` |
+
+## TUI T9 (Faz 5)
+
+| Dosya | Değişiklik |
+|---|---|
+| `7.993/hostile_banner.xml` | `lab_services.xml`; SSH `product` alanı Rich/Textual markup'ı (`[bold red]`, `[link=…]`, `[blink]`) içerir. XML kontrol karakteri taşıyamaz; ANSI/OSC 52 için httpx fixture'ına bakın. |

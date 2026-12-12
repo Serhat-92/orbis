@@ -1,0 +1,40 @@
+ orbis ─ lab ─ Beginner ─ <clock>
+ [D]ashboard  [A]ssets  [S]cans  [W]orkflows  [F]indings  [R]eports  Sco[p]e  Settin[g]s
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸━━━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ Şablonlar
+  Şablon           Ad               Zorunlu girdi
+  dns-recon        DNS keşfi        name
+  quick-inventory  Hızlı envanter   target
+  web-recon-basic  Temel web keşfi  target
+
+ Çalışmalar
+  Çalışma  Workflow            Durum    Başlangıç         Görev
+  R-0001   web-recon-basic v1  RUNNING  <ts>  0/1
+
+ Görevler · R-0001
+  Görev     Durum              Deneme  Tarama  Ayrıntı
+  services  AWAITING_APPROVAL  0       —       onay bekliyor
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ Hazır. Kısayollar için ?

@@ -1,0 +1,207 @@
+"""Varlıklar (spec 12.4 taslağı): ağaç host → servis → endpoint ve ayrıntı paneli.
+
+İşaretler: ● kapsam içi, ? kapsam adayı, ⇄ çelişkili gözlem, ⚠ n açık bulgu, son diff'te
+NEW / CHANGED / REMOVED / UNVERIFIED. Host seçilince kaynaklar ve zaman çizelgesi gelir.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from rich.text import Text
+from textual.app import ComposeResult
+from textual.containers import Horizontal, VerticalScroll
+from textual.widgets import Static, Tree
+
+from orbis.core.services.views import (
+    AssetTree,
+    EndpointNode,
+    HostNode,
+    ServiceNode,
+    TimelineEntry,
+)
+from orbis.i18n import _
+from orbis.tui.fmt import diff_mark, scope_mark, scope_text, when
+from orbis.tui.panes.base import Pane
+from orbis.tui.text import plain
+
+Node = HostNode | ServiceNode | EndpointNode | str
+
+
+def host_label(h: HostNode) -> Text:
+    t = plain(h.ip)
+    if h.hostnames:
+        t.append_text(plain(" (" + ", ".join(h.hostnames) + ")"))
+    t.append(" ")
+    t.append_text(scope_mark(h.scope_status))
+    if h.findings:
+        t.append(f" ⚠ {h.findings}", style="yellow")
+    t.append_text(diff_mark(h.diff))
+    return t
+
+
+def service_label(s: ServiceNode) -> Text:
+    t = plain(f"{s.port}/{s.transport} {s.name}")
+    if s.conflicts:
+        t.append(" ⇄", style="magenta")
+    if s.findings:
+        t.append(f" ⚠ {s.findings}", style="yellow")
+    t.append_text(diff_mark(s.diff or s.stale))
+    return t
+
+
+def endpoint_label(e: EndpointNode) -> Text:
+    t = plain(e.url)
+    if e.findings:
+        t.append(f" ⚠ {e.findings}", style="yellow")
+    t.append_text(diff_mark(e.diff or e.stale))
+    return t
+
+
+class AssetsPane(Pane):
+    DEFAULT_CSS = """
+    AssetsPane Horizontal { height: 1fr; }
+    AssetsPane Tree { width: 2fr; border: round $panel; }
+    AssetsPane #detail-box { width: 3fr; border: round $panel; padding: 0 1; }
+    AssetsPane #legend { height: 1; color: $text-muted; }
+    """
+
+    def compose(self) -> ComposeResult:
+        with Horizontal():
+            tree: Tree[Node] = Tree(Text(_("Varlıklar")), id="tree")
+            tree.show_root = False
+            yield tree
+            with VerticalScroll(id="detail-box"):
+                yield Static(Text(_("Ayrıntı için bir varlık seçin.")), id="detail")
+        yield Static(
+            Text(_("● kapsam içi  ? kapsam adayı  ⇄ çelişkili gözlem  ⚠ açık bulgu")),
+            id="legend",
+        )
+
+    def fetch(self) -> AssetTree:
+        return self.views.asset_tree()
+
+    def show(self, data: AssetTree) -> None:
+        tree = self.query_one("#tree", Tree)
+        tree.clear()
+        if not data.hosts and not data.candidates:
+            tree.root.add_leaf(Text(_("Envanter boş.")), data="")
+        for h in data.hosts:
+            hn = tree.root.add(host_label(h), data=h, expand=True)
+            for s in h.services:
+                if not s.endpoints:
+                    hn.add_leaf(service_label(s), data=s)
+                    continue
+                sn = hn.add(service_label(s), data=s, expand=True)
+                for e in s.endpoints:
+                    sn.add_leaf(endpoint_label(e), data=e)
+        # Bir host'un adı olarak zaten görünen aday tekrar listelenmez
+        shown = {h.ip for h in data.hosts} | {n for h in data.hosts for n in h.hostnames}
+        for value in data.candidates:
+            if value not in shown:
+                tree.root.add_leaf(plain(value) + Text(" ?", style="yellow"), data=value)
+        if data.hosts:  # ilk host'un ayrıntısı hemen görünsün
+            self.show_node(data.hosts[0])
+        if data.diff_label:
+            self.query_one("#legend", Static).update(
+                Text(_("● kapsam içi  ? kapsam adayı  ⇄ çelişkili gözlem  ⚠ açık bulgu"))
+                + plain("   diff: " + data.diff_label)
+            )
+
+    def on_tree_node_highlighted(self, event: Tree.NodeHighlighted[Node]) -> None:
+        if event.node.data is not None:
+            self.show_node(event.node.data)
+
+    def show_node(self, node: Node) -> None:
+        detail = self.query_one("#detail", Static)
+        if isinstance(node, HostNode):
+            detail.update(self._host_detail(node, []))
+            self.run_worker(
+                lambda: self._timeline(node), thread=True, exclusive=True, group="timeline"
+            )
+        elif isinstance(node, ServiceNode):
+            detail.update(self._service_detail(node))
+        elif isinstance(node, EndpointNode):
+            detail.update(self._endpoint_detail(node))
+        elif isinstance(node, str) and node:
+            detail.update(
+                plain(node, "bold")
+                + Text("\n")
+                + scope_text("candidate")
+                + Text("\n\n")
+                + Text(_("Kapsam kararı: orbis scope candidates accept|reject <değer>"))
+            )
+
+    def _timeline(self, host: HostNode) -> None:
+        try:
+            entries = self.views.timeline(host.ip)
+        except Exception:
+            entries = []
+        self.app.call_from_thread(
+            self.query_one("#detail", Static).update, self._host_detail(host, entries)
+        )
+
+    @staticmethod
+    def _kv(t: Text, key: str, value: Any) -> None:
+        t.append(f"{key}: ", style="bold")
+        t.append_text(value if isinstance(value, Text) else plain("—" if value is None else value))
+        t.append("\n")
+
+    def _host_detail(self, h: HostNode, timeline: list[TimelineEntry]) -> Text:
+        t = plain(h.ip, "bold") + Text("\n")
+        self._kv(t, _("Adlar"), ", ".join(h.hostnames) or "—")
+        self._kv(t, _("Kapsam"), scope_text(h.scope_status))
+        if h.merged_into:
+            self._kv(t, _("Birleştirildi"), h.merged_into)
+        if h.aliases:
+            self._kv(t, _("Takma adlar"), ", ".join(h.aliases))
+        t.append("\n")
+        t.append(_("Servis") + "\n", style="bold")
+        for s in h.services:
+            t.append_text(plain(f"  {s.port}/{s.transport:<4} {s.product_version or s.name}"))
+            t.append_text(plain(f"   [{s.sources}]", "dim"))
+            if s.conflicts:
+                t.append(" ⇄", style="magenta")
+            t.append("\n")
+        t.append("\n")
+        t.append(_("Zaman çizelgesi") + "\n", style="bold")
+        if not timeline:
+            t.append("  …\n", style="dim")
+        for e in timeline:
+            event = {"first_seen": _("ilk görülme"), "seen": _("görüldü")}.get(e.event, e.event)
+            t.append_text(plain(f"  {when(e.at)}  {e.scan} {e.tool:<8} {e.entity:<18} "))
+            t.append_text(plain(event, "bold" if e.event not in ("seen",) else "dim"))
+            t.append("\n")
+        return t
+
+    def _service_detail(self, s: ServiceNode) -> Text:
+        t = plain(f"{s.key}", "bold") + Text("\n")
+        self._kv(t, _("Servis"), s.name)
+        self._kv(t, _("Ürün / Sürüm"), s.product_version)
+        self._kv(t, _("Kaynaklar"), s.sources)
+        self._kv(t, _("İlk görülme"), when(s.first_seen))
+        if s.diff or s.stale:
+            self._kv(t, _("Son çalışmada"), s.diff or s.stale)
+        if s.findings:
+            self._kv(t, _("Açık bulgu"), s.findings)
+        for c in s.conflicts:
+            t.append("⇄ ", style="magenta")
+            t.append_text(plain(c))
+            t.append("\n")
+        if s.endpoints:
+            t.append("\n" + _("Endpoint") + "\n", style="bold")
+            for e in s.endpoints:
+                t.append_text(plain(f"  {e.status_code or '—'}  {e.url}  {e.title or ''}"))
+                t.append("\n")
+        return t
+
+    def _endpoint_detail(self, e: EndpointNode) -> Text:
+        t = plain(e.url, "bold") + Text("\n")
+        self._kv(t, _("Durum kodu"), e.status_code)
+        self._kv(t, _("Başlık"), e.title)
+        self._kv(t, _("Teknolojiler"), e.technologies)
+        if e.diff or e.stale:
+            self._kv(t, _("Son çalışmada"), e.diff or e.stale)
+        if e.findings:
+            self._kv(t, _("Açık bulgu"), e.findings)
+        return t

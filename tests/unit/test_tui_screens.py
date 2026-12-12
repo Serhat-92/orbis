@@ -1,0 +1,304 @@
+"""TUI ekranları (Faz 5, faz-5/tui-screens): her ekran için Pilot testi ve metin snapshot'ı,
+kötü niyetli banner/başlık (T9).
+
+Snapshot: ekran, Textual'ın SVG ekran görüntüsüyle aynı çizimden düz metin olarak alınır;
+zaman damgaları, geçici yollar ve özetler normalleştirilir. ``ORBIS_UPDATE_GOLDEN=1`` ile
+yeniden üretilir (değişiklik gözden geçirilmelidir).
+"""
+
+from __future__ import annotations
+
+import io
+import os
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+from rich.console import Console
+from textual.widgets import DataTable, Input, Static, Tree
+
+from orbis.core.application import Application
+from orbis.plugins.health import Health, HealthReport
+from orbis.tui.app import TABS, OrbisApp
+from orbis.tui.panes.base import Pane
+from orbis.workflow.loader import load_workflow
+from orbis.workflow.state import RunState, TaskState
+from tests.report_fixtures import build, normalize
+
+GOLDEN = Path(__file__).parents[1] / "golden" / "tui"
+EK_D = Path(__file__).parents[1] / "fixtures" / "workflows" / "web-recon-basic.yaml"
+SIZE = (120, 40)
+
+
+def fake_health(*_: Any) -> Any:
+    async def health() -> dict[str, HealthReport]:
+        def rep(tool: str, status: Health, version: str | None, msg: str) -> HealthReport:
+            return HealthReport(tool, tool, True, version, True, msg, (), status, ())
+
+        return {
+            "nmap": rep("nmap", Health.OK, "7.993", "hazır"),
+            "httpx": rep("httpx", Health.FAIL, None, "beklenmeyen sürüm çıktısı"),
+        }
+
+    return health
+
+
+def screen_text(tui: OrbisApp, tmp: Path) -> str:
+    """Ekranın o anki çizimi, düz metin (SVG ekran görüntüsüyle aynı kaynak)."""
+    width, height = tui.size
+    console = Console(
+        width=width,
+        height=height,
+        file=io.StringIO(),
+        force_terminal=True,
+        color_system=None,
+        record=True,
+        legacy_windows=False,
+        safe_box=False,
+    )
+    console.print(
+        tui.screen._compositor.render_update(full=True, screen_stack=tui._background_screens)
+    )
+    text = normalize(console.export_text(), tmp)
+    text = re.sub(r"\b\d{2}:\d{2}:\d{2}\b", "<hms>", text)
+    text = re.sub(r"(Beginner|Advanced) ─ \d{2}:\d{2}", r"\1 ─ <clock>", text)
+    text = re.sub(r"\b[0-9a-f]{16}…", "<sha>…", text)
+    return "\n".join(line.rstrip() for line in text.splitlines()) + "\n"
+
+
+def check_golden(name: str, text: str) -> None:
+    path = GOLDEN / name
+    if os.environ.get("ORBIS_UPDATE_GOLDEN") == "1" or not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    assert text == path.read_text(encoding="utf-8"), f"{name} snapshot'tan farklı"
+
+
+@pytest.fixture
+async def rich(
+    app: Application,
+    fake_web_tools: Path,
+    wordlist: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> Application:
+    monkeypatch.setattr(app, "health", fake_health())
+    await build(app, fake_web_tools, wordlist)
+    source = tmp_path / "wrb.yaml"
+    source.write_bytes(EK_D.read_bytes())
+    store = app.workflow_runs
+    store.create_run(load_workflow(source), source, {"target": "192.0.2.10"})
+    store.transition_run("R-0001", RunState.RUNNING)
+    store.add_task("R-0001", "services")
+    store.transition_task("R-0001", "services", TaskState.WAITING_DEPS)
+    store.transition_task("R-0001", "services", TaskState.AWAITING_APPROVAL, reason="onay bekliyor")
+    app.reports.generate("html", "tui")
+    return app
+
+
+async def settle(tui: OrbisApp, pilot: Any) -> None:
+    for _ in range(3):
+        await tui.workers.wait_for_complete()
+        await pilot.pause()
+
+
+async def open_tab(tui: OrbisApp, pilot: Any, key: str) -> None:
+    await pilot.press(key)
+    await settle(tui, pilot)
+
+
+# ------------------------------------------------------------------ her ekran
+EXPECT = {
+    "dashboard": ["Son taramalar", "0005", "COMPLETED", "Workflow R-0001", "Host: 1"],
+    "assets": ["192.0.2.10", "18080/tcp http", "http://192.0.2.10:18080/admin", "UNVERIFIED"],
+    "scans": ["0004", "ffuf", "Tarama 0005", "Kanıt dosyaları", "scans/0005/"],
+    "workflows": ["web-recon-basic", "R-0001", "AWAITING_APPROVAL", "onay bekliyor"],
+    "findings": ["F-0001", "Kanıt zinciri", "Durum geçmişi"],
+    "reports": ["reports/tui.html", "html"],
+    "scope": ["192.0.2.0/24", "include", "Kapsam kontrolü"],
+    "settings": ["lab", "açık", "nmap", "✔ OK", "✖ FAIL", "(tanımlı değil)"],
+}
+
+
+@pytest.mark.parametrize(("tab", "key"), [(t, k) for t, k, *_ in TABS])
+async def test_each_screen_pilot_and_snapshot(
+    rich: Application, tmp_path: Path, tab: str, key: str
+) -> None:
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await settle(tui, pilot)
+        await open_tab(tui, pilot, key)
+        assert tui.active_tab == tab
+        pane = tui.query_one(f"#pane-{tab}", Pane)
+        assert pane.loaded
+        text = screen_text(tui, tmp_path)
+        for needle in EXPECT[tab]:
+            assert needle in text, (tab, needle)
+        assert "s3cr3t-token" not in text and "abc123" not in text  # T6 maskeleme
+        check_golden(f"{tab}.txt", text)
+
+
+# ------------------------------------------------------------------ etkileşim (okuma)
+async def test_assets_tree_navigation_shows_details(rich: Application, tmp_path: Path) -> None:
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "a")
+        tree = tui.query_one("#tree", Tree)
+        tree.focus()
+        detail = tui.query_one("#detail", Static)
+        assert "Zaman çizelgesi" in str(detail.render())
+        assert "ilk görülme" in screen_text(tui, tmp_path)
+        tree.cursor_line = 1  # ilk servis
+        await settle(tui, pilot)
+        assert "Ürün / Sürüm" in screen_text(tui, tmp_path)
+        await pilot.press("down", "down")  # klavye: endpoint
+        await settle(tui, pilot)
+        assert "Durum kodu" in screen_text(tui, tmp_path)
+
+
+async def test_scan_detail_command_is_masked(rich: Application, tmp_path: Path) -> None:
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "s")
+        table = tui.query_one("#scans-table", DataTable)
+        table.focus()
+        await pilot.press("down")  # 0004 ffuf
+        await settle(tui, pilot)
+        text = screen_text(tui, tmp_path)
+        assert "Tarama 0004" in text and "***REDACTED***" in text
+        assert "s3cr3t-token" not in text and "abc123" not in text
+
+
+async def test_findings_selection_loads_history(rich: Application, tmp_path: Path) -> None:
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "f")
+        table = tui.query_one("#findings-table", DataTable)
+        table.focus()
+        await pilot.press("down")
+        await settle(tui, pilot)
+        text = screen_text(tui, tmp_path)
+        assert "F-0002" in text and "false_positive" in text
+        assert "özel 404 <i>sayfası</i>" in text  # durum notu, düz metin
+
+
+async def test_scope_check_from_screen(rich: Application) -> None:
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "p")
+        box = tui.query_one("#target", Input)
+        box.focus()
+        await pilot.press(*"203.0.113.5", "enter")
+        await settle(tui, pilot)
+        decision = str(tui.query_one("#decision", Static).render())
+        assert "REDDEDİLDİ" in decision and "203.0.113.5" in decision
+        box.value = ""
+        await pilot.press(*"192.0.2.10", "enter")
+        await settle(tui, pilot)
+        assert "İZİN VERİLDİ" in str(tui.query_one("#decision", Static).render())
+    # karar CLI'daki scope check gibi audit log'a yazıldı
+    assert rich.audit.path.read_text().count('"event": "scope.decision"') >= 2
+
+
+async def test_settings_opens_another_workspace_in_session(
+    rich: Application, isolated_home: Path
+) -> None:
+    rich.workspaces.init("ikinci")
+    active = rich.workspaces.active().name
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "g")
+        table = tui.query_one("#workspaces", DataTable)
+        table.focus()
+        names = [str(table.get_row_at(i)[0]) for i in range(table.row_count)]
+        await pilot.press(*(["down"] * names.index("ikinci")), "enter")
+        await settle(tui, pilot)
+        assert tui.bridge.application.layout.name == "ikinci"
+        assert tui.query_one("#topbar").workspace == "ikinci"  # type: ignore[attr-defined]
+    assert rich.workspaces.active().name == active  # kalıcı aktif workspace değişmedi
+
+
+async def test_data_events_refresh_open_screen_and_mark_others(rich: Application) -> None:
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "s")
+        await open_tab(tui, pilot, "a")
+        scans = tui.query_one("#pane-scans", Pane)
+        assert scans.loaded
+        rich.bus.emit("asset.created", correlation_id="0009", data={"hosts": 1})
+        await settle(tui, pilot)
+        assert not scans.loaded  # açık değil: geçişte yenilenecek
+        assert tui.query_one("#pane-assets", Pane).loaded
+
+
+# ------------------------------------------------------------------ T9
+@pytest.fixture
+async def hostile(
+    app: Application, fake_web_tools: Path, monkeypatch: pytest.MonkeyPatch
+) -> Application:
+    from orbis.adapters.base import ScanRequest
+    from orbis.core.models.enums import TestType
+    from orbis.scope.rules import RuleAction
+
+    monkeypatch.setattr(app, "health", fake_health())
+    app.scope.add_rule(
+        app.scope.build_rule(
+            "192.0.2.0/24", RuleAction.INCLUDE, (TestType.ACTIVE_DISCOVERY, TestType.ACTIVE_WEB)
+        )
+    )
+    (fake_web_tools / "nmap-fixture").write_text("synthetic/nmap/7.993/hostile_banner.xml")
+    (fake_web_tools / "fixture-httpx").write_text("synthetic/httpx/1.13/hostile.jsonl")
+    for tool, target in (("nmap", "192.0.2.10"), ("httpx", "http://192.0.2.10:18080/")):
+        p = await app.scans.prepare(tool, ScanRequest(targets=(target,)))
+        await app.scans.execute(p, approved_via="--yes")
+    return app
+
+
+async def test_t9_hostile_banner_and_title_stay_plain_on_every_screen(
+    hostile: Application, tmp_path: Path
+) -> None:
+    tui = OrbisApp(hostile)
+    async with tui.run_test(size=SIZE) as pilot:
+        seen = ""
+        for _tab, key, *_rest in TABS:
+            await open_tab(tui, pilot, key)
+            seen += screen_text(tui, tmp_path)
+        await open_tab(tui, pilot, "a")
+        tree = tui.query_one("#tree", Tree)
+        tree.focus()
+        for line in range(tree.last_line + 1):  # her düğümün ayrıntı paneli
+            tree.cursor_line = line
+            await settle(tui, pilot)
+            seen += screen_text(tui, tmp_path)
+    # Banner markup'ı yorumlanmadı: köşeli parantezler olduğu gibi görünüyor
+    assert "[bold red]Owned[/bold red]" in seen
+    assert "[link=https://evil.example]x[/link]" in seen
+    # ANSI/OSC 52/OSC 8 dizileri ve kontrol karakterleri ekrana ulaşmadı
+    assert not re.search(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", seen)
+    assert "]52;" not in seen and "ZXZpbA" not in seen and "]8;;" not in seen
+    assert "REDlink" in seen  # metnin kendisi kaldı, diziler atıldı
+
+
+async def test_t9_rendered_segments_carry_no_injected_style(
+    hostile: Application,
+) -> None:
+    """Markup yorumlansaydı 'Owned' kırmızı/kalın stil veya bağlantı taşırdı."""
+    tui = OrbisApp(hostile)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "a")
+        tree = tui.query_one("#tree", Tree)
+        owned = []
+        for line in range(tree.last_line + 1):
+            tree.cursor_line = line
+            await settle(tui, pilot)
+            rendered = tui.query_one("#detail", Static).render()
+            if "Owned" in str(getattr(rendered, "plain", rendered)):
+                owned.append(rendered)
+        assert owned  # SSH banner'ı ve httpx başlığı ayrıntı panelinde
+        for rendered in owned:
+            plain_text = str(getattr(rendered, "plain", rendered))
+            assert "[bold red]Owned[/bold red]" in plain_text
+            for span in getattr(rendered, "spans", []):
+                style = str(span.style)
+                assert "link" not in style and "blink" not in style and "red" not in style

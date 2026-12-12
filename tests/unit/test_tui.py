@@ -75,7 +75,7 @@ async def test_keyboard_navigation_help_and_theme(lab: Application) -> None:
         await pilot.pause()
         tabs = tui.query_one(TabbedContent)
         assert tabs.active == "dashboard"
-        for tab, key, _label in TABS:
+        for tab, key, _label, _pane in TABS:
             await pilot.press(key)
             assert tabs.active == tab
         await pilot.press("d")
@@ -86,7 +86,7 @@ async def test_keyboard_navigation_help_and_theme(lab: Application) -> None:
         listed = tui.screen.shortcuts
         assert listed == tui.shortcuts()
         keys = {k for k, _ in listed}
-        assert {"d", "a", "s", "w", "f", "r", "?", "t", "q", "ctrl+r"} <= keys
+        assert {"d", "a", "s", "w", "f", "r", "p", "g", "?", "t", "q", "ctrl+r"} <= keys
         assert all(desc for _, desc in listed)
         await pilot.press("escape")
         assert not isinstance(tui.screen, HelpScreen)
@@ -213,7 +213,7 @@ async def test_layout_tab_labels_and_status_bar_visible(lab: Application) -> Non
         await tui.workers.wait_for_complete()
         await pilot.pause()
         labels = [str(getattr(t.label, "plain", t.label)) for t in tui.query(Tab)]
-        assert labels == [label for _tab, _key, label in TABS]
+        assert labels == [label for _tab, _key, label, _pane in TABS]
         bar = tui.query_one(StatusBar)
         assert bar.region.height == 1 and bar.region.bottom == 28
         assert tui.query_one(TopBar).region.y == 0

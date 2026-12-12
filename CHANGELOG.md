@@ -4,6 +4,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 5 — TUI iskeleti)
+- `orbis tui`: Textual arayüzü. Üst bar (workspace, mod, saat), D/A/S/W/F/R sekmeleri,
+  durum çubuğu, `?` yardım ekranı, açık/koyu tema, `NO_COLOR`. Dashboard özet sayıları ve
+  canlı olay günlüğünü gösterir. Ayrıntı: [docs/tui.md](docs/tui.md).
+- Event Bus artık spec 6.4'ün TUI için gereken olaylarını da yayınlıyor: `scan.progress`,
+  `observation.created`, `asset.created`/`asset.updated`, `scope.candidate_found`,
+  `workflow.task_state_changed`, `workflow.run_state_changed`, `approval.requested`.
+- Bağımlılık: `textual` 8.2 (MIT).
+
 ### Changed — KIRICI (Faz 5 — i18n)
 - Çıkış kodları spec 6.3'e hizalandı ([docs/cli.md](docs/cli.md#çıkış-kodları)):
   - Kullanıcı iptali artık `4`: Ctrl+C her yerde (önceden `130`), reddedilen onay veya

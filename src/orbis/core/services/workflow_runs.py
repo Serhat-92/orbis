@@ -26,6 +26,12 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from orbis.core.events import (
+    APPROVAL_REQUESTED,
+    WORKFLOW_RUN_STATE_CHANGED,
+    WORKFLOW_TASK_STATE_CHANGED,
+    EventBus,
+)
 from orbis.core.exceptions import InputError, OrbisError
 from orbis.core.models.ids import utcnow
 from orbis.i18n import _
@@ -107,10 +113,17 @@ def _iso(value: Any) -> str | None:
 
 
 class WorkflowRunStore:
-    def __init__(self, db: Database, layout: WorkspaceLayout, audit: AuditLog) -> None:
+    def __init__(
+        self,
+        db: Database,
+        layout: WorkspaceLayout,
+        audit: AuditLog,
+        bus: EventBus | None = None,
+    ) -> None:
         self.db = db
         self.layout = layout
         self.audit = audit
+        self.bus = bus or EventBus()
 
     # ------------------------------------------------------------------ yardımcılar
     def _run(self, s: Session, short_id: str) -> WorkflowRun:
@@ -316,6 +329,12 @@ class WorkflowRunStore:
 
         view, old = self.db.write(fn)
         self.audit.write("workflow.run_state", run=short_id, old=old, new=new.value, reason=reason)
+        self.bus.emit(
+            WORKFLOW_RUN_STATE_CHANGED,
+            workspace=self.layout.name,
+            correlation_id=short_id,
+            data={"run": short_id, "old": old, "new": new.value, "reason": reason},
+        )
         return view
 
     # ------------------------------------------------------------------ görev
@@ -377,7 +396,7 @@ class WorkflowRunStore:
         reason: str = "",
         scan_short_id: str | None = None,
     ) -> RunView:
-        def fn(s: Session) -> tuple[RunView, TaskView]:
+        def fn(s: Session) -> tuple[RunView, TaskView, str]:
             run = self._run(s, short_id)
             task = self._task(s, run, step_id, item_key)
             old = TaskState(task.status)
@@ -396,11 +415,13 @@ class WorkflowRunStore:
             task.finished_at = now if is_terminal_task(new) else None
             run.updated_at = now
             self._mirror(s, run)
-            return self._view(run), TaskView(
-                step_id, item_key, new, task.attempts, task.scan_short_id, reason
+            return (
+                self._view(run),
+                TaskView(step_id, item_key, new, task.attempts, task.scan_short_id, reason),
+                old.value,
             )
 
-        view, task = self.db.write(fn)
+        view, task, old = self.db.write(fn)
         self.audit.write(
             "workflow.task_state",
             run=short_id,
@@ -411,6 +432,35 @@ class WorkflowRunStore:
             scan=task.scan_short_id,
             reason=reason,
         )
+        data = {
+            "run": short_id,
+            "step": step_id,
+            "item": item_key,
+            "old": old,
+            "new": task.status.value,
+            "attempt": task.attempts,
+            "scan": task.scan_short_id,
+            "reason": reason,
+        }
+        self.bus.emit(
+            WORKFLOW_TASK_STATE_CHANGED,
+            workspace=self.layout.name,
+            correlation_id=short_id,
+            data=data,
+        )
+        if new is TaskState.AWAITING_APPROVAL:
+            self.bus.emit(
+                APPROVAL_REQUESTED,
+                workspace=self.layout.name,
+                correlation_id=short_id,
+                data={
+                    "source": "workflow",
+                    "run": short_id,
+                    "step": step_id,
+                    "item": item_key,
+                    "reason": reason,
+                },
+            )
         return view
 
     def update_task(

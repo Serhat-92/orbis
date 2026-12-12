@@ -144,7 +144,7 @@ class Application:
 
     @cached_property
     def workflow_runs(self) -> WorkflowRunStore:
-        return WorkflowRunStore(self.db, self.layout, self.audit)
+        return WorkflowRunStore(self.db, self.layout, self.audit, self.bus)
 
     def workflow_executor(self, ui: ExecutorUI | None = None) -> WorkflowExecutor:
         """Global eşzamanlı süreç sınırı: ``workflow.max_parallel`` (varsayılan 3, spec 11.5);

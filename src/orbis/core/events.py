@@ -43,7 +43,25 @@ OBSERVATION_CREATED = "observation.created"
 ASSET_CREATED = "asset.created"
 ASSET_UPDATED = "asset.updated"
 SCOPE_DECISION = "scope.decision"
+SCOPE_CANDIDATE_FOUND = "scope.candidate_found"
+WORKFLOW_TASK_STATE_CHANGED = "workflow.task_state_changed"
+WORKFLOW_RUN_STATE_CHANGED = "workflow.run_state_changed"  # spec 6.4 dışı; TUI çalışma listesi
 APPROVAL_REQUESTED = "approval.requested"
+
+# Yayınlayan → veri (``data``) sözleşmesi; TUI ve testler buna güvenir.
+#   scan.state_changed         ScanService   {from, to}                       correlation=scan
+#   scan.output_line           ScanService   {stream, line}                   correlation=scan
+#   scan.progress              ScanService   {percent} veya {done, total}     correlation=scan
+#   parse.completed/failed     ScanService   {status, observations}           correlation=scan
+#   observation.created        ScanService   {count}                          correlation=scan
+#   asset.created/updated      ScanService   {hosts, services, endpoints, technologies, hostnames}
+#                                            (tarama başına toplu sayılar)   correlation=scan
+#   scope.decision             ScopeService  {target, allowed, reason, ...}
+#   scope.candidate_found      ScanService   {value, kind: host|hostname}
+#   workflow.task_state_changed WorkflowRunStore {run, step, item, old, new, attempt, scan, reason}
+#   workflow.run_state_changed WorkflowRunStore {run, old, new, reason}
+#   approval.requested         ScanService   {source: scan, scan, tool, risk, strong}
+#                              WorkflowRunStore {source: workflow, run, step, item, reason}
 
 
 class EventBus:

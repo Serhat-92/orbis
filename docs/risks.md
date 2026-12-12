@@ -87,5 +87,5 @@ ulaşabilirdi.
 | R8 SQLite kilitleri | WAL; tek yazıcı. Workflow görevleri tek olay döngüsünde paralel çalışır, yazmalar `Database.write` ile sıralanır; eşzamanlılık testlerinde (aynı anda 3 tarama) kilit hatası yok. Planlanan ayrı stres testi yazılmadı; artık risk düşük. Ayrı terminaldeki `resume`/`cancel` çalışma kilidiyle (flock) ayrışır. |
 | R9 Root gereksinimi | Varsayılan profiller root istemez; yalnızca araç süreci `sudo` ile. |
 | R10 Tek geliştirici | ADR'ler, roadmap, demo belgesi. |
-| R11 TUI | Faz 5. |
+| R11 TUI | Faz 5 sürüyor: Textual küçük sürümde sabit (8.2); TUI yalnızca servisler ve Event Bus üzerinden (mimari test); uzun işler iş parçacığı worker'larında. Ekran içerikleri sonraki dallarda. |
 | R12 Lisans | Araçlar paketlenmez; `docs/third-party.md`. |

@@ -37,5 +37,6 @@ ilgili araçların kendilerine aittir; orbis'in lisansı (Apache-2.0) bu araçla
 | platformdirs | MIT |
 | Jinja2 | BSD-3-Clause |
 | dnspython | ISC |
+| Textual | MIT |
 
 Kilitli sürümler `uv.lock` içindedir; CI'da `pip-audit` ile bilinen güvenlik açıkları taranır.

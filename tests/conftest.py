@@ -9,7 +9,7 @@ import pytest
 # Testler kaynak dilde (Türkçe) çalışır; İngilizce testleri dili kendisi seçer (set_language).
 os.environ["ORBIS_LANG"] = "tr"
 
-from orbis.core.application import Application  # noqa: E402
+from orbis.core.application import Application
 
 TESTS = Path(__file__).parent
 FIXTURES = TESTS / "fixtures"

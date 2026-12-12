@@ -23,7 +23,7 @@ def init_command(
     ensure_terms_accepted(accept_terms)
     layout = STATE.app.workspaces.init(name, mode="advanced" if advanced else "beginner")
     console.print(Text(_("✔ Workspace oluşturuldu: {name}").format(name=name), style="green"))
-    console.print(Text(f"  Konum: {layout.root}", style="dim"))
+    console.print(Text(_("  Konum: {path}").format(path=layout.root), style="dim"))
     console.print(Text(_("  Sonraki adım: orbis scope add <hedef>"), style="dim"))
 
 

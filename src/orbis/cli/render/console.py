@@ -4,6 +4,7 @@ yorumlanmadan) ve temizlenmiş biçimde basılır (T9)."""
 from __future__ import annotations
 
 import os
+import re
 
 from rich.console import Console
 from rich.text import Text
@@ -14,6 +15,9 @@ from orbis.security.sanitize import sanitize_text
 
 console = Console(no_color=bool(os.environ.get("NO_COLOR")), highlight=False)
 err_console = Console(stderr=True, no_color=bool(os.environ.get("NO_COLOR")), highlight=False)
+
+
+_TURKISH = re.compile("[çğıöşüÇĞİÖŞÜ]")
 
 
 def set_color(enabled: bool) -> None:
@@ -39,7 +43,8 @@ def print_error(exc: OrbisError) -> None:
     çevrilir; çevrilmemiş bir ileti kalırsa İngilizce arayüzde kodun KB başlığı da gösterilir."""
     t = Text()
     t.append(f"✖ {exc.code}  ", style="bold red")
-    if language() != "tr":
+    if language() != "tr" and _TURKISH.search(exc.what):
+        # Henüz işaretlenmemiş (Türkçe kalmış) bir ileti: en azından kodun İngilizce başlığı
         from orbis.knowledge.service import KnowledgeService  # noqa: PLC0415
 
         entry = KnowledgeService().error(exc.code)

@@ -1,0 +1,2690 @@
+# orbis — İngilizce arayüz çevirisi (kaynak dil: Türkçe).
+# scripts/i18n.py update ile güncellenir; msgstr satırlarını doldurun.
+msgid ""
+msgstr ""
+"Project-Id-Version: orbis\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: orbis/adapters/base.py:57
+msgid "argv bir str tuple'ı olmalıdır"
+msgstr "argv must be a tuple of str"
+
+#: orbis/adapters/base.py:59
+msgid "argv boş olamaz"
+msgstr "argv cannot be empty"
+
+#: orbis/adapters/common.py:179
+msgid "timeout pozitif bir tam sayı olmalı."
+msgstr "timeout must be a positive integer."
+
+#: orbis/adapters/common.py:196
+msgid "Wordlist gerekli."
+msgstr "A wordlist is required."
+
+#: orbis/adapters/common.py:204
+msgid "Wordlist yolu mutlak olmalı."
+msgstr "The wordlist path must be absolute."
+
+#: orbis/adapters/common.py:138
+msgid "Her hedef için ayrı tarama başlatın."
+msgstr "Start a separate scan for each target."
+
+#: orbis/adapters/common.py:145
+#: orbis/adapters/nmap/adapter.py:75
+msgid "custom profili --raw-args gerektirir."
+msgstr "The custom profile requires --raw-args."
+
+#: orbis/adapters/common.py:198
+msgid "Bu araç bir kelime listesiyle çalışır; platform wordlist paketlemez."
+msgstr "This tool works with a wordlist; the platform does not ship wordlists."
+
+#: orbis/adapters/common.py:199
+msgid ""
+"--wordlist <yol> verin veya `orbis config set wordlists.web.standard <yol>`"
+msgstr ""
+"Pass --wordlist <path> or `orbis config set wordlists.web.standard <path>`"
+
+#: orbis/adapters/common.py:135
+msgid "{id} en fazla {max_targets} hedef kabul eder."
+msgstr "{id} accepts at most {max_targets} targets."
+
+#: orbis/adapters/common.py:150
+#: orbis/adapters/nmap/adapter.py:82
+msgid "Bilinmeyen profil: {profile!r}"
+msgstr "Unknown profile: {profile!r}"
+
+#: orbis/adapters/common.py:128
+msgid "{id} bu hedef türünü kabul etmez: {value} ({value2})"
+msgstr "{id} does not accept this target type: {value} ({value2})"
+
+#: orbis/adapters/common.py:151
+#: orbis/adapters/nmap/adapter.py:83
+msgid "Geçerli profiller: {v0}"
+msgstr "Valid profiles: {v0}"
+
+#: orbis/adapters/common.py:131
+msgid "Kabul edilen türler: {v0}"
+msgstr "Accepted types: {v0}"
+
+#: orbis/adapters/dnsx/adapter.py:42
+msgid "Hostname virgül içeremez."
+msgstr "A hostname cannot contain a comma."
+
+#: orbis/adapters/dnsx/adapter.py:47
+msgid "resolver 'ip:port' biçiminde olmalı."
+msgstr "resolver must have the form 'ip:port'."
+
+#: orbis/adapters/ffuf/adapter.py:28
+msgid "Örnek: http://hedef/ veya http://hedef/FUZZ"
+msgstr "Example: http://target/ or http://target/FUZZ"
+
+#: orbis/adapters/ffuf/adapter.py:27
+msgid "FUZZ yalnızca URL yolunun sonunda ve bir kez kullanılabilir: {url}"
+msgstr "FUZZ may only be used once, at the end of the URL path: {url}"
+
+#: orbis/adapters/nmap/adapter.py:92
+msgid "ports bir metin olmalı (ör. '22,80,443')."
+msgstr "ports must be text (e.g. '22,80,443')."
+
+#: orbis/adapters/nmap/adapter.py:70
+msgid "Host adını veya IP adresini verin."
+msgstr "Give a host name or an IP address."
+
+#: orbis/adapters/nmap/adapter.py:69
+msgid "Nmap URL hedefi kabul etmez: {value}"
+msgstr "Nmap does not accept a URL target: {value}"
+
+#: orbis/cli/commands/assets.py:18
+msgid "Varlıkları listele."
+msgstr "List assets."
+
+#: orbis/cli/commands/assets.py:179
+msgid "Varlık ağacı ve kaynakları (kanıt zinciri)."
+msgstr "Asset tree and its sources (evidence chain)."
+
+#: orbis/cli/commands/assets.py:252
+msgid "Çelişkili bir niteliğin öncelikli değerini seç (gözlemler silinmez)."
+msgstr ""
+"Choose the preferred value of a conflicting attribute (observations are not deleted)."
+
+#: orbis/cli/commands/assets.py:291
+msgid ""
+"İki kaydı aynı varlık olarak bağla. Geri alınabilir; kapsamı genişletmez."
+msgstr ""
+"Link two records as the same asset. Reversible; does not widen the scope."
+
+#: orbis/cli/commands/assets.py:310
+msgid "Bir birleştirmeyi geri al."
+msgstr "Undo a merge."
+
+#: orbis/cli/commands/assets.py:14
+msgid "Türetilmiş varlık envanteri."
+msgstr "Derived asset inventory."
+
+#: orbis/cli/commands/assets.py:146
+#: orbis/cli/commands/workspace.py:66
+msgid "Ad"
+msgstr "Name"
+
+#: orbis/cli/commands/assets.py:146
+#: orbis/cli/render/preview.py:52
+msgid "Kapsam"
+msgstr "Scope"
+
+#: orbis/cli/commands/assets.py:146
+msgid "Açık servis"
+msgstr "Open services"
+
+#: orbis/cli/commands/assets.py:146
+#: orbis/cli/commands/scope.py:173
+msgid "İlk görülme"
+msgstr "First seen"
+
+#: orbis/cli/commands/assets.py:146
+#: orbis/cli/commands/assets.py:53
+#: orbis/cli/commands/findings.py:58
+msgid "Son görülme"
+msgstr "Last seen"
+
+#: orbis/cli/commands/assets.py:304
+msgid " birleştirildi. Kapsam durumları ayrı kalır. Geri almak için: "
+msgstr " merged. Scope statuses stay separate. To undo: "
+
+#: orbis/cli/commands/assets.py:319
+msgid " kaydından ayrıldı."
+msgstr " detached."
+
+#: orbis/cli/commands/assets.py:19
+msgid "host | service | endpoint | technology"
+msgstr "host | service | endpoint | technology"
+
+#: orbis/cli/commands/assets.py:48
+#: orbis/cli/commands/assets.py:87
+#: orbis/cli/commands/extras.py:125
+#: orbis/cli/commands/findings.py:58
+#: orbis/cli/commands/misc.py:48
+#: orbis/cli/commands/misc.py:100
+msgid "Durum"
+msgstr "State"
+
+#: orbis/cli/commands/assets.py:49
+#: orbis/cli/commands/suggest.py:59
+#: orbis/cli/commands/workspace.py:74
+msgid "Servis"
+msgstr "Service"
+
+#: orbis/cli/commands/assets.py:50
+msgid "Ürün"
+msgstr "Product"
+
+#: orbis/cli/commands/assets.py:51
+#: orbis/cli/commands/assets.py:115
+#: orbis/cli/commands/extras.py:125
+#: orbis/cli/commands/misc.py:100
+msgid "Sürüm"
+msgstr "Version"
+
+#: orbis/cli/commands/assets.py:52
+msgid "Çelişki"
+msgstr "Conflict"
+
+#: orbis/cli/commands/assets.py:87
+#: orbis/cli/commands/findings.py:58
+msgid "Başlık"
+msgstr "Title"
+
+#: orbis/cli/commands/assets.py:87
+msgid "Yönlendirme"
+msgstr "Redirect"
+
+#: orbis/cli/commands/assets.py:122
+msgid "--type host, service, endpoint veya technology olmalı"
+msgstr "--type must be host, service, endpoint or technology"
+
+#: orbis/cli/commands/assets.py:143
+msgid "Envanter boş. `orbis scan services <hedef>` ile başlayın."
+msgstr "The inventory is empty. Start with `orbis scan services <target>`."
+
+#: orbis/cli/commands/assets.py:197
+msgid "birleştirildi → "
+msgstr "merged → "
+
+#: orbis/cli/commands/assets.py:202
+msgid "aynı varlık: "
+msgstr "same asset: "
+
+#: orbis/cli/commands/assets.py:204
+msgid "  (kapsam durumları ayrı)"
+msgstr "  (scope statuses separate)"
+
+#: orbis/cli/commands/assets.py:253
+msgid "Servis: 192.0.2.10:tcp/80 veya 192.0.2.10:80"
+msgstr "Service: 192.0.2.10:tcp/80 or 192.0.2.10:80"
+
+#: orbis/cli/commands/assets.py:254
+msgid "state | product | version"
+msgstr "state | product | version"
+
+#: orbis/cli/commands/assets.py:255
+msgid "Gözlenmiş değerlerden biri"
+msgstr "One of the observed values"
+
+#: orbis/cli/commands/assets.py:256
+msgid "Neden bu değer (denetim günlüğüne yazılır)"
+msgstr "Why this value (written to the audit log)"
+
+#: orbis/cli/commands/assets.py:258
+msgid "Çözümü kaldır; güvenilirlik tablosu geçerli"
+msgstr "Remove the resolution; the reliability table applies"
+
+#: orbis/cli/commands/assets.py:265
+msgid "--value veya --clear seçeneklerinden tam olarak biri verilmeli"
+msgstr "Give exactly one of --value or --clear"
+
+#: orbis/cli/commands/assets.py:286
+msgid " (kullanıcı çözümü; alternatifler korunur)"
+msgstr " (user resolution; alternatives are kept)"
+
+#: orbis/cli/commands/assets.py:292
+msgid "Kanonik kayıt (IP veya ad)"
+msgstr "Canonical record (IP or name)"
+
+#: orbis/cli/commands/assets.py:293
+msgid "Kanonik kayda bağlanacak kayıt"
+msgstr "Record to link to the canonical record"
+
+#: orbis/cli/commands/assets.py:310
+msgid "Ayrılacak takma ad kaydı"
+msgstr "Alias record to detach"
+
+#: orbis/cli/commands/assets.py:190
+#: orbis/cli/commands/findings.py:119
+msgid "İlk: {first_seen:%Y-%m-%d %H:%M}  Son: {last_seen:%Y-%m-%d %H:%M}"
+msgstr "First: {first_seen:%Y-%m-%d %H:%M}  Last: {last_seen:%Y-%m-%d %H:%M}"
+
+#: orbis/cli/commands/assets.py:199
+msgid "  (ayırmak için: orbis assets unmerge {ip})"
+msgstr "  (to detach: orbis assets unmerge {ip})"
+
+#: orbis/cli/commands/assets.py:305
+msgid "orbis assets unmerge {alias}"
+msgstr "orbis assets unmerge {alias}"
+
+#: orbis/cli/commands/assets.py:239
+msgid "{n} kayıt"
+msgstr "{n} records"
+
+#: orbis/cli/commands/assets.py:278
+msgid "{service} {attribute}: çözüm kaldırıldı, güvenilirlik tablosu geçerli."
+msgstr ""
+"{service} {attribute}: resolution removed, the reliability table applies."
+
+#: orbis/cli/commands/assets.py:217
+msgid "⚠ çelişki · {v0}"
+msgstr "⚠ conflict · {v0}"
+
+#: orbis/cli/commands/assets.py:242
+msgid "kaynak: tarama {scan_id} · {tool} · {parser} · {evidence} ({where})"
+msgstr "source: scan {scan_id} · {tool} · {parser} · {evidence} ({where})"
+
+#: orbis/cli/commands/diff.py:48
+msgid ""
+"İki çalışmayı kapsam farkında karşılaştır (Yeni / Değişti / Kaldırıldı / Doğrulanamadı)."
+msgstr "Compare two runs, scope-aware (New / Changed / Removed / Unverified)."
+
+#: orbis/cli/commands/diff.py:124
+msgid "STATÜ"
+msgstr "STATUS"
+
+#: orbis/cli/commands/diff.py:34
+msgid "Tarama kimliği boş olamaz."
+msgstr "The scan ID cannot be empty."
+
+#: orbis/cli/commands/diff.py:49
+msgid "Eski tarama(lar): 0001 veya 0001,0002"
+msgstr "Old scan(s): 0001 or 0001,0002"
+
+#: orbis/cli/commands/diff.py:50
+msgid "Yeni tarama(lar)"
+msgstr "New scan(s)"
+
+#: orbis/cli/commands/diff.py:54
+msgid "Son iki çalışma: her araç+hedef için en son tarama ile bir öncekini"
+msgstr ""
+"Last two runs: for each tool+target, the latest scan against the one before it"
+
+#: orbis/cli/commands/diff.py:56
+msgid "--last ile: yalnızca bu araç"
+msgstr "With --last: only this tool"
+
+#: orbis/cli/commands/diff.py:58
+msgid "Yalnızca bu varlık türleri (birden çok verilebilir)"
+msgstr "Only these entity types (may be given more than once)"
+
+#: orbis/cli/commands/diff.py:61
+msgid "UNCHANGED satırlarını gizle"
+msgstr "Hide UNCHANGED rows"
+
+#: orbis/cli/commands/diff.py:136
+msgid "Gösterilecek fark yok."
+msgstr "No differences to show."
+
+#: orbis/cli/commands/diff.py:68
+msgid "--last ile tarama kimlikleri birlikte verilemez."
+msgstr "--last cannot be combined with scan IDs."
+
+#: orbis/cli/commands/diff.py:70
+msgid "--last şimdilik yalnızca 2 olabilir (son iki çalışma)."
+msgstr "--last can only be 2 for now (the last two runs)."
+
+#: orbis/cli/commands/diff.py:76
+msgid "Karşılaştırılacak taramaları verin."
+msgstr "Give the scans to compare."
+
+#: orbis/cli/commands/diff.py:120
+msgid "Kapsanan kontroller: yok — kaldırılma yargısı verilemez."
+msgstr "Covered checks: none — no removal can be concluded."
+
+#: orbis/cli/commands/diff.py:140
+msgid "Özet: "
+msgstr "Summary: "
+
+#: orbis/cli/commands/diff.py:144
+msgid ""
+"Doğrulanamadı: yeni çalışma bu varlıkları tamamlanmış olarak kapsamadı (dar port aralığı, farklı wordlist, zaman aşımı veya erişilemeyen host)."
+msgstr ""
+"Unverified: the new run did not fully cover these assets (narrow port range, different wordlist, timeout or unreachable host)."
+
+#: orbis/cli/commands/diff.py:77
+msgid "orbis diff 0001 0004  veya  orbis diff --last 2 --tool nmap"
+msgstr "orbis diff 0001 0004  or  orbis diff --last 2 --tool nmap"
+
+#: orbis/cli/commands/diff.py:109
+msgid "Karşılaştırma: tarama {old_label} → {new_label}"
+msgstr "Comparison: scan {old_label} → {new_label}"
+
+#: orbis/cli/commands/diff.py:140
+msgid "fark yok"
+msgstr "no differences"
+
+#: orbis/cli/commands/diff.py:117
+msgid "Kapsanan kontroller: {cov}"
+msgstr "Covered checks: {cov}"
+
+#: orbis/cli/commands/extras.py:22
+msgid ""
+"Kanıt bağlantılı rapor üret (Markdown, tek dosya HTML veya şemalı JSON)."
+msgstr ""
+"Generate an evidence-linked report (Markdown, single-file HTML or JSON with a schema)."
+
+#: orbis/cli/commands/extras.py:63
+msgid "Platform dışında çalıştırılmış bir Nmap taramasını içe aktar."
+msgstr "Import an Nmap scan that was run outside the platform."
+
+#: orbis/cli/commands/extras.py:104
+msgid "Kayıtlı ve reddedilen plugin'ler."
+msgstr "Registered and rejected plugins."
+
+#: orbis/cli/commands/extras.py:15
+msgid "Rapor üretimi."
+msgstr "Report generation."
+
+#: orbis/cli/commands/extras.py:16
+msgid "Dış tarama içe aktarma."
+msgstr "Import external scans."
+
+#: orbis/cli/commands/extras.py:17
+msgid "Kullanıcı yapılandırması (config.toml)."
+msgstr "User configuration (config.toml)."
+
+#: orbis/cli/commands/extras.py:18
+msgid "Plugin'ler."
+msgstr "Plugins."
+
+#: orbis/cli/commands/extras.py:125
+msgid "Kaynak"
+msgstr "Source"
+
+#: orbis/cli/commands/extras.py:125
+#: orbis/cli/commands/findings.py:58
+msgid "Güven"
+msgstr "Confidence"
+
+#: orbis/cli/commands/extras.py:23
+msgid "md | html | json"
+msgstr "md | html | json"
+
+#: orbis/cli/commands/extras.py:24
+msgid "Dosya adı (reports/ altında)"
+msgstr "File name (under reports/)"
+
+#: orbis/cli/commands/extras.py:29
+msgid ""
+"Ek kopya yolu; var olan dosyanın üzerine yazılmaz (rapor yine reports/ altında)"
+msgstr ""
+"Path for an extra copy; never overwrites an existing file (the report is still written under reports/)"
+
+#: orbis/cli/commands/extras.py:34
+msgid "ESKİ YENİ"
+msgstr "OLD NEW"
+
+#: orbis/cli/commands/extras.py:35
+msgid ""
+"Değişiklikler bölümünde bu taramaları karşılaştır (ör. --diff 0001 0004 veya 0001,0002 0003); varsayılan son iki çalışma"
+msgstr ""
+"Compare these scans in the Changes section (e.g. --diff 0001 0004 or 0001,0002 0003); default is the last two runs"
+
+#: orbis/cli/commands/extras.py:63
+msgid "Nmap XML çıktısı (-oX)"
+msgstr "Nmap XML output (-oX)"
+
+#: orbis/cli/commands/extras.py:71
+msgid "İçe aktarıldı (origin=import; komut satırı bilinmiyor)."
+msgstr "Imported (origin=import; command line unknown)."
+
+#: orbis/cli/commands/extras.py:81
+msgid "(tanımlı değil)"
+msgstr "(not set)"
+
+#: orbis/cli/commands/extras.py:56
+msgid "✔ Rapor: {path}"
+msgstr "✔ Report: {path}"
+
+#: orbis/cli/commands/extras.py:97
+msgid "Yapılandırma boş ({path})."
+msgstr "The configuration is empty ({path})."
+
+#: orbis/cli/commands/extras.py:58
+msgid "  Kopya: {path}"
+msgstr "  Copy: {path}"
+
+#: orbis/cli/commands/findings.py:45
+msgid "Bulguları listele."
+msgstr "List findings."
+
+#: orbis/cli/commands/findings.py:74
+msgid "Bulgu ayrıntısı, kanıt zinciri ve durum geçmişi."
+msgstr "Finding details, evidence chain and status history."
+
+#: orbis/cli/commands/findings.py:155
+msgid "Bulgunun durumunu değiştir (kayıt altına alınır ve denetlenir)."
+msgstr "Change a finding's status (recorded and audited)."
+
+#: orbis/cli/commands/findings.py:17
+msgid "Bulgular ve durum yaşam döngüsü."
+msgstr "Findings and their status life cycle."
+
+#: orbis/cli/commands/findings.py:58
+msgid "Önem"
+msgstr "Severity"
+
+#: orbis/cli/commands/findings.py:47
+msgid "info | low | … | critical"
+msgstr "info | low | … | critical"
+
+#: orbis/cli/commands/findings.py:55
+msgid "Bulgu yok."
+msgstr "No findings."
+
+#: orbis/cli/commands/findings.py:74
+#: orbis/cli/commands/findings.py:156
+#: orbis/core/services/findings.py:79
+msgid "Örnek: F-0001"
+msgstr "Example: F-0001"
+
+#: orbis/cli/commands/findings.py:129
+msgid "Kanıt"
+msgstr "Evidence"
+
+#: orbis/cli/commands/findings.py:159
+msgid "Gerekçe (false_positive/accepted_risk için zorunlu)"
+msgstr "Reason (required for false_positive/accepted_risk)"
+
+#: orbis/cli/commands/findings.py:126
+msgid "⚠ resolved işaretlendikten sonra yeniden görüldü"
+msgstr "⚠ seen again after being marked resolved"
+
+#: orbis/cli/commands/findings.py:145
+msgid "Durum geçmişi"
+msgstr "Status history"
+
+#: orbis/cli/commands/findings.py:109
+msgid "Konum: {location}"
+msgstr "Location: {location}"
+
+#: orbis/cli/commands/findings.py:112
+msgid "Güven: {confidence} ({v1})   Durum: {status}"
+msgstr "Confidence: {confidence} ({v1})   Status: {status}"
+
+#: orbis/cli/commands/findings.py:133
+msgid "tarama {scan_short_id} · {tool} · {v2} ({locator})"
+msgstr "scan {scan_short_id} · {tool} · {v2} ({locator})"
+
+#: orbis/cli/commands/misc.py:17
+msgid "Tarama geçmişi."
+msgstr "Scan history."
+
+#: orbis/cli/commands/misc.py:76
+msgid "Araç ve adaptör sağlık kontrolü."
+msgstr "Health check of tools and adapters."
+
+#: orbis/cli/commands/misc.py:123
+msgid "Araç açıklaması."
+msgstr "Tool description."
+
+#: orbis/cli/commands/misc.py:136
+msgid "Parametre açıklaması (ör. orbis kb param nmap -- -sV)."
+msgstr "Parameter description (e.g. orbis kb param nmap -- -sV)."
+
+#: orbis/cli/commands/misc.py:158
+msgid "Hata kodu açıklaması."
+msgstr "Error code description."
+
+#: orbis/cli/commands/misc.py:14
+msgid "Yerleşik bilgi sistemi."
+msgstr "Built-in knowledge base."
+
+#: orbis/cli/commands/misc.py:45
+#: orbis/cli/commands/misc.py:100
+#: orbis/cli/render/preview.py:33
+msgid "Araç"
+msgstr "Tool"
+
+#: orbis/cli/commands/misc.py:46
+#: orbis/cli/commands/suggest.py:59
+#: orbis/cli/render/preview.py:34
+msgid "Profil"
+msgstr "Profile"
+
+#: orbis/cli/commands/misc.py:49
+msgid "Ayrıştırma"
+msgstr "Parsing"
+
+#: orbis/cli/commands/misc.py:50
+#: orbis/cli/render/preview.py:36
+msgid "Risk"
+msgstr "Risk"
+
+#: orbis/cli/commands/misc.py:51
+msgid "Zaman"
+msgstr "Time"
+
+#: orbis/cli/commands/misc.py:40
+msgid "Henüz tarama yok."
+msgstr "No scans yet."
+
+#: orbis/cli/commands/misc.py:154
+msgid "Root (ham soket) gerektirir."
+msgstr "Requires root (raw sockets)."
+
+#: orbis/cli/commands/misc.py:57
+msgid " (içe aktarım)"
+msgstr " (import)"
+
+#: orbis/cli/commands/misc.py:127
+msgid "Bilgi yok: {tool}"
+msgstr "No information: {tool}"
+
+#: orbis/cli/commands/misc.py:162
+msgid "Bilinmeyen hata kodu: {code}"
+msgstr "Unknown error code: {code}"
+
+#: orbis/cli/commands/misc.py:144
+msgid "açıklama yok: {tool} {param}"
+msgstr "no description: {tool} {param}"
+
+#: orbis/cli/commands/misc.py:152
+msgid "Risk: {risk}"
+msgstr "Risk: {risk}"
+
+#: orbis/cli/commands/misc.py:168
+msgid "Çözüm: {fix}"
+msgstr "Fix: {fix}"
+
+#: orbis/cli/commands/misc.py:116
+msgid "✖ Plugin reddedildi: {id} — {error}"
+msgstr "✖ Plugin rejected: {id} — {error}"
+
+#: orbis/cli/commands/scan.py:227
+msgid "Port + servis keşfi (Nmap)."
+msgstr "Port and service discovery (Nmap)."
+
+#: orbis/cli/commands/scan.py:266
+msgid "Web teknolojisi tespiti (WhatWeb veya httpx)."
+msgstr "Web technology detection (WhatWeb or httpx)."
+
+#: orbis/cli/commands/scan.py:294
+msgid "Belirli bir adaptörü doğrudan çalıştır."
+msgstr "Run a specific adapter directly."
+
+#: orbis/cli/commands/scan.py:25
+msgid "evet, müdahaleci"
+msgstr "yes, intrusive"
+
+#: orbis/cli/commands/scan.py:22
+msgid "Tarama başlat (önizleme + kapsam + onay)."
+msgstr "Start a scan (preview + scope + approval)."
+
+#: orbis/cli/commands/scan.py:55
+msgid "--json ile etkileşimli onay alınamaz."
+msgstr "Interactive approval is not possible with --json."
+
+#: orbis/cli/commands/scan.py:121
+msgid "Bu araç süreci sudo ile root olarak çalıştırılsın mı?"
+msgstr "Run this tool process as root with sudo?"
+
+#: orbis/cli/commands/scan.py:126
+msgid "Çalıştırılsın mı?"
+msgstr "Run it?"
+
+#: orbis/cli/commands/scan.py:131
+msgid "Çalışıyor…"
+msgstr "Running…"
+
+#: orbis/cli/commands/scan.py:222
+msgid "Önerilen sonraki adımlar"
+msgstr "Suggested next steps"
+
+#: orbis/cli/commands/scan.py:228
+msgid "IP, CIDR veya alan adı"
+msgstr "IP, CIDR or domain name"
+
+#: orbis/cli/commands/scan.py:230
+msgid "fast | standard | deep | custom"
+msgstr "fast | standard | deep | custom"
+
+#: orbis/cli/commands/scan.py:233
+msgid "Açık port listesi, ör. 22,80,8000-8100"
+msgstr "Open port list, e.g. 22,80,8000-8100"
+
+#: orbis/cli/commands/scan.py:236
+msgid "Advanced Mode: ek nmap argümanları"
+msgstr "Advanced Mode: extra nmap arguments"
+
+#: orbis/cli/commands/scan.py:238
+msgid "Bu komut için Advanced Mode"
+msgstr "Advanced Mode for this command"
+
+#: orbis/cli/commands/scan.py:239
+msgid "Yalnızca önizle, çalıştırma"
+msgstr "Preview only, do not run"
+
+#: orbis/cli/commands/scan.py:240
+msgid "Onayı atla (MÜDAHALECİ ve sudo hariç)"
+msgstr "Skip approval (except INTRUSIVE and sudo)"
+
+#: orbis/cli/commands/scan.py:242
+msgid "Parametre açıklamaları"
+msgstr "Parameter descriptions"
+
+#: orbis/cli/commands/scan.py:246
+msgid "Root gerektiren parametrelerde yalnızca aracı sudo ile çalıştır"
+msgstr "For parameters that need root, run only the tool with sudo"
+
+#: orbis/cli/commands/scan.py:267
+msgid "http(s) URL'leri"
+msgstr "http(s) URLs"
+
+#: orbis/cli/commands/scan.py:268
+msgid "whatweb | httpx"
+msgstr "whatweb | httpx"
+
+#: orbis/cli/commands/scan.py:279
+msgid "--tool whatweb veya httpx olmalı"
+msgstr "--tool must be whatweb or httpx"
+
+#: orbis/cli/commands/scan.py:295
+msgid "Adaptör: nmap, ffuf, gobuster, whatweb, httpx …"
+msgstr "Adapter: nmap, ffuf, gobuster, whatweb, httpx …"
+
+#: orbis/cli/commands/scan.py:296
+msgid "Hedef(ler)"
+msgstr "Target(s)"
+
+#: orbis/cli/commands/scan.py:299
+msgid "Wordlist (ffuf, gobuster)"
+msgstr "Wordlist (ffuf, gobuster)"
+
+#: orbis/cli/commands/scan.py:49
+msgid "--raw-args yalnızca Advanced Mode'da kullanılabilir."
+msgstr "--raw-args can only be used in Advanced Mode."
+
+#: orbis/cli/commands/scan.py:55
+msgid "--dry-run veya --yes ekleyin."
+msgstr "Add --dry-run or --yes."
+
+#: orbis/cli/commands/scan.py:85
+msgid "✖ Reddedildi; çalıştırılmadı (denetim kaydına yazıldı)."
+msgstr "✖ Declined; not run (written to the audit log)."
+
+#: orbis/cli/commands/scan.py:50
+msgid ""
+"--advanced bayrağını ekleyin veya workspace'i --advanced ile oluşturun."
+msgstr "Add the --advanced flag or create the workspace with --advanced."
+
+#: orbis/cli/commands/scan.py:78
+msgid "Dry-run: hiçbir şey çalıştırılmadı."
+msgstr "Dry run: nothing was run."
+
+#: orbis/cli/commands/scan.py:114
+#: orbis/cli/commands/workflow.py:507
+msgid "Onaylamak için '{STRONG_CONFIRM}' yazın"
+msgstr "Type '{STRONG_CONFIRM}' to approve"
+
+#: orbis/cli/commands/scan.py:149
+msgid "✖ İptal edildi; araç ve alt süreçleri sonlandırıldı."
+msgstr "✖ Cancelled; the tool and its child processes were terminated."
+
+#: orbis/cli/commands/scan.py:182
+msgid "Tarama {id}: {state}"
+msgstr "Scan {id}: {state}"
+
+#: orbis/cli/commands/scan.py:195
+msgid "  Ayrıştırma: {value}"
+msgstr "  Parsing: {value}"
+
+#: orbis/cli/commands/scan.py:203
+msgid "+{n} host"
+msgstr "+{n} hosts"
+
+#: orbis/cli/commands/scan.py:204
+msgid "+{n} servis"
+msgstr "+{n} services"
+
+#: orbis/cli/commands/scan.py:189
+msgid "  Süre: {duration_s:.1f} sn"
+msgstr "  Duration: {duration_s:.1f} s"
+
+#: orbis/cli/commands/scan.py:193
+msgid "  Çıkış kodu: {exit_code}"
+msgstr "  Exit code: {exit_code}"
+
+#: orbis/cli/commands/scan.py:197
+msgid "  Gözlem: {v0}"
+msgstr "  Observations: {v0}"
+
+#: orbis/cli/commands/scan.py:207
+msgid "+{v0} endpoint"
+msgstr "+{v0} endpoints"
+
+#: orbis/cli/commands/scan.py:209
+msgid "+{v0} teknoloji"
+msgstr "+{v0} technologies"
+
+#: orbis/cli/commands/scan.py:210
+msgid "  Envanter: {parts}"
+msgstr "  Inventory: {parts}"
+
+#: orbis/cli/commands/scan.py:214
+msgid "  Araç çalıştı ama sonuç ayrıştırılamadı; ham çıktı: {workdir}"
+msgstr ""
+"  The tool ran but its result could not be parsed; raw output: {workdir}"
+
+#: orbis/cli/commands/scan.py:136
+msgid "Çalışıyor… %{v0}"
+msgstr "Running… {v0}%"
+
+#: orbis/cli/commands/scan.py:138
+msgid "Çalışıyor… {v0}/{v1}"
+msgstr "Running… {v0}/{v1}"
+
+#: orbis/cli/commands/scope.py:28
+msgid "Kapsama bir include kuralı ekle."
+msgstr "Add an include rule to the scope."
+
+#: orbis/cli/commands/scope.py:63
+msgid "Bir hedefi hariç tut (exclude her zaman kazanır)."
+msgstr "Exclude a target (exclude always wins)."
+
+#: orbis/cli/commands/scope.py:83
+msgid "Bir kuralı kaldır."
+msgstr "Remove a rule."
+
+#: orbis/cli/commands/scope.py:92
+msgid "Kapsam kurallarını listele."
+msgstr "List scope rules."
+
+#: orbis/cli/commands/scope.py:115
+msgid "Bir hedefin kapsam kararını göster (hiçbir şey çalıştırmaz)."
+msgstr "Show the scope decision for a target (runs nothing)."
+
+#: orbis/cli/commands/scope.py:147
+msgid "Adayları listele."
+msgstr "List candidates."
+
+#: orbis/cli/commands/scope.py:204
+msgid "Adayı kapsama ekle (yeni include kuralı)."
+msgstr "Add a candidate to the scope (new include rule)."
+
+#: orbis/cli/commands/scope.py:222
+msgid "Adayı hariç tut (yeni exclude kuralı)."
+msgstr "Exclude a candidate (new exclude rule)."
+
+#: orbis/cli/commands/scope.py:14
+msgid "Yetkili hedef kapsamı."
+msgstr "Authorized target scope."
+
+#: orbis/cli/commands/scope.py:100
+msgid "Eylem"
+msgstr "Action"
+
+#: orbis/cli/commands/scope.py:100
+#: orbis/cli/commands/scope.py:173
+msgid "Tür"
+msgstr "Kind"
+
+#: orbis/cli/commands/scope.py:100
+#: orbis/cli/commands/scope.py:173
+msgid "Değer"
+msgstr "Value"
+
+#: orbis/cli/commands/scope.py:100
+msgid "Test türleri"
+msgstr "Test types"
+
+#: orbis/cli/commands/scope.py:100
+msgid "Not"
+msgstr "Note"
+
+#: orbis/cli/commands/scope.py:140
+msgid "Keşfedilen, kapsam kararı bekleyen ad ve IP'ler (aday akışı)."
+msgstr ""
+"Discovered names and IPs waiting for a scope decision (candidate flow)."
+
+#: orbis/cli/commands/scope.py:30
+msgid "IP, CIDR, alan adı, *.wildcard, URL veya port listesi"
+msgstr "IP, CIDR, domain name, *.wildcard, URL or port list"
+
+#: orbis/cli/commands/scope.py:32
+#: orbis/cli/commands/scope.py:206
+msgid "ör. active-discovery,active-web"
+msgstr "e.g. active-discovery,active-web"
+
+#: orbis/cli/commands/scope.py:33
+msgid "Kural türünü açıkça belirt"
+msgstr "Set the rule kind explicitly"
+
+#: orbis/cli/commands/scope.py:35
+msgid "Geniş CIDR onayını atla"
+msgstr "Skip the wide-CIDR confirmation"
+
+#: orbis/cli/commands/scope.py:96
+msgid "Kapsam boş — varsayılan ret: hiçbir hedefe işlem yapılamaz."
+msgstr "The scope is empty — default deny: no target can be acted on."
+
+#: orbis/cli/commands/scope.py:123
+msgid "✔ İZİN VERİLDİ"
+msgstr "✔ ALLOWED"
+
+#: orbis/cli/commands/scope.py:125
+msgid "✖ REDDEDİLDİ"
+msgstr "✖ DENIED"
+
+#: orbis/cli/commands/scope.py:170
+msgid "Kapsam kararı bekleyen aday yok."
+msgstr "No candidates waiting for a scope decision."
+
+#: orbis/cli/commands/scope.py:173
+msgid "İlişkili"
+msgstr "Related"
+
+#: orbis/cli/commands/scope.py:49
+msgid "Yine de eklensin mi?"
+msgstr "Add it anyway?"
+
+#: orbis/cli/commands/scope.py:97
+msgid "  orbis scope add <hedef>"
+msgstr "  orbis scope add <target>"
+
+#: orbis/cli/commands/scope.py:185
+msgid ""
+"Karar: orbis scope candidates accept <değer>  |  reject <değer>  |  sonra karar vermek için hiçbir şey yapmayın."
+msgstr ""
+"Decide: orbis scope candidates accept <value>  |  reject <value>  |  do nothing to decide later."
+
+#: orbis/cli/commands/scope.py:54
+msgid "✔ {id}: include {value} {value2}  [{v3}]"
+msgstr "✔ {id}: include {value} {value2}  [{v3}]"
+
+#: orbis/cli/commands/scope.py:74
+#: orbis/cli/commands/scope.py:227
+msgid "✔ {id}: exclude {value} {value2}"
+msgstr "✔ {id}: exclude {value} {value2}"
+
+#: orbis/cli/commands/scope.py:87
+msgid "✔ Kaldırıldı: {id} ({value})"
+msgstr "✔ Removed: {id} ({value})"
+
+#: orbis/cli/commands/scope.py:128
+msgid "  Hedef:     {target}"
+msgstr "  Target:    {target}"
+
+#: orbis/cli/commands/scope.py:129
+msgid "  Test türü: {value}"
+msgstr "  Test type: {value}"
+
+#: orbis/cli/commands/scope.py:130
+msgid "  Neden:     {reason}"
+msgstr "  Reason:    {reason}"
+
+#: orbis/cli/commands/scope.py:213
+msgid "✔ {id}: include {value} {value2}"
+msgstr "✔ {id}: include {value} {value2}"
+
+#: orbis/cli/commands/scope.py:24
+msgid "Geçerli test türleri: {valid}"
+msgstr "Valid test types: {valid}"
+
+#: orbis/cli/commands/scope.py:43
+msgid "⚠ {value} çok geniş bir aralık. Yanlışlıkla eklenmediğinden emin olun."
+msgstr "⚠ {value} is a very wide range. Make sure it was not added by mistake."
+
+#: orbis/cli/commands/scope.py:132
+msgid "  Çözümlenen: {v0}"
+msgstr "  Resolved:  {v0}"
+
+#: orbis/cli/commands/scope.py:195
+msgid "⚠ Wildcard DNS: *.{parent} — {n} ad aday listesine alınmadı."
+msgstr ""
+"⚠ Wildcard DNS: *.{parent} — {n} names were not added to the candidate list."
+
+#: orbis/cli/commands/suggest.py:45
+msgid "Önerileri listele."
+msgstr "List suggestions."
+
+#: orbis/cli/commands/suggest.py:69
+msgid "Bir öneriyi önizle; onay verilirse çalıştır."
+msgstr "Preview a suggestion; run it if approved."
+
+#: orbis/cli/commands/suggest.py:24
+msgid "Öneriler"
+msgstr "Suggestions"
+
+#: orbis/cli/commands/suggest.py:14
+msgid "Sonraki adım önerileri (workflow v1)."
+msgstr "Next-step suggestions (workflow v1)."
+
+#: orbis/cli/commands/suggest.py:59
+msgid "Adaptör"
+msgstr "Adapter"
+
+#: orbis/cli/commands/suggest.py:59
+#: orbis/cli/render/preview.py:51
+msgid "Hedef"
+msgstr "Target"
+
+#: orbis/cli/commands/suggest.py:59
+msgid "Gerekçe"
+msgstr "Reason"
+
+#: orbis/cli/commands/suggest.py:41
+msgid "  Önizlemek için: orbis suggest run <numara>"
+msgstr "  To preview: orbis suggest run <number>"
+
+#: orbis/cli/commands/suggest.py:55
+msgid ""
+"Şu an öneri yok (kapsam içi, kapsanmamış ve araç kurulu bir adım bulunamadı)."
+msgstr ""
+"No suggestions right now (no in-scope, uncovered step with an installed tool was found)."
+
+#: orbis/cli/commands/suggest.py:70
+msgid "Öneri numarası"
+msgstr "Suggestion number"
+
+#: orbis/cli/commands/suggest.py:80
+msgid "Öneri bulunamadı: {number}"
+msgstr "Suggestion not found: {number}"
+
+#: orbis/cli/commands/workflow.py:132
+msgid "Şema, bağımlılık, döngü, tip ve adaptör kontrolü."
+msgstr "Schema, dependency, cycle, type and adapter checks."
+
+#: orbis/cli/commands/workflow.py:189
+msgid ""
+"Çalıştırmadan önce gösterilecek özet: adımlar, risk, test türleri, onaylar, kapsam."
+msgstr ""
+"Summary to show before running: steps, risk, test types, approvals, scope."
+
+#: orbis/cli/commands/workflow.py:422
+msgid ""
+"Workflow'u çalıştır: önce risk özeti ve onay, sonra görevler (çıkış: 0 tamam, 1 hata,\n"
+"4 iptal, 6 onay bekliyor)."
+msgstr ""
+"Run a workflow: first a risk summary and approval, then the tasks (exit: 0 done, 1 error,\n"
+"4 cancelled, 6 waiting for approval)."
+
+#: orbis/cli/commands/workflow.py:477
+msgid ""
+"Kaldığı yerden sürdür. Tamamlanan görevler tekrar çalışmaz; yarım kalanlar onay ister."
+msgstr ""
+"Resume where it stopped. Completed tasks do not run again; interrupted ones ask for approval."
+
+#: orbis/cli/commands/workflow.py:487
+msgid ""
+"Onay bekleyen görevi onayla ve çalışmayı sürdür. MÜDAHALECİ görev güçlü onay ister."
+msgstr ""
+"Approve a task waiting for approval and resume the run. An INTRUSIVE task needs strong approval."
+
+#: orbis/cli/commands/workflow.py:520
+msgid "Onay bekleyen görevi reddet (DECLINED; asla yeniden denenmez)."
+msgstr "Reject a task waiting for approval (DECLINED; never retried)."
+
+#: orbis/cli/commands/workflow.py:535
+msgid "Çalışma ve görev durumları."
+msgstr "Run and task states."
+
+#: orbis/cli/commands/workflow.py:564
+msgid ""
+"Çalışmayı iptal et: yürüten süreç varsa SIGTERM alır (araçlar süreç gruplarıyla\n"
+"sonlandırılır), yoksa durum doğrudan CANCELLED olur."
+msgstr ""
+"Cancel a run: the executing process, if any, gets SIGTERM (tools are terminated with their\n"
+"process groups); otherwise the state becomes CANCELLED directly."
+
+#: orbis/cli/commands/workflow.py:623
+msgid "orbis ile gelen workflow şablonları."
+msgstr "Workflow templates shipped with orbis."
+
+#: orbis/cli/commands/workflow.py:663
+msgid "Workflow çalışma geçmişi (en yeni önce)."
+msgstr "Workflow run history (newest first)."
+
+#: orbis/cli/commands/workflow.py:33
+msgid "Workflow tanımları (Faz 4: doğrulama ve özet)."
+msgstr "Workflow definitions (Phase 4: validation and summary)."
+
+#: orbis/cli/commands/workflow.py:118
+msgid "ARAÇ"
+msgstr "TOOL"
+
+#: orbis/cli/commands/workflow.py:118
+msgid "RİSK"
+msgstr "RISK"
+
+#: orbis/cli/commands/workflow.py:118
+msgid "ÇOĞALTMA"
+msgstr "FAN-OUT"
+
+#: orbis/cli/commands/workflow.py:250
+#: orbis/cli/commands/workflow.py:161
+#: orbis/cli/commands/workflow.py:446
+msgid "Uyarılar"
+msgstr "Warnings"
+
+#: orbis/cli/commands/workflow.py:306
+msgid "e=evet, t=bu adımın tümü, h=hayır, s=sonra"
+msgstr "e=yes, t=all of this step, h=no, s=later"
+
+#: orbis/cli/commands/workflow.py:378
+#: orbis/cli/commands/workflow.py:551
+msgid "GÖREV"
+msgstr "TASK"
+
+#: orbis/cli/commands/workflow.py:551
+#: orbis/cli/commands/workflow.py:692
+msgid "ÇALIŞMA"
+msgstr "RUN"
+
+#: orbis/cli/commands/workflow.py:648
+msgid "ŞABLON"
+msgstr "TEMPLATE"
+
+#: orbis/cli/commands/workflow.py:648
+msgid "ZORUNLU GİRDİ"
+msgstr "REQUIRED INPUT"
+
+#: orbis/cli/commands/workflow.py:648
+msgid "AÇIKLAMA"
+msgstr "DESCRIPTION"
+
+#: orbis/cli/commands/workflow.py:692
+msgid "BAŞLANGIÇ"
+msgstr "STARTED"
+
+#: orbis/cli/commands/workflow.py:692
+msgid "SÜRE"
+msgstr "DURATION"
+
+#: orbis/cli/commands/workflow.py:692
+msgid "GÖREVLER"
+msgstr "TASKS"
+
+#: orbis/cli/commands/workflow.py:102
+msgid "Onay gerektiren adım yok."
+msgstr "No step needs approval."
+
+#: orbis/cli/commands/workflow.py:134
+#: orbis/cli/commands/workflow.py:191
+#: orbis/cli/commands/workflow.py:424
+msgid "Workflow YAML dosyası veya şablon adı (workflow list)"
+msgstr "Workflow YAML file or template name (workflow list)"
+
+#: orbis/cli/commands/workflow.py:137
+#: orbis/cli/commands/workflow.py:194
+msgid "ad=değer (kapsam kontrolü için)"
+msgstr "name=value (for the scope check)"
+
+#: orbis/cli/commands/workflow.py:140
+#: orbis/cli/commands/workflow.py:197
+msgid "araç sağlığı"
+msgstr "tool health"
+
+#: orbis/cli/commands/workflow.py:426
+msgid "ad=değer"
+msgstr "name=value"
+
+#: orbis/cli/commands/workflow.py:428
+msgid "Başlatma onayını atla (adım onayları ayrı)"
+msgstr "Skip the start confirmation (step approvals are separate)"
+
+#: orbis/cli/commands/workflow.py:431
+msgid "Onay gereken adımda dur (workflow approve ile sür)"
+msgstr "Stop at a step that needs approval (continue with workflow approve)"
+
+#: orbis/cli/commands/workflow.py:434
+msgid "Yalnızca önizle: çalışma oluşmaz, hiçbir süreç başlamaz"
+msgstr "Preview only: no run is created, no process starts"
+
+#: orbis/cli/commands/workflow.py:478
+msgid "Çalışma kimliği, ör. R-0001"
+msgstr "Run ID, e.g. R-0001"
+
+#: orbis/cli/commands/workflow.py:488
+msgid "Çalışma kimliği"
+msgstr "Run ID"
+
+#: orbis/cli/commands/workflow.py:489
+msgid "Görev etiketi (adim[öğe]) veya adım kimliği"
+msgstr "Task label (step[item]) or step ID"
+
+#: orbis/cli/commands/workflow.py:490
+msgid "Adımın onay bekleyen tüm öğeleri"
+msgstr "All items of the step waiting for approval"
+
+#: orbis/cli/commands/workflow.py:491
+msgid "Yalnızca onayla, sürdürme"
+msgstr "Approve only, do not resume"
+
+#: orbis/cli/commands/workflow.py:522
+msgid "Görev etiketi veya adım kimliği"
+msgstr "Task label or step ID"
+
+#: orbis/cli/commands/workflow.py:535
+msgid "Boşsa tüm çalışmalar"
+msgstr "All runs if empty"
+
+#: orbis/cli/commands/workflow.py:548
+#: orbis/cli/commands/workflow.py:689
+msgid "Henüz workflow çalışması yok."
+msgstr "No workflow runs yet."
+
+#: orbis/cli/commands/workflow.py:569
+msgid "iptal sinyali gönderildi"
+msgstr "cancel signal sent"
+
+#: orbis/cli/commands/workflow.py:569
+msgid "iptal edildi"
+msgstr "cancelled"
+
+#: orbis/cli/commands/workflow.py:659
+msgid "Örnek: orbis workflow show web-recon-basic -i target=10.10.10.5"
+msgstr "Example: orbis workflow show web-recon-basic -i target=10.10.10.5"
+
+#: orbis/cli/commands/workflow.py:467
+msgid "Etkileşimsiz modda başlatma onayı alınamaz."
+msgstr "The start confirmation cannot be asked in non-interactive mode."
+
+#: orbis/cli/commands/workflow.py:469
+msgid "Başlatılsın mı?"
+msgstr "Start it?"
+
+#: orbis/cli/commands/workflow.py:505
+msgid "MÜDAHALECİ görev yalnızca etkileşimli güçlü onayla çalışır."
+msgstr "An INTRUSIVE task only runs with interactive strong approval."
+
+#: orbis/cli/commands/workflow.py:597
+msgid "Kuru çalıştırma — çalışma oluşmadı, hiçbir süreç başlamadı:"
+msgstr "Dry run — no run was created, no process started:"
+
+#: orbis/cli/commands/workflow.py:87
+msgid "Adımlar: {v0}   En yüksek risk: {risk}   Gerekli test türleri: {types}"
+msgstr "Steps: {v0}   Highest risk: {risk}   Required test types: {types}"
+
+#: orbis/cli/commands/workflow.py:100
+msgid "Onay gerektiren adımlar: "
+msgstr "Steps that need approval: "
+
+#: orbis/cli/commands/workflow.py:297
+msgid "  MÜDAHALECİ: toplu onay yok; tek tek güçlü onay gerekir."
+msgstr "  INTRUSIVE: no bulk approval; each needs strong approval."
+
+#: orbis/cli/commands/workflow.py:366
+msgid "Çalışma {short_id} ({workflow_id} v{workflow_version}): {status}"
+msgstr "Run {short_id} ({workflow_id} v{workflow_version}): {status}"
+
+#: orbis/cli/commands/workflow.py:410
+msgid "İptal edildi: çalışan araçlar süreç gruplarıyla sonlandırıldı."
+msgstr "Cancelled: running tools were terminated with their process groups."
+
+#: orbis/cli/commands/workflow.py:467
+msgid "--yes ile onaylayın."
+msgstr "Approve with --yes."
+
+#: orbis/cli/commands/workflow.py:513
+msgid "✔ Onaylandı: "
+msgstr "✔ Approved: "
+
+#: orbis/cli/commands/workflow.py:42
+msgid "--input ad=değer biçiminde olmalı: {item!r}"
+msgstr "--input must have the form name=value: {item!r}"
+
+#: orbis/cli/commands/workflow.py:284
+msgid "  komut: {argv}"
+msgstr "  command: {argv}"
+
+#: orbis/cli/commands/workflow.py:300
+msgid "  Onaylamak için '{STRONG_CONFIRM}' yazın"
+msgstr "  Type '{STRONG_CONFIRM}' to approve"
+
+#: orbis/cli/commands/workflow.py:392
+msgid "Onay için: orbis workflow approve {short_id} <görev|adım> [--all]"
+msgstr "To approve: orbis workflow approve {short_id} <task|step> [--all]"
+
+#: orbis/cli/commands/workflow.py:74
+msgid "✖ {name}: yüklenemedi"
+msgstr "✖ {name}: could not be loaded"
+
+#: orbis/cli/commands/workflow.py:110
+msgid "Kapsam kontrolü: {mark} {value} [{value2}] ({rule})"
+msgstr "Scope check: {mark} {value} [{value2}] ({rule})"
+
+#: orbis/cli/commands/workflow.py:126
+msgid "her {for_each} öğesi"
+msgstr "each {for_each} item"
+
+#: orbis/cli/commands/workflow.py:166
+#: orbis/cli/commands/workflow.py:457
+msgid "✖ Kapsam: {name}={value} reddedildi ({reasons})"
+msgstr "✖ Scope: {name}={value} denied ({reasons})"
+
+#: orbis/cli/commands/workflow.py:176
+msgid "✔ {id} v{version}: {v2} adım, doğrulama geçti"
+msgstr "✔ {id} v{version}: {v2} steps, validation passed"
+
+#: orbis/cli/commands/workflow.py:289
+msgid "  kapsam: {mark} {target} ({reason})"
+msgstr "  scope: {mark} {target} ({reason})"
+
+#: orbis/cli/commands/workflow.py:318
+msgid ""
+"  y=yeniden dene, a=atla, d=workflow'u durdur, Enter=on_failure politikası"
+msgstr "  y=retry, a=skip, d=stop the workflow, Enter=on_failure policy"
+
+#: orbis/cli/commands/workflow.py:96
+msgid ", her {each} öğesi için"
+msgstr ", for each {each} item"
+
+#: orbis/cli/commands/workflow.py:610
+msgid "    kapsam: {mark} {target} ({reason})"
+msgstr "    scope: {mark} {target} ({reason})"
+
+#: orbis/cli/commands/workflow.py:308
+msgid "  Çalıştırılsın mı? ({choices})"
+msgstr "  Run it? ({choices})"
+
+#: orbis/cli/commands/workspace.py:15
+msgid "Yeni bir workspace oluştur ve aktif yap."
+msgstr "Create a new workspace and make it active."
+
+#: orbis/cli/commands/workspace.py:31
+msgid "Workspace'leri listele."
+msgstr "List workspaces."
+
+#: orbis/cli/commands/workspace.py:49
+msgid "Aktif workspace'i seç."
+msgstr "Select the active workspace."
+
+#: orbis/cli/commands/workspace.py:56
+msgid "Aktif workspace özeti."
+msgstr "Summary of the active workspace."
+
+#: orbis/cli/commands/workspace.py:12
+msgid "Workspace yönetimi."
+msgstr "Workspace management."
+
+#: orbis/cli/commands/workspace.py:69
+msgid "Oluşturulma"
+msgstr "Created"
+
+#: orbis/cli/commands/workspace.py:70
+msgid "Şema sürümü"
+msgstr "Schema version"
+
+#: orbis/cli/commands/workspace.py:71
+msgid "Kapsam kuralı"
+msgstr "Scope rules"
+
+#: orbis/cli/commands/workspace.py:72
+#: orbis/cli/render/preview.py:48
+msgid "Tarama"
+msgstr "Scans"
+
+#: orbis/cli/commands/workspace.py:16
+msgid "Workspace adı (a-z, 0-9, . _ -)"
+msgstr "Workspace name (a-z, 0-9, . _ -)"
+
+#: orbis/cli/commands/workspace.py:17
+msgid "Advanced Mode ile başlat"
+msgstr "Start in Advanced Mode"
+
+#: orbis/cli/commands/workspace.py:19
+msgid "Yetkili kullanım beyanını etkileşimsiz kabul et"
+msgstr "Accept the authorized-use statement non-interactively"
+
+#: orbis/cli/commands/workspace.py:27
+msgid "  Sonraki adım: orbis scope add <hedef>"
+msgstr "  Next step: orbis scope add <target>"
+
+#: orbis/cli/commands/workspace.py:40
+msgid "Henüz workspace yok. `orbis init <ad>` ile oluşturun."
+msgstr "No workspaces yet. Create one with `orbis init <name>`."
+
+#: orbis/cli/commands/workspace.py:25
+msgid "✔ Workspace oluşturuldu: {name}"
+msgstr "✔ Workspace created: {name}"
+
+#: orbis/cli/commands/workspace.py:26
+msgid "  Konum: {path}"
+msgstr "  Location: {path}"
+
+#: orbis/cli/commands/workspace.py:52
+msgid "✔ Aktif workspace: {name}"
+msgstr "✔ Active workspace: {name}"
+
+#: orbis/cli/main.py:33
+msgid ""
+"Modüler siber güvenlik keşif ve orkestrasyon platformu — yalnızca yetkili hedefler için."
+msgstr ""
+"Modular cybersecurity reconnaissance and orchestration platform — for authorized targets only."
+
+#: orbis/cli/main.py:51
+msgid "Bu komut için workspace"
+msgstr "Workspace for this command"
+
+#: orbis/cli/main.py:54
+msgid "Root olarak çalışmaya izin ver (önerilmez)"
+msgstr "Allow running as root (not recommended)"
+
+#: orbis/cli/main.py:57
+msgid "Makine tarafından okunur JSON çıktısı"
+msgstr "Machine-readable JSON output"
+
+#: orbis/cli/main.py:59
+msgid "Yalnızca hata ve sonuç (çıkış kodu, --json çıktısı)"
+msgstr "Only errors and the result (exit code, --json output)"
+
+#: orbis/cli/main.py:61
+msgid "Renksiz çıktı (NO_COLOR ile aynı)"
+msgstr "Output without colour (same as NO_COLOR)"
+
+#: orbis/cli/main.py:68
+msgid ""
+"✖ E4003  orbis root olarak çalıştırılmamalı (T11). Yalnızca gereken araç süreci yükseltilmelidir.\n"
+"  Zorunluysa: --i-know-what-i-am-doing"
+msgstr ""
+"✖ E4003  orbis must not run as root (T11). Only the tool process that needs it should be elevated.\n"
+"  If unavoidable: --i-know-what-i-am-doing"
+
+#: orbis/cli/main.py:130
+msgid "✖ İptal edildi."
+msgstr "✖ Cancelled."
+
+#: orbis/cli/render/console.py:60
+msgid "Ayrıntı:"
+msgstr "Details:"
+
+#: orbis/cli/render/console.py:61
+msgid "orbis kb error {code}"
+msgstr "orbis kb error {code}"
+
+#: orbis/cli/render/console.py:55
+msgid "Neden:"
+msgstr "Why:"
+
+#: orbis/cli/render/console.py:58
+msgid "Çözüm:"
+msgstr "Fix:"
+
+#: orbis/cli/render/preview.py:38
+msgid "Test türü"
+msgstr "Test type"
+
+#: orbis/cli/render/preview.py:39
+msgid "Zaman aşımı"
+msgstr "Timeout"
+
+#: orbis/cli/render/preview.py:53
+msgid "Kural / neden"
+msgstr "Rule / reason"
+
+#: orbis/cli/render/preview.py:101
+msgid "Komut önizlemesi"
+msgstr "Command preview"
+
+#: orbis/cli/render/preview.py:41
+msgid "sudo ile — yalnızca bu araç süreci ⚠"
+msgstr "with sudo — only this tool process ⚠"
+
+#: orbis/cli/render/preview.py:70
+msgid "Açıklama"
+msgstr "Description"
+
+#: orbis/cli/render/preview.py:101
+msgid " (dry-run)"
+msgstr " (dry run)"
+
+#: orbis/cli/render/preview.py:43
+msgid "gerekli ⚠"
+msgstr "required ⚠"
+
+#: orbis/cli/render/preview.py:45
+msgid "gerekmez ✔"
+msgstr "not required ✔"
+
+#: orbis/cli/render/preview.py:56
+msgid "✔ izinli"
+msgstr "✔ allowed"
+
+#: orbis/cli/render/preview.py:58
+msgid "✖ reddedildi"
+msgstr "✖ denied"
+
+#: orbis/cli/render/preview.py:73
+msgid "açıklama yok"
+msgstr "no description"
+
+#: orbis/cli/render/preview.py:86
+msgid ""
+"⚠ MÜDAHALECİ: hedefin durumu değişebilir veya hizmet etkilenebilir. Toplu onay (--yes) kullanılamaz."
+msgstr ""
+"⚠ INTRUSIVE: the target's state may change or the service may be affected. Bulk approval (--yes) cannot be used."
+
+#: orbis/cli/render/preview.py:33
+msgid "(sürüm bilinmiyor)"
+msgstr "(version unknown)"
+
+#: orbis/cli/render/preview.py:79
+msgid "Kapsama (coverage): {cov}"
+msgstr "Coverage: {cov}"
+
+#: orbis/cli/render/preview.py:96
+msgid "✖ Reddedildi: {reason}"
+msgstr "✖ Rejected: {reason}"
+
+#: orbis/cli/terms.py:16
+msgid ""
+"orbis yalnızca [bold]yetkili[/bold] hedeflerde (kendi sistemleriniz, yazılı izinli testler, laboratuvar ve CTF ortamları) kullanılmalıdır.\n"
+"Kapsam yöneticisi bir korkuluktur; yasal izin belgesi değildir. Yetkisiz tarama birçok ülkede (Türkiye'de TCK md. 243-245) suçtur."
+msgstr ""
+"orbis must only be used against [bold]authorized[/bold] targets (your own systems, tests with written permission, lab and CTF environments).\n"
+"The scope manager is a guardrail, not a legal permission document. Unauthorized scanning is a crime in many countries (e.g. Turkish Penal Code, TCK art. 243-245)."
+
+#: orbis/cli/terms.py:28
+msgid "Sorumlu kullanım"
+msgstr "Responsible use"
+
+#: orbis/cli/terms.py:31
+msgid "Etkileşimsiz ortam: --accept-terms ile kabul edin."
+msgstr "Non-interactive environment: accept with --accept-terms."
+
+#: orbis/cli/terms.py:34
+msgid "Yalnızca yetkili hedeflerde kullanacağımı beyan ediyorum"
+msgstr "I declare that I will use it only against authorized targets"
+
+#: orbis/core/config.py:91
+msgid "Gizli değerler config.toml'a yazılmaz."
+msgstr "Secret values are not written to config.toml."
+
+#: orbis/core/config.py:95
+msgid "Değer satır sonu veya NUL içeremez."
+msgstr "A value cannot contain a line break or NUL."
+
+#: orbis/core/config.py:87
+msgid "Örnek: wordlists.web.standard, tools.httpx.executable"
+msgstr "Example: wordlists.web.standard, tools.httpx.executable"
+
+#: orbis/core/config.py:92
+msgid ""
+"Ortam değişkeni (ORBIS_...) veya işletim sistemi anahtar zinciri kullanın."
+msgstr ""
+"Use an environment variable (ORBIS_...) or the operating system keyring."
+
+#: orbis/core/config.py:86
+msgid "Geçersiz yapılandırma anahtarı: {key!r}"
+msgstr "Invalid configuration key: {key!r}"
+
+#: orbis/core/config.py:54
+msgid "config.toml okunamadı: {exc}"
+msgstr "config.toml could not be read: {exc}"
+
+#: orbis/core/config.py:101
+msgid "Desteklenmeyen dil: {value!r}"
+msgstr "Unsupported language: {value!r}"
+
+#: orbis/core/models/enums.py:21
+msgid "PASİF"
+msgstr "PASSIVE"
+
+#: orbis/core/models/enums.py:22
+msgid "AKTİF-HAFİF"
+msgstr "ACTIVE-LIGHT"
+
+#: orbis/core/models/enums.py:23
+msgid "AKTİF"
+msgstr "ACTIVE"
+
+#: orbis/core/models/enums.py:24
+msgid "MÜDAHALECİ"
+msgstr "INTRUSIVE"
+
+#: orbis/core/services/candidates.py:98
+msgid "Adaylar yalnızca tek bir IP veya ad olabilir."
+msgstr "A candidate can only be a single IP or name."
+
+#: orbis/core/services/candidates.py:99
+msgid "Aralık veya wildcard eklemek için: orbis scope add"
+msgstr "To add a range or wildcard: orbis scope add"
+
+#: orbis/core/services/candidates.py:105
+msgid ""
+"Adaylar: orbis scope candidates  (kapsam eklemek için: orbis scope add)"
+msgstr ""
+"Candidates: orbis scope candidates  (to add to the scope: orbis scope add)"
+
+#: orbis/core/services/candidates.py:104
+msgid "{value} kapsam kararı bekleyen bir aday değil."
+msgstr "{value} is not a candidate waiting for a scope decision."
+
+#: orbis/core/services/candidates.py:94
+msgid "Geçersiz aday: {value!r}"
+msgstr "Invalid candidate: {value!r}"
+
+#: orbis/core/services/curation.py:58
+msgid "Örnek: 192.0.2.10:tcp/80 veya 192.0.2.10:80"
+msgstr "Example: 192.0.2.10:tcp/80 or 192.0.2.10:80"
+
+#: orbis/core/services/curation.py:57
+msgid "Servis biçimi tanınmadı: {text}"
+msgstr "Service format not recognized: {text}"
+
+#: orbis/core/services/curation.py:65
+msgid "Servis bir IP adresiyle belirtilmeli: {text}"
+msgstr "A service must be given with an IP address: {text}"
+
+#: orbis/core/services/curation.py:69
+msgid "Geçersiz port: {port}"
+msgstr "Invalid port: {port}"
+
+#: orbis/core/services/curation.py:184
+msgid "Varlık bulunamadı: {value}"
+msgstr "Asset not found: {value}"
+
+#: orbis/core/services/curation.py:192
+msgid "Yalnızca aynı türden kayıtlar birleştirilebilir (IP↔IP, ad↔ad)."
+msgstr "Only records of the same kind can be merged (IP↔IP, name↔name)."
+
+#: orbis/core/services/curation.py:196
+msgid "Bir kayıt kendisiyle birleştirilemez."
+msgstr "A record cannot be merged with itself."
+
+#: orbis/core/services/curation.py:94
+msgid "Servis bulunamadı: {ip}:{transport}/{port}"
+msgstr "Service not found: {ip}:{transport}/{port}"
+
+#: orbis/core/services/curation.py:104
+msgid "Çözülebilir nitelikler: {v0}"
+msgstr "Resolvable attributes: {v0}"
+
+#: orbis/core/services/curation.py:119
+msgid "Çözüm yalnızca kaynakların raporladığı değerler arasından seçilir."
+msgstr "A resolution can only be chosen among the values the sources reported."
+
+#: orbis/core/services/curation.py:207
+msgid "Kanonik kaydı hedef olarak verin."
+msgstr "Give the canonical record as the target."
+
+#: orbis/core/services/curation.py:116
+msgid "'{value}' bu servis için gözlenmiş bir {attribute} değeri değil."
+msgstr "'{value}' is not an observed {attribute} value for this service."
+
+#: orbis/core/services/curation.py:162
+msgid "Bu servis için {attribute} çözümü yok."
+msgstr "There is no {attribute} resolution for this service."
+
+#: orbis/core/services/curation.py:200
+msgid "{aname} zaten bir kayda birleştirilmiş."
+msgstr "{aname} is already merged into a record."
+
+#: orbis/core/services/curation.py:206
+msgid "{cname} bir takma ad; zincir kurulamaz."
+msgstr "{cname} is an alias; chains cannot be built."
+
+#: orbis/core/services/curation.py:212
+msgid "{aname} başka kayıtların kanonik kaydı; önce onları ayırın."
+msgstr "{aname} is the canonical record of other records; detach them first."
+
+#: orbis/core/services/curation.py:240
+msgid "{aname} birleştirilmiş bir kayıt değil."
+msgstr "{aname} is not a merged record."
+
+#: orbis/core/services/curation.py:120
+msgid "Gözlenen değerler: {v0}"
+msgstr "Observed values: {v0}"
+
+#: orbis/core/services/curation.py:201
+msgid "Önce ayırın: orbis assets unmerge {aname}"
+msgstr "Detach it first: orbis assets unmerge {aname}"
+
+#: orbis/core/services/diff.py:29
+msgid "En az bir tarama kimliği gerekli."
+msgstr "At least one scan ID is required."
+
+#: orbis/core/services/diff.py:95
+msgid ""
+"Karşılaştırma için aynı araç ve hedefle en az iki tamamlanmış tarama gerekli."
+msgstr ""
+"Comparison needs at least two completed scans with the same tool and targets."
+
+#: orbis/core/services/diff.py:102
+msgid "Eski ve yeni taramalar kesişmemeli."
+msgstr "Old and new scans must not overlap."
+
+#: orbis/core/services/diff.py:68
+#: orbis/core/services/diff.py:36
+msgid "orbis history"
+msgstr "orbis history"
+
+#: orbis/core/services/diff.py:96
+msgid "orbis history  ·  orbis diff 0001 0004"
+msgstr "orbis history  ·  orbis diff 0001 0004"
+
+#: orbis/core/services/diff.py:65
+msgid "Karşılaştırma için {n} tamamlanmış tarama gerekli, {v1} bulundu."
+msgstr "Comparison needs {n} completed scans, found {v1}."
+
+#: orbis/core/services/diff.py:36
+msgid "Tarama bulunamadı: {sid}"
+msgstr "Scan not found: {sid}"
+
+#: orbis/core/services/findings.py:78
+msgid "Bulgu kimliği tanınmadı: {value}"
+msgstr "Finding ID not recognized: {value}"
+
+#: orbis/core/services/findings.py:174
+msgid ""
+"Yanlış pozitif ve kabul edilen risk kararlarının gerekçesi raporda görünür."
+msgstr ""
+"The reasoning behind false positive and accepted risk decisions appears in the report."
+
+#: orbis/core/services/findings.py:93
+#: orbis/core/services/findings.py:169
+msgid "Durum şunlardan biri olmalı: {v0}"
+msgstr "The status must be one of: {v0}"
+
+#: orbis/core/services/findings.py:97
+msgid "Önem derecesi şunlardan biri olmalı: {v0}"
+msgstr "The severity must be one of: {v0}"
+
+#: orbis/core/services/findings.py:173
+msgid "'{new}' için bir not zorunlu."
+msgstr "A note is required for '{new}'."
+
+#: orbis/core/services/findings.py:144
+#: orbis/core/services/findings.py:185
+msgid "Bulgu bulunamadı: {sid}"
+msgstr "Finding not found: {sid}"
+
+#: orbis/core/services/findings.py:177
+msgid "orbis findings status {sid} {new} --note \"…\""
+msgstr "orbis findings status {sid} {new} --note \"…\""
+
+#: orbis/core/services/findings.py:189
+msgid "{sid}: {status} → {new} geçişi yok."
+msgstr "{sid}: there is no {status} → {new} transition."
+
+#: orbis/core/services/findings.py:192
+msgid "{status} durumundan izinli geçişler: {allowed}"
+msgstr "Allowed transitions from {status}: {allowed}"
+
+#: orbis/core/services/inventory.py:62
+msgid "Varlık bulunamadı: {ip}"
+msgstr "Asset not found: {ip}"
+
+#: orbis/core/services/report.py:92
+msgid "Desteklenenler: md, html, json."
+msgstr "Supported: md, html, json."
+
+#: orbis/core/services/report.py:101
+msgid ""
+"Rapor yalnızca workspace/reports altına, düz bir dosya adıyla yazılır (T4)."
+msgstr ""
+"Reports are only written under workspace/reports, with a plain file name (T4)."
+
+#: orbis/core/services/report.py:109
+msgid "Rapor kopyası var olan bir dosyanın üzerine yazılmaz."
+msgstr "A report copy never overwrites an existing file."
+
+#: orbis/core/services/report.py:110
+msgid "Başka bir --output yolu verin veya dosyayı kendiniz taşıyın."
+msgstr "Give another --output path or move the file yourself."
+
+#: orbis/core/services/report.py:91
+msgid "Desteklenmeyen rapor biçimi: {fmt}"
+msgstr "Unsupported report format: {fmt}"
+
+#: orbis/core/services/report.py:100
+msgid "Geçersiz rapor adı: {base!r}"
+msgstr "Invalid report name: {base!r}"
+
+#: orbis/core/services/report.py:108
+msgid "Çıktı dosyası zaten var: {output}"
+msgstr "Output file already exists: {output}"
+
+#: orbis/core/services/scan.py:334
+msgid "Dry-run önizlemesi çalıştırılamaz."
+msgstr "A dry-run preview cannot be executed."
+
+#: orbis/core/services/scan.py:342
+msgid "MÜDAHALECİ işlemler toplu onayla (--yes) çalıştırılamaz."
+msgstr "INTRUSIVE operations cannot run with bulk approval (--yes)."
+
+#: orbis/core/services/scan.py:346
+msgid "Root gerektiren parametreler; platform root olarak çalışmaz."
+msgstr "Parameters that need root; the platform does not run as root."
+
+#: orbis/core/services/scan.py:435
+msgid "sudo kimliği önbellekte değil."
+msgstr "The sudo credentials are not cached."
+
+#: orbis/core/services/scan.py:603
+#: orbis/execution/validation.py:88
+msgid "Wordlist dosyası bulunamadı."
+msgstr "Wordlist file not found."
+
+#: orbis/core/services/scan.py:338
+msgid "orbis scope check <hedef> ile kararın nedenini inceleyin."
+msgstr "Run orbis scope check <target> to see the reason for the decision."
+
+#: orbis/core/services/scan.py:343
+msgid "Komutu --yes olmadan çalıştırıp onay metnini yazın."
+msgstr "Run the command without --yes and type the confirmation text."
+
+#: orbis/core/services/scan.py:350
+msgid "sudo ile yükseltilen işlemler toplu onayla (--yes) çalıştırılamaz."
+msgstr "Operations elevated with sudo cannot run with bulk approval (--yes)."
+
+#: orbis/core/services/scan.py:432
+msgid "sudo bulunamadı."
+msgstr "sudo not found."
+
+#: orbis/core/services/scan.py:436
+msgid "Önce terminalde `sudo -v` çalıştırın, sonra komutu tekrarlayın."
+msgstr "Run `sudo -v` in the terminal first, then repeat the command."
+
+#: orbis/core/services/scan.py:471
+msgid ""
+"Kapsam kontrolü ile süreç başlangıcı arasında DNS yanıtı değişti (R13)."
+msgstr ""
+"The DNS answer changed between the scope check and the process start (R13)."
+
+#: orbis/core/services/scan.py:605
+msgid "Yapılandırılmış wordlist yok ve SecLists tespit edilemedi."
+msgstr "No wordlist is configured and SecLists could not be detected."
+
+#: orbis/core/services/scan.py:606
+msgid ""
+"--wordlist <yol> verin veya: orbis config set wordlists.web.standard <yol>"
+msgstr ""
+"Pass --wordlist <path> or: orbis config set wordlists.web.standard <path>"
+
+#: orbis/core/services/scan.py:337
+msgid "Tarama reddedildi: {rejection}"
+msgstr "Scan rejected: {rejection}"
+
+#: orbis/core/services/scan.py:351
+msgid "Ayrıcalık yükseltme açık kullanıcı onayı gerektirir (T11)."
+msgstr "Privilege elevation requires explicit user approval (T11)."
+
+#: orbis/core/services/scan.py:470
+msgid "Tarama başlatılmadı: {target} ({reason})"
+msgstr "Scan not started: {target} ({reason})"
+
+#: orbis/core/services/scan.py:485
+msgid "{tool_id} içe aktarmayı desteklemiyor."
+msgstr "{tool_id} does not support import."
+
+#: orbis/core/services/scan.py:496
+msgid "İçe aktarılacak dosya geçersiz: {src}"
+msgstr "Invalid file to import: {src}"
+
+#: orbis/core/services/scan.py:133
+msgid "Adaptör bulunamadı: {tool_id}"
+msgstr "Adapter not found: {tool_id}"
+
+#: orbis/core/services/scan.py:492
+msgid "Dosya bulunamadı: {source}"
+msgstr "File not found: {source}"
+
+#: orbis/core/services/scope.py:104
+msgid "Kural bulunamadı: {rule_id}"
+msgstr "Rule not found: {rule_id}"
+
+#: orbis/core/services/scope.py:83
+msgid "Aynı kural zaten var: {id}"
+msgstr "The same rule already exists: {id}"
+
+#: orbis/core/services/workflow_executor.py:186
+msgid "--input ad=değer"
+msgstr "--input name=value"
+
+#: orbis/core/services/workflow_executor.py:185
+msgid "zorunlu girdi verilmedi: {v0}"
+msgstr "required input not given: {v0}"
+
+#: orbis/core/services/workflow_executor.py:250
+msgid "{run_id}: görev bulunamadı: {ref}"
+msgstr "{run_id}: task not found: {ref}"
+
+#: orbis/core/services/workflow_executor.py:255
+msgid "{ref} adımının {v1} görevi var; birini seçin veya --all kullanın."
+msgstr "Step {ref} has {v1} tasks; pick one or use --all."
+
+#: orbis/core/services/workflow_executor.py:349
+msgid "{run_id} bitmiş bir çalışma ({status})."
+msgstr "{run_id} is a finished run ({status})."
+
+#: orbis/core/services/workflow_executor.py:622
+msgid "{id}: seçilecek varlık belirlenemedi"
+msgstr "{id}: the entity to select could not be determined"
+
+#: orbis/core/services/workflow_executor.py:276
+#: orbis/core/services/workflow_executor.py:303
+msgid "{label} onay beklemiyor ({status})."
+msgstr "{label} is not waiting for approval ({status})."
+
+#: orbis/core/services/workflow_executor.py:327
+msgid "{run_id} zaten bitmiş ({status})."
+msgstr "{run_id} has already finished ({status})."
+
+#: orbis/core/services/workflow_executor.py:282
+msgid "{label} MÜDAHALECİ: yalnızca tek tek ve güçlü onayla çalışır."
+msgstr "{label} is INTRUSIVE: it only runs one at a time with strong approval."
+
+#: orbis/core/services/workflow_executor.py:285
+msgid "orbis workflow approve {run_id} '{label}' (etkileşimli)"
+msgstr "orbis workflow approve {run_id} '{label}' (interactive)"
+
+#: orbis/core/services/workflow_runs.py:241
+msgid "Dosyayı yeniden doğrulayıp tekrar deneyin."
+msgstr "Validate the file again and retry."
+
+#: orbis/core/services/workflow_runs.py:288
+msgid "Devam ettirme yalnızca başlangıçtaki tanımla yapılır."
+msgstr "A run is only resumed with the definition it started with."
+
+#: orbis/core/services/workflow_runs.py:120
+msgid "Workflow çalışması bulunamadı: {short_id}"
+msgstr "Workflow run not found: {short_id}"
+
+#: orbis/core/services/workflow_runs.py:135
+msgid "{short_id}: görev bulunamadı: {label}"
+msgstr "{short_id}: task not found: {label}"
+
+#: orbis/core/services/workflow_runs.py:238
+msgid "{name} doğrulandıktan sonra değişmiş; çalışma başlatılmadı."
+msgstr "{name} changed after validation; the run was not started."
+
+#: orbis/core/services/workflow_runs.py:285
+msgid "{short_id}: çalışma kopyası değiştirilmiş ({SNAPSHOT_NAME})."
+msgstr "{short_id}: the run's copy was modified ({SNAPSHOT_NAME})."
+
+#: orbis/core/services/workflow_runs.py:429
+msgid "güncellenemez alan: {v0}"
+msgstr "field cannot be updated: {v0}"
+
+#: orbis/core/services/workflow_runs.py:333
+msgid "{short_id} bitmiş bir çalışma ({status}); görev eklenemez."
+msgstr "{short_id} is a finished run ({status}); no tasks can be added."
+
+#: orbis/core/services/workflow_runs.py:346
+msgid "{short_id}: görev zaten var: {step_id}[{item_key}]"
+msgstr "{short_id}: task already exists: {step_id}[{item_key}]"
+
+#: orbis/core/services/workflows.py:143
+msgid "workflow'da böyle bir girdi yok"
+msgstr "the workflow has no such input"
+
+#: orbis/core/services/workflows.py:123
+msgid "{uses} kullanılamıyor: {message}"
+msgstr "{uses} is not usable: {message}"
+
+#: orbis/core/services/workspace.py:85
+msgid "Aktif workspace yok."
+msgstr "No active workspace."
+
+#: orbis/core/services/workspace.py:85
+msgid "orbis init <ad> veya orbis workspace use <ad>"
+msgstr "orbis init <name> or orbis workspace use <name>"
+
+#: orbis/core/services/workspace.py:48
+msgid "Workspace zaten var: {name}"
+msgstr "Workspace already exists: {name}"
+
+#: orbis/core/services/workspace.py:74
+#: orbis/core/services/workspace.py:89
+msgid "Workspace bulunamadı: {name}"
+msgstr "Workspace not found: {name}"
+
+#: orbis/execution/lifecycle.py:37
+msgid "Geçersiz durum geçişi: {state} → {new}"
+msgstr "Invalid state transition: {state} → {new}"
+
+#: orbis/execution/runner.py:57
+msgid "Hedefsiz komut çalıştırılamaz."
+msgstr "A command without a target cannot be run."
+
+#: orbis/execution/runner.py:61
+msgid "Geçersiz kapsam kararı nesnesi."
+msgstr "Invalid scope decision object."
+
+#: orbis/execution/runner.py:67
+msgid "Hedef için kapsam kararı yok: {target}"
+msgstr "No scope decision for the target: {target}"
+
+#: orbis/execution/runner.py:71
+msgid "Hedef kapsam dışı: {target} ({reason})"
+msgstr "Target out of scope: {target} ({reason})"
+
+#: orbis/execution/runner.py:77
+msgid ""
+"Kapsam kararı farklı test türü için verilmiş: {test_type} ≠ {test_type2}"
+msgstr ""
+"The scope decision was made for a different test type: {test_type} ≠ {test_type2}"
+
+#: orbis/execution/runner.py:107
+#: orbis/execution/runner.py:121
+msgid "Araç bulunamadı: {v0}"
+msgstr "Tool not found: {v0}"
+
+#: orbis/execution/runner.py:108
+msgid "`orbis doctor` ile kontrol edin ve {v0} kurun."
+msgstr "Check with `orbis doctor` and install {v0}."
+
+#: orbis/execution/validation.py:21
+#: orbis/normalize/target.py:43
+msgid "Boş hedef."
+msgstr "Empty target."
+
+#: orbis/execution/validation.py:39
+msgid "En az bir hedef gerekli."
+msgstr "At least one target is required."
+
+#: orbis/execution/validation.py:27
+msgid "Shell meta karakterleri bir hedefte geçerli değildir (T2)."
+msgstr "Shell metacharacters are not valid in a target (T2)."
+
+#: orbis/execution/validation.py:57
+msgid "Ham argümanda NUL baytı."
+msgstr "NUL byte in a raw argument."
+
+#: orbis/execution/validation.py:26
+msgid "Hedef izin verilmeyen karakter içeriyor: {value!r}"
+msgstr "The target contains a character that is not allowed: {value!r}"
+
+#: orbis/execution/validation.py:31
+msgid "URL izin verilmeyen karakter içeriyor: {value!r}"
+msgstr "The URL contains a character that is not allowed: {value!r}"
+
+#: orbis/execution/validation.py:61
+msgid "Girdi/çıktı dosyası bayrakları platform tarafından yönetilir (T1, T4)."
+msgstr "Input/output file flags are managed by the platform (T1, T4)."
+
+#: orbis/execution/validation.py:91
+msgid "SecLists'i kurun veya: orbis config set wordlists.web.standard <yol>"
+msgstr "Install SecLists or: orbis config set wordlists.web.standard <path>"
+
+#: orbis/execution/validation.py:95
+msgid "Wordlist normal bir dosya olmalı: {path}"
+msgstr "The wordlist must be a regular file: {path}"
+
+#: orbis/execution/validation.py:98
+msgid "Wordlist okunamıyor: {path}"
+msgstr "The wordlist cannot be read: {path}"
+
+#: orbis/execution/validation.py:100
+msgid "Wordlist çok büyük (>1 GiB): {path}"
+msgstr "The wordlist is too large (>1 GiB): {path}"
+
+#: orbis/execution/validation.py:123
+msgid "Örnek: 127.0.0.1:15353 veya [::1]:53"
+msgstr "Example: 127.0.0.1:15353 or [::1]:53"
+
+#: orbis/execution/validation.py:126
+msgid "Geçersiz çözücü portu: {value!r}"
+msgstr "Invalid resolver port: {value!r}"
+
+#: orbis/execution/validation.py:60
+msgid "Bu bayrak ham argüman olarak kullanılamaz: {token!r}"
+msgstr "This flag cannot be used as a raw argument: {token!r}"
+
+#: orbis/execution/validation.py:122
+#: orbis/execution/validation.py:114
+msgid "Geçersiz çözücü: {value!r}"
+msgstr "Invalid resolver: {value!r}"
+
+#: orbis/execution/validation.py:90
+msgid "{value} okunamadı."
+msgstr "{value} could not be read."
+
+#: orbis/intelligence/correlation.py:115
+msgid "Geçersiz güvenilirlik kuralı: {attr}: {rule!r}"
+msgstr "Invalid reliability rule: {attr}: {rule!r}"
+
+#: orbis/intelligence/findings.py:93
+msgid "{name}: kural listesi bekleniyordu"
+msgstr "{name}: a list of rules was expected"
+
+#: orbis/intelligence/findings.py:98
+msgid "{name}: her kural bir sözlük olmalı"
+msgstr "{name}: each rule must be a mapping"
+
+#: orbis/intelligence/findings.py:102
+msgid "{name}: eksik veya tekrarlanan kural kimliği {rid!r}"
+msgstr "{name}: missing or repeated rule ID {rid!r}"
+
+#: orbis/intelligence/findings.py:111
+msgid "{rid}: when.observation {v1} olmalı"
+msgstr "{rid}: when.observation must be {v1}"
+
+#: orbis/intelligence/findings.py:118
+msgid "{rid}: önem derecesi {v1} olmalı"
+msgstr "{rid}: severity must be {v1}"
+
+#: orbis/intelligence/findings.py:122
+msgid "{rid}: signal direct veya indirect olmalı"
+msgstr "{rid}: signal must be direct or indirect"
+
+#: orbis/intelligence/findings.py:125
+msgid "{rid}: {key} zorunlu"
+msgstr "{rid}: {key} is required"
+
+#: orbis/normalize/hostname.py:46
+msgid "Sayısal üst düzey etiket bir IP adresiyle karıştırılabilir."
+msgstr "A numeric top-level label could be confused with an IP address."
+
+#: orbis/normalize/hostname.py:19
+#: orbis/normalize/hostname.py:23
+msgid "Geçersiz alan adı: {value!r}"
+msgstr "Invalid domain name: {value!r}"
+
+#: orbis/normalize/hostname.py:39
+msgid ""
+"Etiketler yalnızca a-z, 0-9 ve '-' içerebilir; '-' ile başlayamaz/bitemez."
+msgstr ""
+"Labels may only contain a-z, 0-9 and '-', and cannot start or end with '-'."
+
+#: orbis/normalize/hostname.py:45
+msgid "Geçersiz alan adı (sayısal TLD): {value!r}"
+msgstr "Invalid domain name (numeric TLD): {value!r}"
+
+#: orbis/normalize/hostname.py:50
+msgid "Alan adı çok uzun: {value!r}"
+msgstr "Domain name too long: {value!r}"
+
+#: orbis/normalize/hostname.py:38
+msgid "Geçersiz alan adı etiketi {raw!r}: {value!r}"
+msgstr "Invalid domain name label {raw!r}: {value!r}"
+
+#: orbis/normalize/hostname.py:33
+msgid "Geçersiz uluslararası alan adı: {value!r}"
+msgstr "Invalid internationalized domain name: {value!r}"
+
+#: orbis/normalize/ip.py:27
+#: orbis/normalize/ip.py:32
+#: orbis/normalize/target.py:60
+msgid "Geçersiz IP adresi: {value!r}"
+msgstr "Invalid IP address: {value!r}"
+
+#: orbis/normalize/ip.py:33
+msgid "IPv4 için baştaki sıfırlar belirsiz olduğundan kabul edilmez."
+msgstr "Leading zeros are not accepted for IPv4 because they are ambiguous."
+
+#: orbis/normalize/ip.py:45
+#: orbis/normalize/ip.py:53
+msgid "Geçersiz CIDR: {value!r}"
+msgstr "Invalid CIDR: {value!r}"
+
+#: orbis/normalize/ip.py:48
+msgid "Geçersiz CIDR önek uzunluğu: {value!r}"
+msgstr "Invalid CIDR prefix length: {value!r}"
+
+#: orbis/normalize/port.py:14
+msgid "Port aralık dışı (1-65535): {raw!r}"
+msgstr "Port out of range (1-65535): {raw!r}"
+
+#: orbis/normalize/port.py:24
+#: orbis/normalize/url.py:92
+msgid "Geçersiz port: {value!r}"
+msgstr "Invalid port: {value!r}"
+
+#: orbis/normalize/port.py:27
+msgid "Bilinmeyen taşıma protokolü: {value!r}"
+msgstr "Unknown transport protocol: {value!r}"
+
+#: orbis/normalize/port.py:37
+msgid "Geçersiz port listesi: {spec!r}"
+msgstr "Invalid port list: {spec!r}"
+
+#: orbis/normalize/port.py:41
+msgid "Geçersiz port aralığı: {p!r}"
+msgstr "Invalid port range: {p!r}"
+
+#: orbis/normalize/port.py:44
+msgid "Ters port aralığı: {p!r}"
+msgstr "Reversed port range: {p!r}"
+
+#: orbis/normalize/port.py:47
+msgid "Geçersiz port: {p!r}"
+msgstr "Invalid port: {p!r}"
+
+#: orbis/normalize/target.py:47
+msgid ""
+"Araç bu değeri bir seçenek olarak yorumlayabilir (argüman enjeksiyonu, T1)."
+msgstr ""
+"The tool could interpret this value as an option (argument injection, T1)."
+
+#: orbis/normalize/target.py:48
+msgid "Ek parametreler için --raw-args (Advanced Mode) kullanın."
+msgstr "Use --raw-args (Advanced Mode) for extra parameters."
+
+#: orbis/normalize/target.py:46
+msgid "Hedef '-' ile başlayamaz: {value!r}"
+msgstr "A target cannot start with '-': {value!r}"
+
+#: orbis/normalize/url.py:74
+msgid "URL içinde kimlik bilgisi kabul edilmez."
+msgstr "Credentials inside a URL are not accepted."
+
+#: orbis/normalize/url.py:70
+msgid "Yalnızca http:// ve https:// desteklenir."
+msgstr "Only http:// and https:// are supported."
+
+#: orbis/normalize/url.py:75
+msgid "Kimlik bilgileri loglara ve raporlara sızar (T6)."
+msgstr "Credentials would leak into logs and reports (T6)."
+
+#: orbis/normalize/url.py:59
+#: orbis/normalize/url.py:64
+msgid "Geçersiz URL: {value!r}"
+msgstr "Invalid URL: {value!r}"
+
+#: orbis/normalize/url.py:69
+msgid "Desteklenmeyen URL şeması: {value!r}"
+msgstr "Unsupported URL scheme: {value!r}"
+
+#: orbis/normalize/url.py:79
+msgid "URL'de host yok: {value!r}"
+msgstr "The URL has no host: {value!r}"
+
+#: orbis/plugins/health.py:108
+msgid "hazır"
+msgstr "ready"
+
+#: orbis/plugins/health.py:82
+msgid "(çıktı yok)"
+msgstr "(no output)"
+
+#: orbis/plugins/health.py:89
+msgid ""
+"beklenmeyen sürüm çıktısı — farklı bir program olabilir veya çalışmıyor"
+msgstr ""
+"unexpected version output — it may be a different program or not working"
+
+#: orbis/plugins/health.py:116
+msgid "Yapılandırılmış çıktı yok; metin parser kullanılıyor (text-fallback)"
+msgstr "No structured output; a text parser is used (text-fallback)"
+
+#: orbis/plugins/health.py:74
+msgid "kurulu değil"
+msgstr "not installed"
+
+#: orbis/plugins/health.py:111
+msgid "desteklenmeyen sürüm (beklenen {supported_versions})"
+msgstr "unsupported version (expected {supported_versions})"
+
+#: orbis/plugins/health.py:93
+msgid ""
+"'{exe}' bulundu ama {name} gibi davranmıyor (ör. Python 'httpx' CLI ≠ ProjectDiscovery httpx)."
+msgstr ""
+"'{exe}' was found but does not behave like {name} (e.g. the Python 'httpx' CLI ≠ ProjectDiscovery httpx)."
+
+#: orbis/plugins/health.py:97
+msgid "Çıktı: {v0}"
+msgstr "Output: {v0}"
+
+#: orbis/plugins/health.py:98
+msgid ""
+"Doğru aracı kurup gerekirse: orbis config set tools.{id}.executable <ad>"
+msgstr ""
+"Install the right tool and, if needed: orbis config set tools.{id}.executable <name>"
+
+#: orbis/plugins/health.py:123
+msgid ""
+"Wordlist bulunamadı ({v0}): orbis config set wordlists.web.<profil> <yol> veya SecLists kurun"
+msgstr ""
+"Wordlist not found ({v0}): orbis config set wordlists.web.<profile> <path> or install SecLists"
+
+#: orbis/plugins/health.py:132
+msgid ""
+"Ham soket yetkisi yok: {v0} için --sudo veya setcap cap_net_raw,cap_net_admin+eip gerekir (varsayılan profiller etkilenmez)"
+msgstr ""
+"No raw socket privilege: {v0} needs --sudo or setcap cap_net_raw,cap_net_admin+eip (default profiles are not affected)"
+
+#: orbis/plugins/manager.py:110
+msgid "adaptörün 'manifest' özelliği doğrulanmış bir Manifest değil"
+msgstr "the adapter's 'manifest' attribute is not a validated Manifest"
+
+#: orbis/plugins/manager.py:113
+msgid "Adapter sözleşmesini (id, build, explain, coverage) karşılamıyor"
+msgstr "does not meet the adapter contract (id, build, explain, coverage)"
+
+#: orbis/plugins/manager.py:116
+msgid "'{id}' kimliği zaten kayıtlı"
+msgstr "ID '{id}' is already registered"
+
+#: orbis/plugins/manifest.py:39
+msgid "version_regex bir yakalama grubu içermeli"
+msgstr "version_regex must contain a capture group"
+
+#: orbis/plugins/manifest.py:134
+msgid "Her adaptör en az 'standard' profilini tanımlamalıdır."
+msgstr "Every adapter must define at least the 'standard' profile."
+
+#: orbis/plugins/manifest.py:141
+msgid "Manifest bir 'primary' çıktı tanımlamalıdır."
+msgstr "The manifest must define a 'primary' output."
+
+#: orbis/plugins/manifest.py:56
+msgid "Profilde izin verilmeyen bayrak: {v0}"
+msgstr "Flag not allowed in a profile: {v0}"
+
+#: orbis/plugins/manifest.py:149
+msgid "Uyumsuz plugin_api: {v!r} (platform plugin API sürümü {PLUGIN_API!r})"
+msgstr ""
+"Incompatible plugin_api: {v!r} (the platform plugin API version is {PLUGIN_API!r})"
+
+#: orbis/plugins/manifest.py:162
+msgid "Manifest okunamadı: {path}"
+msgstr "Manifest could not be read: {path}"
+
+#: orbis/plugins/manifest.py:165
+msgid "Manifest geçersiz: {path}"
+msgstr "Invalid manifest: {path}"
+
+#: orbis/plugins/manifest.py:184
+msgid "Geçersiz sürüm belirteci: {clause!r}"
+msgstr "Invalid version specifier: {clause!r}"
+
+#: orbis/plugins/manifest.py:37
+msgid "Geçersiz version_regex: {exc}"
+msgstr "Invalid version_regex: {exc}"
+
+#: orbis/scope/evaluator.py:50
+msgid "ScopeDecision yalnızca ScopeEvaluator tarafından üretilebilir."
+msgstr "A ScopeDecision can only be produced by the ScopeEvaluator."
+
+#: orbis/scope/rules.py:61
+msgid "Bilinmeyen kural türü: {kind}"
+msgstr "Unknown rule kind: {kind}"
+
+#: orbis/scope/rules.py:83
+msgid "valid_from, valid_until'den sonra olamaz"
+msgstr "valid_from cannot be later than valid_until"
+
+#: orbis/scope/rules.py:90
+msgid "En az bir test türü gerekli"
+msgstr "At least one test type is required"
+
+#: orbis/scope/rules.py:150
+msgid "scope.yaml şema doğrulamasından geçmedi."
+msgstr "scope.yaml failed schema validation."
+
+#: orbis/scope/rules.py:125
+msgid "Yinelenen kural kimlikleri: {v0}"
+msgstr "Duplicate rule IDs: {v0}"
+
+#: orbis/scope/rules.py:128
+msgid "Desteklenmeyen scope.yaml sürümü: {version}"
+msgstr "Unsupported scope.yaml version: {version}"
+
+#: orbis/scope/rules.py:152
+msgid ""
+"Dosyayı düzeltin veya `orbis scope list` ile mevcut kuralları inceleyin."
+msgstr "Fix the file or review the current rules with `orbis scope list`."
+
+#: orbis/scope/rules.py:145
+msgid "scope.yaml okunamadı: {exc}"
+msgstr "scope.yaml could not be read: {exc}"
+
+#: orbis/scope/rules.py:46
+msgid "Wildcard kuralı '*.alan.adi' biçiminde olmalı: {value!r}"
+msgstr "A wildcard rule must have the form '*.domain.name': {value!r}"
+
+#: orbis/storage/database.py:89
+msgid "Workspace daha yeni bir orbis sürümüyle oluşturulmuş olabilir."
+msgstr "The workspace may have been created by a newer orbis version."
+
+#: orbis/storage/database.py:90
+msgid "orbis'i güncelleyin."
+msgstr "Update orbis."
+
+#: orbis/storage/database.py:86
+msgid "Workspace şema revizyonu ({current}) bu orbis sürümünde bilinmiyor."
+msgstr ""
+"The workspace schema revision ({current}) is unknown to this orbis version."
+
+#: orbis/storage/repositories/workflow_select.py:65
+msgid "seçilemez varlık: {entity}"
+msgstr "entity cannot be selected: {entity}"
+
+#: orbis/workflow/expressions.py:76
+msgid ""
+"Yalnızca inputs.x, item.x ve steps.id.x biçimindeki yollar desteklenir (spec 11.4)."
+msgstr ""
+"Only paths of the form inputs.x, item.x and steps.id.x are supported (spec 11.4)."
+
+#: orbis/workflow/expressions.py:75
+msgid "geçersiz başvuru ${{{path}}}"
+msgstr "invalid reference ${{{path}}}"
+
+#: orbis/workflow/expressions.py:86
+msgid "değer {MAX_TEMPLATE} karakteri aşıyor"
+msgstr "the value exceeds {MAX_TEMPLATE} characters"
+
+#: orbis/workflow/expressions.py:98
+msgid "kapanmamış ${"
+msgstr "unclosed ${"
+
+#: orbis/workflow/expressions.py:101
+msgid "iç içe başvuru desteklenmez"
+msgstr "nested references are not supported"
+
+#: orbis/workflow/expressions.py:201
+msgid "when.step {step}: sonuç yok (bağımlılık henüz çalışmadı)"
+msgstr "when.step {step}: no result (the dependency has not run yet)"
+
+#: orbis/workflow/expressions.py:146
+msgid "${{{ref}}}: {name} adımının sonucu yok"
+msgstr "${{{ref}}}: step {name} has no result"
+
+#: orbis/workflow/expressions.py:156
+msgid "${{{ref}}}: değer yok"
+msgstr "${{{ref}}}: no value"
+
+#: orbis/workflow/expressions.py:160
+msgid "${{{ref}}}: {v1} yerleştirilemez (yalnızca metin veya sayı)"
+msgstr "${{{ref}}}: {v1} cannot be substituted (text or numbers only)"
+
+#: orbis/workflow/expressions.py:140
+msgid "${{{ref}}}: bu görevde öğe yok"
+msgstr "${{{ref}}}: this task has no item"
+
+#: orbis/workflow/filters.py:47
+msgid "regex operatörü desteklenmiyor"
+msgstr "the regex operator is not supported"
+
+#: orbis/workflow/filters.py:38
+msgid "Bilinmeyen alan: {field!r} (izinli: {v1})"
+msgstr "Unknown field: {field!r} (allowed: {v1})"
+
+#: orbis/workflow/filters.py:43
+msgid "{field}: koşul bir operatör sözlüğü olmalı"
+msgstr "{field}: a condition must be a mapping of operators"
+
+#: orbis/workflow/filters.py:48
+msgid ""
+"Python 're' ReDoS'a açık; zaman sınırlı bir motor (google-re2) Faz 4'te eklenmedi (karar: docs/plans/faz-4.md)."
+msgstr ""
+"Python 're' is vulnerable to ReDoS; a time-bounded engine (google-re2) was not added in Phase 4 (decision: docs/plans/faz-4.md)."
+
+#: orbis/workflow/filters.py:52
+msgid "eq, in, contains veya not_in kullanın."
+msgstr "Use eq, in, contains or not_in."
+
+#: orbis/workflow/filters.py:55
+msgid "Bilinmeyen operatör: {op!r}"
+msgstr "Unknown operator: {op!r}"
+
+#: orbis/workflow/loader.py:125
+msgid "bilinmeyen alan (yazım hatası olabilir)"
+msgstr "unknown field (possibly a typo)"
+
+#: orbis/workflow/loader.py:71
+msgid "orbis workflow validate <dosya> ile tüm sorunları görün."
+msgstr "Run orbis workflow validate <file> to see all problems."
+
+#: orbis/workflow/loader.py:151
+msgid "kökte bir eşleme (mapping) bekleniyordu"
+msgstr "a mapping was expected at the root"
+
+#: orbis/workflow/loader.py:68
+msgid "{source}: {v1} doğrulama sorunu"
+msgstr "{source}: {v1} validation problems"
+
+#: orbis/workflow/loader.py:83
+msgid "YAML takma adları (*ref) desteklenmez"
+msgstr "YAML aliases (*ref) are not supported"
+
+#: orbis/workflow/loader.py:137
+#: orbis/workflow/loader.py:170
+msgid "dosya {v0} KiB sınırını aşıyor"
+msgstr "the file exceeds the {v0} KiB limit"
+
+#: orbis/workflow/loader.py:162
+msgid "bulunamadı: {path}"
+msgstr "not found: {path}"
+
+#: orbis/workflow/loader.py:107
+msgid "YAML ayrıştırılamadı: {exc}"
+msgstr "YAML could not be parsed: {exc}"
+
+#: orbis/workflow/loader.py:97
+msgid "iç içe yapı {MAX_DEPTH} düzeyi aşıyor"
+msgstr "nesting exceeds {MAX_DEPTH} levels"
+
+#: orbis/workflow/requests.py:26
+msgid "hedef bir metin ya da metin listesi olmalı"
+msgstr "the target must be text or a list of text"
+
+#: orbis/workflow/requests.py:32
+msgid "{uses} bir tarama adımı değil"
+msgstr "{uses} is not a scan step"
+
+#: orbis/workflow/requests.py:36
+msgid "{id}: hedef alanı yok"
+msgstr "{id}: no target field"
+
+#: orbis/workflow/schema.py:50
+msgid "zorunlu girdinin varsayılan değeri olamaz"
+msgstr "a required input cannot have a default value"
+
+#: orbis/workflow/schema.py:105
+msgid "needs içinde tekrar eden adım var"
+msgstr "needs contains a repeated step"
+
+#: orbis/workflow/schema.py:41
+msgid "bilinmeyen girdi tipi {v!r} (izinli: {v1})"
+msgstr "unknown input type {v!r} (allowed: {v1})"
+
+#: orbis/workflow/schema.py:65
+msgid ""
+"{reason} asla yeniden denenmez (kapsam/kullanıcı reddi ve doğrulama hataları)"
+msgstr ""
+"{reason} is never retried (scope/user rejections and validation errors)"
+
+#: orbis/workflow/schema.py:72
+msgid "bilinmeyen neden {reason!r} (izinli: {v1})"
+msgstr "unknown reason {reason!r} (allowed: {v1})"
+
+#: orbis/workflow/schema.py:137
+msgid "geçersiz girdi adı {name!r} (küçük harf, rakam, '_')"
+msgstr "invalid input name {name!r} (lowercase letters, digits, '_')"
+
+#: orbis/workflow/schema.py:147
+msgid "adım kimliği tekrar ediyor: {id}"
+msgstr "repeated step ID: {id}"
+
+#: orbis/workflow/state.py:114
+msgid "görev {old} → {new} geçişi yok (izinli: {allowed})"
+msgstr "there is no task transition {old} → {new} (allowed: {allowed})"
+
+#: orbis/workflow/state.py:124
+msgid "çalışma {old} → {new} geçişi yok (izinli: {allowed})"
+msgstr "there is no run transition {old} → {new} (allowed: {allowed})"
+
+#: orbis/workflow/templates/__init__.py:37
+msgid "Workflow dosyası veya şablonu bulunamadı: {value}"
+msgstr "Workflow file or template not found: {value}"
+
+#: orbis/workflow/templates/__init__.py:38
+msgid "  ·  orbis workflow list"
+msgstr "  ·  orbis workflow list"
+
+#: orbis/workflow/templates/__init__.py:38
+msgid "Şablonlar: "
+msgstr "Templates: "
+
+#: orbis/workflow/validation.py:433
+msgid "her zaman (MÜDAHALECİ)"
+msgstr "always (INTRUSIVE)"
+
+#: orbis/workflow/validation.py:252
+msgid "zorunlu (kaynak adım kimliği)"
+msgstr "required (source step ID)"
+
+#: orbis/workflow/validation.py:294
+msgid "bir eşleme olmalı"
+msgstr "must be a mapping"
+
+#: orbis/workflow/validation.py:333
+msgid "hedef alanı yok (targets, target veya url)"
+msgstr "no target field (targets, target or url)"
+
+#: orbis/workflow/validation.py:437
+msgid "her çalıştırmada"
+msgstr "on every run"
+
+#: orbis/workflow/validation.py:439
+#: orbis/workflow/validation.py:225
+msgid "onaysız"
+msgstr "without approval"
+
+#: orbis/workflow/validation.py:161
+msgid "döngü: "
+msgstr "cycle: "
+
+#: orbis/workflow/validation.py:175
+msgid "hiçbir adımda kullanılmıyor"
+msgstr "not used by any step"
+
+#: orbis/workflow/validation.py:145
+msgid "bu workflow orbis ≥ {min_platform} ister; kurulu sürüm {platform}"
+msgstr ""
+"this workflow needs orbis ≥ {min_platform}; installed version {platform}"
+
+#: orbis/workflow/validation.py:155
+msgid "adım kendisine bağımlı olamaz"
+msgstr "a step cannot depend on itself"
+
+#: orbis/workflow/validation.py:204
+msgid "{step} bu adımın bağımlılıklarında değil"
+msgstr "{step} is not among this step's dependencies"
+
+#: orbis/workflow/validation.py:210
+msgid "{for_each} needs içinde olmalı"
+msgstr "{for_each} must be in needs"
+
+#: orbis/workflow/validation.py:234
+msgid "bilinmeyen adaptör: {uses} (kurulu: {known})"
+msgstr "unknown adapter: {uses} (installed: {known})"
+
+#: orbis/workflow/validation.py:258
+msgid "{source} needs içinde olmalı"
+msgstr "{source} must be in needs"
+
+#: orbis/workflow/validation.py:338
+msgid "tek hedef alanı verin: {v0}"
+msgstr "give a single target field: {v0}"
+
+#: orbis/workflow/validation.py:393
+msgid "${item.…} yalnızca for_each adımlarında kullanılabilir"
+msgstr "${item.…} can only be used in for_each steps"
+
+#: orbis/workflow/validation.py:423
+msgid ""
+"risk varsayılan profil '{default}' ile hesaplandı; başka profil verilirse değişebilir"
+msgstr ""
+"the risk was computed with the default profile '{default}'; it may change if another profile is given"
+
+#: orbis/workflow/validation.py:444
+msgid ""
+"auto yalnızca PASİF ve AKTİF-HAFİF adımlarda geçerli; bu adım {label_tr}"
+msgstr ""
+"auto is only valid for PASSIVE and ACTIVE-LIGHT steps; this step is {label_tr}"
+
+#: orbis/workflow/validation.py:455
+msgid "{uses} için üst sınır {max_timeout} sn"
+msgstr "the limit for {uses} is {max_timeout} s"
+
+#: orbis/workflow/validation.py:463
+msgid "{uses} geçici çıkış kodu tanımlamıyor; TRANSIENT_EXIT hiç tetiklenmez"
+msgstr "{uses} defines no transient exit codes; TRANSIENT_EXIT never triggers"
+
+#: orbis/workflow/validation.py:273
+msgid "{source} seçilebilir bir varlık üretmiyor"
+msgstr "{source} produces no selectable entity"
+
+#: orbis/workflow/validation.py:280
+msgid "seçilebilir: {v0}"
+msgstr "selectable: {v0}"
+
+#: orbis/workflow/validation.py:348
+msgid "{for_each} öğeleri ({v1}) {uses} girdisine ({v3}) uymuyor"
+msgstr "{for_each} items ({v1}) do not fit the {uses} input ({v3})"
+
+#: orbis/workflow/validation.py:287
+msgid "{source} '{entity}' üretmiyor ({v2})"
+msgstr "{source} does not produce '{entity}' ({v2})"
+
+#: orbis/workflow/validation.py:401
+msgid "{ent} öğesinde '{name}' alanı yok"
+msgstr "item {ent} has no field '{name}'"
+
+#: orbis/workflow/validation.py:405
+msgid "{name} bu adımın bağımlılıklarında değil"
+msgstr "{name} is not among this step's dependencies"
+
+#: orbis/workflow/validation.py:157
+msgid "bilinmeyen adım: {n}"
+msgstr "unknown step: {n}"
+
+#: orbis/workflow/validation.py:388
+msgid "{name} ({type}) bir profil değil"
+msgstr "{name} ({type}) is not a profile"
+
+#: orbis/workspace/layout.py:23
+msgid ""
+"Workspace adları yalnızca küçük harf, rakam, '.', '_' ve '-' içerebilir."
+msgstr ""
+"Workspace names may only contain lowercase letters, digits, '.', '_' and '-'."
+
+#: orbis/workspace/layout.py:24
+msgid "Örnek: htb-lab-01"
+msgstr "Example: htb-lab-01"
+
+#: orbis/workspace/layout.py:36
+msgid "Dosya yolu geçişi (path traversal) girişimi olabilir (T4)."
+msgstr "This may be a path traversal attempt (T4)."
+
+#: orbis/workspace/layout.py:22
+msgid "Geçersiz workspace adı: {name!r}"
+msgstr "Invalid workspace name: {name!r}"
+
+#: orbis/workspace/layout.py:35
+msgid "Yol workspace dışına işaret ediyor: {candidate}"
+msgstr "Path points outside the workspace: {candidate}"
+
+#: orbis/workspace/layout.py:104
+msgid "Geçersiz çalışma kimliği: {short_id!r}"
+msgstr "Invalid run ID: {short_id!r}"
+
+#: orbis/workspace/layout.py:111
+msgid "Geçersiz tarama kimliği: {short_id!r}"
+msgstr "Invalid scan ID: {short_id!r}"
+
+#: orbis/workspace/locks.py:44
+msgid "Bu çalışma şu anda başka bir süreç tarafından yürütülüyor"
+msgstr "This run is currently being executed by another process"
+
+#: orbis/workspace/locks.py:46
+msgid ""
+"orbis workflow status <run>  ·  durdurmak için: orbis workflow cancel <run>"
+msgstr "orbis workflow status <run>  ·  to stop: orbis workflow cancel <run>"
+
+#: orbis/workspace/locks.py:45
+msgid " (pid {pid})."
+msgstr " (pid {pid})."

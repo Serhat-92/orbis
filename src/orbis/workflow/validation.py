@@ -443,7 +443,7 @@ class _Validator:
                 f"{where}.approval",
                 _(
                     "auto yalnızca PASİF ve AKTİF-HAFİF adımlarda geçerli; bu adım {label_tr}"
-                ).format(label_tr=risk.label_tr),
+                ).format(label_tr=risk.label),
             )
         self.v.steps.append(StepSummary(s.id, s.uses, risk, label, s.for_each))
 

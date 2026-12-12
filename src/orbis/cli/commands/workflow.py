@@ -80,7 +80,7 @@ def _print_summary(report: WorkflowReport) -> None:
     v = report.validation
     wf = report.workflow
     console.print(safe(f"Workflow: {wf.name} ({wf.id} v{wf.version})", "bold"))
-    risk = v.max_risk.label_tr if v.max_risk else "—"
+    risk = v.max_risk.label if v.max_risk else "—"
     types = ", ".join(t.value for t in report.test_types) or "—"
     console.print(
         safe(
@@ -121,7 +121,7 @@ def _print_summary(report: WorkflowReport) -> None:
         t.add_row(
             safe(s.id),
             safe(s.uses),
-            safe(s.risk.label_tr if s.risk else "—"),
+            safe(s.risk.label if s.risk else "—"),
             safe(s.approval),
             safe(_("her {for_each} öğesi").format(for_each=s.for_each) if s.for_each else "—"),
         )
@@ -280,8 +280,8 @@ class ConsoleUI:
     interactive = True
 
     def ask_approval(self, p: TaskPreview) -> ApprovalAnswer:
-        console.print(safe(f"\n▶ {p.label} · {p.tool} · {p.risk.label_tr}", "bold"))
-        console.print(safe("  komut: " + " ".join(p.argv), "cyan"))
+        console.print(safe(f"\n▶ {p.label} · {p.tool} · {p.risk.label}", "bold"))
+        console.print(safe(_("  komut: {argv}").format(argv=" ".join(p.argv)), "cyan"))
         for target, allowed, reason in p.decisions:
             mark, style = ("✔", "green") if allowed else ("✖", "red")
             console.print(
@@ -435,7 +435,7 @@ def run_cmd(
     ),
 ) -> None:
     """Workflow'u çalıştır: önce risk özeti ve onay, sonra görevler (çıkış: 0 tamam, 1 hata,
-    5 onay bekliyor, 130 iptal)."""
+    4 iptal, 6 onay bekliyor)."""
     report = _inspect(path, inputs, check_tools=True)
     assert report is not None  # noqa: S101
     v = report.validation
@@ -566,7 +566,7 @@ def cancel_cmd(run_id: str = typer.Argument(...)) -> None:
     sonlandırılır), yoksa durum doğrudan CANCELLED olur."""
     result = STATE.app.workflow_executor().cancel(run_id)
     if not STATE.json:
-        msg = _("iptal sinyali gönderildi") if result == "signalled" else "iptal edildi"
+        msg = _("iptal sinyali gönderildi") if result == "signalled" else _("iptal edildi")
         console.print(safe(f"{run_id}: {msg}", "yellow"))
     else:
         emit_json({"run": run_id, "result": result})
@@ -601,7 +601,7 @@ def _print_dry_run(report: WorkflowReport, given: dict[str, str]) -> None:
                 console.print(safe(f"  {d.step} ({d.uses}): {d.note}", "dim"))
                 continue
             style = "red" if d.note else "cyan"
-            console.print(safe(f"  {d.step} · {d.preview.risk.label_tr}", "bold"))
+            console.print(safe(f"  {d.step} · {d.preview.risk.label}", "bold"))
             console.print(safe("    " + " ".join(d.preview.argv), style))
             for target, ok, reason in d.preview.decisions:
                 mark = "✔" if ok else "✖"

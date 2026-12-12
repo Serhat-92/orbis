@@ -127,7 +127,7 @@ def check_cmd(
     console.print(mark)
     console.print(Text(_("  Hedef:     {target}").format(target=d.target)))
     console.print(Text(_("  Test türü: {value}").format(value=d.test_type.value)))
-    console.print(Text(f"  Neden:     {d.reason}"))
+    console.print(Text(_("  Neden:     {reason}").format(reason=d.reason)))
     if d.resolved_addresses:
         console.print(Text(_("  Çözümlenen: {v0}").format(v0=", ".join(d.resolved_addresses))))
     for w in d.warnings:

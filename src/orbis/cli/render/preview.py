@@ -33,7 +33,7 @@ def render_preview(p: PreparedScan, *, explain: bool = True) -> Panel:
     meta.add_row(_("Araç"), Text(f"{p.tool_id} {p.tool_version or _('(sürüm bilinmiyor)')}"))
     meta.add_row(_("Profil"), Text(p.profile))
     meta.add_row(
-        _("Risk"), Text(f"{spec.risk.label_tr} ({spec.risk.value})", style=RISK_STYLE[spec.risk])
+        _("Risk"), Text(f"{spec.risk.label} ({spec.risk.value})", style=RISK_STYLE[spec.risk])
     )
     meta.add_row(_("Test türü"), Text(spec.test_type.value))
     meta.add_row(_("Zaman aşımı"), Text(f"{spec.timeout_s} sn"))
@@ -50,7 +50,7 @@ def render_preview(p: PreparedScan, *, explain: bool = True) -> Panel:
     scope = Table(show_header=True, header_style="bold", box=None, padding=(0, 1))
     scope.add_column(_("Hedef"))
     scope.add_column(_("Kapsam"))
-    scope.add_column("Kural / neden")
+    scope.add_column(_("Kural / neden"))
     for d in p.decisions:
         mark = (
             Text(_("✔ izinli"), style="green")
@@ -91,7 +91,12 @@ def render_preview(p: PreparedScan, *, explain: bool = True) -> Panel:
             )
         )
     if p.rejection:
-        parts.append(Text(f"✖ Reddedildi: {sanitize_text(p.rejection)}", style="bold red"))
+        parts.append(
+            Text(
+                _("✖ Reddedildi: {reason}").format(reason=sanitize_text(p.rejection)),
+                style="bold red",
+            )
+        )
 
-    title = _("Komut önizlemesi") + (" (dry-run)" if p.short_id is None else "")
+    title = _("Komut önizlemesi") + (_(" (dry-run)") if p.short_id is None else "")
     return Panel(Group(*parts), title=title, border_style="red" if p.rejection else "cyan")  # type: ignore[arg-type]

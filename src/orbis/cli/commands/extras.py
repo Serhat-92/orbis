@@ -15,7 +15,7 @@ from orbis.i18n import _
 report_app = typer.Typer(help=_("Rapor üretimi."), no_args_is_help=True)
 import_app = typer.Typer(help=_("Dış tarama içe aktarma."), no_args_is_help=True)
 config_app = typer.Typer(help=_("Kullanıcı yapılandırması (config.toml)."), no_args_is_help=True)
-plugin_app = typer.Typer(help="Plugin'ler.", no_args_is_help=True)
+plugin_app = typer.Typer(help=_("Plugin'ler."), no_args_is_help=True)
 
 
 @report_app.command("generate")
@@ -53,9 +53,9 @@ def report_generate(
             }
         )
         return
-    console.print(Text(f"✔ Rapor: {r.path}", style="green"))
+    console.print(Text(_("✔ Rapor: {path}").format(path=r.path), style="green"))
     if r.copy:
-        console.print(Text(f"  Kopya: {r.copy}", style="green"))
+        console.print(Text(_("  Kopya: {path}").format(path=r.copy), style="green"))
     console.print(Text(f"  SHA-256: {r.sha256}", style="dim"))
 
 

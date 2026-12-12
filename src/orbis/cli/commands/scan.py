@@ -200,14 +200,14 @@ def print_outcome(outcome: ScanOutcome) -> None:
     st = outcome.inventory_stats
     if st:
         parts = [
-            f"+{st.get('hosts_created', 0)} host",
-            f"+{st.get('services_created', 0)} servis",
+            _("+{n} host").format(n=st.get("hosts_created", 0)),
+            _("+{n} servis").format(n=st.get("services_created", 0)),
         ]
         if st.get("endpoints_created") or st.get("endpoints_updated"):
             parts.append(_("+{v0} endpoint").format(v0=st.get("endpoints_created", 0)))
         if st.get("technologies_created") or st.get("technologies_updated"):
             parts.append(_("+{v0} teknoloji").format(v0=st.get("technologies_created", 0)))
-        console.print(Text("  Envanter: " + ", ".join(parts)))
+        console.print(Text(_("  Envanter: {parts}").format(parts=", ".join(parts))))
     if outcome.parse_status is ParseStatus.FAILED:
         console.print(
             Text(

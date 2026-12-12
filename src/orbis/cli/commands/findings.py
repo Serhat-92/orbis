@@ -106,7 +106,7 @@ def show_cmd(finding_id: str = typer.Argument(..., help=_("Örnek: F-0001"))) ->
     title.append(" · ")
     title.append_text(safe(f.title, "bold"))
     root = Tree(title)
-    root.add(safe(f"Konum: {f.location}"))
+    root.add(safe(_("Konum: {location}").format(location=f.location)))
     root.add(
         safe(
             _("Güven: {confidence} ({v1})   Durum: {status}").format(

@@ -15,3 +15,9 @@ Gerçek laboratuvar workspace'inden (`lab/docker-compose.yml`: nginx `127.0.0.1:
 
 Kanıt bağlantıları (`../scans/…`) yalnızca rapor workspace'in `reports/` dizinindeyken çalışır;
 bu kopyalarda hedef dosyalar yoktur.
+
+## TUI demosu (v0.5.0)
+
+[tui-demo-report.html](tui-demo-report.html): [v0.5.0 demosunda](../demo.md#v050-aynı-keşif-tuiden-yalnızca-klavyeyle)
+`orbis tui` içinden, yalnızca klavyeyle üretilen HTML rapor (Nmap, WhatWeb, FFUF; `/admin`
+bulgusu TUI'de gerekçesiyle `false_positive` işaretlendi).

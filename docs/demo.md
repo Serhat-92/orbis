@@ -1,7 +1,8 @@
 # Uçtan uca demolar
 
-İki kayıt: **v0.3.0** kapsam farkında diff (aşağıda) ve **v0.4.0** aynı keşfin
-[workflow ile](#v040-aynı-keşif-bir-workflow-ile) yürütülmesi.
+Üç kayıt: **v0.3.0** kapsam farkında diff (aşağıda), **v0.4.0** aynı keşfin
+[workflow ile](#v040-aynı-keşif-bir-workflow-ile) yürütülmesi ve **v0.5.0** aynı keşfin
+[TUI'den yalnızca klavyeyle](#v050-aynı-keşif-tuiden-yalnızca-klavyeyle) yürütülmesi.
 
 # v0.3.0: kapsam farkında diff
 
@@ -542,3 +543,110 @@ Kapsamda port kuralı varken `workflow show`/`run`, hedef girdisini adımın por
 kontrol ediyor ve gerçek önizleme izin verse bile reddediyordu; `workflow run` hiç başlamadan 3
 ile çıkardı. Port listesi artık girdilerden yerleştirilip kapsam kontrolüne veriliyor
 (`test_input_scope_check_uses_step_ports`). Yukarıdaki kayıt düzeltmeden sonra alındı.
+
+# v0.5.0: aynı keşif TUI'den, yalnızca klavyeyle
+
+Aynı laboratuvar, bu kez terminalde tek bir orbis komutu yazmadan `orbis tui` içinden ve
+yalnızca klavyeyle yürütüldü (Faz 5 DoD 1 ve DoD 4). Tuşlar Textual Pilot ile gönderildi;
+fare olayı yok. Gerçek Nmap 7.993, WhatWeb 0.6.4, FFUF 2.1.0; yalnızca lab hedefleri
+(`127.0.0.1`, portlar `12222` ve `18080`). Tarih: 2026-12-12. Ekran görüntüleri çizilen
+ekranın kendisidir (Türkçe arayüz).
+
+## T1. Workspace ve kapsam
+
+`g` (Settings) → `n`: yeni workspace. Yetkili kullanım beyanı işaretlenmeden form gönderilmez.
+Ardından `p` (Scope) → `n` ile iki kural: `127.0.0.1` ve port listesi `12222,18080`.
+
+![Yeni workspace](images/demo-v05-01-workspace.png)
+
+## T2. Tarama: önizleme ve onay
+
+`s` (Scans) → `n`: hedef `127.0.0.1`, portlar `12222,18080`. Önizleme CLI ile aynıdır: araç ve
+sürüm, risk, kapsam kararı, maskelenmiş ve kısaltılmış komut, her parametrenin açıklaması.
+`y` ile onaylanır; reddetmek (`n`) audit log'a yazılır.
+
+![Önizleme](images/demo-v05-04-nmap-preview.png)
+
+Canlı çıktı ve ilerleme `scan.output_line` / `scan.progress` olaylarından gelir; `c` aracı
+süreç grubuyla iptal eder.
+
+![Canlı çıktı](images/demo-v05-04-nmap-run.png)
+
+## T3. Öneriler
+
+`d` (Dashboard): öneri motoru WhatWeb ve FFUF önerir; `Enter` → önizleme → `y`. İki öneri de
+çalıştırıldı:
+
+```text
+0001 nmap    127.0.0.1                COMPLETED parse=OK
+0002 whatweb http://127.0.0.1:18080/  COMPLETED parse=OK
+0003 ffuf    http://127.0.0.1:18080/  COMPLETED parse=OK
+```
+
+![Dashboard](images/demo-v05-05-dashboard.png)
+
+## T4. Varlıklar ve zaman çizelgesi
+
+`a` (Assets): tek ağaç; `●` kapsam içi, `⚠ n` açık bulgu. Ayrıntı panelinde servisler,
+kaynaklar ve zaman çizelgesi.
+
+![Varlıklar](images/demo-v05-07-assets.png)
+
+## T5. Bulguyu işaretle, rapor üret
+
+`f` (Findings) → `/admin` bulgusunda `Enter`: durum `false_positive`, gerekçe zorunlu. Ardından
+`r` (Reports) → `n` → `ctrl+s`: HTML rapor.
+
+![Bulgu durumu](images/demo-v05-08-finding-status.png)
+
+```text
+F-0001  open            http://127.0.0.1:18080/#nginx
+F-0002  false_positive  http://127.0.0.1:18080/admin     (gerekçe: lab paneli, bilerek açık)
+F-0003  open            http://127.0.0.1:18080/backup
+reports/rapor-20261212T195809Z.html
+```
+
+Üretilen rapor: [examples/tui-demo-report.html](examples/tui-demo-report.html). Tarayıcıda
+açıldı: betik 0, yüklenen kaynak 0, CSP `default-src 'none'; style-src 'unsafe-inline'; …`;
+TUI'de girilen gerekçe bulgunun durumunda görünür. Kanıt bağlantıları göreli olduğundan bu
+kopyada çalışmaz (raporun workspace içindeki aslında çalışır).
+
+## T6. İngilizce arayüz, çıkış kodları, `--quiet`
+
+Aynı workspace, CLI'dan (yalnızca kapsam kararı; hiçbir paket gönderilmez):
+
+```text
+$ orbis --version
+orbis 0.5.0
+
+$ ORBIS_LANG=en orbis -w demo-v05 scope check 127.0.0.1 --ports 18080
+✔ ALLOWED
+  Target:    127.0.0.1
+  Test type: active-discovery
+  Reason:    include:r1
+exit 0
+
+$ ORBIS_LANG=en orbis -w demo-v05 scope check 127.0.0.1
+✖ DENIED
+  Target:    127.0.0.1
+  Test type: active-discovery
+  Reason:    port-restricted-scope-requires-explicit-ports
+exit 3
+
+$ ORBIS_LANG=en orbis -w yok scope list
+✖ E1004  Workspace not found: yok
+  Details: orbis kb error E1004
+exit 2
+
+$ orbis -w demo-v05 --quiet report generate -f json
+exit 0                          # stdout boş; rapor yazıldı
+```
+
+Port kuralı varken portsuz kapsam kontrolü reddedilir (3): aynı makinedeki lab dışı servislere
+dokunulmaz. Çıkış kodları spec 6.3'e göre ([cli.md](cli.md#çıkış-kodları)).
+
+## T7. Bu demoda bulunan ve düzeltilen hata
+
+Yok (sürüm demosu). Faz 5 dallarında ekran görüntülerinden bulunan hatalar ilgili PR'larda ve
+CHANGELOG'da: önizlemede yerel workspace yolu (`-oX` açıklaması), kapsam kuralı değişince
+güncellenmeyen kapsam durumları, sekme etiketlerinin markup sanılması, tablo genişlikleri.

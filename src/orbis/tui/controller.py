@@ -161,15 +161,10 @@ class Controller(_Base):
                 callback=lambda _view: self.refresh_screens(),
             )
         elif choice == "decline":
-
-            def decline() -> int:
-                tasks = self.actions.waiting_tasks(rid)
-                for t in tasks:
-                    if t.status.value == "AWAITING_APPROVAL":
-                        self.actions.decline_task(rid, t.label)
-                return len(tasks)
-
-            self.do(decline, lambda n: _("{n} görev reddedildi.").format(n=n))
+            self.do(
+                lambda: self.actions.decline_waiting(rid),
+                lambda n: _("{n} görev reddedildi.").format(n=n),
+            )
         elif choice == "cancel":
             self.do(lambda: self.actions.cancel_workflow(rid), lambda r: f"{rid}: {r}")
 

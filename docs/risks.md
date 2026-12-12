@@ -1,8 +1,8 @@
 # Risk kaydı
 
 Kaynak: proje tanıtımı v2.0, Bölüm 19. Her faz sonunda gözden geçirilir. Bu sürüm:
-**v0.4.0 (Faz 4 sonu, 2026-12-10)**. R5 ve R13 `faz-4/hardening` dalında güncellendi; Faz 4'ün getirdiği yeni risk (W1) aşağıda. Aşağıda yalnızca Faz 3'ün sorumlu olduğu iki risk
-ayrıntılıdır; diğerlerinin durumu tablodadır.
+**v0.5.0 (Faz 5 sonu, 2026-12-12)**. Faz 5'in getirdiği iki risk (U1, U2) aşağıda; R5, R13 ve
+W1 önceki fazlarda azaltıldı, durumları değişmedi. Diğerlerinin durumu tablodadır.
 
 ## R5 — Diff yanlış "kaldırıldı" sonucu verir
 
@@ -74,18 +74,54 @@ ulaşabilirdi.
 | MÜDAHALECİ adımlar toplu onayla geçemez | ✔ | `test_intrusive_cannot_be_approved_in_bulk_or_weakly` |
 | Girdi kapsam kontrolü adımın portlarıyla | ✔ (sürüm demosunda bulunan hata düzeltildi) | `test_input_scope_check_uses_step_ports` |
 
+## U1 — TUI'nin onay ve kapsam akışı CLI'dan ayrışır (Faz 5, yeni)
+
+| | |
+|---|---|
+| Olasılık / Etki | Orta → **Düşük** / Yüksek |
+| Durum | **Azaltıldı** |
+
+İkinci bir arayüz, onay kurallarını (güçlü onay, sudo, kapsam reddi) kendi başına yeniden
+uygularsa CLI ile farklı davranabilir ve bir güvenlik kapısı yalnızca birinde eksik kalabilir.
+
+| Önlem | Durum | Kanıt |
+|---|---|---|
+| TUI depolama/yürütme/adaptör katmanlarına erişemez | ✔ | `test_tui_package_only_uses_core_services` |
+| Her eylem CLI'nın servislerinden geçer (`app.actions` yalnızca istek kurar) | ✔ | `orbis/core/services/actions.py`; `ScanService.execute` güçlü onayı ve sudo onayını kendisi denetler |
+| MÜDAHALECİ yalnızca yazılı metinle; workflow'da "tümü" kapsamaz | ✔ | `test_intrusive_requires_typed_strong_confirmation`, executor testleri |
+| sudo TUI'den istenmez | ✔ | `test_sudo_is_never_requested_from_tui` |
+| Kapsam dışı önizleme onaylanamaz; onay/ret audit'te | ✔ | `test_out_of_scope_preview_cannot_be_approved`, `test_decline_records_and_runs_nothing` |
+
+## U2 — Hedef kaynaklı metin rapor veya terminal arayüzünü ele geçirir (T8, T9; Faz 5)
+
+| | |
+|---|---|
+| Olasılık / Etki | Orta → **Düşük** / Yüksek |
+| Durum | **Azaltıldı** |
+
+Faz 5 hedef kaynaklı metni iki yeni yüzeye taşıdı: tarayıcıda açılan HTML rapor ve uzun
+süre açık kalan bir TUI. Başlık/banner içine yerleştirilmiş HTML, Rich/Textual markup'ı, ANSI
+veya OSC 52 (pano yazma) dizileri bu yüzeylerde etkin olabilirdi.
+
+| Önlem | Durum | Kanıt |
+|---|---|---|
+| Rapor modeline giren her metin bir kez temizlenir ve maskelenir | ✔ | `orbis/reporting/model.py`, `test_masking_in_all_formats` |
+| HTML: autoescape, sıkı CSP, JS yok, yalnızca güvenli göreli kanıt bağlantısı | ✔ | T8 testleri, Hypothesis (300 örnek) |
+| TUI: her dış değer `plain()` (markup yok, kontrol dizileri atılır); DataTable/Tree hücreleri `Text` | ✔ | `test_t9_hostile_banner_and_title_stay_plain_on_every_screen`, `test_t9_live_output_is_plain_text` |
+| Paylaşılabilir ekranda yerel yol sızmaz | ✔ | önizleme parametre açıklamaları kısaltılıyor (`test_dod_end_to_end_keyboard_only`) |
+
 ## Diğer riskler (özet)
 
-| ID | Durum (v0.4.0) |
+| ID | Durum (v0.5.0) |
 |---|---|
 | R1 Kapsam büyümesi | Faz kapıları uygulanıyor. Faz 4'te plan dalları 4–8 kullanıcı kararıyla tek dalda birleşti; birleştirme planda kayıtlı, ertelenenler (`--dry-run`, başarısızlık sorusu) sonraki dalda tamamlandı. |
 | R2 Parser kırılması | Gerçek lab çıktılarıyla sürüm bazlı fixture'lar, golden testler, `doctor` sürüm kontrolü. |
-| R3 Ayrışma | Önizleme, kanıt zinciri ve kapsam farkında diff teslim edildi ([demo.md](demo.md)). |
+| R3 Ayrışma | Önizleme, kanıt zinciri ve kapsam farkında diff teslim edildi; Faz 5'te aynı akış TUI'den yalnızca klavyeyle ve paylaşılabilir HTML/JSON raporla ([demo.md](demo.md)). |
 | R4 Gobuster çıktısı | `text-fallback` olarak işaretli; FFUF öncelikli. |
 | R6 Kötüye kullanım | İstismar modülü yok; varsayılan ret; onay; `init` kullanım beyanı. |
 | R7 Kötü niyetli plugin | Faz 6. |
 | R8 SQLite kilitleri | WAL; tek yazıcı. Workflow görevleri tek olay döngüsünde paralel çalışır, yazmalar `Database.write` ile sıralanır; eşzamanlılık testlerinde (aynı anda 3 tarama) kilit hatası yok. Stres testi (`faz-5/tui-actions`): ayrı bir Application arka planda workflow yürütürken TUI tüm ekranları sürekli okur; kilit hatası yok (`test_r8_tui_reads_while_workflow_runs_in_background`). Ayrı terminaldeki `resume`/`cancel` çalışma kilidiyle (flock) ayrışır. |
 | R9 Root gereksinimi | Varsayılan profiller root istemez; yalnızca araç süreci `sudo` ile. |
 | R10 Tek geliştirici | ADR'ler, roadmap, demo belgesi. |
-| R11 TUI | Textual küçük sürümde sabit (8.2); TUI yalnızca servisler ve Event Bus üzerinden (mimari test); onay/kapsam kararları CLI ile aynı serviste (`app.actions`); uzun işler worker'larda; uçtan uca senaryo klavyeyle testli. |
+| R11 TUI | **Azaltıldı.** Textual küçük sürümde sabit (8.2); TUI yalnızca servisler ve Event Bus üzerinden (mimari test, U1); uzun işler worker'larda; uçtan uca senaryo klavyeyle testli ve lab'da kayıtlı. Artık risk: Textual'ın ileriki küçük sürümlerine geçişte snapshot ve Pilot testleri değişiklikleri yakalar. |
 | R12 Lisans | Araçlar paketlenmez; `docs/third-party.md`. |

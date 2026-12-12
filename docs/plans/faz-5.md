@@ -1,6 +1,6 @@
 # Faz 5 planı — Raporlama ve TUI (v0.5.0)
 
-Durum: **plan** (kod yok). Kaynak: proje tanıtımı v2.0, 16.3 Faz 5; 5.10 (raporlama), 6.3
+Durum: **tamamlandı** (v0.5.0, 2026-12-12; bitti kontrolü aşağıda). Kaynak: proje tanıtımı v2.0, 16.3 Faz 5; 5.10 (raporlama), 6.3
 (etkileşim katmanı), 6.4 (Application Core ve olay sistemi), 12.4 (TUI taslağı), 12.7
 (erişilebilirlik, yerelleştirme), 13.2 (T4, T8, T9), ADR-004 (önce CLI, sonra TUI).
 Spec tahmini: 8–10 hafta. Bu plan: **~9 hafta**.
@@ -173,7 +173,25 @@ risk kaydı gözden geçirmesi, README/CHANGELOG/roadmap, sürüm PR'ı, `v0.5.0
 Pilot testleri sahte araçlarla ve belgelendirme aralıklarıyla (192.0.2.0/24) çalışır; hiçbir
 test gerçek bir araç başlatmaz. Lab testleri yalnızca lab hedeflerine.
 
-## Faz 5 bitti tanımı → dallar
+## Faz 5 bitti kontrolü (v0.5.0, kanıtla)
+
+| Bitti tanımı (spec 16.3) | Sonuç | Kanıt |
+|---|---|---|
+| Kullanıcı terminalden ayrıntılı komut yazmadan bir workspace'i baştan sona yönetebiliyor | ✔ | `test_dod_end_to_end_keyboard_only` (workspace oluştur → kapsam → tarama önizle/onayla → öneri → bulgu → rapor, sahte araçlarla); gerçek araçlarla lab kaydı: [demo.md](../demo.md#v050-aynı-keşif-tuiden-yalnızca-klavyeyle) ([#24](https://github.com/Serhat-92/orbis/pull/24)) |
+| TUI ve CLI aynı servisleri kullanıyor; TUI'de iş mantığı bulunmuyor (kod incelemesi) | ✔ | Mimari test `test_tui_package_only_uses_core_services` (`orbis/tui` depolama, yürütme, adaptör, parser, SQLAlchemy, subprocess içe aktaramaz); her eylem `app.actions` → CLI'nın kullandığı servis. Kapanış kod incelemesi: TUI'de kalan tek karar (bekleyen görevlerin seçimi) `ActionService.decline_waiting`'e taşındı; kalan dallanmalar sunum (stil, sayaç) ve kullanıcının seçimine göre ekran akışıdır |
+| HTML raporda XSS testi (T8) geçiyor | ✔ | `test_hostile_text_in_every_field_is_escaped` (`<script>`, `<img onerror>`, `javascript:`, HTML başlık, `</style>`, meta refresh, her metin alanında), Hypothesis `test_target_text_never_creates_active_markup` (300 örnek), CSP ve harici kaynak taraması ([#20](https://github.com/Serhat-92/orbis/pull/20)); demo raporu tarayıcıda: betik 0, kaynak 0 |
+| TUI tamamen klavyeyle kullanılabiliyor | ✔ | DoD senaryosu yalnızca `press` ile, fare olayı sayacı 0; her sekme ana tablosuna odaklanır; `?` ekranı tüm bağlamaları listeler (`test_keyboard_navigation_help_and_theme`) |
+
+Spec kapsam maddeleri: Textual TUI (Dashboard, Assets, Scans, Workflows, Findings, Reports,
+Settings; ek olarak Scope) ✔ · canlı log ve ilerleme ✔ · TUI içinden önizleme ve onay ✔ · HTML
+rapor (tek dosya, CSP, autoescape) ✔ · JSON dışa aktarma ✔ · Türkçe/İngilizce arayüz ✔.
+
+**Plandan sapmalar (PR'larda gerekçeli):** TUI snapshot'ları `pytest-textual-snapshot` yerine
+aynı çizimden düz metin (yeni bağımlılık yok, okunur diff); TUI'den workspace oluşturma
+okuma dalından eylem dalına alındı; TUI'de `--raw-args` ve `sudo` yok (bilinçli: açık terminal
+etkileşimi).
+
+## Faz 5 bitti tanımı → dallar (plan)
 
 | Bitti tanımı (16.3) | Dal | Kanıt (planlanan) |
 |---|---|---|

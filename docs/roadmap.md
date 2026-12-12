@@ -22,9 +22,9 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | 14 | CLI: init, scope, scan services, history, assets | ✔ |
 | 15 | audit.jsonl + terminal çıktısı temizleme (T9) | ✔ |
 
-## Faz 5 (v0.5.0) durumu
+## Faz 5 (v0.5.0) durumu — tamamlandı
 
-Plan: [plans/faz-5.md](plans/faz-5.md).
+Plan ve bitti kontrolü: [plans/faz-5.md](plans/faz-5.md#faz-5-bitti-kontrolü-v050-kanıtla).
 
 | Dal | Durum |
 |---|---|
@@ -32,8 +32,8 @@ Plan: [plans/faz-5.md](plans/faz-5.md).
 | 2 `faz-5/i18n` — Türkçe/İngilizce, CLI metin geçişi | ✔ ([#21](https://github.com/Serhat-92/orbis/pull/21)) |
 | 3 `faz-5/tui-core` — Textual iskeleti | ✔ ([#22](https://github.com/Serhat-92/orbis/pull/22)) |
 | 4 `faz-5/tui-screens` — ekranlar | ✔ ([#23](https://github.com/Serhat-92/orbis/pull/23)) |
-| 5 `faz-5/tui-actions` — eylemler | ◐ inceleme bekliyor |
-| 6 `faz-5/closure` — kapanış ve v0.5.0 | ☐ |
+| 5 `faz-5/tui-actions` — eylemler | ✔ ([#24](https://github.com/Serhat-92/orbis/pull/24)) |
+| 6 `faz-5/closure` — kapanış ve v0.5.0 | ✔ (sürüm PR'ı) |
 
 ## Faz 4 (v0.4.0) durumu — tamamlandı
 

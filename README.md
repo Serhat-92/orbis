@@ -25,11 +25,16 @@ yanlış alarm vermez.
 
 ## Durum
 
-`v0.4.0` — Faz 4 (Workflow Engine): araçlar arasında kontrollü, devam ettirilebilir otomasyon.
-Workflow'lar onay kapıları, eşzamanlılık sınırları, yeniden deneme ve devam ettirme ile çalışır;
-her görev doğrudan CLI ile aynı kapsam ve önizleme yolundan geçer ([docs/workflows.md](docs/workflows.md)).
-Faz 3'ten: kapsam farkında diff, DNS ve aday akışı, korelasyon, bulgular. Ayrıntı:
-[docs/roadmap.md](docs/roadmap.md), gerçek araçlarla uçtan uca kayıt: [docs/demo.md](docs/demo.md).
+`v0.5.0` — Faz 5 (Raporlama ve TUI): `orbis tui` ile tüm akış terminalde komut yazmadan ve
+yalnızca klavyeyle yürür ([docs/tui.md](docs/tui.md)); tek dosya HTML (CSP, JavaScript yok) ve
+şemalı JSON rapor ([docs/reports.md](docs/reports.md)); Türkçe/İngilizce arayüz ve spec 6.3 çıkış
+kodları ([docs/cli.md](docs/cli.md)). Faz 4'ten workflow'lar
+([docs/workflows.md](docs/workflows.md)), Faz 3'ten kapsam farkında diff, aday akışı, korelasyon ve
+bulgular. Ayrıntı: [docs/roadmap.md](docs/roadmap.md), gerçek araçlarla uçtan uca kayıtlar:
+[docs/demo.md](docs/demo.md).
+
+> **v0.5.0'da kırıcı değişiklik:** çıkış kodları spec 6.3'e hizalandı (iptal `4`, araç
+> bulunamadı `5`, kullanım hatası `2`, workflow onay bekliyor `6`) — [CHANGELOG](CHANGELOG.md).
 
 ## Kurulum
 
@@ -59,7 +64,15 @@ orbis suggest run 1
 orbis scan run ffuf http://127.0.0.1:18080/ --wordlist lab/wordlist-small.txt
 orbis assets show 127.0.0.1                            # tek ağaç, her bilginin kaynağı
 orbis findings list
-orbis report generate --format markdown                # reports/…md, kanıt bağlantılı
+orbis report generate --format html                    # reports/…html: tek dosya, CSP, JS yok (md, json da var)
+```
+
+Aynı akış terminal arayüzünden, yalnızca klavyeyle (`n` yeni, `Enter` seçili satırda eylem,
+`?` tüm kısayollar):
+
+```bash
+orbis tui                      # Scans: n → önizleme → y · Dashboard: öneride Enter · Reports: n
+ORBIS_LANG=en orbis tui        # İngilizce arayüz
 ```
 
 Aynı keşif tek komutla, workflow olarak (FFUF adımı onay ister):
@@ -108,6 +121,9 @@ orbis workflow validate|show web-recon-basic -i target=10.10.10.5   # doğrulama
 orbis workflow run web-recon-basic -i target=10.10.10.5 [--dry-run]   # özet + onay, sonra görevler (docs/workflows.md)
 orbis workflow approve R-0001 dirs --all · resume · status · history · cancel
 orbis --json <komut>                           # betikler için JSON çıktı
+orbis --quiet <komut> · orbis --no-color <komut>  # yalnızca hata/sonuç · renksiz
+orbis report generate -f html|json [-o kopya] [--diff 0001 0004]
+orbis tui                                      # terminal arayüzü (docs/tui.md)
 ```
 
 Root gerektiren parametreler (`-sS`, `-O` …) için platform root olarak çalışmaz; yalnızca araç

@@ -201,6 +201,15 @@ class ActionService:
     def decline_task(self, run_id: str, label: str) -> None:
         self.app.workflow_executor().decline(run_id, label)
 
+    def decline_waiting(self, run_id: str) -> int:
+        """Onay bekleyen tüm görevleri reddeder (yarım kalanlar sürdürmede yeniden sorulur)."""
+        n = 0
+        for t in self.waiting_tasks(run_id):
+            if t.status.value == "AWAITING_APPROVAL":
+                self.decline_task(run_id, t.label)
+                n += 1
+        return n
+
     def cancel_workflow(self, run_id: str) -> str:
         """Bu süreçte yürümeyen bir çalışma için (yürüten süreç varsa ona SIGTERM)."""
         return self.app.workflow_executor().cancel(run_id)

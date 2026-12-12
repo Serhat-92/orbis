@@ -4,6 +4,27 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
+Faz 5 — Raporlama ve TUI. Kullanım: [docs/tui.md](docs/tui.md), [docs/reports.md](docs/reports.md),
+[docs/cli.md](docs/cli.md); lab'a karşı gerçek araçlarla, TUI'den yalnızca klavyeyle kayıt:
+[docs/demo.md](docs/demo.md#v050-aynı-keşif-tuiden-yalnızca-klavyeyle); bitti kontrolü:
+[docs/plans/faz-5.md](docs/plans/faz-5.md#faz-5-bitti-kontrolü-v050-kanıtla); risk durumu:
+[docs/risks.md](docs/risks.md).
+
+> **Kırıcı değişiklik:** çıkış kodları spec 6.3'e hizalandı (kullanıcı iptali `4`, araç
+> bulunamadı `5`, kullanım hatası `2`, workflow onay bekliyor `6`; ayrıntı aşağıda "Changed —
+> KIRICI"). Betiklerinizde `130` veya workflow `5` kontrol ediyorsanız güncelleyin.
+
+### Changed (Faz 5 — kapanış)
+- TUI'de kalan tek karar (bekleyen workflow görevlerinin reddi için seçim) core'a taşındı
+  (`ActionService.decline_waiting`); TUI'de iş mantığı yok (16.3 kod incelemesi).
+
+### Bilinen sınırlar (sonraki sürümlere)
+- Rapor içeriği, `orbis kb param` açıklamaları ve öneri gerekçeleri Türkçe (veri çevirisi).
+- `report generate --since` yok; TUI'de `--raw-args` ve `sudo` yok (bilinçli: açık terminal
+  etkileşimi gerekir).
+
 ### Added (Faz 5 — TUI eylemleri)
 - TUI'den tarama (önizleme, onay, MÜDAHALECİ için yazılı güçlü onay, canlı çıktı ve ilerleme,
   iptal), öneri çalıştırma, workflow başlatma/onay/ret/sürdürme/iptal, kapsam kuralı, aday
@@ -312,7 +333,8 @@ PyPI yayını henüz yapılmadı.
 ### Fixed (Faz 1)
 - Süreç pipe transport'ları GC'ye bırakılmadan kapatılıyor (fd sızıntısı).
 
-[Unreleased]: https://github.com/Serhat-92/orbis/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/Serhat-92/orbis/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.2.0

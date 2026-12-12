@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from orbis.core.exceptions import InputError
 from orbis.core.models.ids import utcnow
+from orbis.i18n import _
 from orbis.intelligence.correlation import tool_of
 from orbis.intelligence.findings import (
     ACCEPTED_RISK,
@@ -73,7 +74,11 @@ def _aware(dt: datetime) -> datetime:
 def normalize_finding_id(value: str) -> str:
     m = _ID_RE.match(value.strip())
     if m is None:
-        raise InputError(f"Bulgu kimliği tanınmadı: {value}", fix="Örnek: F-0001", code="E1015")
+        raise InputError(
+            _("Bulgu kimliği tanınmadı: {value}").format(value=value),
+            fix=_("Örnek: F-0001"),
+            code="E1015",
+        )
     return f"F-{int(m.group(1)):04d}"
 
 
@@ -84,10 +89,13 @@ class FindingService:
 
     def query(self, status: str | None = None, severity: str | None = None) -> Sequence[Finding]:
         if status is not None and status not in STATUSES:
-            raise InputError(f"Durum şunlardan biri olmalı: {', '.join(STATUSES)}", code="E1015")
+            raise InputError(
+                _("Durum şunlardan biri olmalı: {v0}").format(v0=", ".join(STATUSES)), code="E1015"
+            )
         if severity is not None and severity not in SEVERITIES:
             raise InputError(
-                f"Önem derecesi şunlardan biri olmalı: {', '.join(SEVERITIES)}", code="E1015"
+                _("Önem derecesi şunlardan biri olmalı: {v0}").format(v0=", ".join(SEVERITIES)),
+                code="E1015",
             )
         with self.db.session() as s:
             q = select(Finding).order_by(Finding.short_id)
@@ -133,7 +141,7 @@ class FindingService:
                 .where(Finding.short_id == sid)
             )
             if f is None:
-                raise InputError(f"Bulgu bulunamadı: {sid}", code="E1010")
+                raise InputError(_("Bulgu bulunamadı: {sid}").format(sid=sid), code="E1010")
             return FindingView(f, self._sources(s, f), list(f.changes))
 
     def _sources(self, s: Session, f: Finding) -> list[FindingSource]:
@@ -157,12 +165,16 @@ class FindingService:
     def set_status(self, finding_id: str, new: str, note: str = "") -> FindingStatusChange:
         sid = normalize_finding_id(finding_id)
         if new not in STATUSES:
-            raise InputError(f"Durum şunlardan biri olmalı: {', '.join(STATUSES)}", code="E1015")
+            raise InputError(
+                _("Durum şunlardan biri olmalı: {v0}").format(v0=", ".join(STATUSES)), code="E1015"
+            )
         if new in NOTE_REQUIRED and not note.strip():
             raise InputError(
-                f"'{new}' için bir not zorunlu.",
-                why="Yanlış pozitif ve kabul edilen risk kararlarının gerekçesi raporda görünür.",
-                fix=f'orbis findings status {sid} {new} --note "…"',
+                _("'{new}' için bir not zorunlu.").format(new=new),
+                why=_(
+                    "Yanlış pozitif ve kabul edilen risk kararlarının gerekçesi raporda görünür."
+                ),
+                fix=_('orbis findings status {sid} {new} --note "…"').format(sid=sid, new=new),
                 code="E1016",
             )
         actor = getpass.getuser()
@@ -170,12 +182,16 @@ class FindingService:
         def fn(s: Session) -> FindingStatusChange:
             f = s.scalar(select(Finding).where(Finding.short_id == sid))
             if f is None:
-                raise InputError(f"Bulgu bulunamadı: {sid}", code="E1010")
+                raise InputError(_("Bulgu bulunamadı: {sid}").format(sid=sid), code="E1010")
             if not can_transition(f.status, new):
                 allowed = ", ".join(sorted(TRANSITIONS.get(f.status, frozenset()))) or "(yok)"
                 raise InputError(
-                    f"{sid}: {f.status} → {new} geçişi yok.",
-                    fix=f"{f.status} durumundan izinli geçişler: {allowed}",
+                    _("{sid}: {status} → {new} geçişi yok.").format(
+                        sid=sid, status=f.status, new=new
+                    ),
+                    fix=_("{status} durumundan izinli geçişler: {allowed}").format(
+                        status=f.status, allowed=allowed
+                    ),
                     code="E1016",
                 )
             change = FindingStatusChange(

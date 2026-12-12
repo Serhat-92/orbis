@@ -24,6 +24,7 @@ from orbis.core.exceptions import ScopeViolationError, ToolNotFoundError
 from orbis.core.models.enums import ScanState
 from orbis.core.models.ids import utcnow
 from orbis.execution.process import leader_exit, minimal_env, terminate_group
+from orbis.i18n import _
 from orbis.scope.evaluator import ScopeDecision
 from orbis.security.sanitize import sanitize_bytes
 
@@ -53,22 +54,29 @@ class ExecResult:
 def check_decisions(spec: CommandSpec, decisions: Sequence[ScopeDecision]) -> None:
     """Spec'teki her hedef için gerçek, izinli ve test türü eşleşen bir karar olmalı."""
     if not spec.targets:
-        raise ScopeViolationError("Hedefsiz komut çalıştırılamaz.")
+        raise ScopeViolationError(_("Hedefsiz komut çalıştırılamaz."))
     by_target: dict[str, ScopeDecision] = {}
     for d in decisions:
         if not isinstance(d, ScopeDecision) or not d.is_authentic:
-            raise ScopeViolationError("Geçersiz kapsam kararı nesnesi.")
+            raise ScopeViolationError(_("Geçersiz kapsam kararı nesnesi."))
         by_target[d.target] = d
     for target in spec.targets:
         decision = by_target.get(target)
         if decision is None:
-            raise ScopeViolationError(f"Hedef için kapsam kararı yok: {target}")
+            raise ScopeViolationError(
+                _("Hedef için kapsam kararı yok: {target}").format(target=target)
+            )
         if not decision.allowed:
-            raise ScopeViolationError(f"Hedef kapsam dışı: {target} ({decision.reason})")
+            raise ScopeViolationError(
+                _("Hedef kapsam dışı: {target} ({reason})").format(
+                    target=target, reason=decision.reason
+                )
+            )
         if decision.test_type != spec.test_type:
             raise ScopeViolationError(
-                "Kapsam kararı farklı test türü için verilmiş: "
-                f"{decision.test_type} ≠ {spec.test_type}"
+                _(
+                    "Kapsam kararı farklı test türü için verilmiş: {test_type} ≠ {test_type2}"
+                ).format(test_type=decision.test_type, test_type2=spec.test_type)
             )
 
 
@@ -96,8 +104,8 @@ class ExecutionEngine:
         executable = shutil.which(spec.argv[0], path=minimal_env().get("PATH"))
         if executable is None:
             raise ToolNotFoundError(
-                f"Araç bulunamadı: {spec.argv[0]}",
-                fix=f"`orbis doctor` ile kontrol edin ve {spec.argv[0]} kurun.",
+                _("Araç bulunamadı: {v0}").format(v0=spec.argv[0]),
+                fix=_("`orbis doctor` ile kontrol edin ve {v0} kurun.").format(v0=spec.argv[0]),
             )
         return await self._exec(
             spec.argv, workdir, spec.timeout_s, spec.env_overrides, on_line, on_spawn
@@ -110,7 +118,7 @@ class ExecutionEngine:
         """
         exe = shutil.which(argv[0], path=minimal_env().get("PATH"))
         if exe is None:
-            raise ToolNotFoundError(f"Araç bulunamadı: {argv[0]}")
+            raise ToolNotFoundError(_("Araç bulunamadı: {v0}").format(v0=argv[0]))
         proc = await asyncio.create_subprocess_exec(
             exe,
             *argv[1:],
@@ -121,7 +129,7 @@ class ExecutionEngine:
             start_new_session=True,
         )
         try:
-            out, _ = await asyncio.wait_for(proc.communicate(), timeout=timeout_s)
+            out, _err = await asyncio.wait_for(proc.communicate(), timeout=timeout_s)
         except TimeoutError:
             await terminate_group(proc, grace_s=1.0)
             return -1, ""
@@ -191,7 +199,7 @@ class ExecutionEngine:
         limit_wait = asyncio.ensure_future(limit_hit.wait())
         proc_wait = asyncio.ensure_future(leader_exit(proc))
         try:
-            done, _ = await asyncio.wait(
+            done, _pending = await asyncio.wait(
                 {proc_wait, limit_wait}, timeout=timeout_s, return_when=asyncio.FIRST_COMPLETED
             )
             if limit_wait in done:

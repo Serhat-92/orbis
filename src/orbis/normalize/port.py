@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 
 from orbis.core.exceptions import InvalidTargetError
+from orbis.i18n import _
 
 TRANSPORTS = ("tcp", "udp", "sctp")
 _PORT_RE = re.compile(r"^([0-9]{1,5})(?:/([A-Za-z]+))?$")
@@ -10,7 +11,7 @@ _PORT_RE = re.compile(r"^([0-9]{1,5})(?:/([A-Za-z]+))?$")
 
 def _check(n: int, raw: str) -> int:
     if not 1 <= n <= 65535:
-        raise InvalidTargetError(f"Port aralık dışı (1-65535): {raw!r}")
+        raise InvalidTargetError(_("Port aralık dışı (1-65535): {raw!r}").format(raw=raw))
     return n
 
 
@@ -20,10 +21,10 @@ def normalize_port(value: str | int, default_transport: str = "tcp") -> tuple[st
         return default_transport, _check(value, str(value))
     m = _PORT_RE.match(value.strip())
     if not m:
-        raise InvalidTargetError(f"Geçersiz port: {value!r}")
+        raise InvalidTargetError(_("Geçersiz port: {value!r}").format(value=value))
     transport = (m.group(2) or default_transport).lower()
     if transport not in TRANSPORTS:
-        raise InvalidTargetError(f"Bilinmeyen taşıma protokolü: {value!r}")
+        raise InvalidTargetError(_("Bilinmeyen taşıma protokolü: {value!r}").format(value=value))
     return transport, _check(int(m.group(1)), value)
 
 
@@ -33,17 +34,17 @@ def parse_port_spec(spec: str) -> tuple[tuple[int, int], ...]:
     for part in spec.split(","):
         p = part.strip()
         if not p:
-            raise InvalidTargetError(f"Geçersiz port listesi: {spec!r}")
+            raise InvalidTargetError(_("Geçersiz port listesi: {spec!r}").format(spec=spec))
         if "-" in p:
-            lo_s, _, hi_s = p.partition("-")
+            lo_s, _sep, hi_s = p.partition("-")
             if not (lo_s.isdigit() and hi_s.isdigit()):
-                raise InvalidTargetError(f"Geçersiz port aralığı: {p!r}")
+                raise InvalidTargetError(_("Geçersiz port aralığı: {p!r}").format(p=p))
             lo, hi = _check(int(lo_s), p), _check(int(hi_s), p)
             if lo > hi:
-                raise InvalidTargetError(f"Ters port aralığı: {p!r}")
+                raise InvalidTargetError(_("Ters port aralığı: {p!r}").format(p=p))
         else:
             if not p.isdigit():
-                raise InvalidTargetError(f"Geçersiz port: {p!r}")
+                raise InvalidTargetError(_("Geçersiz port: {p!r}").format(p=p))
             lo = hi = _check(int(p), p)
         ranges.append((lo, hi))
     ranges.sort()

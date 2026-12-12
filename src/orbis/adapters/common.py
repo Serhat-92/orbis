@@ -26,6 +26,7 @@ from orbis.adapters.base import (
 from orbis.core.exceptions import InputError, InvalidProfileError, InvalidTargetError
 from orbis.core.models.enums import Risk
 from orbis.execution.validation import validate_raw_args, validate_targets
+from orbis.i18n import _
 from orbis.knowledge.service import KnowledgeService
 from orbis.normalize import Target, TargetKind, classify_target, normalize_url
 from orbis.plugins.manifest import FORBIDDEN_PROFILE_FLAGS, Manifest, load_manifest
@@ -124,26 +125,32 @@ class ManifestAdapter:
         for t in targets:
             if t.kind.value not in allowed:
                 raise InvalidTargetError(
-                    f"{self.id} bu hedef türünü kabul etmez: {t.value} ({t.kind.value})",
-                    fix=f"Kabul edilen türler: {', '.join(sorted(allowed))}",
+                    _("{id} bu hedef türünü kabul etmez: {value} ({value2})").format(
+                        id=self.id, value=t.value, value2=t.kind.value
+                    ),
+                    fix=_("Kabul edilen türler: {v0}").format(v0=", ".join(sorted(allowed))),
                 )
         if self.manifest.max_targets and len(targets) > self.manifest.max_targets:
             raise InvalidTargetError(
-                f"{self.id} en fazla {self.manifest.max_targets} hedef kabul eder.",
-                fix="Her hedef için ayrı tarama başlatın.",
+                _("{id} en fazla {max_targets} hedef kabul eder.").format(
+                    id=self.id, max_targets=self.manifest.max_targets
+                ),
+                fix=_("Her hedef için ayrı tarama başlatın."),
             )
         return targets
 
     def profile_args(self, request: ScanRequest) -> tuple[list[str], Risk]:
         if request.profile == "custom":
             if not request.raw_args:
-                raise InvalidProfileError("custom profili --raw-args gerektirir.")
+                raise InvalidProfileError(_("custom profili --raw-args gerektirir."))
             return [], Risk.ACTIVE
         profile = self.manifest.profiles.get(request.profile)
         if profile is None:
             raise InvalidProfileError(
-                f"Bilinmeyen profil: {request.profile!r}",
-                fix=f"Geçerli profiller: {', '.join([*self.manifest.profiles, 'custom'])}",
+                _("Bilinmeyen profil: {profile!r}").format(profile=request.profile),
+                fix=_("Geçerli profiller: {v0}").format(
+                    v0=", ".join([*self.manifest.profiles, "custom"])
+                ),
             )
         return list(profile.args), profile.risk
 
@@ -169,7 +176,7 @@ class ManifestAdapter:
     def timeout(self, request: ScanRequest) -> int:
         raw = request.options.get("timeout", self.manifest.execution.default_timeout)
         if not isinstance(raw, int) or raw <= 0:
-            raise InputError("timeout pozitif bir tam sayı olmalı.")
+            raise InputError(_("timeout pozitif bir tam sayı olmalı."))
         if self.manifest.execution.max_timeout:
             return min(raw, self.manifest.execution.max_timeout)
         return raw
@@ -186,13 +193,15 @@ class ManifestAdapter:
         wl = request.options.get("wordlist")
         if not isinstance(wl, str) or not wl:
             raise InputError(
-                "Wordlist gerekli.",
+                _("Wordlist gerekli."),
                 code="E1002",
-                why="Bu araç bir kelime listesiyle çalışır; platform wordlist paketlemez.",
-                fix="--wordlist <yol> verin veya `orbis config set wordlists.web.standard <yol>`",
+                why=_("Bu araç bir kelime listesiyle çalışır; platform wordlist paketlemez."),
+                fix=_(
+                    "--wordlist <yol> verin veya `orbis config set wordlists.web.standard <yol>`"
+                ),
             )
         if not Path(wl).is_absolute():
-            raise InputError("Wordlist yolu mutlak olmalı.", code="E1002")
+            raise InputError(_("Wordlist yolu mutlak olmalı."), code="E1002")
         return wl
 
     @staticmethod

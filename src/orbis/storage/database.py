@@ -23,6 +23,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from orbis.core.exceptions import SchemaVersionError
 from orbis.core.models.ids import utcnow
+from orbis.i18n import _
 from orbis.storage.tables import SCHEMA_VERSION, Meta
 
 MIGRATIONS_DIR = Path(__file__).with_name("migrations")
@@ -82,9 +83,11 @@ class Database:
         known = {rev.revision for rev in script.walk_revisions()}
         if current is not None and current not in known:
             raise SchemaVersionError(
-                f"Workspace şema revizyonu ({current}) bu orbis sürümünde bilinmiyor.",
-                why="Workspace daha yeni bir orbis sürümüyle oluşturulmuş olabilir.",
-                fix="orbis'i güncelleyin.",
+                _("Workspace şema revizyonu ({current}) bu orbis sürümünde bilinmiyor.").format(
+                    current=current
+                ),
+                why=_("Workspace daha yeni bir orbis sürümüyle oluşturulmuş olabilir."),
+                fix=_("orbis'i güncelleyin."),
             )
 
         backup: Path | None = None

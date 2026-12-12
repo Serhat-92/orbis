@@ -28,6 +28,7 @@ from sqlalchemy.orm import Session
 
 from orbis.core.exceptions import InputError, OrbisError
 from orbis.core.models.ids import utcnow
+from orbis.i18n import _
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
 from orbis.storage.tables import WorkflowRun, WorkflowTask
@@ -115,7 +116,9 @@ class WorkflowRunStore:
     def _run(self, s: Session, short_id: str) -> WorkflowRun:
         run = s.scalar(select(WorkflowRun).where(WorkflowRun.short_id == short_id))
         if run is None:
-            raise RunNotFoundError(f"Workflow çalışması bulunamadı: {short_id}")
+            raise RunNotFoundError(
+                _("Workflow çalışması bulunamadı: {short_id}").format(short_id=short_id)
+            )
         return run
 
     def _task(self, s: Session, run: WorkflowRun, step_id: str, item_key: str) -> WorkflowTask:
@@ -128,7 +131,12 @@ class WorkflowRunStore:
         )
         if task is None:
             label = f"{step_id}[{item_key}]" if item_key else step_id
-            raise InputError(f"{run.short_id}: görev bulunamadı: {label}", code="E1010")
+            raise InputError(
+                _("{short_id}: görev bulunamadı: {label}").format(
+                    short_id=run.short_id, label=label
+                ),
+                code="E1010",
+            )
         return task
 
     @staticmethod
@@ -227,8 +235,10 @@ class WorkflowRunStore:
         data = source.read_bytes()
         if parse_workflow(data.decode("utf-8"), source.name) != wf:
             raise SnapshotMismatchError(
-                f"{source.name} doğrulandıktan sonra değişmiş; çalışma başlatılmadı.",
-                fix="Dosyayı yeniden doğrulayıp tekrar deneyin.",
+                _("{name} doğrulandıktan sonra değişmiş; çalışma başlatılmadı.").format(
+                    name=source.name
+                ),
+                fix=_("Dosyayı yeniden doğrulayıp tekrar deneyin."),
             )
         digest = hashlib.sha256(data).hexdigest()
 
@@ -272,8 +282,10 @@ class WorkflowRunStore:
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != expected:
             raise SnapshotMismatchError(
-                f"{short_id}: çalışma kopyası değiştirilmiş ({SNAPSHOT_NAME}).",
-                why="Devam ettirme yalnızca başlangıçtaki tanımla yapılır.",
+                _("{short_id}: çalışma kopyası değiştirilmiş ({SNAPSHOT_NAME}).").format(
+                    short_id=short_id, SNAPSHOT_NAME=SNAPSHOT_NAME
+                ),
+                why=_("Devam ettirme yalnızca başlangıçtaki tanımla yapılır."),
             )
         return parse_workflow(data.decode("utf-8"), f"{short_id}/{SNAPSHOT_NAME}")
 
@@ -317,7 +329,11 @@ class WorkflowRunStore:
         def fn(s: Session) -> RunView:
             run = self._run(s, short_id)
             if is_terminal_run(RunState(run.status)):
-                raise InputError(f"{short_id} bitmiş bir çalışma ({run.status}); görev eklenemez.")
+                raise InputError(
+                    _("{short_id} bitmiş bir çalışma ({status}); görev eklenemez.").format(
+                        short_id=short_id, status=run.status
+                    )
+                )
             exists = s.scalar(
                 select(WorkflowTask.id).where(
                     WorkflowTask.run_id == run.id,
@@ -326,7 +342,11 @@ class WorkflowRunStore:
                 )
             )
             if exists is not None:
-                raise InputError(f"{short_id}: görev zaten var: {step_id}[{item_key}]")
+                raise InputError(
+                    _("{short_id}: görev zaten var: {step_id}[{item_key}]").format(
+                        short_id=short_id, step_id=step_id, item_key=item_key
+                    )
+                )
             now = utcnow()
             s.add(
                 WorkflowTask(
@@ -406,7 +426,7 @@ class WorkflowRunStore:
         allowed = {"output", "preview", "approved_via", "pgid", "scan_short_id"}
         unknown = set(fields) - allowed
         if unknown:
-            raise ValueError(f"güncellenemez alan: {', '.join(sorted(unknown))}")
+            raise ValueError(_("güncellenemez alan: {v0}").format(v0=", ".join(sorted(unknown))))
 
         def fn(s: Session) -> RunView:
             run = self._run(s, short_id)

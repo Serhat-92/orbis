@@ -6,6 +6,7 @@ from pathlib import Path
 from orbis.adapters.base import CommandSpec, CoverageClaim, OutputFile, ScanRequest
 from orbis.adapters.common import ManifestAdapter, degrade, file_digest, read_text_lossy
 from orbis.core.exceptions import InputError
+from orbis.i18n import _
 from orbis.intelligence.coverage import PARTIAL
 from orbis.parsers.base import ParseResult
 
@@ -23,8 +24,8 @@ def fuzz_base(url: str) -> str:
         return url
     if url.count(FUZZ) != 1 or not url.endswith("/" + FUZZ):
         raise InputError(
-            f"FUZZ yalnızca URL yolunun sonunda ve bir kez kullanılabilir: {url}",
-            fix="Örnek: http://hedef/ veya http://hedef/FUZZ",
+            _("FUZZ yalnızca URL yolunun sonunda ve bir kez kullanılabilir: {url}").format(url=url),
+            fix=_("Örnek: http://hedef/ veya http://hedef/FUZZ"),
             code="E1001",
         )
     return url[: -len(FUZZ)]

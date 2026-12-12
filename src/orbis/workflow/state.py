@@ -30,6 +30,7 @@ from __future__ import annotations
 from enum import StrEnum
 
 from orbis.core.exceptions import OrbisError
+from orbis.i18n import _
 
 
 class TaskState(StrEnum):
@@ -109,10 +110,18 @@ def is_terminal_run(state: RunState) -> bool:
 def check_task(old: TaskState, new: TaskState) -> None:
     if new not in TASK_TRANSITIONS[old]:
         allowed = ", ".join(sorted(TASK_TRANSITIONS[old])) or "yok (son durum)"
-        raise InvalidTransitionError(f"görev {old} → {new} geçişi yok (izinli: {allowed})")
+        raise InvalidTransitionError(
+            _("görev {old} → {new} geçişi yok (izinli: {allowed})").format(
+                old=old, new=new, allowed=allowed
+            )
+        )
 
 
 def check_run(old: RunState, new: RunState) -> None:
     if new not in RUN_TRANSITIONS[old]:
         allowed = ", ".join(sorted(RUN_TRANSITIONS[old])) or "yok (son durum)"
-        raise InvalidTransitionError(f"çalışma {old} → {new} geçişi yok (izinli: {allowed})")
+        raise InvalidTransitionError(
+            _("çalışma {old} → {new} geçişi yok (izinli: {allowed})").format(
+                old=old, new=new, allowed=allowed
+            )
+        )

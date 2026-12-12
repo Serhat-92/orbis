@@ -3,6 +3,7 @@ from __future__ import annotations
 from orbis.core.events import SCOPE_DECISION, EventBus
 from orbis.core.exceptions import ScopeRuleError
 from orbis.core.models.enums import TestType
+from orbis.i18n import _
 from orbis.scope.evaluator import (
     ScopeDecision,
     ScopeEvaluator,
@@ -79,7 +80,7 @@ class ScopeService:
                 rule.kind,
                 rule.value,
             ):
-                raise ScopeRuleError(f"Aynı kural zaten var: {existing.id}")
+                raise ScopeRuleError(_("Aynı kural zaten var: {id}").format(id=existing.id))
         sf.rules.append(rule)
         sf.dump(self.layout.scope_file)
         self.audit.write(
@@ -100,7 +101,7 @@ class ScopeService:
                 sf.dump(self.layout.scope_file)
                 self.audit.write("scope.rule_removed", rule=r.id, value=r.value)
                 return r
-        raise ScopeRuleError(f"Kural bulunamadı: {rule_id}")
+        raise ScopeRuleError(_("Kural bulunamadı: {rule_id}").format(rule_id=rule_id))
 
     def evaluator(self) -> ScopeEvaluator:
         sf = self.load()

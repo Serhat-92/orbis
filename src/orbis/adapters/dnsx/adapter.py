@@ -8,6 +8,7 @@ from orbis.adapters.common import ManifestAdapter
 from orbis.core.exceptions import InputError
 from orbis.core.models.observation import Observation
 from orbis.execution.validation import validate_resolver
+from orbis.i18n import _
 from orbis.intelligence.coverage import dns_claims
 
 # Wildcard DNS tespiti: her hedefin üst alanında bu sabit etiket de sorgulanır. Çözümlenirse
@@ -38,12 +39,12 @@ class DnsxAdapter(ManifestAdapter):
         raw = self.raw_args(request)
         names = [t.value for t in targets]
         if any("," in n for n in names):  # pragma: no cover - hostname dilbilgisi zaten engeller
-            raise InputError("Hostname virgül içeremez.")
+            raise InputError(_("Hostname virgül içeremez."))
         resolver = request.options.get("resolver")
         resolver_args: list[str] = []
         if resolver is not None:
             if not isinstance(resolver, str):
-                raise InputError("resolver 'ip:port' biçiminde olmalı.")
+                raise InputError(_("resolver 'ip:port' biçiminde olmalı."))
             resolver_args = ["-r", validate_resolver(resolver)]
         all_args = [*args, *raw]
         argv = (

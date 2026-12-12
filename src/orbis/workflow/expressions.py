@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from orbis.core.exceptions import OrbisError
+from orbis.i18n import _
 from orbis.workflow.schema import When
 
 MAX_NAME = 64
@@ -71,15 +72,19 @@ def parse_ref(path: str) -> Ref:
     if len(parts) == 3 and parts[0] == "steps" and _is_name(parts[1]) and _is_name(parts[2]):
         return Ref("steps", parts[1], parts[2])
     raise ExpressionError(
-        f"geçersiz başvuru ${{{path}}}",
-        why="Yalnızca inputs.x, item.x ve steps.id.x biçimindeki yollar desteklenir (spec 11.4).",
+        _("geçersiz başvuru ${{{path}}}").format(path=path),
+        why=_(
+            "Yalnızca inputs.x, item.x ve steps.id.x biçimindeki yollar desteklenir (spec 11.4)."
+        ),
     )
 
 
 def parse_template(text: str) -> list[Part]:
     """Metni düz metin ve başvuru parçalarına ayırır; geçersizse ExpressionError."""
     if len(text) > MAX_TEMPLATE:
-        raise ExpressionError(f"değer {MAX_TEMPLATE} karakteri aşıyor")
+        raise ExpressionError(
+            _("değer {MAX_TEMPLATE} karakteri aşıyor").format(MAX_TEMPLATE=MAX_TEMPLATE)
+        )
     for token, what in _FORBIDDEN:
         if token in text:
             raise ExpressionError(f"{what} desteklenmez: {token!r}")
@@ -90,10 +95,10 @@ def parse_template(text: str) -> list[Part]:
         if text.startswith("${", i):
             end = text.find("}", i + 2)
             if end == -1:
-                raise ExpressionError("kapanmamış ${")
+                raise ExpressionError(_("kapanmamış ${"))
             inner = text[i + 2 : end]
             if "${" in inner or "{" in inner:
-                raise ExpressionError("iç içe başvuru desteklenmez")
+                raise ExpressionError(_("iç içe başvuru desteklenmez"))
             if buf:
                 parts.append("".join(buf))
                 buf = []
@@ -131,11 +136,16 @@ class Context:
             return self.inputs
         if ref.kind == "item":
             if self.item is None:
-                raise ExpressionError(f"${{{ref}}}: bu görevde öğe yok", code="E7017")
+                raise ExpressionError(
+                    _("${{{ref}}}: bu görevde öğe yok").format(ref=ref), code="E7017"
+                )
             return self.item
         step = self.steps.get(ref.name)
         if step is None:
-            raise ExpressionError(f"${{{ref}}}: {ref.name} adımının sonucu yok", code="E7017")
+            raise ExpressionError(
+                _("${{{ref}}}: {name} adımının sonucu yok").format(ref=ref, name=ref.name),
+                code="E7017",
+            )
         return step
 
     def lookup(self, ref: Ref) -> str:
@@ -143,11 +153,13 @@ class Context:
         key = ref.field if ref.kind == "steps" and ref.field else ref.name
         value = source.get(key)
         if value is None:
-            raise ExpressionError(f"${{{ref}}}: değer yok", code="E7017")
+            raise ExpressionError(_("${{{ref}}}: değer yok").format(ref=ref), code="E7017")
         # bool, int'in alt sınıfıdır; "True" metni hedefe girmesin
         if isinstance(value, bool) or not isinstance(value, (str, int)):
             raise ExpressionError(
-                f"${{{ref}}}: {type(value).__name__} yerleştirilemez (yalnızca metin veya sayı)",
+                _("${{{ref}}}: {v1} yerleştirilemez (yalnızca metin veya sayı)").format(
+                    ref=ref, v1=type(value).__name__
+                ),
                 code="E7017",
             )
         return str(value)
@@ -186,7 +198,8 @@ def evaluate_when(when: When | None, outcomes: Mapping[str, StepOutcome]) -> boo
     outcome = outcomes.get(when.step)
     if outcome is None:
         raise ExpressionError(
-            f"when.step {when.step}: sonuç yok (bağımlılık henüz çalışmadı)", code="E7017"
+            _("when.step {step}: sonuç yok (bağımlılık henüz çalışmadı)").format(step=when.step),
+            code="E7017",
         )
     if when.status is not None and outcome.status != when.status:
         return False

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from urllib.parse import parse_qsl, urlsplit
 
 from orbis.core.exceptions import InvalidTargetError
+from orbis.i18n import _
 from orbis.normalize.hostname import normalize_hostname
 from orbis.normalize.ip import parse_ip
 
@@ -55,26 +56,27 @@ def normalize_url(value: str) -> NormalizedUrl:
     """
     v = value.strip()
     if v != value or not v or _BAD_PATH_CHARS.search(v):
-        raise InvalidTargetError(f"Geçersiz URL: {value!r}")
+        raise InvalidTargetError(_("Geçersiz URL: {value!r}").format(value=value))
     try:
         parts = urlsplit(v)
         port = parts.port
     except ValueError as exc:
-        raise InvalidTargetError(f"Geçersiz URL: {value!r}") from exc
+        raise InvalidTargetError(_("Geçersiz URL: {value!r}").format(value=value)) from exc
 
     scheme = parts.scheme.lower()
     if scheme not in DEFAULT_PORTS:
         raise InvalidTargetError(
-            f"Desteklenmeyen URL şeması: {value!r}", fix="Yalnızca http:// ve https:// desteklenir."
+            _("Desteklenmeyen URL şeması: {value!r}").format(value=value),
+            fix=_("Yalnızca http:// ve https:// desteklenir."),
         )
     if parts.username is not None or parts.password is not None:
         raise InvalidTargetError(
-            "URL içinde kimlik bilgisi kabul edilmez.",
-            why="Kimlik bilgileri loglara ve raporlara sızar (T6).",
+            _("URL içinde kimlik bilgisi kabul edilmez."),
+            why=_("Kimlik bilgileri loglara ve raporlara sızar (T6)."),
         )
     raw_host = parts.hostname
     if not raw_host:
-        raise InvalidTargetError(f"URL'de host yok: {value!r}")
+        raise InvalidTargetError(_("URL'de host yok: {value!r}").format(value=value))
 
     try:
         ip = parse_ip(raw_host)
@@ -87,11 +89,11 @@ def normalize_url(value: str) -> NormalizedUrl:
 
     eff_port = port if port is not None else DEFAULT_PORTS[scheme]
     if not 1 <= eff_port <= 65535:
-        raise InvalidTargetError(f"Geçersiz port: {value!r}")
+        raise InvalidTargetError(_("Geçersiz port: {value!r}").format(value=value))
     netloc = host_fmt if eff_port == DEFAULT_PORTS[scheme] else f"{host_fmt}:{eff_port}"
 
     path = _resolve_dots(_normalize_pct(parts.path))
-    params = frozenset(k for k, _ in parse_qsl(parts.query, keep_blank_values=True))
+    params = frozenset(k for k, _v in parse_qsl(parts.query, keep_blank_values=True))
     return NormalizedUrl(
         key=f"{scheme}://{netloc}{path}",
         scheme=scheme,

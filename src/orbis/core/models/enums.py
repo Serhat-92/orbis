@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from enum import StrEnum
 
+from orbis.i18n import N_, translate
+
 
 class Risk(StrEnum):
     """İşlem risk düzeyi (spec 5.1)."""
@@ -16,11 +18,16 @@ class Risk(StrEnum):
     @property
     def label_tr(self) -> str:
         return {
-            Risk.PASSIVE: "PASİF",
-            Risk.ACTIVE_LIGHT: "AKTİF-HAFİF",
-            Risk.ACTIVE: "AKTİF",
-            Risk.INTRUSIVE: "MÜDAHALECİ",
+            Risk.PASSIVE: N_("PASİF"),
+            Risk.ACTIVE_LIGHT: N_("AKTİF-HAFİF"),
+            Risk.ACTIVE: N_("AKTİF"),
+            Risk.INTRUSIVE: N_("MÜDAHALECİ"),
         }[self]
+
+    @property
+    def label(self) -> str:
+        """Arayüz dilinde etiket (``label_tr`` kaynak metin ve msgid'dir)."""
+        return translate(self.label_tr)
 
     @property
     def rank(self) -> int:

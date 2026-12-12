@@ -8,12 +8,13 @@ from rich.tree import Tree
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.core.services.findings import normalize_finding_id
+from orbis.i18n import _
 from orbis.intelligence.findings import STATUSES
 from orbis.reporting.markdown import shorten_command
 from orbis.security.redaction import redact_argv
 from orbis.storage.tables import Finding
 
-app = typer.Typer(help="Bulgular ve durum yaşam döngüsü.", no_args_is_help=True)
+app = typer.Typer(help=_("Bulgular ve durum yaşam döngüsü."), no_args_is_help=True)
 
 SEVERITY_STYLE = {
     "critical": "bold red",
@@ -43,7 +44,7 @@ def _as_dict(f: Finding) -> dict[str, object]:
 @app.command("list")
 def list_cmd(
     status: str | None = typer.Option(None, "--status", help=" | ".join(STATUSES)),
-    severity: str | None = typer.Option(None, "--severity", help="info | low | … | critical"),
+    severity: str | None = typer.Option(None, "--severity", help=_("info | low | … | critical")),
 ) -> None:
     """Bulguları listele."""
     items = STATE.app.findings.query(status, severity)
@@ -51,10 +52,10 @@ def list_cmd(
         emit_json([_as_dict(f) for f in items])
         return
     if not items:
-        console.print("Bulgu yok.")
+        console.print(_("Bulgu yok."))
         return
     t = Table(header_style="bold")
-    for c in ("#", "Önem", "Başlık", "Konum", "Güven", "Durum", "Son görülme"):
+    for c in ("#", _("Önem"), _("Başlık"), "Konum", _("Güven"), _("Durum"), _("Son görülme")):
         t.add_column(c)
     for f in items:
         t.add_row(
@@ -70,7 +71,7 @@ def list_cmd(
 
 
 @app.command("show")
-def show_cmd(finding_id: str = typer.Argument(..., help="Örnek: F-0001")) -> None:
+def show_cmd(finding_id: str = typer.Argument(..., help=_("Örnek: F-0001"))) -> None:
     """Bulgu ayrıntısı, kanıt zinciri ve durum geçmişi."""
     view = STATE.app.findings.show(finding_id)
     f = view.finding
@@ -105,23 +106,43 @@ def show_cmd(finding_id: str = typer.Argument(..., help="Örnek: F-0001")) -> No
     title.append(" · ")
     title.append_text(safe(f.title, "bold"))
     root = Tree(title)
-    root.add(safe(f"Konum: {f.location}"))
-    root.add(safe(f"Güven: {f.confidence} ({', '.join(view.tools)})   Durum: {f.status}"))
-    root.add(Text(f"İlk: {f.first_seen:%Y-%m-%d %H:%M}  Son: {f.last_seen:%Y-%m-%d %H:%M}", "dim"))
+    root.add(safe(_("Konum: {location}").format(location=f.location)))
+    root.add(
+        safe(
+            _("Güven: {confidence} ({v1})   Durum: {status}").format(
+                confidence=f.confidence, v1=", ".join(view.tools), status=f.status
+            )
+        )
+    )
+    root.add(
+        Text(
+            _("İlk: {first_seen:%Y-%m-%d %H:%M}  Son: {last_seen:%Y-%m-%d %H:%M}").format(
+                first_seen=f.first_seen, last_seen=f.last_seen
+            ),
+            "dim",
+        )
+    )
     if view.seen_after_resolution:
-        root.add(Text("⚠ resolved işaretlendikten sonra yeniden görüldü", style="yellow"))
+        root.add(Text(_("⚠ resolved işaretlendikten sonra yeniden görüldü"), style="yellow"))
     if f.description:
         root.add(safe(f.description, "dim"))
-    src = root.add(Text("Kanıt"))
+    src = root.add(Text(_("Kanıt")))
     for s in view.sources:
         node = src.add(
-            safe(f"tarama {s.scan_short_id} · {s.tool} · {s.evidence_path or '?'} ({s.locator})")
+            safe(
+                _("tarama {scan_short_id} · {tool} · {v2} ({locator})").format(
+                    scan_short_id=s.scan_short_id,
+                    tool=s.tool,
+                    v2=s.evidence_path or "?",
+                    locator=s.locator,
+                )
+            )
         )
         if s.argv:
             cmd = shorten_command(redact_argv(s.argv), root_dir)
             node.add(safe(cmd, "dim"))
     if view.changes:
-        hist = root.add(Text("Durum geçmişi"))
+        hist = root.add(Text(_("Durum geçmişi")))
         for c in view.changes:
             line = f"{c.created_at:%Y-%m-%d %H:%M} {c.old_status} → {c.new_status} · {c.actor}"
             if c.note:
@@ -132,10 +153,10 @@ def show_cmd(finding_id: str = typer.Argument(..., help="Örnek: F-0001")) -> No
 
 @app.command("status")
 def status_cmd(
-    finding_id: str = typer.Argument(..., help="Örnek: F-0001"),
+    finding_id: str = typer.Argument(..., help=_("Örnek: F-0001")),
     new: str = typer.Argument(..., help=" | ".join(STATUSES)),
     note: str = typer.Option(
-        "", "--note", help="Gerekçe (false_positive/accepted_risk için zorunlu)"
+        "", "--note", help=_("Gerekçe (false_positive/accepted_risk için zorunlu)")
     ),
 ) -> None:
     """Bulgunun durumunu değiştir (kayıt altına alınır ve denetlenir)."""

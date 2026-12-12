@@ -8,6 +8,7 @@ from collections.abc import Iterable
 from pathlib import Path
 
 from orbis.core.exceptions import InputError, InvalidTargetError
+from orbis.i18n import _
 from orbis.normalize import Target, classify_target
 
 # Shell meta karakterleri: shell kullanılmasa bile hedeflerde anlamsızdır ve
@@ -17,23 +18,25 @@ _SHELL_META = re.compile(r"[;&|`$<>(){}\[\]\\'\"\s*?!#~^]")
 
 def validate_target(value: str) -> Target:
     if not isinstance(value, str) or not value:
-        raise InvalidTargetError("Boş hedef.")
+        raise InvalidTargetError(_("Boş hedef."))
     # URL'lerde [ ] (IPv6) ve ? # olabilir; normalize_url bunları ayrıştırır.
     probe = value if "://" not in value else value.split("://", 1)[1].split("/", 1)[0]
     if "://" not in value and _SHELL_META.search(probe):
         raise InvalidTargetError(
-            f"Hedef izin verilmeyen karakter içeriyor: {value!r}",
-            why="Shell meta karakterleri bir hedefte geçerli değildir (T2).",
+            _("Hedef izin verilmeyen karakter içeriyor: {value!r}").format(value=value),
+            why=_("Shell meta karakterleri bir hedefte geçerli değildir (T2)."),
         )
     if "://" in value and re.search(r"[;&|`$<>\s'\"\\]", value):
-        raise InvalidTargetError(f"URL izin verilmeyen karakter içeriyor: {value!r}")
+        raise InvalidTargetError(
+            _("URL izin verilmeyen karakter içeriyor: {value!r}").format(value=value)
+        )
     return classify_target(value)
 
 
 def validate_targets(values: Iterable[str]) -> tuple[Target, ...]:
     targets = tuple(validate_target(v) for v in values)
     if not targets:
-        raise InvalidTargetError("En az bir hedef gerekli.")
+        raise InvalidTargetError(_("En az bir hedef gerekli."))
     seen: set[str] = set()
     out: list[Target] = []
     for t in targets:
@@ -51,11 +54,11 @@ def validate_raw_args(
     out: list[str] = []
     for token in raw:
         if "\x00" in token:
-            raise InputError("Ham argümanda NUL baytı.")
+            raise InputError(_("Ham argümanda NUL baytı."))
         if any(_matches_flag(token, f, attached_short) for f in forbidden_set):
             raise InputError(
-                f"Bu bayrak ham argüman olarak kullanılamaz: {token!r}",
-                why="Girdi/çıktı dosyası bayrakları platform tarafından yönetilir (T1, T4).",
+                _("Bu bayrak ham argüman olarak kullanılamaz: {token!r}").format(token=token),
+                why=_("Girdi/çıktı dosyası bayrakları platform tarafından yönetilir (T1, T4)."),
             )
         out.append(token)
     return tuple(out)
@@ -82,17 +85,19 @@ def validate_wordlist(value: str) -> str:
         path = Path(value).expanduser().resolve(strict=True)
     except (OSError, RuntimeError) as exc:
         raise InputError(
-            "Wordlist dosyası bulunamadı.",
+            _("Wordlist dosyası bulunamadı."),
             code="E1002",
-            why=f"{value} okunamadı.",
-            fix="SecLists'i kurun veya: orbis config set wordlists.web.standard <yol>",
+            why=_("{value} okunamadı.").format(value=value),
+            fix=_("SecLists'i kurun veya: orbis config set wordlists.web.standard <yol>"),
         ) from exc
     if str(path).startswith(_FORBIDDEN_ROOTS) or not path.is_file():
-        raise InputError(f"Wordlist normal bir dosya olmalı: {path}", code="E1002")
+        raise InputError(
+            _("Wordlist normal bir dosya olmalı: {path}").format(path=path), code="E1002"
+        )
     if not os.access(path, os.R_OK):
-        raise InputError(f"Wordlist okunamıyor: {path}", code="E1002")
+        raise InputError(_("Wordlist okunamıyor: {path}").format(path=path), code="E1002")
     if path.stat().st_size > MAX_WORDLIST_BYTES:
-        raise InputError(f"Wordlist çok büyük (>1 GiB): {path}", code="E1002")
+        raise InputError(_("Wordlist çok büyük (>1 GiB): {path}").format(path=path), code="E1002")
     return str(path)
 
 
@@ -103,10 +108,10 @@ def validate_resolver(value: str) -> str:
     v = value.strip()
     host, port = v, "53"
     if v.startswith("["):
-        host, _, rest = v[1:].partition("]")
+        host, _sep, rest = v[1:].partition("]")
         if rest:
             if not rest.startswith(":"):
-                raise InputError(f"Geçersiz çözücü: {value!r}")
+                raise InputError(_("Geçersiz çözücü: {value!r}").format(value=value))
             port = rest[1:]
     elif v.count(":") == 1:
         host, port = v.split(":")
@@ -114,8 +119,9 @@ def validate_resolver(value: str) -> str:
         ip = ipaddress.ip_address(host)
     except ValueError as exc:
         raise InputError(
-            f"Geçersiz çözücü: {value!r}", fix="Örnek: 127.0.0.1:15353 veya [::1]:53"
+            _("Geçersiz çözücü: {value!r}").format(value=value),
+            fix=_("Örnek: 127.0.0.1:15353 veya [::1]:53"),
         ) from exc
     if not port.isdigit() or not 1 <= int(port) <= 65535:
-        raise InputError(f"Geçersiz çözücü portu: {value!r}")
+        raise InputError(_("Geçersiz çözücü portu: {value!r}").format(value=value))
     return f"[{ip}]:{port}" if ip.version == 6 else f"{ip}:{port}"

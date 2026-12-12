@@ -6,6 +6,7 @@ from collections.abc import Callable
 
 from orbis.core.exceptions import IllegalStateTransitionError
 from orbis.core.models.enums import ScanState as S
+from orbis.i18n import _
 
 TRANSITIONS: dict[S, frozenset[S]] = {
     S.PENDING: frozenset({S.VALIDATING}),
@@ -33,7 +34,7 @@ class Lifecycle:
     def to(self, new: S) -> None:
         if not self.can(new):
             raise IllegalStateTransitionError(
-                f"Geçersiz durum geçişi: {self.state} → {new}",
+                _("Geçersiz durum geçişi: {state} → {new}").format(state=self.state, new=new),
             )
         old, self.state = self.state, new
         self.history.append(new)

@@ -21,6 +21,7 @@ from pathlib import Path
 
 import yaml
 
+from orbis.i18n import _
 from orbis.normalize.technology import normalize_technology
 
 RELIABILITY_FILE = Path(str(resources.files("orbis.rules") / "source_reliability.yaml"))
@@ -110,7 +111,9 @@ def load_reliability(path: Path = RELIABILITY_FILE) -> dict[str, list[str] | str
         elif isinstance(rule, list) and all(isinstance(x, str) for x in rule):
             out[str(attr)] = [str(x) for x in rule]
         else:
-            raise ValueError(f"Geçersiz güvenilirlik kuralı: {attr}: {rule!r}")
+            raise ValueError(
+                _("Geçersiz güvenilirlik kuralı: {attr}: {rule!r}").format(attr=attr, rule=rule)
+            )
     return out
 
 

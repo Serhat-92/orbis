@@ -12,6 +12,7 @@ from orbis.core.config import Config
 from orbis.core.exceptions import ToolNotFoundError
 from orbis.execution.process import is_root, minimal_env
 from orbis.execution.runner import ExecutionEngine
+from orbis.i18n import _
 from orbis.plugins.manifest import Manifest, version_satisfies
 
 
@@ -70,7 +71,7 @@ async def check_tool(
             False,
             None,
             None,
-            "kurulu değil",
+            _("kurulu değil"),
             hints,
             Health.MISS,
             (f"Kurulum ipucu: orbis kb tool {manifest.id}",),
@@ -78,22 +79,25 @@ async def check_tool(
 
     m = re.search(manifest.tool.version_regex, out)
     if not m:
-        first = next((ln.strip() for ln in out.splitlines() if ln.strip()), "(çıktı yok)")
+        first = next((ln.strip() for ln in out.splitlines() if ln.strip()), _("(çıktı yok)"))
         return HealthReport(
             manifest.id,
             exe,
             True,
             None,
             None,
-            "beklenmeyen sürüm çıktısı — farklı bir program olabilir veya çalışmıyor",
+            _("beklenmeyen sürüm çıktısı — farklı bir program olabilir veya çalışmıyor"),
             hints,
             Health.FAIL,
             (
-                f"'{exe}' bulundu ama {manifest.name} gibi davranmıyor "
-                "(ör. Python 'httpx' CLI ≠ ProjectDiscovery httpx).",
-                f"Çıktı: {first[:160]}",
-                "Doğru aracı kurup gerekirse: "
-                f"orbis config set tools.{manifest.id}.executable <ad>",
+                _(
+                    "'{exe}' bulundu ama {name} gibi davranmıyor (ör. Python 'httpx' CLI ≠ "
+                    "ProjectDiscovery httpx)."
+                ).format(exe=exe, name=manifest.name),
+                _("Çıktı: {v0}").format(v0=first[:160]),
+                _(
+                    "Doğru aracı kurup gerekirse: orbis config set tools.{id}.executable <ad>"
+                ).format(id=manifest.id),
             ),
         )
 
@@ -101,29 +105,34 @@ async def check_tool(
     supported = version_satisfies(version, manifest.tool.supported_versions)
     status = Health.OK
     notes: list[str] = []
-    message = "hazır"
+    message = _("hazır")
     if not supported:
         status = Health.WARN
-        message = f"desteklenmeyen sürüm (beklenen {manifest.tool.supported_versions})"
+        message = _("desteklenmeyen sürüm (beklenen {supported_versions})").format(
+            supported_versions=manifest.tool.supported_versions
+        )
     if not manifest.structured_output:
         status = Health.WARN
-        notes.append("Yapılandırılmış çıktı yok; metin parser kullanılıyor (text-fallback)")
+        notes.append(_("Yapılandırılmış çıktı yok; metin parser kullanılıyor (text-fallback)"))
     if manifest.requires_wordlist:
         cfg = config or Config()
         missing = [p for p in ("fast", "standard", "deep") if not _wordlist_ok(cfg, p)]
         if missing:
             status = Health.WARN
             notes.append(
-                f"Wordlist bulunamadı ({', '.join(missing)}): "
-                "orbis config set wordlists.web.<profil> <yol> veya SecLists kurun"
+                _(
+                    "Wordlist bulunamadı ({v0}): orbis config set wordlists.web.<profil> <yol> "
+                    "veya SecLists kurun"
+                ).format(v0=", ".join(missing))
             )
     if manifest.requires_root_for and not is_root():
         path = shutil.which(exe, path=minimal_env().get("PATH")) or exe
         if not _has_raw_socket_capability(path):
             notes.append(
-                f"Ham soket yetkisi yok: {', '.join(manifest.requires_root_for)} için --sudo "
-                "veya setcap cap_net_raw,cap_net_admin+eip gerekir "
-                "(varsayılan profiller etkilenmez)"
+                _(
+                    "Ham soket yetkisi yok: {v0} için --sudo veya setcap "
+                    "cap_net_raw,cap_net_admin+eip gerekir (varsayılan profiller etkilenmez)"
+                ).format(v0=", ".join(manifest.requires_root_for))
             )
     return HealthReport(
         manifest.id, exe, True, version, supported, message, hints, status, tuple(notes)

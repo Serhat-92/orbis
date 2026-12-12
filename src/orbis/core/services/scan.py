@@ -45,6 +45,7 @@ from orbis.execution.lifecycle import Lifecycle
 from orbis.execution.process import is_root, minimal_env
 from orbis.execution.runner import ExecResult, ExecutionEngine, sha256_file
 from orbis.execution.validation import validate_wordlist
+from orbis.i18n import _
 from orbis.intelligence.coverage import coverage_result, nmap_claims, worst
 from orbis.normalize.pinning import unpin_observation, unpin_url
 from orbis.parsers.base import ParseContext, ParseResult, get_parser
@@ -129,7 +130,8 @@ class ScanService:
             return self.adapters[tool_id]
         except KeyError:
             raise AdapterNotFoundError(
-                f"Adaptör bulunamadı: {tool_id}", fix=f"Mevcut: {', '.join(self.adapters)}"
+                _("Adaptör bulunamadı: {tool_id}").format(tool_id=tool_id),
+                fix=f"Mevcut: {', '.join(self.adapters)}",
             ) from None
 
     # ------------------------------------------------------------ önizleme
@@ -329,24 +331,24 @@ class ScanService:
         on_spawn: Callable[[int], None] | None = None,
     ) -> ScanOutcome:
         if prepared.short_id is None:
-            raise ExecutionError("Dry-run önizlemesi çalıştırılamaz.")
+            raise ExecutionError(_("Dry-run önizlemesi çalıştırılamaz."))
         if not prepared.allowed:
             raise ScopeViolationError(
-                f"Tarama reddedildi: {prepared.rejection}",
-                fix="orbis scope check <hedef> ile kararın nedenini inceleyin.",
+                _("Tarama reddedildi: {rejection}").format(rejection=prepared.rejection),
+                fix=_("orbis scope check <hedef> ile kararın nedenini inceleyin."),
             )
         if prepared.needs_strong_confirmation and approved_via != "interactive-strong":
             raise ExecutionError(
-                "MÜDAHALECİ işlemler toplu onayla (--yes) çalıştırılamaz.",
-                fix="Komutu --yes olmadan çalıştırıp onay metnini yazın.",
+                _("MÜDAHALECİ işlemler toplu onayla (--yes) çalıştırılamaz."),
+                fix=_("Komutu --yes olmadan çalıştırıp onay metnini yazın."),
             )
         if prepared.spec.requires_root and not self.root_check() and not prepared.elevated:
-            raise PrivilegeError("Root gerektiren parametreler; platform root olarak çalışmaz.")
+            raise PrivilegeError(_("Root gerektiren parametreler; platform root olarak çalışmaz."))
         if prepared.elevated:
             if not approved_via.startswith("interactive"):
                 raise PrivilegeError(
-                    "sudo ile yükseltilen işlemler toplu onayla (--yes) çalıştırılamaz.",
-                    why="Ayrıcalık yükseltme açık kullanıcı onayı gerektirir (T11).",
+                    _("sudo ile yükseltilen işlemler toplu onayla (--yes) çalıştırılamaz."),
+                    why=_("Ayrıcalık yükseltme açık kullanıcı onayı gerektirir (T11)."),
                 )
             await self.check_sudo()
 
@@ -425,13 +427,13 @@ class ScanService:
     async def check_sudo(self) -> None:
         """sudo kimliği önbellekte mi? Platform parola istemez ve parola görmez."""
         try:
-            rc, _ = await self.engine.probe(["sudo", "-n", "true"], timeout_s=5)
+            rc, _out = await self.engine.probe(["sudo", "-n", "true"], timeout_s=5)
         except ToolNotFoundError as exc:
-            raise PrivilegeError("sudo bulunamadı.") from exc
+            raise PrivilegeError(_("sudo bulunamadı.")) from exc
         if rc != 0:
             raise PrivilegeError(
-                "sudo kimliği önbellekte değil.",
-                fix="Önce terminalde `sudo -v` çalıştırın, sonra komutu tekrarlayın.",
+                _("sudo kimliği önbellekte değil."),
+                fix=_("Önce terminalde `sudo -v` çalıştırın, sonra komutu tekrarlayın."),
             )
 
     def _recheck(self, prepared: PreparedScan) -> None:
@@ -465,8 +467,8 @@ class ScanService:
             prepared.lifecycle.to(ScanState.REJECTED)
             self._finish_rejected(prepared.short_id, f"recheck: {reason}")
             raise ScopeViolationError(
-                f"Tarama başlatılmadı: {target} ({reason})",
-                why="Kapsam kontrolü ile süreç başlangıcı arasında DNS yanıtı değişti (R13).",
+                _("Tarama başlatılmadı: {target} ({reason})").format(target=target, reason=reason),
+                why=_("Kapsam kontrolü ile süreç başlangıcı arasında DNS yanıtı değişti (R13)."),
             )
 
     # ------------------------------------------------------------- içe aktarma
@@ -479,14 +481,20 @@ class ScanService:
         adapter = self.adapter(tool_id)
         manifest = getattr(adapter, "manifest", None)
         if manifest is None:
-            raise ExecutionError(f"{tool_id} içe aktarmayı desteklemiyor.")
+            raise ExecutionError(
+                _("{tool_id} içe aktarmayı desteklemiyor.").format(tool_id=tool_id)
+            )
         primary = manifest.output["primary"]
         try:
             src = source.expanduser().resolve(strict=True)
         except OSError as exc:
-            raise ExecutionError(f"Dosya bulunamadı: {source}", code="E1011") from exc
+            raise ExecutionError(
+                _("Dosya bulunamadı: {source}").format(source=source), code="E1011"
+            ) from exc
         if not src.is_file() or src.stat().st_size > 512 * 1024 * 1024:
-            raise ExecutionError(f"İçe aktarılacak dosya geçersiz: {src}", code="E1011")
+            raise ExecutionError(
+                _("İçe aktarılacak dosya geçersiz: {src}").format(src=src), code="E1011"
+            )
 
         suffix = {"xml": "raw.xml", "json": "raw.json", "jsonl": "raw.jsonl"}.get(
             primary.format or "", "raw.txt"
@@ -525,7 +533,9 @@ class ScanService:
         )
         self._write_command_json(workdir, prepared, None, imported_from=str(src))
         checksums = self._checksums(workdir)
-        _, status, stats = self._store(prepared, workdir, checksums, pr, raw, ScanState.COMPLETED)
+        _scan_id, status, stats = self._store(
+            prepared, workdir, checksums, pr, raw, ScanState.COMPLETED
+        )
         self._update(
             short_id,
             state=ScanState.COMPLETED.value,
@@ -590,10 +600,10 @@ class ScanService:
             from orbis.core.exceptions import InputError  # noqa: PLC0415
 
             raise InputError(
-                "Wordlist dosyası bulunamadı.",
+                _("Wordlist dosyası bulunamadı."),
                 code="E1002",
-                why="Yapılandırılmış wordlist yok ve SecLists tespit edilemedi.",
-                fix="--wordlist <yol> verin veya: orbis config set wordlists.web.standard <yol>",
+                why=_("Yapılandırılmış wordlist yok ve SecLists tespit edilemedi."),
+                fix=_("--wordlist <yol> verin veya: orbis config set wordlists.web.standard <yol>"),
             )
         options = {**request.options, "wordlist": validate_wordlist(wl)}
         return dataclasses.replace(request, options=options)

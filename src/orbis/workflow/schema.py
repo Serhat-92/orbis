@@ -11,6 +11,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from orbis.i18n import _
 from orbis.workflow.types import INPUT_TYPES
 
 STEP_ID = r"^[a-z][a-z0-9_]{0,63}$"
@@ -37,14 +38,16 @@ class Input(_Strict):
     def _known_type(cls, v: str) -> str:
         if v not in INPUT_TYPES:
             raise ValueError(
-                f"bilinmeyen girdi tipi {v!r} (izinli: {', '.join(sorted(INPUT_TYPES))})"
+                _("bilinmeyen girdi tipi {v!r} (izinli: {v1})").format(
+                    v=v, v1=", ".join(sorted(INPUT_TYPES))
+                )
             )
         return v
 
     @model_validator(mode="after")
     def _required_has_no_default(self) -> Input:
         if self.required and self.default is not None:
-            raise ValueError("zorunlu girdinin varsayılan değeri olamaz")
+            raise ValueError(_("zorunlu girdinin varsayılan değeri olamaz"))
         return self
 
 
@@ -59,10 +62,17 @@ class Retry(_Strict):
         for reason in v:
             if reason in NEVER_RETRY:
                 raise ValueError(
-                    f"{reason} asla yeniden denenmez (kapsam/kullanıcı reddi ve doğrulama hataları)"
+                    _(
+                        "{reason} asla yeniden denenmez "
+                        "(kapsam/kullanıcı reddi ve doğrulama hataları)"
+                    ).format(reason=reason)
                 )
             if reason not in RETRYABLE:
-                raise ValueError(f"bilinmeyen neden {reason!r} (izinli: {', '.join(RETRYABLE)})")
+                raise ValueError(
+                    _("bilinmeyen neden {reason!r} (izinli: {v1})").format(
+                        reason=reason, v1=", ".join(RETRYABLE)
+                    )
+                )
         return v
 
 
@@ -92,7 +102,7 @@ class Step(_Strict):
     @classmethod
     def _unique_needs(cls, v: tuple[str, ...]) -> tuple[str, ...]:
         if len(set(v)) != len(v):
-            raise ValueError("needs içinde tekrar eden adım var")
+            raise ValueError(_("needs içinde tekrar eden adım var"))
         return v
 
     @property
@@ -123,7 +133,9 @@ class Workflow(_Strict):
 
         for name in v:
             if not re.match(STEP_ID, name):
-                raise ValueError(f"geçersiz girdi adı {name!r} (küçük harf, rakam, '_')")
+                raise ValueError(
+                    _("geçersiz girdi adı {name!r} (küçük harf, rakam, '_')").format(name=name)
+                )
         return v
 
     @field_validator("steps")
@@ -132,7 +144,7 @@ class Workflow(_Strict):
         seen: set[str] = set()
         for s in v:
             if s.id in seen:
-                raise ValueError(f"adım kimliği tekrar ediyor: {s.id}")
+                raise ValueError(_("adım kimliği tekrar ediyor: {id}").format(id=s.id))
             seen.add(s.id)
         return v
 

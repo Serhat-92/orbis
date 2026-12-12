@@ -16,6 +16,7 @@ from orbis.core.exceptions import InputError
 from orbis.core.models.ids import utcnow
 from orbis.core.services.diff import DiffService
 from orbis.core.services.scope import ScopeService
+from orbis.i18n import _
 from orbis.intelligence.correlation import describe
 from orbis.intelligence.diff import DiffStatus, entity_label, summary_text
 from orbis.intelligence.findings import SEVERITIES
@@ -87,8 +88,8 @@ class ReportService:
         fmt = FORMAT_ALIASES.get(fmt.lower(), fmt.lower())
         if fmt not in SUPPORTED_FORMATS:
             raise InputError(
-                f"Desteklenmeyen rapor biçimi: {fmt}",
-                fix="Desteklenenler: md, html, json.",
+                _("Desteklenmeyen rapor biçimi: {fmt}").format(fmt=fmt),
+                fix=_("Desteklenenler: md, html, json."),
             )
         stamp = utcnow().strftime("%Y%m%dT%H%M%SZ")
         base = name or f"rapor-{stamp}"
@@ -96,15 +97,17 @@ class ReportService:
             base = base[: -len(fmt) - 1]
         if not _NAME_RE.match(base) or ".." in base:
             raise InputError(
-                f"Geçersiz rapor adı: {base!r}",
-                why="Rapor yalnızca workspace/reports altına, düz bir dosya adıyla yazılır (T4).",
+                _("Geçersiz rapor adı: {base!r}").format(base=base),
+                why=_(
+                    "Rapor yalnızca workspace/reports altına, düz bir dosya adıyla yazılır (T4)."
+                ),
                 code="E1008",
             )
         if output is not None and (output.exists() or output.is_symlink()):
             raise InputError(
-                f"Çıktı dosyası zaten var: {output}",
-                why="Rapor kopyası var olan bir dosyanın üzerine yazılmaz.",
-                fix="Başka bir --output yolu verin veya dosyayı kendiniz taşıyın.",
+                _("Çıktı dosyası zaten var: {output}").format(output=output),
+                why=_("Rapor kopyası var olan bir dosyanın üzerine yazılmaz."),
+                fix=_("Başka bir --output yolu verin veya dosyayı kendiniz taşıyın."),
                 code="E1017",
             )
         self.layout.reports_dir.mkdir(parents=True, exist_ok=True)

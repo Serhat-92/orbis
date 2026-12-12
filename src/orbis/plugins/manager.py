@@ -27,6 +27,7 @@ from orbis.adapters.whatweb.adapter import WhatWebAdapter
 from orbis.core.config import Config
 from orbis.core.exceptions import OrbisError
 from orbis.core.models.enums import Trust
+from orbis.i18n import _
 from orbis.knowledge.service import KnowledgeService
 from orbis.parsers import base as parser_registry
 from orbis.plugins.manifest import Manifest
@@ -106,11 +107,13 @@ class PluginRegistry:
             adapter = factory(knowledge=self.knowledge, executable=None)
             manifest = getattr(adapter, "manifest", None)
             if not isinstance(manifest, Manifest):
-                raise TypeError("adaptörün 'manifest' özelliği doğrulanmış bir Manifest değil")
+                raise TypeError(_("adaptörün 'manifest' özelliği doğrulanmış bir Manifest değil"))
             if not isinstance(adapter, Adapter) or getattr(adapter, "id", None) != manifest.id:
-                raise TypeError("Adapter sözleşmesini (id, build, explain, coverage) karşılamıyor")
+                raise TypeError(
+                    _("Adapter sözleşmesini (id, build, explain, coverage) karşılamıyor")
+                )
             if manifest.id in self.plugins:
-                raise ValueError(f"'{manifest.id}' kimliği zaten kayıtlı")
+                raise ValueError(_("'{id}' kimliği zaten kayıtlı").format(id=manifest.id))
         except (OrbisError, Exception) as exc:
             info = PluginInfo(id=ep.name, source=source, trust=Trust.COMMUNITY, error=str(exc))
             self.rejected.append(info)

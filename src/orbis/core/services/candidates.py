@@ -21,6 +21,7 @@ from sqlalchemy.orm import selectinload
 from orbis.core.exceptions import InvalidTargetError, ScopeRuleError
 from orbis.core.models.enums import TestType
 from orbis.core.services.scope import ScopeService
+from orbis.i18n import _
 from orbis.normalize import TargetKind, classify_target
 from orbis.scope.rules import RuleAction, RuleKind, ScopeRule
 from orbis.security.audit import AuditLog
@@ -89,17 +90,19 @@ class CandidateService:
         try:
             target = classify_target(value)
         except InvalidTargetError as exc:
-            raise ScopeRuleError(f"Geçersiz aday: {value!r}", why=exc.what) from exc
+            raise ScopeRuleError(
+                _("Geçersiz aday: {value!r}").format(value=value), why=exc.what
+            ) from exc
         if target.kind not in (TargetKind.IP, TargetKind.HOSTNAME):
             raise ScopeRuleError(
-                "Adaylar yalnızca tek bir IP veya ad olabilir.",
-                fix="Aralık veya wildcard eklemek için: orbis scope add",
+                _("Adaylar yalnızca tek bir IP veya ad olabilir."),
+                fix=_("Aralık veya wildcard eklemek için: orbis scope add"),
             )
         current = {c.value for c in self.list().items}
         if target.value not in current:
             raise ScopeRuleError(
-                f"{target.value} kapsam kararı bekleyen bir aday değil.",
-                fix="Adaylar: orbis scope candidates  (kapsam eklemek için: orbis scope add)",
+                _("{value} kapsam kararı bekleyen bir aday değil.").format(value=target.value),
+                fix=_("Adaylar: orbis scope candidates  (kapsam eklemek için: orbis scope add)"),
             )
         kind = RuleKind.IP if target.kind is TargetKind.IP else RuleKind.DOMAIN
         return kind, target.value

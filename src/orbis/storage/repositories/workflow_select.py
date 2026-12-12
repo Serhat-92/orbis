@@ -15,6 +15,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from orbis.i18n import _
 from orbis.storage.tables import (
     Endpoint,
     EntityObservation,
@@ -61,7 +62,7 @@ def select_items(
     """``name_status``: hostname/URL'si ad olan endpoint'ler için kapsam durumu (sunucu
     kaydı olmayan endpoint'ler). Verilmezse bu tür endpoint'ler seçilmez (güvenli taraf)."""
     if entity not in SELECTABLE_FIELDS:
-        raise ValueError(f"seçilemez varlık: {entity}")
+        raise ValueError(_("seçilemez varlık: {entity}").format(entity=entity))
     cond = normalize_where(where or {})
     ids = _entity_ids(s, entity, scan_short_ids)
     out: list[SelectedItem] = []

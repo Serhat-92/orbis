@@ -35,7 +35,7 @@ def test_full_flow(fake_nmap_path: Path) -> None:
     assert r.exit_code == 0 and "Dry-run" in r.output and "-sV" in r.output
 
     r = run("scan", "services", "192.0.2.10", "--profile", "fast", input="n\n")
-    assert r.exit_code == 1
+    assert r.exit_code == 4  # onay reddedildi = kullanıcı iptali (spec 6.3)
 
     r = run("scan", "services", "192.0.2.10", "--profile", "fast", "--yes")
     assert r.exit_code == 0, r.output

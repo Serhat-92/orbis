@@ -11,6 +11,7 @@ from importlib import resources
 from pathlib import Path
 
 from orbis.core.exceptions import InputError
+from orbis.i18n import _
 
 _NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}$")
 
@@ -33,7 +34,7 @@ def resolve_source(value: str) -> Path:
         if candidate.is_file():
             return candidate
     raise InputError(
-        f"Workflow dosyası veya şablonu bulunamadı: {value}",
-        fix="Şablonlar: " + ", ".join(template_names()) + "  ·  orbis workflow list",
+        _("Workflow dosyası veya şablonu bulunamadı: {value}").format(value=value),
+        fix=_("Şablonlar: ") + ", ".join(template_names()) + _("  ·  orbis workflow list"),
         code="E1010",
     )

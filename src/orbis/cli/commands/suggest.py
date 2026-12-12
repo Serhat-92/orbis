@@ -8,9 +8,10 @@ from rich.text import Text
 
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
+from orbis.i18n import _
 from orbis.workflow.suggestions import Suggestion
 
-app = typer.Typer(help="Sonraki adım önerileri (workflow v1).", invoke_without_command=True)
+app = typer.Typer(help=_("Sonraki adım önerileri (workflow v1)."), invoke_without_command=True)
 
 
 def compute() -> list[Suggestion]:
@@ -20,7 +21,7 @@ def compute() -> list[Suggestion]:
     return a.suggestions.compute(available)
 
 
-def print_suggestions(limit: int | None = None, header: str = "Öneriler") -> None:
+def print_suggestions(limit: int | None = None, header: str = _("Öneriler")) -> None:
     if STATE.json:
         return
     try:
@@ -37,7 +38,7 @@ def print_suggestions(limit: int | None = None, header: str = "Öneriler") -> No
         console.print(line)
         if beginner:
             console.print(Text(f"      {s.reason}", style="dim"))
-    console.print(Text("  Önizlemek için: orbis suggest run <numara>", style="dim"))
+    console.print(Text(_("  Önizlemek için: orbis suggest run <numara>"), style="dim"))
 
 
 @app.callback()
@@ -51,11 +52,11 @@ def list_cmd(ctx: typer.Context) -> None:
         return
     if not items:
         console.print(
-            "Şu an öneri yok (kapsam içi, kapsanmamış ve araç kurulu bir adım bulunamadı)."
+            _("Şu an öneri yok (kapsam içi, kapsanmamış ve araç kurulu bir adım bulunamadı).")
         )
         return
     t = Table(header_style="bold")
-    for c in ("#", "Adaptör", "Profil", "Hedef", "Servis", "Gerekçe"):
+    for c in ("#", _("Adaptör"), _("Profil"), _("Hedef"), _("Servis"), _("Gerekçe")):
         t.add_column(c)
     for s in items:
         t.add_row(
@@ -66,7 +67,7 @@ def list_cmd(ctx: typer.Context) -> None:
 
 @app.command("run")
 def run_cmd(
-    number: int = typer.Argument(..., help="Öneri numarası"),
+    number: int = typer.Argument(..., help=_("Öneri numarası")),
     dry_run: bool = typer.Option(False, "--dry-run"),
     yes: bool = typer.Option(False, "--yes", "-y"),
 ) -> None:
@@ -76,6 +77,6 @@ def run_cmd(
     items = compute()
     match = next((s for s in items if s.number == number), None)
     if match is None:
-        console.print(Text(f"Öneri bulunamadı: {number}", style="red"))
+        console.print(Text(_("Öneri bulunamadı: {number}").format(number=number), style="red"))
         raise typer.Exit(1)
     run_scan(match.adapter, [match.target], profile=match.profile, dry_run=dry_run, yes=yes)

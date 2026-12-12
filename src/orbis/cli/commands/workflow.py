@@ -12,6 +12,7 @@ from rich.table import Table
 from rich.text import Text
 
 from orbis.cli.commands.scan import STRONG_CONFIRM
+from orbis.cli.exit_codes import ExitCode
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.core.exceptions import InputError
@@ -24,11 +25,12 @@ from orbis.core.services.workflow_executor import (
 )
 from orbis.core.services.workflow_runs import RunView
 from orbis.core.services.workflows import WorkflowReport
+from orbis.i18n import _
 from orbis.workflow.loader import Issue, WorkflowError
 from orbis.workflow.state import RunState, TaskState
 from orbis.workflow.templates import resolve_source, template_names, templates_dir
 
-app = typer.Typer(help="Workflow tanımları (Faz 4: doğrulama ve özet).", no_args_is_help=True)
+app = typer.Typer(help=_("Workflow tanımları (Faz 4: doğrulama ve özet)."), no_args_is_help=True)
 
 
 def _parse_inputs(values: list[str]) -> dict[str, str]:
@@ -36,7 +38,9 @@ def _parse_inputs(values: list[str]) -> dict[str, str]:
     for item in values:
         name, sep, value = item.partition("=")
         if not sep or not name:
-            raise typer.BadParameter(f"--input ad=değer biçiminde olmalı: {item!r}")
+            raise typer.BadParameter(
+                _("--input ad=değer biçiminde olmalı: {item!r}").format(item=item)
+            )
         out[name.strip()] = value.strip()
     return out
 
@@ -67,7 +71,7 @@ def _inspect(source: str, inputs: list[str], check_tools: bool) -> WorkflowRepor
         if STATE.json:
             emit_json({"ok": False, "errors": [_issue_json(i) for i in exc.issues], "warnings": []})
         else:
-            _print_issues(f"✖ {path.name}: yüklenemedi", exc.issues, "red")
+            _print_issues(_("✖ {name}: yüklenemedi").format(name=path.name), exc.issues, "red")
         raise typer.Exit(1) from exc
 
 
@@ -76,48 +80,65 @@ def _print_summary(report: WorkflowReport) -> None:
     v = report.validation
     wf = report.workflow
     console.print(safe(f"Workflow: {wf.name} ({wf.id} v{wf.version})", "bold"))
-    risk = v.max_risk.label_tr if v.max_risk else "—"
+    risk = v.max_risk.label if v.max_risk else "—"
     types = ", ".join(t.value for t in report.test_types) or "—"
     console.print(
-        safe(f"Adımlar: {len(wf.steps)}   En yüksek risk: {risk}   Gerekli test türleri: {types}")
+        safe(
+            _("Adımlar: {v0}   En yüksek risk: {risk}   Gerekli test türleri: {types}").format(
+                v0=len(wf.steps), risk=risk, types=types
+            )
+        )
     )
     approvals = v.approval_steps
     if approvals:
         parts = [
-            f"{s.id} ({s.approval}{', her ' + s.for_each + ' öğesi için' if s.for_each else ''})"
+            f"{s.id} ({s.approval}"
+            + (_(", her {each} öğesi için").format(each=s.for_each) if s.for_each else "")
+            + ")"
             for s in approvals
         ]
-        console.print(safe("Onay gerektiren adımlar: " + "; ".join(parts)))
+        console.print(safe(_("Onay gerektiren adımlar: ") + "; ".join(parts)))
     else:
-        console.print("Onay gerektiren adım yok.")
+        console.print(_("Onay gerektiren adım yok."))
     for c in report.inputs:
         for d in c.decisions:
             mark, style = ("✔", "green") if d.allowed else ("✖", "red")
             # İzin: eşleşen kural; ret: nedeni (ret eden kuralın kimliği yanıltıcı olurdu)
             rule = (", ".join(d.matched_rule_ids) or d.reason) if d.allowed else d.reason
             console.print(
-                safe(f"Kapsam kontrolü: {mark} {c.value} [{d.test_type.value}] ({rule})", style)
+                safe(
+                    _("Kapsam kontrolü: {mark} {value} [{value2}] ({rule})").format(
+                        mark=mark, value=c.value, value2=d.test_type.value, rule=rule
+                    ),
+                    style,
+                )
             )
 
     t = Table(header_style="bold", box=None, padding=(0, 2))
-    for col in ("ADIM", "ARAÇ", "RİSK", "ONAY", "ÇOĞALTMA"):
+    for col in ("ADIM", _("ARAÇ"), _("RİSK"), "ONAY", _("ÇOĞALTMA")):
         t.add_column(col)
     for s in v.steps:
         t.add_row(
             safe(s.id),
             safe(s.uses),
-            safe(s.risk.label_tr if s.risk else "—"),
+            safe(s.risk.label if s.risk else "—"),
             safe(s.approval),
-            safe(f"her {s.for_each} öğesi" if s.for_each else "—"),
+            safe(_("her {for_each} öğesi").format(for_each=s.for_each) if s.for_each else "—"),
         )
     console.print(t)
 
 
 @app.command("validate")
 def validate_cmd(
-    path: str = typer.Argument(..., help="Workflow YAML dosyası veya şablon adı (workflow list)"),
-    inputs: list[str] = typer.Option([], "--input", "-i", help="ad=değer (kapsam kontrolü için)"),
-    check_tools: bool = typer.Option(True, "--check-tools/--no-check-tools", help="araç sağlığı"),
+    path: str = typer.Argument(
+        ..., help=_("Workflow YAML dosyası veya şablon adı (workflow list)")
+    ),
+    inputs: list[str] = typer.Option(
+        [], "--input", "-i", help=_("ad=değer (kapsam kontrolü için)")
+    ),
+    check_tools: bool = typer.Option(
+        True, "--check-tools/--no-check-tools", help=_("araç sağlığı")
+    ),
 ) -> None:
     """Şema, bağımlılık, döngü, tip ve adaptör kontrolü."""
     report = _inspect(path, inputs, check_tools)
@@ -137,26 +158,44 @@ def validate_cmd(
         )
     else:
         _print_issues("Hatalar", v.errors, "red")
-        _print_issues("Uyarılar", v.warnings, "yellow")
+        _print_issues(_("Uyarılar"), v.warnings, "yellow")
         for c in blocked:
             reasons = ", ".join(d.reason for d in c.decisions if not d.allowed)
-            console.print(safe(f"✖ Kapsam: {c.name}={c.value} reddedildi ({reasons})", "red"))
+            console.print(
+                safe(
+                    _("✖ Kapsam: {name}={value} reddedildi ({reasons})").format(
+                        name=c.name, value=c.value, reasons=reasons
+                    ),
+                    "red",
+                )
+            )
         if v.ok and not blocked:
             wf = report.workflow
             console.print(
-                safe(f"✔ {wf.id} v{wf.version}: {len(wf.steps)} adım, doğrulama geçti", "green")
+                safe(
+                    _("✔ {id} v{version}: {v2} adım, doğrulama geçti").format(
+                        id=wf.id, version=wf.version, v2=len(wf.steps)
+                    ),
+                    "green",
+                )
             )
     if not v.ok:
         raise typer.Exit(1)
     if blocked:
-        raise typer.Exit(3)
+        raise typer.Exit(ExitCode.SCOPE_DENIED)
 
 
 @app.command("show")
 def show_cmd(
-    path: str = typer.Argument(..., help="Workflow YAML dosyası veya şablon adı (workflow list)"),
-    inputs: list[str] = typer.Option([], "--input", "-i", help="ad=değer (kapsam kontrolü için)"),
-    check_tools: bool = typer.Option(True, "--check-tools/--no-check-tools", help="araç sağlığı"),
+    path: str = typer.Argument(
+        ..., help=_("Workflow YAML dosyası veya şablon adı (workflow list)")
+    ),
+    inputs: list[str] = typer.Option(
+        [], "--input", "-i", help=_("ad=değer (kapsam kontrolü için)")
+    ),
+    check_tools: bool = typer.Option(
+        True, "--check-tools/--no-check-tools", help=_("araç sağlığı")
+    ),
 ) -> None:
     """Çalıştırmadan önce gösterilecek özet: adımlar, risk, test türleri, onaylar, kapsam."""
     report = _inspect(path, inputs, check_tools)
@@ -208,7 +247,7 @@ def show_cmd(
 
     _print_summary(report)
     _print_issues("Hatalar", v.errors, "red")
-    _print_issues("Uyarılar", v.warnings, "yellow")
+    _print_issues(_("Uyarılar"), v.warnings, "yellow")
     if not v.ok:
         raise typer.Exit(1)
 
@@ -218,8 +257,8 @@ def show_cmd(
 EXIT_BY_STATUS = {
     RunState.COMPLETED: 0,
     RunState.FAILED: 1,
-    RunState.PAUSED: 5,  # onay bekliyor (etkileşimsiz mod)
-    RunState.CANCELLED: 130,
+    RunState.PAUSED: ExitCode.PENDING_APPROVAL,  # onay bekliyor (etkileşimsiz mod)
+    RunState.CANCELLED: ExitCode.CANCELLED,
 }
 STATE_STYLE = {
     TaskState.COMPLETED: "green",
@@ -241,24 +280,42 @@ class ConsoleUI:
     interactive = True
 
     def ask_approval(self, p: TaskPreview) -> ApprovalAnswer:
-        console.print(safe(f"\n▶ {p.label} · {p.tool} · {p.risk.label_tr}", "bold"))
-        console.print(safe("  komut: " + " ".join(p.argv), "cyan"))
+        console.print(safe(f"\n▶ {p.label} · {p.tool} · {p.risk.label}", "bold"))
+        console.print(safe(_("  komut: {argv}").format(argv=" ".join(p.argv)), "cyan"))
         for target, allowed, reason in p.decisions:
             mark, style = ("✔", "green") if allowed else ("✖", "red")
-            console.print(safe(f"  kapsam: {mark} {target} ({reason})", style))
+            console.print(
+                safe(
+                    _("  kapsam: {mark} {target} ({reason})").format(
+                        mark=mark, target=target, reason=reason
+                    ),
+                    style,
+                )
+            )
         if p.intrusive:
-            console.print(safe("  MÜDAHALECİ: toplu onay yok; tek tek güçlü onay gerekir.", "red"))
-            answer = typer.prompt(f"  Onaylamak için '{STRONG_CONFIRM}' yazın", default="")
+            console.print(
+                safe(_("  MÜDAHALECİ: toplu onay yok; tek tek güçlü onay gerekir."), "red")
+            )
+            answer = typer.prompt(
+                _("  Onaylamak için '{STRONG_CONFIRM}' yazın").format(
+                    STRONG_CONFIRM=STRONG_CONFIRM
+                ),
+                default="",
+            )
             return "strong" if answer.strip().lower() == STRONG_CONFIRM else "no"
-        choices = "e=evet, t=bu adımın tümü, h=hayır, s=sonra"
-        answer = typer.prompt(f"  Çalıştırılsın mı? ({choices})", default="h").strip().lower()
+        choices = _("e=evet, t=bu adımın tümü, h=hayır, s=sonra")
+        answer = (
+            typer.prompt(_("  Çalıştırılsın mı? ({choices})").format(choices=choices), default="h")
+            .strip()
+            .lower()
+        )
         return {"e": "yes", "t": "all", "s": "later"}.get(answer, "no")  # type: ignore[return-value]
 
     def ask_failure(self, label: str, status: str, reason: str) -> FailureAnswer:
         console.print(safe(f"\n✖ {label}: {status} — {reason}", "red"))
         answer = (
             typer.prompt(
-                "  y=yeniden dene, a=atla, d=workflow'u durdur, Enter=on_failure politikası",
+                _("  y=yeniden dene, a=atla, d=workflow'u durdur, Enter=on_failure politikası"),
                 default="",
                 show_default=False,
             )
@@ -306,14 +363,19 @@ def _print_run(run: RunView) -> None:
         return
     console.print(
         safe(
-            f"Çalışma {run.short_id} ({run.workflow_id} v{run.workflow_version}): {run.status}",
+            _("Çalışma {short_id} ({workflow_id} v{workflow_version}): {status}").format(
+                short_id=run.short_id,
+                workflow_id=run.workflow_id,
+                workflow_version=run.workflow_version,
+                status=run.status,
+            ),
             "bold",
         )
     )
     if run.reason:
         console.print(safe(f"  {run.reason}", "dim"))
     t = Table(header_style="bold", box=None, padding=(0, 2))
-    for col in ("GÖREV", "DURUM", "DENEME", "TARAMA", "AYRINTI"):
+    for col in (_("GÖREV"), "DURUM", "DENEME", "TARAMA", "AYRINTI"):
         t.add_column(col)
     for task in run.tasks:
         t.add_row(
@@ -326,7 +388,12 @@ def _print_run(run: RunView) -> None:
     console.print(t)
     if run.status is RunState.PAUSED:
         console.print(
-            safe(f"Onay için: orbis workflow approve {run.short_id} <görev|adım> [--all]", "yellow")
+            safe(
+                _("Onay için: orbis workflow approve {short_id} <görev|adım> [--all]").format(
+                    short_id=run.short_id
+                ),
+                "yellow",
+            )
         )
 
 
@@ -340,33 +407,35 @@ def _drive(coro_factory: Callable[[], Coroutine[Any, Any, RunView]], run_id: str
         run = asyncio.run(coro_factory())
     except (KeyboardInterrupt, asyncio.CancelledError):
         console.print(
-            safe("İptal edildi: çalışan araçlar süreç gruplarıyla sonlandırıldı.", "yellow")
+            safe(_("İptal edildi: çalışan araçlar süreç gruplarıyla sonlandırıldı."), "yellow")
         )
         if run_id is None:
             runs = STATE.app.workflow_runs.list()
             run_id = runs[-1].short_id if runs else None
         if run_id:
             _print_run(STATE.app.workflow_runs.get(run_id))
-        raise typer.Exit(130) from None
+        raise typer.Exit(ExitCode.CANCELLED) from None
     _finish(run)
 
 
 @app.command("run")
 def run_cmd(
-    path: str = typer.Argument(..., help="Workflow YAML dosyası veya şablon adı (workflow list)"),
-    inputs: list[str] = typer.Option([], "--input", "-i", help="ad=değer"),
+    path: str = typer.Argument(
+        ..., help=_("Workflow YAML dosyası veya şablon adı (workflow list)")
+    ),
+    inputs: list[str] = typer.Option([], "--input", "-i", help=_("ad=değer")),
     yes: bool = typer.Option(
-        False, "--yes", "-y", help="Başlatma onayını atla (adım onayları ayrı)"
+        False, "--yes", "-y", help=_("Başlatma onayını atla (adım onayları ayrı)")
     ),
     non_interactive: bool = typer.Option(
-        False, "--non-interactive", help="Onay gereken adımda dur (workflow approve ile sür)"
+        False, "--non-interactive", help=_("Onay gereken adımda dur (workflow approve ile sür)")
     ),
     dry_run: bool = typer.Option(
-        False, "--dry-run", help="Yalnızca önizle: çalışma oluşmaz, hiçbir süreç başlamaz"
+        False, "--dry-run", help=_("Yalnızca önizle: çalışma oluşmaz, hiçbir süreç başlamaz")
     ),
 ) -> None:
     """Workflow'u çalıştır: önce risk özeti ve onay, sonra görevler (çıkış: 0 tamam, 1 hata,
-    5 onay bekliyor, 130 iptal)."""
+    4 iptal, 6 onay bekliyor)."""
     report = _inspect(path, inputs, check_tools=True)
     assert report is not None  # noqa: S101
     v = report.validation
@@ -374,7 +443,7 @@ def run_cmd(
     if not STATE.json:
         _print_summary(report)
         _print_issues("Hatalar", v.errors, "red")
-        _print_issues("Uyarılar", v.warnings, "yellow")
+        _print_issues(_("Uyarılar"), v.warnings, "yellow")
     if not v.ok:
         raise typer.Exit(1)
     if dry_run:
@@ -383,15 +452,22 @@ def run_cmd(
     if blocked:
         for c in blocked:
             reasons = ", ".join(d.reason for d in c.decisions if not d.allowed)
-            console.print(safe(f"✖ Kapsam: {c.name}={c.value} reddedildi ({reasons})", "red"))
-        raise typer.Exit(3)
+            console.print(
+                safe(
+                    _("✖ Kapsam: {name}={value} reddedildi ({reasons})").format(
+                        name=c.name, value=c.value, reasons=reasons
+                    ),
+                    "red",
+                )
+            )
+        raise typer.Exit(ExitCode.SCOPE_DENIED)
     if not yes:
         if STATE.json or non_interactive or not sys.stdin.isatty():
             raise InputError(
-                "Etkileşimsiz modda başlatma onayı alınamaz.", fix="--yes ile onaylayın."
+                _("Etkileşimsiz modda başlatma onayı alınamaz."), fix=_("--yes ile onaylayın.")
             )
-        if not typer.confirm("Başlatılsın mı?", default=False):
-            raise typer.Exit(1)
+        if not typer.confirm(_("Başlatılsın mı?"), default=False):
+            raise typer.Exit(ExitCode.CANCELLED)
     given = _parse_inputs(inputs)
     executor = STATE.app.workflow_executor(_ui(non_interactive))
     _drive(lambda: executor.start(report.workflow, report.path, given), None)
@@ -399,7 +475,7 @@ def run_cmd(
 
 @app.command("resume")
 def resume_cmd(
-    run_id: str = typer.Argument(..., help="Çalışma kimliği, ör. R-0001"),
+    run_id: str = typer.Argument(..., help=_("Çalışma kimliği, ör. R-0001")),
     non_interactive: bool = typer.Option(False, "--non-interactive"),
 ) -> None:
     """Kaldığı yerden sürdür. Tamamlanan görevler tekrar çalışmaz; yarım kalanlar onay ister."""
@@ -409,10 +485,10 @@ def resume_cmd(
 
 @app.command("approve")
 def approve_cmd(
-    run_id: str = typer.Argument(..., help="Çalışma kimliği"),
-    task: str = typer.Argument(..., help="Görev etiketi (adim[öğe]) veya adım kimliği"),
-    all_items: bool = typer.Option(False, "--all", help="Adımın onay bekleyen tüm öğeleri"),
-    no_continue: bool = typer.Option(False, "--no-continue", help="Yalnızca onayla, sürdürme"),
+    run_id: str = typer.Argument(..., help=_("Çalışma kimliği")),
+    task: str = typer.Argument(..., help=_("Görev etiketi (adim[öğe]) veya adım kimliği")),
+    all_items: bool = typer.Option(False, "--all", help=_("Adımın onay bekleyen tüm öğeleri")),
+    no_continue: bool = typer.Option(False, "--no-continue", help=_("Yalnızca onayla, sürdürme")),
     non_interactive: bool = typer.Option(False, "--non-interactive"),
 ) -> None:
     """Onay bekleyen görevi onayla ve çalışmayı sürdür. MÜDAHALECİ görev güçlü onay ister."""
@@ -426,12 +502,15 @@ def approve_cmd(
     ]
     if intrusive and not all_items:
         if STATE.json or non_interactive or not sys.stdin.isatty():
-            raise InputError("MÜDAHALECİ görev yalnızca etkileşimli güçlü onayla çalışır.")
-        answer = typer.prompt(f"Onaylamak için '{STRONG_CONFIRM}' yazın", default="")
+            raise InputError(_("MÜDAHALECİ görev yalnızca etkileşimli güçlü onayla çalışır."))
+        answer = typer.prompt(
+            _("Onaylamak için '{STRONG_CONFIRM}' yazın").format(STRONG_CONFIRM=STRONG_CONFIRM),
+            default="",
+        )
         strong = answer.strip().lower() == STRONG_CONFIRM
     done = executor.approve(run_id, task, all_items=all_items, strong=strong)
     if not STATE.json:
-        console.print(safe("✔ Onaylandı: " + ", ".join(t.label for t in done), "green"))
+        console.print(safe(_("✔ Onaylandı: ") + ", ".join(t.label for t in done), "green"))
     if no_continue:
         _finish(STATE.app.workflow_runs.get(run_id))
     _drive(lambda: executor.execute(run_id), run_id)
@@ -440,7 +519,7 @@ def approve_cmd(
 @app.command("decline")
 def decline_cmd(
     run_id: str = typer.Argument(...),
-    task: str = typer.Argument(..., help="Görev etiketi veya adım kimliği"),
+    task: str = typer.Argument(..., help=_("Görev etiketi veya adım kimliği")),
     all_items: bool = typer.Option(False, "--all"),
     no_continue: bool = typer.Option(False, "--no-continue"),
 ) -> None:
@@ -453,7 +532,7 @@ def decline_cmd(
 
 
 @app.command("status")
-def status_cmd(run_id: str | None = typer.Argument(None, help="Boşsa tüm çalışmalar")) -> None:
+def status_cmd(run_id: str | None = typer.Argument(None, help=_("Boşsa tüm çalışmalar"))) -> None:
     """Çalışma ve görev durumları."""
     store = STATE.app.workflow_runs
     if run_id:
@@ -466,10 +545,10 @@ def status_cmd(run_id: str | None = typer.Argument(None, help="Boşsa tüm çal�
         )
         return
     if not runs:
-        console.print("Henüz workflow çalışması yok.")
+        console.print(_("Henüz workflow çalışması yok."))
         return
     t = Table(header_style="bold", box=None, padding=(0, 2))
-    for col in ("ÇALIŞMA", "WORKFLOW", "DURUM", "GÖREV"):
+    for col in (_("ÇALIŞMA"), "WORKFLOW", "DURUM", _("GÖREV")):
         t.add_column(col)
     for r in runs:
         t.add_row(
@@ -487,7 +566,7 @@ def cancel_cmd(run_id: str = typer.Argument(...)) -> None:
     sonlandırılır), yoksa durum doğrudan CANCELLED olur."""
     result = STATE.app.workflow_executor().cancel(run_id)
     if not STATE.json:
-        msg = "iptal sinyali gönderildi" if result == "signalled" else "iptal edildi"
+        msg = _("iptal sinyali gönderildi") if result == "signalled" else _("iptal edildi")
         console.print(safe(f"{run_id}: {msg}", "yellow"))
     else:
         emit_json({"run": run_id, "result": result})
@@ -514,21 +593,30 @@ def _print_dry_run(report: WorkflowReport, given: dict[str, str]) -> None:
             ]
         )
     else:
-        console.print(safe("Kuru çalıştırma — çalışma oluşmadı, hiçbir süreç başlamadı:", "bold"))
+        console.print(
+            safe(_("Kuru çalıştırma — çalışma oluşmadı, hiçbir süreç başlamadı:"), "bold")
+        )
         for d in steps:
             if d.preview is None:
                 console.print(safe(f"  {d.step} ({d.uses}): {d.note}", "dim"))
                 continue
             style = "red" if d.note else "cyan"
-            console.print(safe(f"  {d.step} · {d.preview.risk.label_tr}", "bold"))
+            console.print(safe(f"  {d.step} · {d.preview.risk.label}", "bold"))
             console.print(safe("    " + " ".join(d.preview.argv), style))
             for target, ok, reason in d.preview.decisions:
                 mark = "✔" if ok else "✖"
-                console.print(safe(f"    kapsam: {mark} {target} ({reason})", style))
+                console.print(
+                    safe(
+                        _("    kapsam: {mark} {target} ({reason})").format(
+                            mark=mark, target=target, reason=reason
+                        ),
+                        style,
+                    )
+                )
             if d.note:
                 console.print(safe(f"    {d.note}", "red"))
     if rejected:
-        raise typer.Exit(3)
+        raise typer.Exit(ExitCode.SCOPE_DENIED)
 
 
 @app.command("list")
@@ -557,7 +645,7 @@ def list_cmd() -> None:
         )
         return
     t = Table(header_style="bold", box=None, padding=(0, 2))
-    for col in ("ŞABLON", "AD", "ADIM", "ZORUNLU GİRDİ", "AÇIKLAMA"):
+    for col in (_("ŞABLON"), "AD", "ADIM", _("ZORUNLU GİRDİ"), _("AÇIKLAMA")):
         t.add_column(col)
     for n, wf, req in rows:
         t.add_row(
@@ -568,7 +656,7 @@ def list_cmd() -> None:
             safe(" ".join(wf.description.split())),
         )
     console.print(t)
-    console.print(safe("Örnek: orbis workflow show web-recon-basic -i target=10.10.10.5", "dim"))
+    console.print(safe(_("Örnek: orbis workflow show web-recon-basic -i target=10.10.10.5"), "dim"))
 
 
 @app.command("history")
@@ -598,10 +686,10 @@ def history_cmd(limit: int = typer.Option(20, "--limit", "-n")) -> None:
         )
         return
     if not runs:
-        console.print("Henüz workflow çalışması yok.")
+        console.print(_("Henüz workflow çalışması yok."))
         return
     t = Table(header_style="bold", box=None, padding=(0, 2))
-    for col in ("ÇALIŞMA", "WORKFLOW", "DURUM", "BAŞLANGIÇ", "SÜRE", "GÖREVLER"):
+    for col in (_("ÇALIŞMA"), "WORKFLOW", "DURUM", _("BAŞLANGIÇ"), _("SÜRE"), _("GÖREVLER")):
         t.add_column(col)
     for r in runs:
         duration = "—"

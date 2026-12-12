@@ -90,7 +90,7 @@ yalnızca **kapsam içi** varlıkları döndürür. Adaylar hiçbir koşulda bir
 - **MÜDAHALECİ** adımlar tanımdan bağımsız her zaman tek tek, yazılı güçlü onay ister; "tümü" ve
   `--yes` bunları geçemez.
 - Etkileşimsiz modda (`--non-interactive`, TTY yok veya `--json`) onay gereken görevde çalışma
-  durur (çıkış kodu 5):
+  durur (çıkış kodu 6):
 
 ```bash
 orbis workflow approve R-0001 dirs --all        # adımın onay bekleyen tüm öğeleri, sonra sürer
@@ -128,10 +128,15 @@ orbis workflow decline R-0001 dirs --all        # DECLINED: asla yeniden denenme
 
 ## Çıkış kodları
 
+Tüm komutlarda ortak tablo (spec 6.3): [cli.md](cli.md#çıkış-kodları). Workflow için:
+
 | Kod | Anlam |
 |---|---|
 | 0 | Tamamlandı |
 | 1 | Başarısız görev var veya workflow doğrulanamadı |
+| 2 | Kullanım hatası (ör. geçersiz `--input`) |
 | 3 | Kapsam dışı girdi (çalışma başlamadı) / `--dry-run`'da reddedilecek adım |
-| 5 | Onay bekliyor (`workflow approve` ile sürer) |
-| 130 | İptal edildi |
+| 4 | İptal edildi (Ctrl+C, `workflow cancel`, başlatma onayı reddedildi) |
+| 6 | Onay bekliyor (`workflow approve` ile sürer) |
+
+v0.4.0'da onay bekliyor `5`, iptal `130` idi; v0.5.0'da spec 6.3'e hizalandı (kırıcı değişiklik).

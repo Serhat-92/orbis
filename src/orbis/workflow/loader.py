@@ -20,6 +20,7 @@ import yaml
 from pydantic import ValidationError
 
 from orbis.core.exceptions import OrbisError
+from orbis.i18n import _
 from orbis.workflow.schema import Workflow
 
 MAX_BYTES = 256 * 1024
@@ -64,10 +65,10 @@ class WorkflowError(OrbisError):
     def __init__(self, issues: list[Issue], source: str = "workflow") -> None:
         first = issues[0]
         super().__init__(
-            f"{source}: {len(issues)} doğrulama sorunu"
+            _("{source}: {v1} doğrulama sorunu").format(source=source, v1=len(issues))
             if len(issues) > 1
             else f"{source}: {first}",
-            fix="orbis workflow validate <dosya> ile tüm sorunları görün.",
+            fix=_("orbis workflow validate <dosya> ile tüm sorunları görün."),
             code=first.code,
         )
         self.issues = issues
@@ -79,7 +80,7 @@ def _check_events(text: str) -> None:
         for ev in yaml.parse(text, Loader=_Loader):
             if isinstance(ev, yaml.AliasEvent):
                 raise WorkflowError(
-                    [Issue("E7010", "dosya", "YAML takma adları (*ref) desteklenmez")]
+                    [Issue("E7010", "dosya", _("YAML takma adları (*ref) desteklenmez"))]
                 )
             # PyYAML olaylarında ``tag`` yalnızca dosyada açıkça yazıldığında doludur
             tag = getattr(ev, "tag", None)
@@ -89,12 +90,22 @@ def _check_events(text: str) -> None:
                 depth += 1
                 if depth > MAX_DEPTH:
                     raise WorkflowError(
-                        [Issue("E7010", "dosya", f"iç içe yapı {MAX_DEPTH} düzeyi aşıyor")]
+                        [
+                            Issue(
+                                "E7010",
+                                "dosya",
+                                _("iç içe yapı {MAX_DEPTH} düzeyi aşıyor").format(
+                                    MAX_DEPTH=MAX_DEPTH
+                                ),
+                            )
+                        ]
                     )
             elif isinstance(ev, (yaml.MappingEndEvent, yaml.SequenceEndEvent)):
                 depth -= 1
     except yaml.YAMLError as exc:
-        raise WorkflowError([Issue("E7010", "dosya", f"YAML ayrıştırılamadı: {exc}")]) from exc
+        raise WorkflowError(
+            [Issue("E7010", "dosya", _("YAML ayrıştırılamadı: {exc}").format(exc=exc))]
+        ) from exc
 
 
 def _issues_from(exc: ValidationError, data: dict[str, Any]) -> list[Issue]:
@@ -111,7 +122,7 @@ def _issues_from(exc: ValidationError, data: dict[str, Any]) -> list[Issue]:
         where = ".".join(str(p) for p in loc) or "workflow"
         msg = err["msg"].removeprefix("Value error, ")
         if err["type"] == "extra_forbidden":
-            msg = "bilinmeyen alan (yazım hatası olabilir)"
+            msg = _("bilinmeyen alan (yazım hatası olabilir)")
         out.append(Issue("E7010", where, msg))
     return out
 
@@ -119,7 +130,14 @@ def _issues_from(exc: ValidationError, data: dict[str, Any]) -> list[Issue]:
 def parse_workflow(text: str, source: str = "workflow") -> Workflow:
     if len(text.encode("utf-8")) > MAX_BYTES:
         raise WorkflowError(
-            [Issue("E7010", "dosya", f"dosya {MAX_BYTES // 1024} KiB sınırını aşıyor")], source
+            [
+                Issue(
+                    "E7010",
+                    "dosya",
+                    _("dosya {v0} KiB sınırını aşıyor").format(v0=MAX_BYTES // 1024),
+                )
+            ],
+            source,
         )
     _check_events(text)
     # yaml.load yasak (banned-api); SafeLoader alt sınıfı doğrudan kullanılır
@@ -130,7 +148,7 @@ def parse_workflow(text: str, source: str = "workflow") -> Workflow:
         loader.dispose()
     if not isinstance(data, dict):
         raise WorkflowError(
-            [Issue("E7010", "dosya", "kökte bir eşleme (mapping) bekleniyordu")], source
+            [Issue("E7010", "dosya", _("kökte bir eşleme (mapping) bekleniyordu"))], source
         )
     try:
         return Workflow.model_validate(data)
@@ -140,9 +158,18 @@ def parse_workflow(text: str, source: str = "workflow") -> Workflow:
 
 def load_workflow(path: Path) -> Workflow:
     if not path.is_file():
-        raise WorkflowError([Issue("E7010", "dosya", f"bulunamadı: {path}")], path.name)
+        raise WorkflowError(
+            [Issue("E7010", "dosya", _("bulunamadı: {path}").format(path=path))], path.name
+        )
     if path.stat().st_size > MAX_BYTES:
         raise WorkflowError(
-            [Issue("E7010", "dosya", f"dosya {MAX_BYTES // 1024} KiB sınırını aşıyor")], path.name
+            [
+                Issue(
+                    "E7010",
+                    "dosya",
+                    _("dosya {v0} KiB sınırını aşıyor").format(v0=MAX_BYTES // 1024),
+                )
+            ],
+            path.name,
         )
     return parse_workflow(path.read_text(encoding="utf-8"), path.name)

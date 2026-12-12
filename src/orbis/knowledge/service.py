@@ -58,8 +58,12 @@ class KnowledgeService:
             id=tool, name=d["name"], summary=d["summary"], details=d.get("details", "")
         )
 
-    def error(self, code: str) -> ErrorEntry | None:
-        return _load_errors(self.data_dir).get(code.upper())
+    def error(self, code: str, lang: str | None = None) -> ErrorEntry | None:
+        """Hata kodu açıklaması etkin arayüz dilinde (İngilizce yoksa Türkçe)."""
+        from orbis.i18n import language  # noqa: PLC0415
+
+        lang = lang or language()
+        return _load_errors(self.data_dir, lang).get(code.upper())
 
 
 @cache
@@ -84,14 +88,15 @@ def _load_params(data_dir: Path, tool: str) -> dict[str, ParamEntry]:
 
 
 @cache
-def _load_errors(data_dir: Path) -> dict[str, ErrorEntry]:
+def _load_errors(data_dir: Path, lang: str = "tr") -> dict[str, ErrorEntry]:
     path = data_dir / "errors.yaml"
     if not path.is_file():
         return {}
     d = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    return {
-        code: ErrorEntry(
-            code=code, title=v["title"], details=v.get("details", ""), fix=v.get("fix", "")
+    out: dict[str, ErrorEntry] = {}
+    for code, v in d.items():
+        loc = v.get(lang, v) if lang != "tr" else v
+        out[code] = ErrorEntry(
+            code=code, title=loc["title"], details=loc.get("details", ""), fix=loc.get("fix", "")
         )
-        for code, v in d.items()
-    }
+    return out

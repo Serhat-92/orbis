@@ -14,6 +14,7 @@ from typing import Any
 from orbis import __version__
 from orbis.adapters.base import Adapter
 from orbis.core.models.enums import TestType
+from orbis.i18n import _
 from orbis.plugins.health import HealthReport
 from orbis.scope.evaluator import ScopeDecision
 from orbis.workflow.expressions import Context, ExpressionError, render
@@ -117,7 +118,11 @@ class WorkflowService:
                 if h is not None and not h.usable:
                     result.warnings.append(
                         Issue(
-                            "E2001", f"steps.{s.id}.uses", f"{s.uses} kullanılamıyor: {h.message}"
+                            "E2001",
+                            f"steps.{s.id}.uses",
+                            _("{uses} kullanılamıyor: {message}").format(
+                                uses=s.uses, message=h.message
+                            ),
                         )
                     )
         if inputs:
@@ -135,7 +140,7 @@ class WorkflowService:
         for name, value in given.items():
             if name not in wf.inputs:
                 result.errors.append(
-                    Issue("E7013", f"--input {name}", "workflow'da böyle bir girdi yok")
+                    Issue("E7013", f"--input {name}", _("workflow'da böyle bir girdi yok"))
                 )
                 continue
             check = InputCheck(name, value)

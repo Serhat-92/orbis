@@ -23,6 +23,7 @@ from datetime import UTC, datetime
 from orbis.core.exceptions import InvalidTargetError
 from orbis.core.models.enums import TestType
 from orbis.core.models.ids import utcnow
+from orbis.i18n import _
 from orbis.normalize import Target, TargetKind, classify_target, normalize_url
 from orbis.normalize.port import parse_port_spec
 from orbis.scope.resolver import Resolution, Resolver, system_resolver
@@ -46,7 +47,7 @@ class ScopeDecision:
 
     def __post_init__(self) -> None:
         if self._token is not _DECISION_TOKEN:
-            raise TypeError("ScopeDecision yalnızca ScopeEvaluator tarafından üretilebilir.")
+            raise TypeError(_("ScopeDecision yalnızca ScopeEvaluator tarafından üretilebilir."))
 
     @property
     def is_authentic(self) -> bool:

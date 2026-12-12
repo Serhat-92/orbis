@@ -169,8 +169,9 @@ class AssetsPane(Pane):
             t.append("  …\n", style="dim")
         for e in timeline:
             event = {"first_seen": _("ilk görülme"), "seen": _("görüldü")}.get(e.event, e.event)
-            t.append_text(plain(f"  {when(e.at)}  {e.scan} {e.tool:<8} {e.entity:<18} "))
-            t.append_text(plain(event, "bold" if e.event not in ("seen",) else "dim"))
+            t.append_text(plain(f"  {when(e.at)}  {e.scan} {e.tool:<8} "))
+            t.append_text(plain(f"{event:<12} ", "bold" if e.event != "seen" else "dim"))
+            t.append_text(plain(e.entity))
             t.append("\n")
         return t
 

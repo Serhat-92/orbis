@@ -4,6 +4,19 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 5 — TUI ekranları)
+- TUI okuma ekranları: Dashboard, Assets (ağaç, işaretler, ayrıntı, varlık zaman çizelgesi),
+  Scans, Workflows, Findings, Reports, Scope (`p`), Settings (`g`). Ayrıntı:
+  [docs/tui.md](docs/tui.md).
+- `app.views`: arayüz okuma modelleri (TUI depolama katmanına erişmez).
+
+### Fixed
+- Kapsam kuralı eklenip kaldırıldığında envanterin kapsam durumları (kapsam içi / aday)
+  yeniden hesaplanmıyordu; varlık listesi, rapor ve TUI bir sonraki taramaya kadar eski
+  işareti gösteriyordu.
+- Tarama önizleme uyarıları (IP sabitleme, sudo, ham argüman, sürüm) İngilizce arayüzde
+  Türkçe kalıyordu.
+
 ### Added (Faz 5 — TUI iskeleti)
 - `orbis tui`: Textual arayüzü. Üst bar (workspace, mod, saat), D/A/S/W/F/R sekmeleri,
   durum çubuğu, `?` yardım ekranı, açık/koyu tema, `NO_COLOR`. Dashboard özet sayıları ve

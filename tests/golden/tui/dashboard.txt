@@ -1,0 +1,40 @@
+ orbis ─ lab ─ Beginner ─ <clock>
+ [D]ashboard  [A]ssets  [S]cans  [W]orkflows  [F]indings  [R]eports  Sco[p]e  Settin[g]s
+╸━━━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+ Özet                                                       Son taramalar
+ Host: 1                                                     Tarama  Zaman             Araç     Durum
+ Açık servis: 2                                              0005    <ts>  nmap     COMPLETED
+ Endpoint: 7                                                 0004    <ts>  ffuf     COMPLETED
+ Tarama: 5                                                   0003    <ts>  httpx    COMPLETED
+ Bulgu: 3 (3 info)                                           0002    <ts>  whatweb  COMPLETED
+ Önceki çalışmaya göre değişiklik: 1 doğrulanamayan          0001    <ts>  nmap     COMPLETED
+
+
+ Çalışan işler
+ Workflow R-0001: devam ediyor
+
+
+ Öneriler
+  Adaptör           Hedef  Gerekçe
+  Şu an öneri yok.
+
+ Olaylar
+ ╭────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ │                                                                                                                    │
+ ╰────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Hazır. Kısayollar için ?

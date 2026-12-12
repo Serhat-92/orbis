@@ -210,8 +210,10 @@ class ScanService:
                 elif plan is not None:
                     recheck = plan.recheck
                     warnings_pre.append(
-                        f"IP sabitlenemedi ({plan.reason}); başlamadan hemen önce kapsam ve DNS "
-                        "yanıtı yeniden kontrol edilecek."
+                        _(
+                            "IP sabitlenemedi ({reason}); başlamadan hemen önce kapsam ve DNS "
+                            "yanıtı yeniden kontrol edilecek."
+                        ).format(reason=plan.reason)
                     )
             else:
                 pinned: list[str] = []
@@ -247,8 +249,10 @@ class ScanService:
                     explanations = [
                         ParamExplanation(
                             f"sudo -n -- {spec.argv[3]}",
-                            "Yalnızca bu araç süreci root yetkisiyle çalışır (önbellekteki sudo "
-                            "kimliği; parola sorulmaz)",
+                            _(
+                                "Yalnızca bu araç süreci root yetkisiyle çalışır (önbellekteki "
+                                "sudo kimliği; parola sorulmaz)"
+                            ),
                             None,
                         ),
                         *explanations,
@@ -276,19 +280,23 @@ class ScanService:
         prepared.warnings.extend(warnings_pre)
         for name, addrs in pins.items():
             prepared.warnings.append(
-                f"IP sabitleme: {name} → {', '.join(addrs)} (doğrulanan adres taranır)"
+                _("IP sabitleme: {name} → {addrs} (doğrulanan adres taranır)").format(
+                    name=name, addrs=", ".join(addrs)
+                )
             )
         for d in decisions:
             prepared.warnings.extend(d.warnings)
         if elevate and not spec.requires_root:
-            prepared.warnings.append("--sudo yok sayıldı: komut root gerektirmiyor.")
+            prepared.warnings.append(_("--sudo yok sayıldı: komut root gerektirmiyor."))
         if elevated:
             prepared.warnings.append(
-                "Bu komut sudo ile root yetkisinde çalışacak; toplu onay (--yes) kullanılamaz."
+                _("Bu komut sudo ile root yetkisinde çalışacak; toplu onay (--yes) kullanılamaz.")
             )
         if spec.raw_args:
             prepared.warnings.append(
-                "Ham argümanlar (--raw-args) kullanılıyor: " + " ".join(spec.raw_args)
+                _("Ham argümanlar (--raw-args) kullanılıyor: {args}").format(
+                    args=" ".join(spec.raw_args)
+                )
             )
 
         prepared.tool_version = await self._tool_version(tool_id, prepared)
@@ -733,19 +741,24 @@ class ScanService:
             exe = getattr(self.adapter(tool_id), "executable", manifest.tool.executable)
             _rc, out = await self.engine.probe([exe, *manifest.tool.version_command])
         except ToolNotFoundError:
-            prepared.warnings.append(f"{manifest.tool.executable} kurulu değil (orbis doctor).")
+            prepared.warnings.append(
+                _("{exe} kurulu değil (orbis doctor).").format(exe=manifest.tool.executable)
+            )
             return None
         m = re.search(manifest.tool.version_regex, out)
         if not m:
             prepared.warnings.append(
-                "Araç sürümü tespit edilemedi — beklenen araç olmayabilir (orbis doctor)."
+                _("Araç sürümü tespit edilemedi — beklenen araç olmayabilir (orbis doctor).")
             )
             return None
         version = m.group(1)
         if not version_satisfies(version, manifest.tool.supported_versions):
             prepared.warnings.append(
-                f"{manifest.tool.executable} {version} desteklenen aralık dışında "
-                f"({manifest.tool.supported_versions})."
+                _("{exe} {version} desteklenen aralık dışında ({supported}).").format(
+                    exe=manifest.tool.executable,
+                    version=version,
+                    supported=manifest.tool.supported_versions,
+                )
             )
         if prepared.short_id:
             self._update(prepared.short_id, tool_version=version)

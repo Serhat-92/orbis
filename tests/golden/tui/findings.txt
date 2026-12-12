@@ -1,0 +1,40 @@
+ orbis ─ lab ─ Beginner ─ <clock>
+ [D]ashboard  [A]ssets  [S]cans  [W]orkflows  [F]indings  [R]eports  Sco[p]e  Settin[g]s
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╸━━━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ ID      Önem    Başlık                                  Konum                           Güven      Durum
+ F-0001  ℹ info  Sunucu yazılımı sürümünü açıklıyor      http://192.0.2.10:18080/#nginx  firm       open
+ F-0002  ℹ info  Yönetim paneli erişilebilir             http://192.0.2.10:18080/admin   tentative  false_positive
+ F-0003  ℹ info  Yedek dizini veya dosyası erişilebilir  http://192.0.2.10:18080/backup  tentative  open
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮
+│ F-0001 · ℹ info · Sunucu yazılımı sürümünü açıklıyor                                                                 │
+│ Konum: http://192.0.2.10:18080/#nginx                                                                                │
+│ Güven: firm                                                                                                          │
+│ Durum: open                                                                                                          │
+│ Açıklama: HTTP yanıtı web sunucusu yazılımının tam sürümünü içeriyor. Tek başına bir zafiyet değildir; bilinen       │
+│ açıklarla eşleştirmeyi kolaylaştırır.                                                                                │
+│                                                                                                                      │
+│ Kanıt zinciri                                                                                                        │
+│   scans/0002/raw.json (/0/plugins/nginx) — whatweb, 0002                                                             │
+│     $ whatweb -a 1 '--log-json=<workspace>/scans/0002/raw.json' --color=never --no-errors --follow-redirect=never    │
+│ -- http://192.0.2.10:18080/                                                                                          │
+│   scans/0003/raw.jsonl (line:1/tech/0) — httpx, 0003                                                                 │
+│     $ httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50      │
+│ -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc                                                   │
+│                                                                                                                   ▆▆ │
+│ Durum geçmişi                                                                                                        │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+ Hazır. Kısayollar için ?

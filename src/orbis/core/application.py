@@ -17,6 +17,7 @@ from orbis.core.services.report import ReportService
 from orbis.core.services.scan import ScanService
 from orbis.core.services.scope import ScopeService
 from orbis.core.services.suggestions import SuggestionService
+from orbis.core.services.views import ViewService
 from orbis.core.services.workflow_executor import (
     DEFAULT_MAX_PARALLEL,
     ExecutorUI,
@@ -95,7 +96,13 @@ class Application:
 
     @cached_property
     def scope(self) -> ScopeService:
-        return ScopeService(self.layout, self.audit, self.bus, resolver=self._resolver)
+        return ScopeService(
+            self.layout,
+            self.audit,
+            self.bus,
+            resolver=self._resolver,
+            on_change=lambda: self.scans.recompute_scope(),  # noqa: PLW0108 — tembel: scans, scope ister
+        )
 
     @cached_property
     def scans(self) -> ScanService:
@@ -169,6 +176,26 @@ class Application:
     @cached_property
     def reports(self) -> ReportService:
         return ReportService(self.layout, self.db, self.scope, self.audit)
+
+    @cached_property
+    def views(self) -> ViewService:
+        """Arayüz okuma modelleri (TUI). Servislere tembel erişir: workspace değişmeden önce
+        hiçbir şey açılmaz."""
+        return ViewService(
+            layout=lambda: self.layout,
+            db=lambda: self.db,
+            workspaces=self.workspaces,
+            reports=lambda: self.reports,
+            inventory=lambda: self.inventory,
+            diffs=lambda: self.diffs,
+            findings=lambda: self.findings,
+            runs=lambda: self.workflow_runs,
+            scope=lambda: self.scope,
+            candidates=lambda: self.candidates,
+            suggestions=lambda: self.suggestions,
+            health=self.health,
+            config_items=self.config.items,
+        )
 
     def close(self) -> None:
         if "db" in self.__dict__:

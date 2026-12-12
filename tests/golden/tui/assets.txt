@@ -1,0 +1,40 @@
+ orbis ─ lab ─ Beginner ─ <clock>
+ [D]ashboard  [A]ssets  [S]cans  [W]orkflows  [F]indings  [R]eports  Sco[p]e  Settin[g]s
+━━━━━━━━━━━━━╸━━━━━━━━╺━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+╭──────────────────────────────────────────────╮╭──────────────────────────────────────────────────────────────────────╮
+│▼ 192.0.2.10 (lab.example.com) ● ⚠ 2          ││ 192.0.2.10                                                           │
+│├── 12222/tcp ssh UNVERIFIED                  ││ Adlar: lab.example.com                                               │
+│└── ▼ 18080/tcp http ⚠ 1                      ││ Kapsam: ● kapsam içi (in_scope)                                      │
+│    ├── http://192.0.2.10:18080/              ││                                                                      │
+│    ├── http://192.0.2.10:18080/admin         ││ Servis                                                               │
+│    ├── http://192.0.2.10:18080/assets        ││   12222/tcp  OpenSSH 10.3   [nmap (#0001)]                           │
+│    ├── http://192.0.2.10:18080/backup ⚠ 1    ││   18080/tcp  nginx 1.27.5   [nmap (#0001, #0005), whatweb (#0002),   │
+│    ├── http://192.0.2.10:18080/index.html    ││ httpx (#0003), ffuf (#0004)]                                         │
+│    ├── http://192.0.2.10:18080/robots.txt    ││                                                                      │
+│    └── http://192.0.2.10:18080/uploads       ││ Zaman çizelgesi                                                      │
+│                                              ││   <ts>  0005 nmap     görüldü      192.0.2.10            │
+│                                              ││   <ts>  0005 nmap     görüldü      tcp/18080 http        │
+│                                              ││   <ts>  0005 nmap     UNVERIFIED   tcp/12222 ssh         │
+│                                              ││   <ts>  0004 ffuf     görüldü      tcp/18080 http        │
+│                                              ││   <ts>  0003 httpx    görüldü      tcp/18080 http        │
+│                                              ││   <ts>  0002 whatweb  görüldü      tcp/18080 http        │
+│                                              ││   <ts>  0001 nmap     ilk görülme  192.0.2.10            │
+│                                              ││   <ts>  0001 nmap     ilk görülme  tcp/12222 ssh         │
+│                                              ││   <ts>  0001 nmap     ilk görülme  tcp/18080 http        │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+│                                              ││                                                                      │
+╰──────────────────────────────────────────────╯╰──────────────────────────────────────────────────────────────────────╯
+● kapsam içi  ? kapsam adayı  ⇄ çelişkili gözlem  ⚠ açık bulgu   diff: 0001 → 0005
+ Hazır. Kısayollar için ?

@@ -18,6 +18,7 @@ from orbis.cli.commands import (
     scan,
     scope,
     suggest,
+    tui,
     workflow,
     workspace,
 )
@@ -80,6 +81,7 @@ app.command("init")(workspace.init_command)
 app.command("history")(misc.history_command)
 app.command("doctor")(misc.doctor_command)
 app.command("diff")(diff.diff_command)
+app.command("tui")(tui.tui_command)
 app.add_typer(workspace.app, name="workspace")
 app.add_typer(scope.app, name="scope")
 app.add_typer(scan.app, name="scan")

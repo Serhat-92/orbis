@@ -208,6 +208,7 @@ def test_main_commands_in_english(tmp_path: Path, fake_nmap_path: Path) -> None:
     assert "authorized targets only" in ok(0, "--help")
     for group in ("scope", "scan", "assets", "findings", "workflow", "report", "workspace", "kb"):
         ok(0, group, "--help")
+    assert "terminal interface" in ok(0, "tui", "--help")
     assert "No active workspace" in ok(2, "scope", "list")
     assert "Workspace created" in ok(0, "init", "lab", "--accept-terms")
     ok(0, "scope", "add", "192.0.2.0/24", "--tests", "active-discovery")

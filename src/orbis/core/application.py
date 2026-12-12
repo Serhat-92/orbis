@@ -96,7 +96,13 @@ class Application:
 
     @cached_property
     def scope(self) -> ScopeService:
-        return ScopeService(self.layout, self.audit, self.bus, resolver=self._resolver)
+        return ScopeService(
+            self.layout,
+            self.audit,
+            self.bus,
+            resolver=self._resolver,
+            on_change=lambda: self.scans.recompute_scope(),  # noqa: PLW0108 — tembel: scans, scope ister
+        )
 
     @cached_property
     def scans(self) -> ScanService:

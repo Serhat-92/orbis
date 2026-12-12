@@ -134,3 +134,20 @@ def test_workflow_store_publishes_task_run_and_approval(
 def test_parse_progress(line: str, expected: dict[str, float] | None) -> None:
     assert parse_progress(line) == expected
     assert SCAN_PROGRESS == "scan.progress"
+
+
+async def test_scope_rule_change_recomputes_inventory_status(
+    app: Application, fake_nmap_path: Path, events: list[Event]
+) -> None:
+    """Önceden kapsam durumları yalnızca tarama sonrası hesaplanıyordu; scope add/remove'dan
+    sonra envanter, rapor ve TUI eski işareti gösteriyordu."""
+    rule = app.scope.build_rule("192.0.2.0/24", RuleAction.INCLUDE, (TestType.ACTIVE_DISCOVERY,))
+    app.scope.add_rule(rule)
+    await _scan(app)
+    status = {h.ip: h.scope_status for h in app.inventory.hosts()}
+    assert status["192.0.2.10"] == "in_scope"
+    app.scope.remove_rule(rule.id)
+    assert {h.ip: h.scope_status for h in app.inventory.hosts()}["192.0.2.10"] == "candidate"
+    assert any(e.data.get("value") == "192.0.2.10" for e in of(events, SCOPE_CANDIDATE_FOUND))
+    app.scope.add_rule(rule.model_copy(update={"id": "r9"}))
+    assert {h.ip: h.scope_status for h in app.inventory.hosts()}["192.0.2.10"] == "in_scope"

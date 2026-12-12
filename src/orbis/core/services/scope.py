@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from orbis.core.events import SCOPE_DECISION, EventBus
 from orbis.core.exceptions import ScopeRuleError
 from orbis.core.models.enums import TestType
@@ -40,11 +42,16 @@ class ScopeService:
         audit: AuditLog,
         bus: EventBus | None = None,
         resolver: Resolver | None = system_resolver,
+        on_change: Callable[[], object] | None = None,
     ) -> None:
         self.layout = layout
         self.audit = audit
         self.bus = bus or EventBus()
         self.resolver = resolver
+        # Kurallar değişince envanterin kapsam durumları yeniden hesaplanır (spec 10.5).
+        # Önceden yalnızca tarama sonrası hesaplanıyordu: scope add/remove'dan sonra
+        # varlık listesi, rapor ve TUI eski "aday/kapsam içi" işaretini gösteriyordu.
+        self.on_change = on_change
 
     def load(self) -> ScopeFile:
         if not self.layout.scope_file.exists():
@@ -91,7 +98,12 @@ class ScopeService:
             value=rule.value,
             tests=[t.value for t in rule.tests],
         )
+        self._changed()
         return rule
+
+    def _changed(self) -> None:
+        if self.on_change is not None:
+            self.on_change()
 
     def remove_rule(self, rule_id: str) -> ScopeRule:
         sf = self.load()
@@ -100,6 +112,7 @@ class ScopeService:
                 sf.rules.remove(r)
                 sf.dump(self.layout.scope_file)
                 self.audit.write("scope.rule_removed", rule=r.id, value=r.value)
+                self._changed()
                 return r
         raise ScopeRuleError(_("Kural bulunamadı: {rule_id}").format(rule_id=rule_id))
 

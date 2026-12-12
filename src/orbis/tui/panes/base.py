@@ -14,6 +14,7 @@ from orbis.tui.text import plain
 
 if TYPE_CHECKING:
     from orbis.tui.app import OrbisApp
+    from orbis.tui.controller import Controller
 
 
 class Pane(Vertical):
@@ -42,6 +43,17 @@ class Pane(Vertical):
 
     def show(self, data: Any) -> None:  # pragma: no cover - alt sınıflar
         raise NotImplementedError
+
+    def focus_main(self) -> None:
+        """Sekme açılınca klavye odağı ekranın ana tablosuna/ağacına (DoD 4: yalnızca klavye)."""
+        for widget in self.query("DataTable, Tree"):
+            if getattr(widget, "show_cursor", True) and widget.can_focus:
+                widget.focus()
+                return
+
+    @property
+    def controller(self) -> Controller:
+        return cast("Controller", self.app)
 
     def show_error(self, exc: OrbisError) -> None:
         self.notify(plain(f"{exc.code} {exc.what}").plain, severity="error")

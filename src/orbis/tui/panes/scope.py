@@ -44,9 +44,8 @@ class ScopePane(Pane):
             id_="rules", cursor=False,
         )  # fmt: skip
         yield Static(Text(_("Kapsam adayları")), classes="title")
-        yield table(
-            _("Tür"), _("Değer"), _("İlişkili"), _("İlk görülme"), id_="candidates", cursor=False
-        )
+        yield table(_("Tür"), _("Değer"), _("İlişkili"), _("İlk görülme"), id_="candidates")
+        yield Static(Text(_("Enter: adayı kapsama al / hariç tut · n: yeni kural")), classes="hint")
         yield Static(Text(_("Kapsam kontrolü (hiçbir şey çalıştırmaz)")), classes="title")
         with Horizontal():
             yield Input(placeholder=_("IP, CIDR, alan adı veya URL"), id="target")
@@ -57,6 +56,17 @@ class ScopePane(Pane):
                 id="test-type",
             )
         yield Static(Text(""), id="decision")
+
+    candidate_rows: list[tuple[str, str]] = []  # noqa: RUF012 — örnek başına yeniden atanır
+
+    def action_new(self) -> None:
+        self.controller.new_rule()
+
+    def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+        rows = self.candidate_rows
+        if event.data_table.id == "candidates" and event.cursor_row < len(rows):
+            value, related = rows[event.cursor_row]
+            self.controller.candidate(value, related)
 
     def fetch(self) -> ScopeData:
         return ScopeData(self.views.scope_rules(), self.views.candidates())
@@ -76,6 +86,7 @@ class ScopePane(Pane):
         refill(t, t_rows)
         c = self.query_one("#candidates", DataTable)
         c_rows: list[list[Text]] = []
+        self.candidate_rows = [(c.value, ", ".join(c.related)) for c in data.candidates.items]
         for item in data.candidates.items:
             c_rows.append(
                 row(item.kind, item.value, ", ".join(item.related) or "—", when(item.first_seen))

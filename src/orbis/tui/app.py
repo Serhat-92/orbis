@@ -16,6 +16,7 @@ from orbis.core.application import Application
 from orbis.core.events import SCAN_PROGRESS
 from orbis.i18n import _
 from orbis.tui.bridge import BusEvent, ServiceBridge, WorkspaceView
+from orbis.tui.controller import Controller
 from orbis.tui.help import HelpScreen
 from orbis.tui.panes.assets import AssetsPane
 from orbis.tui.panes.base import Pane
@@ -53,14 +54,16 @@ DATA_EVENTS = (
 )
 
 
-class OrbisApp(App[None]):
+class OrbisApp(Controller, App[None]):
     TITLE = "orbis"
     CSS = """
     #tabs { height: 1fr; }
     TabPane { padding: 0; }
+    .hint { color: $text-muted; }
     """
     BINDINGS: ClassVar[list[BindingType]] = [
         *(Binding(key, f"show_tab('{tab}')", label) for tab, key, label, _pane in TABS),
+        Binding("n", "new", _("Yeni (tarama, workflow, kural, rapor, workspace)")),
         Binding("question_mark", "help", _("Yardım (tüm kısayollar)")),
         Binding("t", "toggle_theme", _("Açık/koyu tema")),
         Binding("ctrl+r", "refresh", _("Yenile")),
@@ -128,6 +131,9 @@ class OrbisApp(App[None]):
     # ------------------------------------------------------------------ olaylar
     def on_bus_event(self, message: BusEvent) -> None:
         event = message.event
+        handler = getattr(self.screen, "orbis_event", None)
+        if callable(handler):  # canlı tarama / workflow ekranı
+            handler(event)
         # İlerleme yalnızca durum çubuğunda; günlükte her satır bir olay olurdu
         if self.query_one(StatusBar).show(event) and event.type != SCAN_PROGRESS:
             line = describe(event)
@@ -149,8 +155,16 @@ class OrbisApp(App[None]):
         pane = self.pane(tab)
         if not pane.loaded:
             pane.reload()
+        pane.focus_main()
 
     # ------------------------------------------------------------------ eylemler
+    def action_new(self) -> None:
+        handler = getattr(self.pane(self.active_tab), "action_new", None)
+        if callable(handler):
+            handler()
+        else:
+            self.notify(_("Bu ekranda yeni kayıt oluşturulmaz."), severity="information")
+
     def action_show_tab(self, tab: str) -> None:
         self.query_one(TabbedContent).active = tab
 

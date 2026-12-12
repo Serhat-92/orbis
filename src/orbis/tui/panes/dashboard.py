@@ -34,9 +34,12 @@ class DashboardPane(Pane):
                 yield Static(Text("—"), id="running")
             with Vertical(classes="col"):
                 yield Static(Text(_("Son taramalar")), classes="title")
-                yield table(_("Tarama"), _("Zaman"), _("Araç"), _("Durum"), id_="recent")
+                yield table(
+                    _("Tarama"), _("Zaman"), _("Araç"), _("Durum"), id_="recent", cursor=False
+                )
         yield Static(Text(_("Öneriler")), classes="title")
-        yield table(_("Adaptör"), _("Hedef"), _("Gerekçe"), id_="suggestions", cursor=False)
+        yield table(_("Adaptör"), _("Hedef"), _("Gerekçe"), id_="suggestions")
+        yield Static(Text(_("Enter: seçilen öneriyi önizle")), classes="hint")
         yield Static(Text(_("Olaylar")), classes="title")
         yield RichLog(id="events", markup=False, wrap=True, max_lines=500)
 
@@ -54,7 +57,14 @@ class DashboardPane(Pane):
             items = []
         self.app.call_from_thread(self._show_suggestions, items)
 
+    suggestion_rows: list[SuggestionRow] = []  # noqa: RUF012 — örnek başına yeniden atanır
+
+    def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+        if event.data_table.id == "suggestions" and event.cursor_row < len(self.suggestion_rows):
+            self.controller.launch_suggestion(self.suggestion_rows[event.cursor_row])
+
     def _show_suggestions(self, items: list[SuggestionRow]) -> None:
+        self.suggestion_rows = items[:6]
         t = self.query_one("#suggestions", DataTable)
         t_rows: list[list[Text]] = []
         for s in items[:6]:

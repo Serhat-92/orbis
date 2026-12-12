@@ -108,6 +108,11 @@ class AssetsPane(Pane):
                 + plain("   diff: " + data.diff_label)
             )
 
+    def on_tree_node_selected(self, event: Tree.NodeSelected[Node]) -> None:
+        node = event.node.data
+        if isinstance(node, ServiceNode) and node.conflicts:
+            self.controller.resolve_conflict(node.key)
+
     def on_tree_node_highlighted(self, event: Tree.NodeHighlighted[Node]) -> None:
         if event.node.data is not None:
             self.show_node(event.node.data)

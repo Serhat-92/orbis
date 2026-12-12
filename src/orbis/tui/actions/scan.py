@@ -26,7 +26,7 @@ from orbis.core.exceptions import OrbisError
 from orbis.core.services.actions import PROFILES, ToolChoice
 from orbis.core.services.scan import PreparedScan, ScanOutcome
 from orbis.i18n import _
-from orbis.reporting.markdown import shorten_command
+from orbis.reporting.markdown import shorten_command, shorten_paths
 from orbis.security.redaction import redact_argv
 from orbis.tui.actions.forms import FormScreen, box_css
 from orbis.tui.text import plain
@@ -114,7 +114,9 @@ def preview_text(p: PreparedScan, workspace_root: str | None = None) -> Text:
     if p.explanations:
         t.append(_("Parametre açıklamaları") + "\n", style="bold")
         for e in p.explanations:
-            t.append_text(plain(f"  {e.token:<18} {e.summary}"))
+            # Belirteçler de kısaltılır: workspace yolu kullanıcı adını ve dizin yapısını taşır
+            token = shorten_paths([e.token], workspace_root)[0]
+            t.append_text(plain(f"  {token:<18} {e.summary}"))
             t.append("\n")
     for w in p.warnings:
         t.append("⚠ ", style="yellow")

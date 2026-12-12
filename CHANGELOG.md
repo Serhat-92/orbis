@@ -4,6 +4,16 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 5 — TUI eylemleri)
+- TUI'den tarama (önizleme, onay, MÜDAHALECİ için yazılı güçlü onay, canlı çıktı ve ilerleme,
+  iptal), öneri çalıştırma, workflow başlatma/onay/ret/sürdürme/iptal, kapsam kuralı, aday
+  kararı, çelişki çözümü, bulgu durumu, rapor ve workspace oluşturma. Uçtan uca akış yalnızca
+  klavyeyle. Ayrıntı: [docs/tui.md](docs/tui.md#eylemler).
+- `app.actions`: arayüz eylemleri için ince core katmanı (karar mantığı mevcut servislerde).
+
+### Changed
+- Yetkili kullanım beyanı işareti `orbis/core/terms.py`'de; CLI ve TUI aynı işareti kullanır.
+
 ### Added (Faz 5 — TUI ekranları)
 - TUI okuma ekranları: Dashboard, Assets (ağaç, işaretler, ayrıntı, varlık zaman çizelgesi),
   Scans, Workflows, Findings, Reports, Scope (`p`), Settings (`g`). Ayrıntı:

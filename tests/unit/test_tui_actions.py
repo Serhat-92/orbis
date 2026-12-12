@@ -122,7 +122,9 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         await type_text(pilot, "192.0.2.10")
         await pilot.press("ctrl+s")
         await wait_for(pilot, tui, lambda: isinstance(tui.screen, PreviewScreen))
-        assert "nmap" in str(tui.screen.query_one("#preview").render())
+        shown = str(tui.screen.query_one("#preview").render())
+        assert "nmap" in shown and "<workspace>/scans/" in shown
+        assert str(tui.bridge.application.layout.root) not in shown  # yerel yol sızmaz
         await pilot.press("y")
         await wait_for(pilot, tui, lambda: isinstance(tui.screen, ScanRunScreen))
         run = tui.screen

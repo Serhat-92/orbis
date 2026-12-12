@@ -445,7 +445,7 @@ Kuru çalıştırma — çalışma oluşmadı, hiçbir süreç başlamadı:
 ## W3. Çalıştırma: onay kapısında durur
 
 Etkileşimsiz modda Nmap ve WhatWeb (AKTİF-HAFİF) onaysız çalışır; FFUF (AKTİF) onay ister ve
-**başlatılmaz**. Çalışma `PAUSED` olur, çıkış kodu 5:
+**başlatılmaz**. Çalışma `PAUSED` olur, çıkış kodu 5 (v0.4.0 kaydı; v0.5.0'dan itibaren 6):
 
 ```text
 $ orbis workflow run web-recon-basic -i target=127.0.0.1 -i ports=12222,18080 --yes --non-interactive

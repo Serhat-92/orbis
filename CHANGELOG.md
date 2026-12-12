@@ -4,6 +4,24 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Changed — KIRICI (Faz 5 — i18n)
+- Çıkış kodları spec 6.3'e hizalandı ([docs/cli.md](docs/cli.md#çıkış-kodları)):
+  - Kullanıcı iptali artık `4`: Ctrl+C her yerde (önceden `130`), reddedilen onay veya
+    onay sorusu (önceden `1`), iptal edilen workflow (önceden `130`).
+  - Çalışıp tamamlanmayan tarama `1` (önceden `4`).
+  - Araç bulunamadı (`E2001`) `5` (önceden `1`).
+  - Geçersiz girdi (`E1xxx`) `2` (önceden `1`).
+  - Etkileşimsiz modda onay bekleyen workflow `6` (önceden `5`).
+
+### Added (Faz 5 — i18n)
+- Türkçe/İngilizce arayüz (`gettext`): `ORBIS_LANG`, `ui.language`, sistem dili. Yardımlar,
+  iletiler, tablolar, hata açıklamaları, `kb error` ve `doctor` çevrildi.
+  Ayrıntı: [docs/cli.md](docs/cli.md).
+- `--quiet` / `-q` ve `--no-color`.
+- Hata kodu bilgi tabanı: her kodun İngilizce karşılığı. Kodun yükselttiği ama KB'de olmayan
+  23 hata kodu eklendi.
+- `scripts/i18n.py` (çıkar / derle / denetle; ek bağımlılık yok).
+
 ### Added (Faz 5 — raporlar)
 - Ortak rapor modeli (`ReportModel`): Markdown, HTML ve JSON aynı veriden üretilir; maskeleme ve
   temizleme model sınırında bir kez uygulanır. Markdown çıktısı değişmedi (golden testle bayt

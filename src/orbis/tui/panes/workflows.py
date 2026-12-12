@@ -75,6 +75,14 @@ class WorkflowsPane(Pane):
         if data.runs:
             self._show_tasks(data.runs[0])
 
+    def action_new(self) -> None:
+        self.controller.new_workflow()
+
+    def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+        rows = getattr(self, "run_rows", None)
+        if event.data_table.id == "runs" and rows and event.cursor_row < len(rows):
+            self.controller.run_actions(rows[event.cursor_row])
+
     def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
         rows = getattr(self, "run_rows", None)
         if event.data_table.id == "runs" and rows and event.cursor_row < len(rows):

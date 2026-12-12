@@ -29,6 +29,9 @@ class ScansPane(Pane):
         with VerticalScroll():
             yield Static(Text(_("Ayrıntı için bir tarama seçin.")), id="scan-detail")
 
+    def action_new(self) -> None:
+        self.controller.new_scan()
+
     def fetch(self) -> list[ScanRow]:
         return self.views.scans()
 

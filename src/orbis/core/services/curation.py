@@ -98,6 +98,20 @@ class CurationService:
             )
         return svc
 
+    def observed_values(self, service: str) -> dict[str, list[str]]:
+        """Çözülebilir nitelikler için kaynakların raporladığı değerler (salt okunur)."""
+
+        def fn(s: Session) -> dict[str, list[str]]:
+            svc = self._service(s, service)
+            claims, _unused = CorrelationRepository(s).service_claims(svc)
+            return {
+                attr: sorted({c.value for c in claims.get(f"service.{attr}", [])})
+                for attr in RESOLVABLE
+            }
+
+        with self.db.session() as s:
+            return fn(s)
+
     def resolve(self, service: str, attribute: str, value: str, note: str = "") -> Resolution:
         if attribute not in RESOLVABLE:
             raise InputError(

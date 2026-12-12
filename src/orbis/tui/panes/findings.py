@@ -44,6 +44,11 @@ class FindingsPane(Pane):
         if not data:
             self.query_one("#finding-detail", Static).update(Text(_("Bulgu yok.")))
 
+    def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
+        rows = getattr(self, "rows", None)
+        if event.data_table.id == "findings-table" and rows and event.cursor_row < len(rows):
+            self.controller.finding_status(rows[event.cursor_row])
+
     def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
         if event.data_table.id != "findings-table" or not getattr(self, "rows", None):
             return

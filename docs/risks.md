@@ -84,8 +84,8 @@ ulaşabilirdi.
 | R4 Gobuster çıktısı | `text-fallback` olarak işaretli; FFUF öncelikli. |
 | R6 Kötüye kullanım | İstismar modülü yok; varsayılan ret; onay; `init` kullanım beyanı. |
 | R7 Kötü niyetli plugin | Faz 6. |
-| R8 SQLite kilitleri | WAL; tek yazıcı. Workflow görevleri tek olay döngüsünde paralel çalışır, yazmalar `Database.write` ile sıralanır; eşzamanlılık testlerinde (aynı anda 3 tarama) kilit hatası yok. Planlanan ayrı stres testi yazılmadı; artık risk düşük. Ayrı terminaldeki `resume`/`cancel` çalışma kilidiyle (flock) ayrışır. |
+| R8 SQLite kilitleri | WAL; tek yazıcı. Workflow görevleri tek olay döngüsünde paralel çalışır, yazmalar `Database.write` ile sıralanır; eşzamanlılık testlerinde (aynı anda 3 tarama) kilit hatası yok. Stres testi (`faz-5/tui-actions`): ayrı bir Application arka planda workflow yürütürken TUI tüm ekranları sürekli okur; kilit hatası yok (`test_r8_tui_reads_while_workflow_runs_in_background`). Ayrı terminaldeki `resume`/`cancel` çalışma kilidiyle (flock) ayrışır. |
 | R9 Root gereksinimi | Varsayılan profiller root istemez; yalnızca araç süreci `sudo` ile. |
 | R10 Tek geliştirici | ADR'ler, roadmap, demo belgesi. |
-| R11 TUI | Faz 5 sürüyor: Textual küçük sürümde sabit (8.2); TUI yalnızca servisler ve Event Bus üzerinden (mimari test); uzun işler iş parçacığı worker'larında. Ekran içerikleri sonraki dallarda. |
+| R11 TUI | Textual küçük sürümde sabit (8.2); TUI yalnızca servisler ve Event Bus üzerinden (mimari test); onay/kapsam kararları CLI ile aynı serviste (`app.actions`); uzun işler worker'larda; uçtan uca senaryo klavyeyle testli. |
 | R12 Lisans | Araçlar paketlenmez; `docs/third-party.md`. |

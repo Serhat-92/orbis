@@ -50,6 +50,9 @@ class SettingsPane(Pane):
         yield Static(Text(_("Araç sağlığı")), classes="title")
         yield table(_("Araç"), _("Durum"), _("Sürüm"), _("Açıklama"), id_="health", cursor=False)
 
+    def action_new(self) -> None:
+        self.controller.new_workspace()
+
     def fetch(self) -> SettingsView:
         return self.views.settings()
 

@@ -36,5 +36,5 @@
 
 
 
- Yeni rapor: orbis report generate -f md|html|json
+ n: yeni rapor (md, html, json)
  Hazır. Kısayollar için ?

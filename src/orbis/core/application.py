@@ -8,6 +8,7 @@ from pathlib import Path
 from orbis.adapters.base import Adapter
 from orbis.core.config import Config
 from orbis.core.events import EventBus
+from orbis.core.services.actions import ActionService
 from orbis.core.services.candidates import CandidateService
 from orbis.core.services.curation import CurationService
 from orbis.core.services.diff import DiffService
@@ -176,6 +177,11 @@ class Application:
     @cached_property
     def reports(self) -> ReportService:
         return ReportService(self.layout, self.db, self.scope, self.audit)
+
+    @cached_property
+    def actions(self) -> ActionService:
+        """Arayüz eylemleri (TUI): mevcut servislerin ince bir yüzü; karar mantığı serviste."""
+        return ActionService(lambda: self)
 
     @cached_property
     def views(self) -> ViewService:

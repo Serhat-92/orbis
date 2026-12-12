@@ -6,8 +6,9 @@ orbis -w lab-01 tui       # belirli bir workspace
 ORBIS_LANG=en orbis tui   # İngilizce (bkz. cli.md)
 ```
 
-Durum: **okuma ekranları** (`faz-5/tui-screens`). Ekranlar veriyi gösterir; onay, iptal ve
-tarama başlatma gibi eylemler `faz-5/tui-actions` dalında gelir ([plan](plans/faz-5.md)).
+Durum: **ekranlar ve eylemler** (`faz-5/tui-screens`, `faz-5/tui-actions`). Uçtan uca keşif
+akışı terminalde komut yazmadan, yalnızca klavyeyle yürür: workspace oluştur → kapsam ekle →
+tarama önizle ve onayla → öneriyi çalıştır → bulguyu işaretle → rapor üret.
 
 ![Dashboard](images/tui-dashboard.png)
 
@@ -31,6 +32,37 @@ gözlem, `⚠ n` açık bulgu; son çalışmaya göre `NEW`, `CHANGED`, `REMOVED
 
 ![Scans](images/tui-scans.png)
 
+## Eylemler
+
+Karar mantığı CLI ile aynı servislerdedir (`app.actions` → `ScanService`, `WorkflowExecutor`
+…); TUI yalnızca gösterir ve kararı iletir. `n` bulunduğunuz ekranda yeni kayıt, `Enter` seçili
+satır üzerinde eylem; formlarda `Tab` sonraki alan, `ctrl+s` gönder, `Esc` vazgeç.
+
+| Ekran | Tuş | Eylem |
+|---|---|---|
+| Scans | `n` | Yeni tarama: form → **önizleme** (komut maskeli, parametre açıklamaları, kapsam kararı, risk, uyarılar) → `y` çalıştır / `n` reddet |
+| Dashboard | `Enter` | Seçili öneriyi önizle ve onayla |
+| (tarama sürerken) | `c` | İptal: araç süreç grubuyla sonlandırılır (CLI'daki Ctrl+C ile aynı yol) |
+| Workflows | `n` | Şablon ve girdiler → girdi kapsam kontrolü → çalıştırma; onay gereken her görevde `y` evet, `t` bu adımın tümü, `n` hayır, `s` sonra |
+| Workflows | `Enter` | Duraklamış çalışma: `r` sürdür, `d` bekleyenleri reddet, `x` iptal |
+| Scope | `n` / `Enter` | Yeni kural (geniş CIDR onay ister) / aday: `a` kapsama al, `x` hariç tut |
+| Assets | `Enter` | `⇄` çelişkili serviste gözlenmiş değerlerden birini seç (gözlemler silinmez) |
+| Findings | `Enter` | Durum ve gerekçe (false_positive/accepted_risk için zorunlu) |
+| Reports | `n` | HTML, Markdown veya JSON rapor |
+| Settings | `n` / `Enter` | Yeni workspace (yetkili kullanım beyanı her seferinde işaretlenir) / bu oturumda aç |
+
+Güvenlik kuralları TUI'de de aynıdır:
+
+- **MÜDAHALECİ** işlemler yalnızca onay metni (`evet, müdahaleci`) yazılarak onaylanır;
+  workflow'da "tümü" bunları kapsamaz.
+- **sudo** TUI'den istenmez: ayrıcalık yükseltme açık terminal onayı ister (T11). Root
+  gerektiren önizleme reddedilir ve CLI komutu gösterilir.
+- Kapsam dışı hedefin önizlemesi onaylanamaz; her onay ve ret audit log'a yazılır.
+
+![Önizleme](images/tui-preview.png)
+
+![Canlı çıktı](images/tui-run.png)
+
 ## Kısayollar
 
 Uygulama tamamen klavye ile kullanılır; `?` tüm kısayolları listeler (spec 12.7).
@@ -38,6 +70,7 @@ Uygulama tamamen klavye ile kullanılır; `?` tüm kısayolları listeler (spec 
 | Tuş | İşlem |
 |---|---|
 | `d` `a` `s` `w` `f` `r` `p` `g` | Dashboard, Assets, Scans, Workflows, Findings, Reports, Scope, Settings |
+| `n` | Yeni (tarama, workflow, kural, rapor, workspace) |
 | `↑` `↓` `Enter` | Tablo ve ağaçta gezinme; seçilen satırın ayrıntısı |
 | `?` | Yardım (tüm kısayollar); `Esc` veya `?` ile kapanır |
 | `t` | Açık/koyu tema |

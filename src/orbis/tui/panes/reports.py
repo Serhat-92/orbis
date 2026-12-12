@@ -20,10 +20,11 @@ class ReportsPane(Pane):
     """
 
     def compose(self) -> ComposeResult:
-        yield table(
-            _("Zaman"), _("Biçim"), _("Dosya"), "SHA-256", id_="reports-table", cursor=False
-        )
-        yield Static(Text(_("Yeni rapor: orbis report generate -f md|html|json")), id="hint")
+        yield table(_("Zaman"), _("Biçim"), _("Dosya"), "SHA-256", id_="reports-table")
+        yield Static(Text(_("n: yeni rapor (md, html, json)")), id="hint")
+
+    def action_new(self) -> None:
+        self.controller.new_report()
 
     def fetch(self) -> list[ReportRow]:
         return self.views.reports()

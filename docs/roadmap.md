@@ -22,6 +22,19 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | 14 | CLI: init, scope, scan services, history, assets | ✔ |
 | 15 | audit.jsonl + terminal çıktısı temizleme (T9) | ✔ |
 
+## Faz 6 (v0.6.0) durumu
+
+Plan: [plans/faz-6.md](plans/faz-6.md).
+
+| Dal | Durum |
+|---|---|
+| 1 `faz-6/plugin-api` — sürümleme, güven seviyeleri, yükleyici, CLI | ☐ |
+| 2 `faz-6/sdk` — `orbis.sdk` ve plugin test standardı | ☐ |
+| 3 `faz-6/template-docs` — şablon, rehber, `verified` kriterleri | ☐ |
+| 4 `faz-6/community-adapters` — Subfinder, Nuclei (ayrı paketler) | ☐ |
+| 5 `faz-6/isolation-research` — izolasyon ve imzalama raporu | ☐ |
+| 6 `faz-6/closure` — kapanış ve v0.6.0 | ☐ |
+
 ## Faz 5 (v0.5.0) durumu — tamamlandı
 
 Plan ve bitti kontrolü: [plans/faz-5.md](plans/faz-5.md#faz-5-bitti-kontrolü-v050-kanıtla).

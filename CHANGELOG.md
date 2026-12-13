@@ -4,6 +4,28 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Changed — KIRICI (Faz 6 — plugin API)
+- Harici plugin'ler (`orbis.plugins` entry point'leri) artık **onay verilmeden içe
+  aktarılmaz**: `orbis plugin install <dağıtım>` ile onaylanır; onay paket sürümüne bağlıdır,
+  güncellemeden sonra yeniden istenir. [ADR-009](docs/adr/0009-plugin-trust-model.md)
+- Harici plugin manifestindeki `trust:` beyanı yok sayılır; seviye kaynaktan belirlenir.
+- Uyumsuz `plugin_api` artık `E2005` (önceden genel `E2003`); yeni kodlar `E2006` (kimlik
+  çakışması), `E2007` (yükleme/sözleşme hatası), `E2008` (`plugin install`: paket kurulu değil).
+- `orbis plugin list` yeni sütunlar ve JSON alanları (`status`, `plugin_api`, `health`,
+  `error_code`, `fix`).
+
+### Added (Faz 6 — plugin API)
+- `plugin_api` sürümleme: platformdan bağımsız sabit, desteklenen ve kullanımdan kalkan sürümler.
+- Manifest JSON Schema: [docs/schemas/plugin-manifest-v1.json](docs/schemas/plugin-manifest-v1.json).
+- `orbis plugin validate|dev|install|revoke`; `doctor` onay bekleyen plugin'leri gösterir.
+- Güven seviyeleri kaynaktan (core / verified kaydı / community / local); kullanıcı belgesi:
+  [docs/plugins.md](docs/plugins.md).
+
+### Fixed
+- Bir plugin'in `SystemExit` yükseltmesi veya entry point taramasının bozulması platformu
+  düşürebiliyordu; artık hata yalnızca o plugin'e yazılır.
+- Manifestte `tool.executable` için `..` ve `-` ile başlayan adlar kabul ediliyordu.
+
 ## [0.5.0] - 2026-12-12
 
 Faz 5 — Raporlama ve TUI. Kullanım: [docs/tui.md](docs/tui.md), [docs/reports.md](docs/reports.md),

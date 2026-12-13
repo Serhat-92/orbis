@@ -119,7 +119,7 @@ veya OSC 52 (pano yazma) dizileri bu yüzeylerde etkin olabilirdi.
 | R3 Ayrışma | Önizleme, kanıt zinciri ve kapsam farkında diff teslim edildi; Faz 5'te aynı akış TUI'den yalnızca klavyeyle ve paylaşılabilir HTML/JSON raporla ([demo.md](demo.md)). |
 | R4 Gobuster çıktısı | `text-fallback` olarak işaretli; FFUF öncelikli. |
 | R6 Kötüye kullanım | İstismar modülü yok; varsayılan ret; onay; `init` kullanım beyanı. |
-| R7 Kötü niyetli plugin | Faz 6. |
+| R7 Kötü niyetli plugin | **Kısmen azaltıldı** (`faz-6/plugin-api`): onaysız harici plugin kodu içe aktarılmaz; seviye kaynaktan, manifest beyanı yok sayılır; onay sürüme bağlı (T12); yükleme sırasında süreç ve ağ yok (testli). Onaylanan plugin hâlâ tam yetkili (T5) — izolasyon/imza araştırması dal 5. [ADR-009](adr/0009-plugin-trust-model.md) |
 | R8 SQLite kilitleri | WAL; tek yazıcı. Workflow görevleri tek olay döngüsünde paralel çalışır, yazmalar `Database.write` ile sıralanır; eşzamanlılık testlerinde (aynı anda 3 tarama) kilit hatası yok. Stres testi (`faz-5/tui-actions`): ayrı bir Application arka planda workflow yürütürken TUI tüm ekranları sürekli okur; kilit hatası yok (`test_r8_tui_reads_while_workflow_runs_in_background`). Ayrı terminaldeki `resume`/`cancel` çalışma kilidiyle (flock) ayrışır. |
 | R9 Root gereksinimi | Varsayılan profiller root istemez; yalnızca araç süreci `sudo` ile. |
 | R10 Tek geliştirici | ADR'ler, roadmap, demo belgesi. |

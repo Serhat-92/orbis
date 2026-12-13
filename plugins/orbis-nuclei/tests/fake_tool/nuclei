@@ -1,0 +1,35 @@
+#!/usr/bin/env python3
+"""Sahte nuclei: ağa çıkmaz. Lab'dan yakalanmış gerçek çıktıyı (fixture) -u hedefinin
+kökenine uyarlayıp -o dosyasına yazar. Varsayılan profilde (müdahaleci etiketler dışlanmış)
+yalnızca info kayıtlarını yazar; böylece etiket filtresinin etkisi uçtan uca görülebilir.
+"""
+import json
+import os
+import sys
+from urllib.parse import urlsplit
+
+args = sys.argv[1:]
+if args == ["-version"]:
+    print("[INF] Nuclei Engine Version: v3.11.1", file=sys.stderr)
+    sys.exit(0)
+out = args[args.index("-o") + 1]
+target = urlsplit(args[args.index("-u") + 1])
+origin = f"{target.scheme}://{target.netloc}"
+here = os.path.dirname(os.path.realpath(__file__))
+fixture = os.path.join(here, "..", "fixtures", "3.11", "intrusive.jsonl")
+excluded = set()
+for i, a in enumerate(args):
+    if a in ("-etags", "-exclude-tags"):
+        excluded |= set(args[i + 1].split(","))
+severities = None
+for i, a in enumerate(args):
+    if a in ("-s", "-severity"):
+        severities = set(args[i + 1].split(","))
+with open(fixture, encoding="utf-8") as src, open(out, "w", encoding="utf-8") as fh:
+    for line in src:
+        rec = json.loads(line)
+        if excluded & set(rec["info"]["tags"]):
+            continue
+        if severities is not None and rec["info"]["severity"] not in severities:
+            continue
+        fh.write(line.replace("http://192.0.2.10:18080", origin))

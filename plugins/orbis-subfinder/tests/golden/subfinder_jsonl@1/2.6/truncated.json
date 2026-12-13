@@ -1,0 +1,19 @@
+{
+  "status": "PARTIAL",
+  "tool_version": null,
+  "warnings": [
+    "satır 2: Unterminated string starting at: line 1 column 9 (char 8)"
+  ],
+  "observations": [
+    {
+      "type": "hostname",
+      "subject_key": "www.example.com",
+      "attributes": {
+        "source": "crtsh"
+      },
+      "locator": "line:1",
+      "parser_id": "subfinder_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

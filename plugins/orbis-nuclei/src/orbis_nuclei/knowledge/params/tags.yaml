@@ -1,0 +1,3 @@
+token: -tags
+summary: Yalnızca bu etiketlere sahip şablonları çalıştırır; müdahaleci etiket riski yükseltir.
+takes_value: true

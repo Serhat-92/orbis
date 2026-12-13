@@ -1,0 +1,3 @@
+token: -itags
+summary: Varsayılan olarak dışlanan etiketleri yine de çalıştırır; müdahaleci etiket riski yükseltir.
+takes_value: true

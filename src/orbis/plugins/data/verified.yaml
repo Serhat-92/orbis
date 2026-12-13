@@ -1,0 +1,13 @@
+# orbis "verified" plugin kaydı (spec 6.5, 18.4).
+#
+# Proje bakımcılarının incelediği harici plugin dağıtımları ve incelenen sürümleri. Şimdilik
+# yalnızca meta veridir: imza ve sürüm sabitleme Faz 6 araştırma konusudur (docs/plans/faz-6.md,
+# dal 5). Kabul kriterleri 18.4: geçerli manifest, beyan edilmiş risk ve test türü, en az iki
+# araç sürümü için fixture + golden, tüm parametreler için KB girdisi, shell yok, coverage beyanı.
+#
+# Biçim (dağıtım adı PEP 503 ile normalleştirilmiş):
+#   orbis-subfinder:
+#     versions: ["0.1.0"]
+#     reviewed: 2026-12-20
+#     notes: "…"
+{}

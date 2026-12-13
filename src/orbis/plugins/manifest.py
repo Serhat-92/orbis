@@ -9,20 +9,29 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
-from orbis import PLUGIN_API
 from orbis.core.exceptions import ManifestError
 from orbis.core.models.enums import Risk, TestType, Trust
 from orbis.i18n import _
 
 TargetKindName = Literal["ip", "cidr", "hostname", "url"]
 ALL_TARGET_KINDS: tuple[TargetKindName, ...] = ("ip", "cidr", "hostname", "url")
-FORBIDDEN_PROFILE_FLAGS = frozenset({"-oN", "-oX", "-oG", "-oA", "-oS", "-iL", "-iR", "-o"})
+# Girdi/çıktı dosyası bayrakları profilde olamaz: çıktı yolunu platform belirler (T4), girdi
+# listesi kapsam kontrolünü atlatır (T1).
+FORBIDDEN_PROFILE_FLAGS = frozenset(
+    {
+        "-oN", "-oX", "-oG", "-oA", "-oS", "-iL", "-iR", "-o",
+        "--output", "-output", "--output-file", "--input-file", "-input-file", "-list",
+    }
+)  # fmt: skip
+SCHEMA_ID = "https://orbis.invalid/schemas/plugin-manifest-v1.json"  # tanımlayıcı; yüklenmez
 
 
 class ToolSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    executable: str = Field(pattern=r"^[A-Za-z0-9._-]+$")  # yol değil, yalnızca ad
+    # Yalnızca ad: yol (``/``), ``..``, gizli dosya veya ``-`` ile başlayan ad değil. Dosya PATH'te
+    # aranır; kullanıcı ``tools.<id>.executable`` ile kendi yolunu verir.
+    executable: str = Field(pattern=r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$")
     version_command: list[str]
     version_regex: str
     supported_versions: str
@@ -91,10 +100,11 @@ class KnowledgeRef(BaseModel):
 class Manifest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]*$")
+    id: str = Field(pattern=r"^[a-z0-9][a-z0-9_-]{0,63}$")
     name: str
     version: str
-    plugin_api: str
+    # Sürüm uyumluluğu ayrıştırmadan önce ``orbis.plugins.api.check_plugin_api`` ile denetlenir
+    plugin_api: str = Field(pattern=r"^[1-9][0-9]{0,3}$")
     description: str = ""
     homepage: str | None = None
     license_note: str = ""
@@ -111,6 +121,7 @@ class Manifest(BaseModel):
     coverage: list[CoverageRule] = Field(default_factory=list)
     execution: ExecutionSpec
     knowledge: KnowledgeRef | None = None
+    # Yalnızca bilgi: harici plugin'lerde güven seviyesi kaynaktan belirlenir, beyan yok sayılır.
     trust: Trust = Trust.COMMUNITY
     # Faz 2 eklemeleri
     target_kinds: list[TargetKindName] = Field(default_factory=lambda: list(ALL_TARGET_KINDS))
@@ -141,28 +152,68 @@ class Manifest(BaseModel):
             raise ValueError(_("Manifest bir 'primary' çıktı tanımlamalıdır."))
         return v
 
-    @field_validator("plugin_api")
+    @field_validator("tool")
     @classmethod
-    def compatible_api(cls, v: str) -> str:
-        if v != PLUGIN_API:
-            raise ValueError(
-                _("Uyumsuz plugin_api: {v!r} (platform plugin API sürümü {PLUGIN_API!r})").format(
-                    v=v, PLUGIN_API=PLUGIN_API
-                )
-            )
+    def executable_is_a_name(cls, v: ToolSpec) -> ToolSpec:
+        if ".." in v.executable:
+            raise ValueError(_("tool.executable bir yol değil, yalnızca araç adı olmalı."))
         return v
 
 
+def validate_manifest_data(data: object, source: str = "manifest") -> tuple[Manifest, list[str]]:
+    """Ham sözlükten manifest: önce ``plugin_api`` (E2005), sonra şema (E2003).
+
+    Dönüş: (manifest, uyarılar). Herhangi bir girdi için yalnızca ``ManifestError`` veya
+    ``PluginApiError`` yükseltir; yükleyiciyi çökertmez.
+    """
+    from orbis.plugins.api import check_plugin_api  # noqa: PLC0415 — api, exceptions'a bağımlı
+
+    if not isinstance(data, dict):
+        raise ManifestError(
+            _("Manifest geçersiz: {path}").format(path=source),
+            why=_("Manifest kökünde bir eşleme (mapping) bekleniyordu."),
+        )
+    name = str(data.get("id") or source)
+    warnings = check_plugin_api(data.get("plugin_api"), name)
+    try:
+        return Manifest.model_validate(data), warnings
+    except ValidationError as exc:
+        raise ManifestError(
+            _("Manifest geçersiz: {path}").format(path=source), why=str(exc)
+        ) from exc
+    except (TypeError, ValueError, RecursionError) as exc:  # pydantic dışı beklenmedik girdi
+        raise ManifestError(
+            _("Manifest geçersiz: {path}").format(path=source), why=str(exc)
+        ) from exc
+
+
 def load_manifest(path: Path) -> Manifest:
+    return load_manifest_with_warnings(path)[0]
+
+
+def load_manifest_with_warnings(path: Path) -> tuple[Manifest, list[str]]:
     try:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
-        return Manifest.model_validate(data)
-    except (OSError, yaml.YAMLError) as exc:
+    except (OSError, yaml.YAMLError, UnicodeDecodeError) as exc:
         raise ManifestError(
             _("Manifest okunamadı: {path}").format(path=path), why=str(exc)
         ) from exc
-    except ValidationError as exc:
-        raise ManifestError(_("Manifest geçersiz: {path}").format(path=path), why=str(exc)) from exc
+    return validate_manifest_data(data, str(path))
+
+
+def manifest_json_schema() -> dict[str, object]:
+    """Manifest için JSON Schema (draft 2020-12): ``docs/schemas/plugin-manifest-v1.json``."""
+    schema = Manifest.model_json_schema()
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": SCHEMA_ID,
+        "title": "orbis plugin manifest",
+        "description": (
+            "orbis plugin manifesti (spec 6.5, Ek C). plugin_api ayrıca platformun desteklediği "
+            "sürümlerle karşılaştırılır; trust harici plugin'lerde kaynaktan belirlenir."
+        ),
+        **schema,
+    }
 
 
 def version_satisfies(version: str, spec: str) -> bool:

@@ -144,6 +144,56 @@ E2004:
     title: Adapter not found
   fix: orbis plugin list ile kurulu adaptörleri görün.
   title: Adaptör bulunamadı
+E2005:
+  details: Manifestteki plugin_api eksik, geçersiz veya bu orbis sürümünün desteklediği plugin API
+    sürümlerinden biri değil. Plugin API sürümü platform sürümünden bağımsızdır; kaldırılacak bir
+    sürüm önce en az bir küçük sürüm boyunca uyarı verir.
+  en:
+    details: The manifest's plugin_api is missing, invalid, or not one of the plugin API versions
+      this orbis supports. The plugin API version is independent of the platform version; a version
+      that will be removed first warns for at least one minor release.
+    fix: Run orbis plugin list to see the supported version; update orbis or the plugin to a compatible
+      version.
+    title: Incompatible plugin API version
+  fix: orbis plugin list ile desteklenen sürümü görün; orbis'i veya plugin'i uyumlu sürüme güncelleyin.
+  title: Uyumsuz plugin API sürümü
+E2006:
+  details: Aynı adaptör kimliği iki kaynaktan tanımlanmış veya bir harici plugin çekirdek (core)
+    bir adaptörün kimliğini kullanıyor. Çekirdek kimlikleri ezilemez.
+  en:
+    details: The same adapter ID is defined by two sources, or an external plugin uses the ID of
+      a core adapter. Core IDs cannot be overridden.
+    fix: 'Give the plugin a different ID or revoke one of the conflicting packages: orbis plugin
+      revoke <distribution>'
+    title: Plugin ID conflict
+  fix: 'Plugin''e farklı bir kimlik verin veya çakışan paketlerden birinin onayını geri alın: orbis
+    plugin revoke <dağıtım>'
+  title: Plugin kimliği çakışması
+E2007:
+  details: Plugin içe aktarılırken veya oluşturulurken hata verdi ya da Adapter sözleşmesini (id,
+    manifest, build, explain, coverage) karşılamıyor. Hata yalnızca bu plugin'i etkiler; platform
+    ve diğer plugin'ler çalışmaya devam eder.
+  en:
+    details: The plugin failed while being imported or constructed, or it does not meet the Adapter
+      contract (id, manifest, build, explain, coverage). The error only affects this plugin; the
+      platform and other plugins keep working.
+    fix: Check the manifest with orbis plugin validate <dir>; report the error text to the plugin's
+      developer.
+    title: Plugin could not be loaded
+  fix: orbis plugin validate <dizin> ile manifesti denetleyin; plugin geliştiricisine hata metnini
+    iletin.
+  title: Plugin yüklenemedi
+E2008:
+  details: orbis plugin install paket indirmez; yalnızca pip veya uv ile zaten kurulu, orbis.plugins
+    entry point'i tanımlayan paketleri keşfeder ve onaylar.
+  en:
+    details: orbis plugin install does not download packages; it only discovers and acknowledges
+      packages already installed with pip or uv that define an orbis.plugins entry point.
+    fix: Install the package first (uv pip install <distribution>), then run orbis plugin install
+      <distribution>.
+    title: Plugin package not installed
+  fix: Önce paketi kurun (uv pip install <dağıtım>), sonra orbis plugin install <dağıtım>.
+  title: Plugin paketi kurulu değil
 E3000:
   en:
     title: Scope error

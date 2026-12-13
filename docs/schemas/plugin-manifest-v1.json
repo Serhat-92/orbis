@@ -1,0 +1,437 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://orbis.invalid/schemas/plugin-manifest-v1.json",
+  "title": "Manifest",
+  "description": "orbis plugin manifesti (spec 6.5, Ek C). plugin_api ayrıca platformun desteklediği sürümlerle karşılaştırılır; trust harici plugin'lerde kaynaktan belirlenir.",
+  "$defs": {
+    "CoverageRule": {
+      "additionalProperties": false,
+      "properties": {
+        "check": {
+          "title": "Check",
+          "type": "string"
+        },
+        "from": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "From"
+        },
+        "when_arg": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "When Arg"
+        }
+      },
+      "required": [
+        "check"
+      ],
+      "title": "CoverageRule",
+      "type": "object"
+    },
+    "ExecutionSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "default_timeout": {
+          "exclusiveMinimum": 0,
+          "title": "Default Timeout",
+          "type": "integer"
+        },
+        "max_timeout": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Timeout"
+        },
+        "transient_exit_codes": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Transient Exit Codes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "default_timeout"
+      ],
+      "title": "ExecutionSpec",
+      "type": "object"
+    },
+    "KnowledgeRef": {
+      "additionalProperties": false,
+      "properties": {
+        "tool_doc": {
+          "title": "Tool Doc",
+          "type": "string"
+        },
+        "params_dir": {
+          "title": "Params Dir",
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool_doc",
+        "params_dir"
+      ],
+      "title": "KnowledgeRef",
+      "type": "object"
+    },
+    "OutputSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Format"
+        },
+        "argv_template": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Argv Template",
+          "type": "array"
+        },
+        "parser": {
+          "pattern": "^[a-z0-9_]+(@[0-9]+)?$",
+          "title": "Parser",
+          "type": "string"
+        }
+      },
+      "required": [
+        "argv_template",
+        "parser"
+      ],
+      "title": "OutputSpec",
+      "type": "object"
+    },
+    "Profile": {
+      "additionalProperties": false,
+      "properties": {
+        "args": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Args",
+          "type": "array"
+        },
+        "risk": {
+          "$ref": "#/$defs/Risk"
+        },
+        "description": {
+          "default": "",
+          "title": "Description",
+          "type": "string"
+        }
+      },
+      "required": [
+        "args",
+        "risk"
+      ],
+      "title": "Profile",
+      "type": "object"
+    },
+    "Risk": {
+      "description": "İşlem risk düzeyi (spec 5.1).",
+      "enum": [
+        "passive",
+        "active-light",
+        "active",
+        "intrusive"
+      ],
+      "title": "Risk",
+      "type": "string"
+    },
+    "TestType": {
+      "description": "Kapsam kurallarının izin verdiği test türleri (spec 10.2).",
+      "enum": [
+        "passive",
+        "active-discovery",
+        "active-web",
+        "intrusive"
+      ],
+      "title": "TestType",
+      "type": "string"
+    },
+    "ToolSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "executable": {
+          "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,63}$",
+          "title": "Executable",
+          "type": "string"
+        },
+        "version_command": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Version Command",
+          "type": "array"
+        },
+        "version_regex": {
+          "title": "Version Regex",
+          "type": "string"
+        },
+        "supported_versions": {
+          "title": "Supported Versions",
+          "type": "string"
+        },
+        "install_hints": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Install Hints",
+          "type": "object"
+        }
+      },
+      "required": [
+        "executable",
+        "version_command",
+        "version_regex",
+        "supported_versions"
+      ],
+      "title": "ToolSpec",
+      "type": "object"
+    },
+    "Trust": {
+      "enum": [
+        "core",
+        "verified",
+        "community",
+        "local"
+      ],
+      "title": "Trust",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "plugin_api": {
+      "pattern": "^[1-9][0-9]{0,3}$",
+      "title": "Plugin Api",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+    },
+    "homepage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Homepage"
+    },
+    "license_note": {
+      "default": "",
+      "title": "License Note",
+      "type": "string"
+    },
+    "tool": {
+      "$ref": "#/$defs/ToolSpec"
+    },
+    "consumes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Consumes",
+      "type": "array"
+    },
+    "produces": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Produces",
+      "type": "array"
+    },
+    "capabilities": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Capabilities",
+      "type": "array"
+    },
+    "scope_test_type": {
+      "$ref": "#/$defs/TestType"
+    },
+    "risk": {
+      "$ref": "#/$defs/Risk"
+    },
+    "profiles": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Profile"
+      },
+      "title": "Profiles",
+      "type": "object"
+    },
+    "param_risk_overrides": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Risk"
+      },
+      "title": "Param Risk Overrides",
+      "type": "object"
+    },
+    "requires_root_for": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Requires Root For",
+      "type": "array"
+    },
+    "output": {
+      "additionalProperties": {
+        "$ref": "#/$defs/OutputSpec"
+      },
+      "title": "Output",
+      "type": "object"
+    },
+    "coverage": {
+      "items": {
+        "$ref": "#/$defs/CoverageRule"
+      },
+      "title": "Coverage",
+      "type": "array"
+    },
+    "execution": {
+      "$ref": "#/$defs/ExecutionSpec"
+    },
+    "knowledge": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/KnowledgeRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "trust": {
+      "$ref": "#/$defs/Trust",
+      "default": "community"
+    },
+    "target_kinds": {
+      "items": {
+        "enum": [
+          "ip",
+          "cidr",
+          "hostname",
+          "url"
+        ],
+        "type": "string"
+      },
+      "title": "Target Kinds",
+      "type": "array"
+    },
+    "max_targets": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Targets"
+    },
+    "requires_wordlist": {
+      "default": false,
+      "title": "Requires Wordlist",
+      "type": "boolean"
+    },
+    "forbidden_raw_flags": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Forbidden Raw Flags",
+      "type": "array"
+    },
+    "structured_output": {
+      "default": true,
+      "title": "Structured Output",
+      "type": "boolean"
+    },
+    "raw_flag_style": {
+      "default": "getopt",
+      "enum": [
+        "getopt",
+        "exact"
+      ],
+      "title": "Raw Flag Style",
+      "type": "string"
+    },
+    "contacts_target": {
+      "default": true,
+      "title": "Contacts Target",
+      "type": "boolean"
+    },
+    "pin_resolved_ips": {
+      "default": false,
+      "title": "Pin Resolved Ips",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "version",
+    "plugin_api",
+    "tool",
+    "consumes",
+    "produces",
+    "capabilities",
+    "scope_test_type",
+    "risk",
+    "profiles",
+    "output",
+    "execution"
+  ],
+  "type": "object"
+}

@@ -36,7 +36,7 @@ WORDLIST_CANDIDATES = {
     "deep": "Discovery/Web-Content/raft-medium-directories.txt",
 }
 
-ALLOWED_PREFIXES = ("wordlists.", "tools.", "ui.", "dns.", "workflow.")
+ALLOWED_PREFIXES = ("wordlists.", "tools.", "ui.", "dns.", "workflow.", "plugins.")
 
 
 class Config:
@@ -107,6 +107,18 @@ class Config:
         tmp = self.path.with_suffix(".toml.tmp")
         tmp.write_text(_dump(data), encoding="utf-8")
         tmp.replace(self.path)
+
+    def unset(self, key: str) -> bool:
+        """Anahtarı siler; vardıysa True."""
+        data = self.items()
+        if key not in data:
+            return False
+        del data[key]
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".toml.tmp")
+        tmp.write_text(_dump(data), encoding="utf-8")
+        tmp.replace(self.path)
+        return True
 
     # ------------------------------------------------------------- yardımcılar
     def wordlist(self, profile: str) -> Path | None:

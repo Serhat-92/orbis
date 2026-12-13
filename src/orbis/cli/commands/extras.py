@@ -1,11 +1,10 @@
-"""report, import, config, plugin komutları."""
+"""report, import, config komutları."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
 import typer
-from rich.table import Table
 from rich.text import Text
 
 from orbis.cli.render.console import console, safe
@@ -15,7 +14,6 @@ from orbis.i18n import _
 report_app = typer.Typer(help=_("Rapor üretimi."), no_args_is_help=True)
 import_app = typer.Typer(help=_("Dış tarama içe aktarma."), no_args_is_help=True)
 config_app = typer.Typer(help=_("Kullanıcı yapılandırması (config.toml)."), no_args_is_help=True)
-plugin_app = typer.Typer(help=_("Plugin'ler."), no_args_is_help=True)
 
 
 @report_app.command("generate")
@@ -98,36 +96,3 @@ def config_list() -> None:
         return
     for k, v in items.items():
         console.print(Text(f"{k} = ").append_text(safe(v)))
-
-
-@plugin_app.command("list")
-def plugin_list() -> None:
-    """Kayıtlı ve reddedilen plugin'ler."""
-    reg = STATE.app.plugins
-    rows = [*reg.plugins.values(), *reg.rejected]
-    if STATE.json:
-        emit_json(
-            [
-                {
-                    "id": p.id,
-                    "source": p.source,
-                    "trust": p.trust.value,
-                    "version": p.manifest.version if p.manifest else None,
-                    "ok": p.ok,
-                    "error": p.error,
-                    "warnings": p.warnings,
-                }
-                for p in rows
-            ]
-        )
-        return
-    t = Table(header_style="bold")
-    for c in ("ID", _("Sürüm"), _("Kaynak"), _("Güven"), _("Durum")):
-        t.add_column(c)
-    for p in rows:
-        status = Text("✔", style="green") if p.ok else safe(f"✖ {p.error}", "red")
-        t.add_row(p.id, p.manifest.version if p.manifest else "—", p.source, p.trust.value, status)
-    console.print(t)
-    for p in rows:
-        for w in p.warnings:
-            console.print(Text(f"⚠ {p.id}: {w}", style="yellow"))

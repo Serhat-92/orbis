@@ -78,6 +78,7 @@ def doctor_command() -> None:
     a = STATE.app
     reports = asyncio.run(a.health())
     rejected = a.plugins.rejected
+    pending = a.plugins.pending
     if STATE.json:
         emit_json(
             {
@@ -92,7 +93,11 @@ def doctor_command() -> None:
                     }
                     for r in reports.values()
                 ],
-                "rejected_plugins": [{"id": p.id, "error": p.error} for p in rejected],
+                "rejected_plugins": [
+                    {"id": p.id, "code": p.error_code, "error": p.error, "fix": p.fix}
+                    for p in rejected
+                ],
+                "pending_plugins": [{"id": p.id, "dist": p.dist, "fix": p.fix} for p in pending],
             }
         )
     else:
@@ -113,7 +118,18 @@ def doctor_command() -> None:
         console.print(t)
         for p in rejected:
             console.print(
-                safe(_("✖ Plugin reddedildi: {id} — {error}").format(id=p.id, error=p.error), "red")
+                safe(
+                    _("✖ Plugin reddedildi: {id} — {error}").format(
+                        id=p.id, error=f"{p.error_code} {p.error}"
+                    ),
+                    "red",
+                )
+            )
+            if p.fix:
+                console.print(safe(f"  → {p.fix}", "dim"))
+        for p in pending:
+            console.print(
+                safe(_("⏸ Plugin onay bekliyor: {id} → {fix}").format(id=p.id, fix=p.fix), "yellow")
             )
     if any(r.status in (Health.MISS, Health.FAIL) for r in reports.values()) or rejected:
         raise typer.Exit(1)

@@ -1,1 +1,0 @@
-"""orbis topluluk adaptörü: Subfinder."""

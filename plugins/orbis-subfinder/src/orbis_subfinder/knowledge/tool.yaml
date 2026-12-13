@@ -1,5 +1,0 @@
-name: Subfinder
-summary: Pasif alt alan adı keşif aracı (ProjectDiscovery).
-details: >-
-  Hedef alana hiç paket göndermez; sertifika şeffaflığı ve DNS veri kümeleri gibi üçüncü taraf
-  pasif kaynaklara sorar. Bulunan adlar kapsam adayıdır; doğrulama ayrı bir adımdır.

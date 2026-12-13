@@ -1,6 +1,0 @@
-name: Nuclei
-summary: Şablon tabanlı web güvenlik tarayıcısı (ProjectDiscovery).
-details: >-
-  Plugin nuclei'yi JSONL çıktısıyla, güncelleme denetimi ve interactsh (dış OAST sunucusu)
-  kapalı çalıştırır. Şablonlar kullanıcının nuclei-templates dizininden veya -t ile verilen
-  yerel yoldan gelir; platform şablon indirmez. Risk şablon etiketlerinden hesaplanır.

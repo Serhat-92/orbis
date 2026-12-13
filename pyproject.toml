@@ -88,8 +88,6 @@ extend-immutable-calls = ["typer.Option", "typer.Argument", "orbis.i18n._"]
 "scripts/capture_fixtures.py" = ["E501", "S108", "T201", "INP001", "TID251"]
 # Rehber yürüyüşü: geçici sanal ortam ve rehberdeki komutlar (CI; çekirdek yürütücü değil).
 "scripts/guide_walk.py" = ["E501", "S108", "T201", "INP001", "TID251", "S603", "S607"]
-"scripts/check_plugin_isolation.py" = ["T201", "INP001", "TID251", "S603", "S607"]
-"plugins/*/tests/**" = ["S101", "INP001"]
 "src/orbis/execution/process.py" = ["S603", "TID251"]
 "src/orbis/execution/runner.py" = ["S603", "TID251"]
 

@@ -1,8 +1,0 @@
-tool: subfinder
-tool_version: 2.6.6
-variant: synthetic
-source: >-
-  elle yazılmış; gerçek subfinder çıktısı internetteki pasif kaynaklara sorgu gerektirir ve
-  bu depoda yapılmaz (docs/plans/faz-6.md dal 4 riskleri). Biçim subfinder -oJ (-cs ile
-  "sources", olmadan "source").
-argv: [subfinder, -max-time, '10', -silent, -nc, -duc, -cs, -oJ, -o, WORKSPACE/raw.jsonl, -d, example.com]

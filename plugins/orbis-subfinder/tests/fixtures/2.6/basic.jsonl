@@ -1,5 +1,0 @@
-{"host":"www.example.com","input":"example.com","sources":["crtsh","alienvault"]}
-{"host":"dev.example.com","input":"example.com","sources":["crtsh"]}
-{"host":"API.Example.com.","input":"example.com","sources":["hackertarget"]}
-{"host":"www.example.com","input":"example.com","sources":["dnsdumpster"]}
-{"host":"cdn.example.net","input":"example.com","sources":["rapiddns"]}

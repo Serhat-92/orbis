@@ -1,3 +1,0 @@
-token: -s
-summary: Önem derecesine göre şablon seçimi (info, low, medium, high, critical).
-takes_value: true

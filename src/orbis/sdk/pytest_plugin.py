@@ -29,6 +29,12 @@ def pytest_addoption(parser: pytest.Parser) -> None:
         default=False,
         help="orbis plugin golden dosyalarını parser çıktısıyla yeniden yaz",
     )
+    parser.addoption(
+        "--orbis-verified",
+        action="store_true",
+        default=False,
+        help="orbis verified kabul kriterleri: uyarılar da başarısızlıktır",
+    )
 
 
 def pytest_collect_file(parent: pytest.Collector, file_path: Path) -> pytest.Collector | None:
@@ -51,7 +57,8 @@ class PluginContract(pytest.File):
     def report(self) -> ContractReport:
         if self._report is None:
             update = bool(self.config.getoption("--orbis-update-golden", default=False))
-            self._report = check_plugin(self.path.parent, update_golden=update)
+            verified = bool(self.config.getoption("--orbis-verified", default=False))
+            self._report = check_plugin(self.path.parent, update_golden=update, verified=verified)
         return self._report
 
     def collect(self) -> Iterator[pytest.Item]:

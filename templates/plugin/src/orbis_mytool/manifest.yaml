@@ -1,0 +1,56 @@
+# Alanların açıklaması: docs/plugin-guide/02-manifest.md
+# Şema: docs/schemas/plugin-manifest-v1.json
+id: mytool
+name: mytool
+version: 0.1.0
+plugin_api: "1"
+description: "Web uç noktası ve teknoloji tespiti (mytool)"
+homepage: https://example.com/mytool
+license_note: "mytool'un kendi lisansı geçerlidir; bu plugin yalnızca kurulu programı çağırır."
+
+tool:
+  executable: mytool
+  version_command: ["-version"]
+  version_regex: "mytool v([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"
+  supported_versions: ">=1.1,<2"
+  install_hints:
+    debian: "apt install mytool"
+
+consumes: [web_service]
+produces: [endpoint, technology]
+capabilities: [technology_detection]
+
+scope_test_type: active-web
+risk: active-light
+target_kinds: [url]
+
+profiles:
+  standard:
+    description: "Saniyede en fazla 10 istek"
+    args: ["-rate", "10"]
+    risk: active-light
+  deep:
+    description: "Saniyede en fazla 50 istek"
+    args: ["-rate", "50"]
+    risk: active
+
+# Kullanıcının ham argümanla veremeyeceği bayraklar: dosya okuma/yazma, hedef listesi,
+# yapılandırma, komut çalıştırma. Çıktı bayrağını platform kendisi ekler.
+forbidden_raw_flags: ["-o", "-output", "-l", "-list", "-config", "-exec"]
+
+output:
+  primary:
+    format: jsonl
+    argv_template: ["-json", "-o", "{workdir}/raw.jsonl"]
+    parser: mytool_jsonl@1
+
+coverage:
+  - check: web_tech
+
+execution:
+  default_timeout: 300
+  max_timeout: 1800
+
+knowledge:
+  tool_doc: knowledge/tool.yaml
+  params_dir: knowledge/params/

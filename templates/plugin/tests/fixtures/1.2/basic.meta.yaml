@@ -1,0 +1,5 @@
+tool: mytool
+tool_version: 1.2.0
+variant: synthetic
+source: "elle yazılmış örnek; gerçek araç çıktısıyla değiştirin (docs/plugin-guide/07-test.md)"
+argv: [mytool, -rate, '10', -silent, -json, -o, WORKSPACE/raw.jsonl, --, http://192.0.2.10:8080/]

@@ -31,6 +31,18 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   kullanır.
 - Örnek SDK plugin'i: WhatWeb (`tests/fixtures/plugins/orbis-sdk-whatweb`).
 
+### Added (Faz 6 — şablon ve rehber)
+- Plugin şablonu `templates/plugin/` (ayrı depo olarak kopyalanır; `rename.py`, sahte araç,
+  iki araç sürümünden fixture + golden, CI: sözleşme testleri ve `pip-audit`).
+- Plugin rehberi [docs/plugin-guide](docs/plugin-guide/README.md); `verified` kabul kriterleri
+  ve başvuru akışı; PR şablonunda güvenlik kontrol listesi; `CONTRIBUTING.md` plugin bölümü.
+- `orbis plugin test --verified` ve pytest eklentisinde `--orbis-verified`: uyarılar da
+  başarısızlık (ör. tek araç sürümü).
+- CI `guide-walk` işi: temiz sanal ortamda yalnızca wheel ile rehberin uçtan uca yürüyüşü.
+
+### Changed (Faz 6 — şablon ve rehber)
+- `BaseAdapter` coverage alanı çıktı bayraklarını (`-json`, `--log-json=…`) içermez.
+
 ### Fixed
 - Bir plugin'in `SystemExit` yükseltmesi veya entry point taramasının bozulması platformu
   düşürebiliyordu; artık hata yalnızca o plugin'e yazılır.

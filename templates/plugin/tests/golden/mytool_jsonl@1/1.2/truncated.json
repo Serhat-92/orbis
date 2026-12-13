@@ -1,0 +1,44 @@
+{
+  "status": "PARTIAL",
+  "tool_version": "1.2.0",
+  "warnings": [
+    "satır 2: Unterminated string starting at: line 1 column 39 (char 38)"
+  ],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:8080/",
+      "attributes": {
+        "url": "http://192.0.2.10:8080/",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 8080,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": null,
+        "title": "Welcome",
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null
+      },
+      "locator": "line:1",
+      "parser_id": "mytool_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:8080/#nginx",
+      "attributes": {
+        "url": "http://192.0.2.10:8080/",
+        "name": "nginx",
+        "raw_name": "nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:1/tech/0",
+      "parser_id": "mytool_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

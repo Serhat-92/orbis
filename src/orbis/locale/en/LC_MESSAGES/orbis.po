@@ -661,19 +661,19 @@ msgid ""
 msgstr ""
 "Run the SDK contract tests on a plugin (its code is imported on this machine; the tool is not run)."
 
-#: orbis/cli/commands/plugin.py:259
+#: orbis/cli/commands/plugin.py:262
 msgid ""
 "Yerel plugin'i geliştirici modunda yükle (güven: local). Kod bu makinede çalışır."
 msgstr ""
 "Load a local plugin in developer mode (trust: local). The code runs on this machine."
 
-#: orbis/cli/commands/plugin.py:322
+#: orbis/cli/commands/plugin.py:325
 msgid ""
 "Kurulu bir plugin paketini onayla (indirme yok). Onay olmadan kodu yüklenmez."
 msgstr ""
 "Acknowledge an installed plugin package (no download). Without acknowledgement its code is not loaded."
 
-#: orbis/cli/commands/plugin.py:384
+#: orbis/cli/commands/plugin.py:387
 msgid ""
 "Bir plugin paketinin onayını geri al (kodu bir daha yüklenmez; paket kurulu kalır)."
 msgstr ""
@@ -720,135 +720,139 @@ msgstr "Plugin directory (pyproject.toml)"
 msgid "Golden dosyalarını parser çıktısıyla yeniden yaz"
 msgstr "Rewrite golden files from parser output"
 
-#: orbis/cli/commands/plugin.py:260
+#: orbis/cli/commands/plugin.py:231
+msgid "verified kabul kriterleri: uyarılar da başarısızlıktır"
+msgstr "verified acceptance criteria: warnings count as failures"
+
+#: orbis/cli/commands/plugin.py:263
 msgid "Geliştirilen plugin'in dizini (pyproject.toml)"
 msgstr "Directory of the plugin under development (pyproject.toml)"
 
-#: orbis/cli/commands/plugin.py:261
+#: orbis/cli/commands/plugin.py:264
 msgid "Geliştirici modundan çıkar"
 msgstr "Remove from developer mode"
 
-#: orbis/cli/commands/plugin.py:323
+#: orbis/cli/commands/plugin.py:326
 msgid "pip/uv ile kurulmuş dağıtım adı"
 msgstr "Distribution name installed with pip/uv"
 
-#: orbis/cli/commands/plugin.py:324
+#: orbis/cli/commands/plugin.py:327
 msgid "Uyarıyı okudum; onayla"
 msgstr "I have read the warning; acknowledge"
 
-#: orbis/cli/commands/plugin.py:358
+#: orbis/cli/commands/plugin.py:361
 msgid ""
 "Proje bakımcılarının incelediği sürüm (verified; şimdilik yalnızca kayıt, imza doğrulaması yok). Yine de platformla aynı yetkide çalışır."
 msgstr ""
 "A version reviewed by the project maintainers (verified; for now only a registry entry, no signature verification). It still runs with the same privileges as the platform."
 
-#: orbis/cli/commands/plugin.py:365
+#: orbis/cli/commands/plugin.py:368
 msgid ""
 "İncelenmemiş üçüncü taraf kod (community). Plugin platformla aynı süreçte ve aynı yetkide çalışır: dosyalarınızı okuyabilir, ağa çıkabilir, süreç başlatabilir. orbis bunu engellemez; yalnızca güvendiğiniz paketleri onaylayın."
 msgstr ""
 "Unreviewed third-party code (community). The plugin runs in the same process and with the same privileges as the platform: it can read your files, reach the network and start processes. orbis does not prevent this; only acknowledge packages you trust."
 
-#: orbis/cli/commands/plugin.py:384
+#: orbis/cli/commands/plugin.py:387
 msgid "Dağıtım adı"
 msgstr "Distribution name"
 
 #: orbis/cli/commands/plugin.py:184
-#: orbis/sdk/testing.py:186
+#: orbis/sdk/testing.py:199
 msgid "manifest.yaml bulunamadı"
 msgstr "manifest.yaml not found"
 
-#: orbis/cli/commands/plugin.py:276
+#: orbis/cli/commands/plugin.py:279
 msgid "Plugin dizinini verin (entry point'ler pyproject.toml'da tanımlı)."
 msgstr ""
 "Give the plugin directory (entry points are defined in pyproject.toml)."
 
-#: orbis/cli/commands/plugin.py:288
+#: orbis/cli/commands/plugin.py:291
 msgid ""
 "Yerel geliştirme plugin'i: kodu bu makinede, platformla aynı yetkide çalışır. Yalnızca kendi yazdığınız veya incelediğiniz kodu yükleyin."
 msgstr ""
 "Local development plugin: its code runs on this machine with the same privileges as the platform. Only load code you wrote or reviewed."
 
-#: orbis/cli/commands/plugin.py:293
+#: orbis/cli/commands/plugin.py:296
 msgid "Geliştirici modu (local)"
 msgstr "Developer mode (local)"
 
-#: orbis/cli/commands/plugin.py:372
+#: orbis/cli/commands/plugin.py:375
 msgid "Plugin onayı"
 msgstr "Plugin acknowledgement"
 
-#: orbis/cli/commands/plugin.py:375
+#: orbis/cli/commands/plugin.py:378
 #: orbis/cli/commands/scan.py:53
 msgid "--json ile etkileşimli onay alınamaz."
 msgstr "Interactive approval is not possible with --json."
 
-#: orbis/cli/commands/plugin.py:376
+#: orbis/cli/commands/plugin.py:379
 msgid "Bu paketi onaylıyor musunuz?"
 msgstr "Do you acknowledge this package?"
 
 #: orbis/cli/commands/plugin.py:167
-#: orbis/cli/commands/plugin.py:233
+#: orbis/cli/commands/plugin.py:236
 msgid "Bulunamadı: {path}"
 msgstr "Not found: {path}"
 
-#: orbis/cli/commands/plugin.py:252
+#: orbis/cli/commands/plugin.py:255
 msgid "Sözleşme testleri geçti"
 msgstr "Contract tests passed"
 
-#: orbis/cli/commands/plugin.py:275
+#: orbis/cli/commands/plugin.py:278
 msgid "{path} içinde pyproject.toml yok."
 msgstr "There is no pyproject.toml in {path}."
 
-#: orbis/cli/commands/plugin.py:332
+#: orbis/cli/commands/plugin.py:335
 msgid "orbis plugin paketlerini indirmez; yalnızca kurulu paketleri keşfeder."
 msgstr ""
 "orbis does not download plugin packages; it only discovers installed ones."
 
-#: orbis/cli/commands/plugin.py:340
+#: orbis/cli/commands/plugin.py:343
 msgid "{name} bir orbis plugin paketi değil."
 msgstr "{name} is not an orbis plugin package."
 
-#: orbis/cli/commands/plugin.py:375
+#: orbis/cli/commands/plugin.py:378
 msgid "--yes ekleyin."
 msgstr "Add --yes."
 
 #: orbis/cli/commands/plugin.py:179
-#: orbis/sdk/testing.py:177
+#: orbis/sdk/testing.py:190
 msgid "[project.entry-points.\"{group}\"] tanımlı değil"
 msgstr "[project.entry-points.\"{group}\"] is not defined"
 
-#: orbis/cli/commands/plugin.py:331
+#: orbis/cli/commands/plugin.py:334
 msgid "Paket kurulu değil: {name}"
 msgstr "Package not installed: {name}"
 
-#: orbis/cli/commands/plugin.py:341
+#: orbis/cli/commands/plugin.py:344
 msgid "Pakette '{group}' entry point'i yok."
 msgstr "The package has no '{group}' entry point."
 
-#: orbis/cli/commands/plugin.py:389
+#: orbis/cli/commands/plugin.py:392
 msgid "✔ Onay geri alındı: {name}"
 msgstr "✔ Acknowledgement revoked: {name}"
 
-#: orbis/cli/commands/plugin.py:391
+#: orbis/cli/commands/plugin.py:394
 msgid "Onaylı değil: {name}"
 msgstr "Not acknowledged: {name}"
 
-#: orbis/cli/commands/plugin.py:247
+#: orbis/cli/commands/plugin.py:250
 msgid "Golden yazıldı: {file}"
 msgstr "Golden written: {file}"
 
-#: orbis/cli/commands/plugin.py:250
+#: orbis/cli/commands/plugin.py:253
 msgid "{n} kural başarısız"
 msgstr "{n} rules failed"
 
-#: orbis/cli/commands/plugin.py:268
+#: orbis/cli/commands/plugin.py:271
 msgid "✔ Geliştirici modundan çıkarıldı: {path}"
 msgstr "✔ Removed from developer mode: {path}"
 
-#: orbis/cli/commands/plugin.py:270
+#: orbis/cli/commands/plugin.py:273
 msgid "Geliştirici modunda değil: {path}"
 msgstr "Not in developer mode: {path}"
 
-#: orbis/cli/commands/plugin.py:333
+#: orbis/cli/commands/plugin.py:336
 msgid "Önce kurun: uv pip install {name}  (veya pip install {name})"
 msgstr "Install it first: uv pip install {name}  (or pip install {name})"
 
@@ -2857,101 +2861,101 @@ msgstr "fixture"
 msgid "golden"
 msgstr "golden"
 
-#: orbis/sdk/testing.py:261
+#: orbis/sdk/testing.py:274
 msgid "iç modül içe aktarılıyor (yalnızca orbis.sdk): {where}"
 msgstr "internal module imported (only orbis.sdk allowed): {where}"
 
-#: orbis/sdk/testing.py:263
+#: orbis/sdk/testing.py:276
 msgid "yalnızca orbis.sdk"
 msgstr "only orbis.sdk"
 
-#: orbis/sdk/testing.py:280
+#: orbis/sdk/testing.py:293
 msgid "'manifest' doğrulanmış bir Manifest değil"
 msgstr "'manifest' is not a validated Manifest"
 
-#: orbis/sdk/testing.py:282
+#: orbis/sdk/testing.py:295
 msgid "build/explain/coverage eksik"
 msgstr "build/explain/coverage missing"
 
-#: orbis/sdk/testing.py:341
+#: orbis/sdk/testing.py:354
 msgid "{n} profil, deterministik, yan etkisiz"
 msgstr "{n} profiles, deterministic, no side effects"
 
-#: orbis/sdk/testing.py:361
+#: orbis/sdk/testing.py:374
 msgid "argv listesi, doğrudan araç"
 msgstr "argv list, tool invoked directly"
 
-#: orbis/sdk/testing.py:379
+#: orbis/sdk/testing.py:392
 msgid "{n} değer reddedildi"
 msgstr "{n} values rejected"
 
-#: orbis/sdk/testing.py:385
+#: orbis/sdk/testing.py:398
 msgid "manifestte forbidden_raw_flags boş"
 msgstr "forbidden_raw_flags is empty in the manifest"
 
-#: orbis/sdk/testing.py:405
+#: orbis/sdk/testing.py:418
 msgid "{n} bayrak beyan edilmiş"
 msgstr "{n} flags declared"
 
-#: orbis/sdk/testing.py:427
+#: orbis/sdk/testing.py:440
 msgid "hedefler seçenek olarak yorumlanamaz"
 msgstr "targets cannot be read as options"
 
-#: orbis/sdk/testing.py:432
+#: orbis/sdk/testing.py:445
 msgid "manifestte coverage beyanı yok"
 msgstr "manifest declares no coverage"
 
-#: orbis/sdk/testing.py:447
+#: orbis/sdk/testing.py:460
 msgid "KB tool.yaml yok (manifest.knowledge)"
 msgstr "no KB tool.yaml (manifest.knowledge)"
 
-#: orbis/sdk/testing.py:452
+#: orbis/sdk/testing.py:465
 msgid "tüm seçenekler açıklanmış"
 msgstr "every option is explained"
 
-#: orbis/sdk/testing.py:478
+#: orbis/sdk/testing.py:491
 msgid "çekirdek"
 msgstr "core"
 
-#: orbis/sdk/testing.py:575
+#: orbis/sdk/testing.py:588
 msgid "{n} fixture golden ile aynı"
 msgstr "{n} fixtures match their golden"
 
-#: orbis/sdk/testing.py:508
+#: orbis/sdk/testing.py:521
 msgid "tests/fixtures/<sürüm>/ altında fixture yok"
 msgstr "no fixtures under tests/fixtures/<version>/"
 
-#: orbis/sdk/testing.py:510
+#: orbis/sdk/testing.py:523
 msgid "fixture yok"
 msgstr "no fixtures"
 
-#: orbis/sdk/testing.py:545
+#: orbis/sdk/testing.py:558
 msgid "parser yok (SDK012)"
 msgstr "no parser (SDK012)"
 
-#: orbis/sdk/testing.py:335
+#: orbis/sdk/testing.py:348
 msgid "build() çalışma dizinine yazdı: {files}"
 msgstr "build() wrote to the work directory: {files}"
 
-#: orbis/sdk/testing.py:339
+#: orbis/sdk/testing.py:352
 msgid "süreç/ağ çağrısı: {calls}"
 msgstr "process/network call: {calls}"
 
-#: orbis/sdk/testing.py:378
+#: orbis/sdk/testing.py:391
 msgid "{value!r} kabul edildi"
 msgstr "{value!r} accepted"
 
-#: orbis/sdk/testing.py:404
+#: orbis/sdk/testing.py:417
 msgid "ham argümanda {flag} kabul edildi"
 msgstr "{flag} accepted in raw arguments"
 
-#: orbis/sdk/testing.py:534
+#: orbis/sdk/testing.py:547
 msgid ""
 "{n} fixture, araç sürümü: {versions} — verified için en az iki araç sürümü gerekir"
 msgstr ""
 "{n} fixtures, tool version: {versions} — verified needs at least two tool versions"
 
-#: orbis/sdk/testing.py:539
+#: orbis/sdk/testing.py:552
 msgid "{n} fixture, araç sürümleri: {versions}"
 msgstr "{n} fixtures, tool versions: {versions}"
 
@@ -2959,67 +2963,71 @@ msgstr "{n} fixtures, tool versions: {versions}"
 msgid "build() içinde {name} çağrıldı"
 msgstr "{name} called inside build()"
 
-#: orbis/sdk/testing.py:215
+#: orbis/sdk/testing.py:175
+msgid "{detail} (verified: uyarıya izin yok)"
+msgstr "{detail} (verified: warnings not allowed)"
+
+#: orbis/sdk/testing.py:228
 msgid "build() çalışmadı (SDK005)"
 msgstr "build() did not run (SDK005)"
 
-#: orbis/sdk/testing.py:324
+#: orbis/sdk/testing.py:337
 msgid "{profile}: build() CommandSpec döndürmedi"
 msgstr "{profile}: build() did not return a CommandSpec"
 
-#: orbis/sdk/testing.py:329
+#: orbis/sdk/testing.py:342
 msgid "{profile}: aynı istek farklı argv üretti"
 msgstr "{profile}: the same request produced different argv"
 
-#: orbis/sdk/testing.py:357
+#: orbis/sdk/testing.py:370
 msgid "kabuk üzerinden çalıştırma: {argv}"
 msgstr "runs through a shell: {argv}"
 
-#: orbis/sdk/testing.py:439
+#: orbis/sdk/testing.py:452
 msgid "coverage talebi olmayan hedef: {targets}"
 msgstr "targets without a coverage claim: {targets}"
 
-#: orbis/sdk/testing.py:474
+#: orbis/sdk/testing.py:487
 msgid "{ref} adaptörün parsers listesinde yok"
 msgstr "{ref} is not in the adapter's parsers"
 
-#: orbis/sdk/testing.py:518
+#: orbis/sdk/testing.py:531
 msgid "{file}: meta.yaml yok"
 msgstr "{file}: no meta.yaml"
 
-#: orbis/sdk/testing.py:525
+#: orbis/sdk/testing.py:538
 msgid "{file}: tool_version yok"
 msgstr "{file}: no tool_version"
 
-#: orbis/sdk/testing.py:571
+#: orbis/sdk/testing.py:584
 msgid "{file}: golden yok ({golden})"
 msgstr "{file}: no golden ({golden})"
 
-#: orbis/sdk/testing.py:360
+#: orbis/sdk/testing.py:373
 msgid "argv[0] {exe!r} ≠ manifest tool.executable"
 msgstr "argv[0] {exe!r} ≠ manifest tool.executable"
 
-#: orbis/sdk/testing.py:373
+#: orbis/sdk/testing.py:386
 msgid "{value!r} → {error} (InputError bekleniyordu)"
 msgstr "{value!r} → {error} (expected InputError)"
 
-#: orbis/sdk/testing.py:391
+#: orbis/sdk/testing.py:404
 msgid "{profile} profilinde yasak bayrak: {flag}"
 msgstr "forbidden flag in profile {profile}: {flag}"
 
-#: orbis/sdk/testing.py:423
+#: orbis/sdk/testing.py:436
 msgid "{target!r} '--' sonrasında veya hedef bayrağıyla değil"
 msgstr "{target!r} is neither after '--' nor given with the target flag"
 
-#: orbis/sdk/testing.py:451
+#: orbis/sdk/testing.py:464
 msgid "KB girdisi yok: {token}"
 msgstr "no KB entry: {token}"
 
-#: orbis/sdk/testing.py:557
+#: orbis/sdk/testing.py:570
 msgid "{file}: parser istisnası {error}"
 msgstr "{file}: parser raised {error}"
 
-#: orbis/sdk/testing.py:574
+#: orbis/sdk/testing.py:587
 msgid "{file}: parser çıktısı golden'dan farklı"
 msgstr "{file}: parser output differs from golden"
 

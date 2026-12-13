@@ -162,8 +162,21 @@ class _Guard:
 
 
 # ------------------------------------------------------------------ ana giriş
-def check_plugin(root: Path, *, update_golden: bool = False) -> ContractReport:
-    root = root.resolve()
+def check_plugin(
+    root: Path, *, update_golden: bool = False, verified: bool = False
+) -> ContractReport:
+    """``verified=True``: ``verified`` kabul kriterleri (18.4) — uyarılar da başarısızlıktır
+    (ör. tek araç sürümü, kullanımdan kalkan ``plugin_api``)."""
+    report = _check(root.resolve(), update_golden=update_golden)
+    if verified:
+        for r in report.results:
+            if r.status is Status.WARN:
+                r.status = Status.FAIL
+                r.detail = _("{detail} (verified: uyarıya izin yok)").format(detail=r.detail)
+    return report
+
+
+def _check(root: Path, *, update_golden: bool) -> ContractReport:
     report = ContractReport(str(root))
     add = report.results.append
 

@@ -127,7 +127,20 @@ class BaseAdapter(ManifestAdapter):
     def coverage_domain(self, spec: CommandSpec) -> str:
         """Coverage alanı: neyin kontrol edildiği (ör. ``ports:1-1000``). Varsayılan: profil
         argümanları; daha kesin bir alan için geçersiz kılın."""
-        options = [a for a in spec.argv[1:] if a.startswith("-") and a != "--"]
+        # Çıktı bayrakları (``-json``, ``--log-json=…``) neyin kontrol edildiğini değiştirmez.
+        template = self.manifest.output["primary"].argv_template
+        fixed = {t for t in template if "{workdir}" not in t}
+        prefixes = tuple(
+            p for t in template if "{workdir}" in t if (p := t.split("{workdir}", 1)[0])
+        )
+        options = [
+            a
+            for a in spec.argv[1:]
+            if a.startswith("-")
+            and a != "--"
+            and a not in fixed
+            and not (prefixes and a.startswith(prefixes))
+        ]
         return "args:" + " ".join(options) if options else "default"
 
     def coverage(self, spec: CommandSpec) -> list[CoverageClaim]:

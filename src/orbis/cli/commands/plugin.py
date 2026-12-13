@@ -227,11 +227,14 @@ def test_cmd(
     update_golden: bool = typer.Option(
         False, "--update-golden", help=_("Golden dosyalarını parser çıktısıyla yeniden yaz")
     ),
+    verified: bool = typer.Option(
+        False, "--verified", help=_("verified kabul kriterleri: uyarılar da başarısızlıktır")
+    ),
 ) -> None:
     """Plugin'i SDK sözleşme testlerinden geçir (kod bu makinede içe aktarılır, araç çalışmaz)."""
     if not (path / "pyproject.toml").is_file():
         raise InputError(_("Bulunamadı: {path}").format(path=path / "pyproject.toml"), code="E1011")
-    report = check_plugin(path, update_golden=update_golden)
+    report = check_plugin(path, update_golden=update_golden, verified=verified)
     if STATE.json:
         emit_json(report.as_dict())
     else:

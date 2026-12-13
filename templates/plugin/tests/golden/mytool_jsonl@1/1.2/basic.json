@@ -1,0 +1,77 @@
+{
+  "status": "OK",
+  "tool_version": "1.2.0",
+  "warnings": [],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:8080/",
+      "attributes": {
+        "url": "http://192.0.2.10:8080/",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 8080,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": null,
+        "title": "Welcome",
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null
+      },
+      "locator": "line:1",
+      "parser_id": "mytool_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:8080/#nginx",
+      "attributes": {
+        "url": "http://192.0.2.10:8080/",
+        "name": "nginx",
+        "raw_name": "nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:1/tech/0",
+      "parser_id": "mytool_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:8080/#php",
+      "attributes": {
+        "url": "http://192.0.2.10:8080/",
+        "name": "php",
+        "raw_name": "PHP",
+        "version": "8.3.1",
+        "category": null
+      },
+      "locator": "line:1/tech/1",
+      "parser_id": "mytool_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://app.example.com/login",
+      "attributes": {
+        "url": "http://app.example.com/login",
+        "scheme": "http",
+        "host": "app.example.com",
+        "port": 80,
+        "path": "/login",
+        "params": [],
+        "status_code": 302,
+        "content_length": null,
+        "title": null,
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null
+      },
+      "locator": "line:2",
+      "parser_id": "mytool_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

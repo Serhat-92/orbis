@@ -1,0 +1,2 @@
+{"url":"http://192.0.2.10:8080/","status_code":200,"title":"Welcome","version":"1.2.0","tech":[{"name":"nginx","version":"1.27.5"},{"name":"PHP","version":"8.3.1"}]}
+{"url":"http://app.example.com/login","status_code":302,"title":null,"version":"1.2.0","tech":[]}

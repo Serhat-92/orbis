@@ -96,7 +96,10 @@ def test_sample_adapter_behaves_like_core_whatweb() -> None:
         "http://192.0.2.10:8080/",
     )
     assert spec.outputs[0].parser == "sdkweb_json@1"
-    assert [c.check for c in adapter.coverage(spec)] == ["web_tech"]
+    claims = adapter.coverage(spec)
+    assert [c.check for c in claims] == ["web_tech"]
+    # Çıktı bayrağı (--log-json=…) coverage alanına girmez: neyin kontrol edildiğini değiştirmez
+    assert claims[0].domain == "args:-a --color=never --no-errors --follow-redirect=never"
     with pytest.raises(InputError):
         adapter.build(ScanRequest(("-oX/tmp/pwn",)), Path("/ws"))
     assert all(e.summary != "açıklama yok" for e in adapter.explain(spec))
@@ -293,6 +296,16 @@ def test_single_tool_version_is_a_warning(plugin: Path) -> None:
     assert by_rule(report)["SDK013"] is Status.WARN
 
 
+def test_verified_mode_turns_warnings_into_failures(plugin: Path) -> None:
+    for rel in ("tests/fixtures/0.5", "tests/golden/sdkweb_json@1/0.5"):
+        shutil.rmtree(plugin / rel)
+    report = check_plugin(plugin, verified=True)
+    assert not report.ok
+    result = next(r for r in report.results if r.rule == "SDK013")
+    assert result.status is Status.FAIL and "verified" in result.detail
+    assert check_plugin(SAMPLE, verified=True).ok
+
+
 def test_update_golden_writes_missing_files(plugin: Path) -> None:
     shutil.rmtree(plugin / "tests" / "golden")
     first = check_plugin(plugin, update_golden=True)
@@ -340,6 +353,11 @@ def test_cli_plugin_test(isolated_home: Path, plugin: Path) -> None:
     assert code == 1 and "SDK014" in out and "1 kural başarısız" in out
     code, out = _run("plugin", "test", str(plugin), "--update-golden")
     assert code == 0 and "Golden yazıldı" in out
+    code, out = _run("plugin", "test", str(plugin), "--verified")
+    assert code == 0, out
+    shutil.rmtree(plugin / "tests" / "fixtures" / "0.5")
+    code, out = _run("plugin", "test", str(plugin), "--verified")
+    assert code == 1 and "SDK013" in out
 
     with pytest.raises(InputError, match="E1011"):
         _run("plugin", "test", str(isolated_home))

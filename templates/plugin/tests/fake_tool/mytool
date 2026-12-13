@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""Sahte mytool: ağa çıkmaz. Sürüm sorusunu yanıtlar; ``--`` sonrasındaki her hedef için
+``-o`` dosyasına uydurma bir JSONL kaydı yazar.
+
+Uçtan uca denemeler için: ``ORBIS_TOOLS_MYTOOL_EXECUTABLE=$PWD/tests/fake_tool/mytool``.
+"""
+import json
+import sys
+
+args = sys.argv[1:]
+if args == ["-version"]:
+    print("mytool v1.2.0")
+    sys.exit(0)
+out = args[args.index("-o") + 1]
+targets = args[args.index("--") + 1 :]
+with open(out, "w", encoding="utf-8") as fh:
+    for target in targets:
+        record = {
+            "url": target,
+            "status_code": 200,
+            "title": "mytool demo",
+            "version": "1.2.0",
+            "tech": [{"name": "nginx", "version": "1.27.5"}, {"name": "PHP", "version": "8.3.1"}],
+        }
+        fh.write(json.dumps(record) + "\n")

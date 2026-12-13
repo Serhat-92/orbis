@@ -28,6 +28,20 @@ jobs:
           uv export --frozen --extra dev --no-emit-project -o requirements-audit.txt
           uvx pip-audit -r requirements-audit.txt --disable-pip --require-hashes
 
+  guide-walk:
+    # Plugin rehberi yürüyüşü (Faz 6, 16.3): temiz sanal ortam + yalnızca orbis wheel'i;
+    # docs/plugin-guide/01-baslangic.md'deki komutlar sırayla. Tarama sahte araçla, ağsız.
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+      - run: uv build --wheel -o dist
+      - run: python scripts/guide_walk.py --wheel "dist/orbis_recon-*.whl"
+
   integration:
     # Gerçek araçlar YALNIZCA lab ortamına (docker compose, 127.0.0.1) karşı çalışır.
     runs-on: ubuntu-latest

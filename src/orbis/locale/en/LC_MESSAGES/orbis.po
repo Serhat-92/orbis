@@ -173,10 +173,10 @@ msgstr "host | service | endpoint | technology"
 
 #: orbis/cli/commands/assets.py:48
 #: orbis/cli/commands/assets.py:87
-#: orbis/cli/commands/extras.py:125
 #: orbis/cli/commands/findings.py:58
 #: orbis/cli/commands/misc.py:48
-#: orbis/cli/commands/misc.py:100
+#: orbis/cli/commands/misc.py:105
+#: orbis/cli/commands/plugin.py:113
 #: orbis/tui/panes/dashboard.py:38
 #: orbis/tui/panes/findings.py:27
 #: orbis/tui/panes/findings.py:69
@@ -201,8 +201,8 @@ msgstr "Product"
 
 #: orbis/cli/commands/assets.py:51
 #: orbis/cli/commands/assets.py:115
-#: orbis/cli/commands/extras.py:125
-#: orbis/cli/commands/misc.py:100
+#: orbis/cli/commands/misc.py:105
+#: orbis/cli/commands/plugin.py:113
 #: orbis/tui/panes/settings.py:51
 msgid "Sürüm"
 msgstr "Version"
@@ -398,95 +398,75 @@ msgstr "no differences"
 msgid "Kapsanan kontroller: {cov}"
 msgstr "Covered checks: {cov}"
 
-#: orbis/cli/commands/extras.py:22
+#: orbis/cli/commands/extras.py:20
 msgid ""
 "Kanıt bağlantılı rapor üret (Markdown, tek dosya HTML veya şemalı JSON)."
 msgstr ""
 "Generate an evidence-linked report (Markdown, single-file HTML or JSON with a schema)."
 
-#: orbis/cli/commands/extras.py:63
+#: orbis/cli/commands/extras.py:61
 msgid "Platform dışında çalıştırılmış bir Nmap taramasını içe aktar."
 msgstr "Import an Nmap scan that was run outside the platform."
 
-#: orbis/cli/commands/extras.py:104
-msgid "Kayıtlı ve reddedilen plugin'ler."
-msgstr "Registered and rejected plugins."
-
-#: orbis/cli/commands/extras.py:15
+#: orbis/cli/commands/extras.py:14
 msgid "Rapor üretimi."
 msgstr "Report generation."
 
-#: orbis/cli/commands/extras.py:16
+#: orbis/cli/commands/extras.py:15
 msgid "Dış tarama içe aktarma."
 msgstr "Import external scans."
 
-#: orbis/cli/commands/extras.py:17
+#: orbis/cli/commands/extras.py:16
 msgid "Kullanıcı yapılandırması (config.toml)."
 msgstr "User configuration (config.toml)."
 
-#: orbis/cli/commands/extras.py:18
-msgid "Plugin'ler."
-msgstr "Plugins."
-
-#: orbis/cli/commands/extras.py:125
-#: orbis/tui/panes/scans.py:69
-msgid "Kaynak"
-msgstr "Source"
-
-#: orbis/cli/commands/extras.py:125
-#: orbis/cli/commands/findings.py:58
-#: orbis/tui/panes/findings.py:27
-#: orbis/tui/panes/findings.py:68
-msgid "Güven"
-msgstr "Confidence"
-
-#: orbis/cli/commands/extras.py:23
+#: orbis/cli/commands/extras.py:21
 msgid "md | html | json"
 msgstr "md | html | json"
 
-#: orbis/cli/commands/extras.py:24
+#: orbis/cli/commands/extras.py:22
 msgid "Dosya adı (reports/ altında)"
 msgstr "File name (under reports/)"
 
-#: orbis/cli/commands/extras.py:29
+#: orbis/cli/commands/extras.py:27
 msgid ""
 "Ek kopya yolu; var olan dosyanın üzerine yazılmaz (rapor yine reports/ altında)"
 msgstr ""
 "Path for an extra copy; never overwrites an existing file (the report is still written under reports/)"
 
-#: orbis/cli/commands/extras.py:34
+#: orbis/cli/commands/extras.py:32
 msgid "ESKİ YENİ"
 msgstr "OLD NEW"
 
-#: orbis/cli/commands/extras.py:35
+#: orbis/cli/commands/extras.py:33
 msgid ""
 "Değişiklikler bölümünde bu taramaları karşılaştır (ör. --diff 0001 0004 veya 0001,0002 0003); varsayılan son iki çalışma"
 msgstr ""
 "Compare these scans in the Changes section (e.g. --diff 0001 0004 or 0001,0002 0003); default is the last two runs"
 
-#: orbis/cli/commands/extras.py:63
+#: orbis/cli/commands/extras.py:61
 msgid "Nmap XML çıktısı (-oX)"
 msgstr "Nmap XML output (-oX)"
 
-#: orbis/cli/commands/extras.py:71
+#: orbis/cli/commands/extras.py:69
 msgid "İçe aktarıldı (origin=import; komut satırı bilinmiyor)."
 msgstr "Imported (origin=import; command line unknown)."
 
-#: orbis/cli/commands/extras.py:81
+#: orbis/cli/commands/extras.py:79
 #: orbis/tui/panes/settings.py:102
 msgid "(tanımlı değil)"
 msgstr "(not set)"
 
-#: orbis/cli/commands/extras.py:56
-#: orbis/tui/controller.py:258
+#: orbis/cli/commands/extras.py:54
+#: orbis/tui/controller.py:253
 msgid "✔ Rapor: {path}"
 msgstr "✔ Report: {path}"
 
-#: orbis/cli/commands/extras.py:97
+#: orbis/cli/commands/extras.py:95
 msgid "Yapılandırma boş ({path})."
 msgstr "The configuration is empty ({path})."
 
-#: orbis/cli/commands/extras.py:58
+#: orbis/cli/commands/extras.py:56
 msgid "  Kopya: {path}"
 msgstr "  Copy: {path}"
 
@@ -510,6 +490,13 @@ msgstr "Findings and their status life cycle."
 #: orbis/tui/panes/findings.py:27
 msgid "Önem"
 msgstr "Severity"
+
+#: orbis/cli/commands/findings.py:58
+#: orbis/cli/commands/plugin.py:113
+#: orbis/tui/panes/findings.py:27
+#: orbis/tui/panes/findings.py:68
+msgid "Güven"
+msgstr "Confidence"
 
 #: orbis/cli/commands/findings.py:47
 msgid "info | low | … | critical"
@@ -564,15 +551,15 @@ msgstr "Scan history."
 msgid "Araç ve adaptör sağlık kontrolü."
 msgstr "Health check of tools and adapters."
 
-#: orbis/cli/commands/misc.py:123
+#: orbis/cli/commands/misc.py:139
 msgid "Araç açıklaması."
 msgstr "Tool description."
 
-#: orbis/cli/commands/misc.py:136
+#: orbis/cli/commands/misc.py:152
 msgid "Parametre açıklaması (ör. orbis kb param nmap -- -sV)."
 msgstr "Parameter description (e.g. orbis kb param nmap -- -sV)."
 
-#: orbis/cli/commands/misc.py:158
+#: orbis/cli/commands/misc.py:174
 msgid "Hata kodu açıklaması."
 msgstr "Error code description."
 
@@ -581,7 +568,7 @@ msgid "Yerleşik bilgi sistemi."
 msgstr "Built-in knowledge base."
 
 #: orbis/cli/commands/misc.py:45
-#: orbis/cli/commands/misc.py:100
+#: orbis/cli/commands/misc.py:105
 #: orbis/cli/render/preview.py:33
 #: orbis/tui/actions/scan.py:98
 #: orbis/tui/actions/scan.py:58
@@ -624,7 +611,7 @@ msgstr "Time"
 msgid "Henüz tarama yok."
 msgstr "No scans yet."
 
-#: orbis/cli/commands/misc.py:154
+#: orbis/cli/commands/misc.py:170
 msgid "Root (ham soket) gerektirir."
 msgstr "Requires root (raw sockets)."
 
@@ -632,29 +619,209 @@ msgstr "Requires root (raw sockets)."
 msgid " (içe aktarım)"
 msgstr " (import)"
 
-#: orbis/cli/commands/misc.py:127
+#: orbis/cli/commands/misc.py:143
 msgid "Bilgi yok: {tool}"
 msgstr "No information: {tool}"
 
-#: orbis/cli/commands/misc.py:162
+#: orbis/cli/commands/misc.py:178
 msgid "Bilinmeyen hata kodu: {code}"
 msgstr "Unknown error code: {code}"
 
-#: orbis/cli/commands/misc.py:144
+#: orbis/cli/commands/misc.py:160
 msgid "açıklama yok: {tool} {param}"
 msgstr "no description: {tool} {param}"
 
-#: orbis/cli/commands/misc.py:152
+#: orbis/cli/commands/misc.py:168
 msgid "Risk: {risk}"
 msgstr "Risk: {risk}"
 
-#: orbis/cli/commands/misc.py:168
+#: orbis/cli/commands/misc.py:184
 msgid "Çözüm: {fix}"
 msgstr "Fix: {fix}"
 
-#: orbis/cli/commands/misc.py:116
+#: orbis/cli/commands/misc.py:122
 msgid "✖ Plugin reddedildi: {id} — {error}"
 msgstr "✖ Plugin rejected: {id} — {error}"
+
+#: orbis/cli/commands/misc.py:132
+msgid "⏸ Plugin onay bekliyor: {id} → {fix}"
+msgstr "⏸ Plugin waiting for acknowledgement: {id} → {fix}"
+
+#: orbis/cli/commands/plugin.py:98
+msgid "Plugin'ler: kimlik, sürüm, kaynak, güven, plugin_api, sağlık ve durum."
+msgstr "Plugins: ID, version, source, trust, plugin_api, health and status."
+
+#: orbis/cli/commands/plugin.py:199
+msgid "Manifest ve paket tanımını doğrula (plugin kodu çalıştırılmaz)."
+msgstr "Validate the manifest and package definition (plugin code is not run)."
+
+#: orbis/cli/commands/plugin.py:224
+msgid ""
+"Yerel plugin'i geliştirici modunda yükle (güven: local). Kod bu makinede çalışır."
+msgstr ""
+"Load a local plugin in developer mode (trust: local). The code runs on this machine."
+
+#: orbis/cli/commands/plugin.py:287
+msgid ""
+"Kurulu bir plugin paketini onayla (indirme yok). Onay olmadan kodu yüklenmez."
+msgstr ""
+"Acknowledge an installed plugin package (no download). Without acknowledgement its code is not loaded."
+
+#: orbis/cli/commands/plugin.py:349
+msgid ""
+"Bir plugin paketinin onayını geri al (kodu bir daha yüklenmez; paket kurulu kalır)."
+msgstr ""
+"Revoke a plugin package's acknowledgement (its code is no longer loaded; the package stays installed)."
+
+#: orbis/cli/commands/plugin.py:39
+msgid "Plugin'ler: keşif, doğrulama, onay."
+msgstr "Plugins: discovery, validation, acknowledgement."
+
+#: orbis/cli/commands/plugin.py:113
+#: orbis/tui/panes/scans.py:69
+msgid "Kaynak"
+msgstr "Source"
+
+#: orbis/cli/commands/plugin.py:113
+msgid "Sağlık"
+msgstr "Health"
+
+#: orbis/cli/commands/plugin.py:87
+msgid "yüklendi"
+msgstr "loaded"
+
+#: orbis/cli/commands/plugin.py:88
+msgid "onay bekliyor"
+msgstr "waiting for acknowledgement"
+
+#: orbis/cli/commands/plugin.py:89
+msgid "reddedildi"
+msgstr "rejected"
+
+#: orbis/cli/commands/plugin.py:100
+msgid "Araç sağlığını da kontrol et (sürüm sorgusu)"
+msgstr "Also check tool health (version query)"
+
+#: orbis/cli/commands/plugin.py:200
+msgid "Plugin dizini veya manifest dosyası"
+msgstr "Plugin directory or manifest file"
+
+#: orbis/cli/commands/plugin.py:225
+msgid "Geliştirilen plugin'in dizini (pyproject.toml)"
+msgstr "Directory of the plugin under development (pyproject.toml)"
+
+#: orbis/cli/commands/plugin.py:226
+msgid "Geliştirici modundan çıkar"
+msgstr "Remove from developer mode"
+
+#: orbis/cli/commands/plugin.py:288
+msgid "pip/uv ile kurulmuş dağıtım adı"
+msgstr "Distribution name installed with pip/uv"
+
+#: orbis/cli/commands/plugin.py:289
+msgid "Uyarıyı okudum; onayla"
+msgstr "I have read the warning; acknowledge"
+
+#: orbis/cli/commands/plugin.py:323
+msgid ""
+"Proje bakımcılarının incelediği sürüm (verified; şimdilik yalnızca kayıt, imza doğrulaması yok). Yine de platformla aynı yetkide çalışır."
+msgstr ""
+"A version reviewed by the project maintainers (verified; for now only a registry entry, no signature verification). It still runs with the same privileges as the platform."
+
+#: orbis/cli/commands/plugin.py:330
+msgid ""
+"İncelenmemiş üçüncü taraf kod (community). Plugin platformla aynı süreçte ve aynı yetkide çalışır: dosyalarınızı okuyabilir, ağa çıkabilir, süreç başlatabilir. orbis bunu engellemez; yalnızca güvendiğiniz paketleri onaylayın."
+msgstr ""
+"Unreviewed third-party code (community). The plugin runs in the same process and with the same privileges as the platform: it can read your files, reach the network and start processes. orbis does not prevent this; only acknowledge packages you trust."
+
+#: orbis/cli/commands/plugin.py:349
+msgid "Dağıtım adı"
+msgstr "Distribution name"
+
+#: orbis/cli/commands/plugin.py:183
+msgid "manifest.yaml bulunamadı"
+msgstr "manifest.yaml not found"
+
+#: orbis/cli/commands/plugin.py:241
+msgid "Plugin dizinini verin (entry point'ler pyproject.toml'da tanımlı)."
+msgstr ""
+"Give the plugin directory (entry points are defined in pyproject.toml)."
+
+#: orbis/cli/commands/plugin.py:253
+msgid ""
+"Yerel geliştirme plugin'i: kodu bu makinede, platformla aynı yetkide çalışır. Yalnızca kendi yazdığınız veya incelediğiniz kodu yükleyin."
+msgstr ""
+"Local development plugin: its code runs on this machine with the same privileges as the platform. Only load code you wrote or reviewed."
+
+#: orbis/cli/commands/plugin.py:258
+msgid "Geliştirici modu (local)"
+msgstr "Developer mode (local)"
+
+#: orbis/cli/commands/plugin.py:337
+msgid "Plugin onayı"
+msgstr "Plugin acknowledgement"
+
+#: orbis/cli/commands/plugin.py:340
+#: orbis/cli/commands/scan.py:53
+msgid "--json ile etkileşimli onay alınamaz."
+msgstr "Interactive approval is not possible with --json."
+
+#: orbis/cli/commands/plugin.py:341
+msgid "Bu paketi onaylıyor musunuz?"
+msgstr "Do you acknowledge this package?"
+
+#: orbis/cli/commands/plugin.py:166
+msgid "Bulunamadı: {path}"
+msgstr "Not found: {path}"
+
+#: orbis/cli/commands/plugin.py:240
+msgid "{path} içinde pyproject.toml yok."
+msgstr "There is no pyproject.toml in {path}."
+
+#: orbis/cli/commands/plugin.py:297
+msgid "orbis plugin paketlerini indirmez; yalnızca kurulu paketleri keşfeder."
+msgstr ""
+"orbis does not download plugin packages; it only discovers installed ones."
+
+#: orbis/cli/commands/plugin.py:305
+msgid "{name} bir orbis plugin paketi değil."
+msgstr "{name} is not an orbis plugin package."
+
+#: orbis/cli/commands/plugin.py:340
+msgid "--yes ekleyin."
+msgstr "Add --yes."
+
+#: orbis/cli/commands/plugin.py:178
+msgid "[project.entry-points.\"{group}\"] tanımlı değil"
+msgstr "[project.entry-points.\"{group}\"] is not defined"
+
+#: orbis/cli/commands/plugin.py:296
+msgid "Paket kurulu değil: {name}"
+msgstr "Package not installed: {name}"
+
+#: orbis/cli/commands/plugin.py:306
+msgid "Pakette '{group}' entry point'i yok."
+msgstr "The package has no '{group}' entry point."
+
+#: orbis/cli/commands/plugin.py:354
+msgid "✔ Onay geri alındı: {name}"
+msgstr "✔ Acknowledgement revoked: {name}"
+
+#: orbis/cli/commands/plugin.py:356
+msgid "Onaylı değil: {name}"
+msgstr "Not acknowledged: {name}"
+
+#: orbis/cli/commands/plugin.py:233
+msgid "✔ Geliştirici modundan çıkarıldı: {path}"
+msgstr "✔ Removed from developer mode: {path}"
+
+#: orbis/cli/commands/plugin.py:235
+msgid "Geliştirici modunda değil: {path}"
+msgstr "Not in developer mode: {path}"
+
+#: orbis/cli/commands/plugin.py:298
+msgid "Önce kurun: uv pip install {name}  (veya pip install {name})"
+msgstr "Install it first: uv pip install {name}  (or pip install {name})"
 
 #: orbis/cli/commands/scan.py:225
 msgid "Port + servis keşfi (Nmap)."
@@ -676,10 +843,6 @@ msgstr "yes, intrusive"
 #: orbis/cli/commands/scan.py:21
 msgid "Tarama başlat (önizleme + kapsam + onay)."
 msgstr "Start a scan (preview + scope + approval)."
-
-#: orbis/cli/commands/scan.py:53
-msgid "--json ile etkileşimli onay alınamaz."
-msgstr "Interactive approval is not possible with --json."
 
 #: orbis/cli/commands/scan.py:119
 msgid "Bu araç süreci sudo ile root olarak çalıştırılsın mı?"
@@ -787,12 +950,12 @@ msgid "Onaylamak için '{STRONG_CONFIRM}' yazın"
 msgstr "Type '{STRONG_CONFIRM}' to approve"
 
 #: orbis/cli/commands/scan.py:147
-#: orbis/tui/actions/scan.py:255
+#: orbis/tui/actions/scan.py:257
 msgid "✖ İptal edildi; araç ve alt süreçleri sonlandırıldı."
 msgstr "✖ Cancelled; the tool and its child processes were terminated."
 
 #: orbis/cli/commands/scan.py:180
-#: orbis/tui/actions/scan.py:265
+#: orbis/tui/actions/scan.py:267
 #: orbis/tui/widgets.py:59
 msgid "Tarama {id}: {state}"
 msgstr "Scan {id}: {state}"
@@ -1008,7 +1171,7 @@ msgid "Geçerli test türleri: {valid}"
 msgstr "Valid test types: {valid}"
 
 #: orbis/cli/commands/scope.py:43
-#: orbis/tui/controller.py:196
+#: orbis/tui/controller.py:191
 msgid "⚠ {value} çok geniş bir aralık. Yanlışlıkla eklenmediğinden emin olun."
 msgstr "⚠ {value} is a very wide range. Make sure it was not added by mistake."
 
@@ -1441,7 +1604,7 @@ msgid "Henüz workspace yok. `orbis init <ad>` ile oluşturun."
 msgstr "No workspaces yet. Create one with `orbis init <name>`."
 
 #: orbis/cli/commands/workspace.py:25
-#: orbis/tui/controller.py:270
+#: orbis/tui/controller.py:265
 msgid "✔ Workspace oluşturuldu: {name}"
 msgstr "✔ Workspace created: {name}"
 
@@ -1453,33 +1616,33 @@ msgstr "  Location: {path}"
 msgid "✔ Aktif workspace: {name}"
 msgstr "✔ Active workspace: {name}"
 
-#: orbis/cli/main.py:34
+#: orbis/cli/main.py:35
 msgid ""
 "Modüler siber güvenlik keşif ve orkestrasyon platformu — yalnızca yetkili hedefler için."
 msgstr ""
 "Modular cybersecurity reconnaissance and orchestration platform — for authorized targets only."
 
-#: orbis/cli/main.py:52
+#: orbis/cli/main.py:53
 msgid "Bu komut için workspace"
 msgstr "Workspace for this command"
 
-#: orbis/cli/main.py:55
+#: orbis/cli/main.py:56
 msgid "Root olarak çalışmaya izin ver (önerilmez)"
 msgstr "Allow running as root (not recommended)"
 
-#: orbis/cli/main.py:58
+#: orbis/cli/main.py:59
 msgid "Makine tarafından okunur JSON çıktısı"
 msgstr "Machine-readable JSON output"
 
-#: orbis/cli/main.py:60
+#: orbis/cli/main.py:61
 msgid "Yalnızca hata ve sonuç (çıkış kodu, --json çıktısı)"
 msgstr "Only errors and the result (exit code, --json output)"
 
-#: orbis/cli/main.py:62
+#: orbis/cli/main.py:63
 msgid "Renksiz çıktı (NO_COLOR ile aynı)"
 msgstr "Output without colour (same as NO_COLOR)"
 
-#: orbis/cli/main.py:69
+#: orbis/cli/main.py:70
 msgid ""
 "✖ E4003  orbis root olarak çalıştırılmamalı (T11). Yalnızca gereken araç süreci yükseltilmelidir.\n"
 "  Zorunluysa: --i-know-what-i-am-doing"
@@ -1487,7 +1650,7 @@ msgstr ""
 "✖ E4003  orbis must not run as root (T11). Only the tool process that needs it should be elevated.\n"
 "  If unavoidable: --i-know-what-i-am-doing"
 
-#: orbis/cli/main.py:132
+#: orbis/cli/main.py:133
 msgid "✖ İptal edildi."
 msgstr "✖ Cancelled."
 
@@ -1561,7 +1724,7 @@ msgid "açıklama yok"
 msgstr "no description"
 
 #: orbis/cli/render/preview.py:86
-#: orbis/tui/actions/scan.py:125
+#: orbis/tui/actions/scan.py:127
 msgid ""
 "⚠ MÜDAHALECİ: hedefin durumu değişebilir veya hizmet etkilenebilir. Toplu onay (--yes) kullanılamaz."
 msgstr ""
@@ -2354,6 +2517,61 @@ msgstr "Unsupported URL scheme: {value!r}"
 msgid "URL'de host yok: {value!r}"
 msgstr "The URL has no host: {value!r}"
 
+#: orbis/plugins/api.py:32
+msgid "Her plugin hangi plugin API sürümüne göre yazıldığını beyan etmelidir."
+msgstr "Every plugin must declare which plugin API version it was written for."
+
+#: orbis/plugins/api.py:39
+msgid "plugin_api bir tam sayı sürümüdür (ör. \"1\"); platform sürümü değildir."
+msgstr ""
+"plugin_api is an integer version (e.g. \"1\"); it is not the platform version."
+
+#: orbis/plugins/api.py:31
+msgid "{plugin}: manifestte plugin_api yok."
+msgstr "{plugin}: the manifest has no plugin_api."
+
+#: orbis/plugins/api.py:38
+msgid "{plugin}: geçersiz plugin_api değeri: {value!r}"
+msgstr "{plugin}: invalid plugin_api value: {value!r}"
+
+#: orbis/plugins/api.py:45
+msgid ""
+"{plugin}: uyumsuz plugin_api {value!r}; bu platform {supported} destekliyor."
+msgstr ""
+"{plugin}: incompatible plugin_api {value!r}; this platform supports {supported}."
+
+#: orbis/plugins/api.py:48
+msgid "Plugin daha yeni bir orbis için yazılmış."
+msgstr "The plugin was written for a newer orbis."
+
+#: orbis/plugins/api.py:50
+msgid "Plugin artık desteklenmeyen eski bir plugin API sürümü için yazılmış."
+msgstr ""
+"The plugin was written for an old plugin API version that is no longer supported."
+
+#: orbis/plugins/api.py:51
+msgid "orbis'i güncelleyin veya plugin'in bu orbis ile uyumlu sürümünü kurun."
+msgstr ""
+"Update orbis or install a version of the plugin compatible with this orbis."
+
+#: orbis/plugins/api.py:53
+msgid "Plugin'in güncel sürümünü kurun veya geliştiricisine bildirin."
+msgstr "Install the plugin's current version or tell its developer."
+
+#: orbis/plugins/api.py:58
+msgid ""
+"plugin_api {value} kullanımdan kalkıyor; orbis {removal} ile kaldırılacak. Plugin'in güncel sürümüne geçin."
+msgstr ""
+"plugin_api {value} is deprecated and will be removed in orbis {removal}. Move to the plugin's current version."
+
+#: orbis/plugins/api.py:33
+msgid "Manifeste ekleyin: plugin_api: \"{api}\""
+msgstr "Add to the manifest: plugin_api: \"{api}\""
+
+#: orbis/plugins/api.py:40
+msgid "Manifeste yazın: plugin_api: \"{api}\""
+msgstr "Write in the manifest: plugin_api: \"{api}\""
+
 #: orbis/plugins/health.py:108
 msgid "hazır"
 msgstr "ready"
@@ -2408,52 +2626,108 @@ msgid ""
 msgstr ""
 "No raw socket privilege: {v0} needs --sudo or setcap cap_net_raw,cap_net_admin+eip (default profiles are not affected)"
 
-#: orbis/plugins/manager.py:110
+#: orbis/plugins/manager.py:279
 msgid "adaptörün 'manifest' özelliği doğrulanmış bir Manifest değil"
 msgstr "the adapter's 'manifest' attribute is not a validated Manifest"
 
-#: orbis/plugins/manager.py:113
+#: orbis/plugins/manager.py:298
 msgid "Adapter sözleşmesini (id, build, explain, coverage) karşılamıyor"
 msgstr "does not meet the adapter contract (id, build, explain, coverage)"
 
-#: orbis/plugins/manager.py:116
-msgid "'{id}' kimliği zaten kayıtlı"
-msgstr "ID '{id}' is already registered"
+#: orbis/plugins/manager.py:194
+msgid "Harici plugin; kodu onay verilmeden yüklenmez."
+msgstr "External plugin; its code is not loaded without acknowledgement."
 
-#: orbis/plugins/manifest.py:39
+#: orbis/plugins/manager.py:224
+msgid "pyproject.toml'da orbis.plugins entry point'i yok"
+msgstr "pyproject.toml has no orbis.plugins entry point"
+
+#: orbis/plugins/manager.py:321
+msgid "Plugin'lerden birini kaldırın: orbis plugin revoke <dağıtım>"
+msgstr "Remove one of the plugins: orbis plugin revoke <distribution>"
+
+#: orbis/plugins/manager.py:358
+msgid ""
+"İncelenmemiş plugin: platformla aynı yetkide çalışan üçüncü taraf koddur."
+msgstr ""
+"Unreviewed plugin: third-party code running with the same privileges as the platform."
+
+#: orbis/plugins/manager.py:362
+msgid ""
+"Yerel geliştirme plugin'i (orbis plugin dev): platformla aynı yetkide çalışır."
+msgstr ""
+"Local development plugin (orbis plugin dev): runs with the same privileges as the platform."
+
+#: orbis/plugins/manager.py:190
+msgid "Paket sürümü değişti ({old} → {new}); onay yeniden gerekli."
+msgstr ""
+"The package version changed ({old} → {new}); acknowledgement is needed again."
+
+#: orbis/plugins/manager.py:273
+msgid "yüklenemedi: {kind}: {exc}"
+msgstr "could not be loaded: {kind}: {exc}"
+
+#: orbis/plugins/manager.py:313
+msgid "'{id}' bir çekirdek (core) adaptörün kimliği; ezilemez."
+msgstr "'{id}' is the ID of a core adapter; it cannot be overridden."
+
+#: orbis/plugins/manager.py:316
+msgid "Plugin'e farklı bir kimlik verin (ör. '{id}-ext')."
+msgstr "Give the plugin a different ID (e.g. '{id}-ext')."
+
+#: orbis/plugins/manager.py:318
+msgid "'{id}' kimliği iki plugin tarafından tanımlanmış: {a} ve {b}"
+msgstr "The ID '{id}' is defined by two plugins: {a} and {b}"
+
+#: orbis/plugins/manager.py:351
+msgid ""
+"Manifestteki 'trust: {declared}' beyanı yok sayıldı; güven seviyesi kaynaktan belirlenir ({actual})."
+msgstr ""
+"The manifest's 'trust: {declared}' declaration was ignored; the trust level comes from the source ({actual})."
+
+#: orbis/plugins/manager.py:374
+msgid "Parser {ref} zaten kayıtlı; plugin sürümü yok sayıldı"
+msgstr "Parser {ref} is already registered; the plugin's version was ignored"
+
+#: orbis/plugins/manifest.py:48
 msgid "version_regex bir yakalama grubu içermeli"
 msgstr "version_regex must contain a capture group"
 
-#: orbis/plugins/manifest.py:134
+#: orbis/plugins/manifest.py:145
 msgid "Her adaptör en az 'standard' profilini tanımlamalıdır."
 msgstr "Every adapter must define at least the 'standard' profile."
 
-#: orbis/plugins/manifest.py:141
+#: orbis/plugins/manifest.py:152
 msgid "Manifest bir 'primary' çıktı tanımlamalıdır."
 msgstr "The manifest must define a 'primary' output."
 
-#: orbis/plugins/manifest.py:56
-msgid "Profilde izin verilmeyen bayrak: {v0}"
-msgstr "Flag not allowed in a profile: {v0}"
+#: orbis/plugins/manifest.py:159
+msgid "tool.executable bir yol değil, yalnızca araç adı olmalı."
+msgstr "tool.executable must be only the tool name, not a path."
 
-#: orbis/plugins/manifest.py:149
-msgid "Uyumsuz plugin_api: {v!r} (platform plugin API sürümü {PLUGIN_API!r})"
-msgstr ""
-"Incompatible plugin_api: {v!r} (the platform plugin API version is {PLUGIN_API!r})"
+#: orbis/plugins/manifest.py:174
+msgid "Manifest kökünde bir eşleme (mapping) bekleniyordu."
+msgstr "A mapping was expected at the root of the manifest."
 
-#: orbis/plugins/manifest.py:162
-msgid "Manifest okunamadı: {path}"
-msgstr "Manifest could not be read: {path}"
-
-#: orbis/plugins/manifest.py:165
+#: orbis/plugins/manifest.py:173
+#: orbis/plugins/manifest.py:182
+#: orbis/plugins/manifest.py:186
 msgid "Manifest geçersiz: {path}"
 msgstr "Invalid manifest: {path}"
 
-#: orbis/plugins/manifest.py:184
+#: orbis/plugins/manifest.py:65
+msgid "Profilde izin verilmeyen bayrak: {v0}"
+msgstr "Flag not allowed in a profile: {v0}"
+
+#: orbis/plugins/manifest.py:199
+msgid "Manifest okunamadı: {path}"
+msgstr "Manifest could not be read: {path}"
+
+#: orbis/plugins/manifest.py:235
 msgid "Geçersiz sürüm belirteci: {clause!r}"
 msgstr "Invalid version specifier: {clause!r}"
 
-#: orbis/plugins/manifest.py:37
+#: orbis/plugins/manifest.py:46
 msgid "Geçersiz version_regex: {exc}"
 msgstr "Invalid version_regex: {exc}"
 
@@ -2623,19 +2897,19 @@ msgstr "Related: {v}"
 msgid "Yeni tarama (önce önizleme gösterilir)"
 msgstr "New scan (a preview is shown first)"
 
-#: orbis/tui/actions/scan.py:158
+#: orbis/tui/actions/scan.py:160
 msgid "Çalıştır"
 msgstr "Run"
 
-#: orbis/tui/actions/scan.py:159
+#: orbis/tui/actions/scan.py:161
 msgid "Reddet / kapat"
 msgstr "Decline / close"
 
-#: orbis/tui/actions/scan.py:216
+#: orbis/tui/actions/scan.py:218
 msgid "İptal (süreç grubu sonlandırılır)"
 msgstr "Cancel (the process group is terminated)"
 
-#: orbis/tui/actions/scan.py:217
+#: orbis/tui/actions/scan.py:219
 #: orbis/tui/actions/workflow.py:255
 msgid "Kapat (bittiğinde)"
 msgstr "Close (when finished)"
@@ -2652,52 +2926,52 @@ msgstr "Ports (optional, e.g. 22,80,8000-8100)"
 msgid "Wordlist (ffuf, gobuster; isteğe bağlı)"
 msgstr "Wordlist (ffuf, gobuster; optional)"
 
-#: orbis/tui/actions/scan.py:176
+#: orbis/tui/actions/scan.py:178
 msgid "Bu tarama çalıştırılamaz. Esc ile kapatın."
 msgstr "This scan cannot be run. Close with Esc."
 
-#: orbis/tui/actions/scan.py:203
+#: orbis/tui/actions/scan.py:205
 #: orbis/tui/actions/workflow.py:168
 msgid "Onay metni eşleşmedi."
 msgstr "The confirmation text did not match."
 
-#: orbis/tui/actions/scan.py:277
+#: orbis/tui/actions/scan.py:279
 #: orbis/tui/actions/workflow.py:310
 msgid "Enter veya Esc: kapat"
 msgstr "Enter or Esc: close"
 
-#: orbis/tui/actions/scan.py:301
+#: orbis/tui/actions/scan.py:303
 msgid "Tarama sürüyor; önce iptal edin (c)."
 msgstr "The scan is running; cancel it first (c)."
 
-#: orbis/tui/actions/scan.py:139
+#: orbis/tui/actions/scan.py:141
 msgid ""
 "Ayrıcalık yükseltme (sudo) TUI'den yapılmaz; açık terminal onayı ister: orbis scan … --sudo"
 msgstr ""
 "Privilege elevation (sudo) is not done from the TUI; it needs explicit terminal approval: orbis scan … --sudo"
 
-#: orbis/tui/actions/scan.py:178
+#: orbis/tui/actions/scan.py:180
 msgid "Onaylamak için '{STRONG_CONFIRM}' yazıp Enter'a basın; Esc reddeder."
 msgstr "To approve, type '{STRONG_CONFIRM}' and press Enter; Esc declines."
 
-#: orbis/tui/actions/scan.py:182
+#: orbis/tui/actions/scan.py:184
 msgid "y: çalıştır · n veya Esc: reddet"
 msgstr "y: run · n or Esc: decline"
 
-#: orbis/tui/actions/scan.py:242
+#: orbis/tui/actions/scan.py:244
 #: orbis/tui/actions/workflow.py:272
 msgid "Çalışıyor… c: iptal"
 msgstr "Running… c: cancel"
 
-#: orbis/tui/actions/scan.py:269
+#: orbis/tui/actions/scan.py:271
 msgid "Ayrıştırma: {value}"
 msgstr "Parsing: {value}"
 
-#: orbis/tui/actions/scan.py:171
+#: orbis/tui/actions/scan.py:173
 msgid "Tarama önizlemesi · {id}"
 msgstr "Scan preview · {id}"
 
-#: orbis/tui/actions/scan.py:232
+#: orbis/tui/actions/scan.py:234
 msgid "Tarama {id}: {tool} {targets}"
 msgstr "Scan {id}: {tool} {targets}"
 
@@ -2855,7 +3129,7 @@ msgstr "Workspace opened: {name}"
 msgid "Workflow: {name}"
 msgstr "Workflow: {name}"
 
-#: orbis/tui/controller.py:172
+#: orbis/tui/controller.py:166
 msgid "{n} görev reddedildi."
 msgstr "{n} tasks declined."
 

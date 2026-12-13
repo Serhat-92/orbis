@@ -11,9 +11,15 @@ from orbis.core.exceptions import (
     InvalidProfileError,
     InvalidTargetError,
     ManifestError,
+    PluginApiError,
 )
 from orbis.core.models.enums import Risk, TestType
-from orbis.plugins.manifest import Manifest, load_manifest, version_satisfies
+from orbis.plugins.manifest import (
+    Manifest,
+    load_manifest,
+    validate_manifest_data,
+    version_satisfies,
+)
 
 WD = Path("/ws/scans/0001")
 
@@ -109,8 +115,9 @@ def test_manifest_validation(tmp_path: Path) -> None:
         Manifest.model_validate(data)
     data.pop("requires_rot_for")
     data["plugin_api"] = "2"
-    with pytest.raises(ValueError, match="plugin_api"):
-        Manifest.model_validate(data)
+    with pytest.raises(PluginApiError) as exc:  # sürüm, şemadan önce ve kendi koduyla (E2005)
+        validate_manifest_data(data)
+    assert exc.value.code == "E2005"
     data["plugin_api"] = "1"
     data["profiles"]["standard"]["args"] = ["-iL", "x"]
     with pytest.raises(ValueError):

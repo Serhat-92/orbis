@@ -98,6 +98,30 @@ class AdapterNotFoundError(ToolError):
     code = "E2004"
 
 
+class PluginApiError(ToolError):
+    """Eksik, geçersiz veya desteklenmeyen ``plugin_api`` (spec 18.5)."""
+
+    code = "E2005"
+
+
+class PluginConflictError(ToolError):
+    """Aynı kimlik iki kaynaktan; çekirdek kimliği ezme denemesi."""
+
+    code = "E2006"
+
+
+class PluginLoadError(ToolError):
+    """Plugin içe aktarılamadı, çalışırken hata verdi veya sözleşmeyi karşılamıyor."""
+
+    code = "E2007"
+
+
+class PluginNotInstalledError(ToolError):
+    """``plugin install`` yalnızca pip/uv ile zaten kurulu paketleri keşfeder."""
+
+    code = "E2008"
+
+
 # E3xxx — kapsam
 class ScopeError(OrbisError):
     code = "E3000"

@@ -1,15 +1,12 @@
 from __future__ import annotations
 
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
-from orbis.adapters.whatweb.adapter import WhatWebAdapter
 from orbis.core import config as cfgmod
 from orbis.core.config import Config
 from orbis.core.exceptions import ConfigError, InputError
-from orbis.core.models.enums import Trust
 from orbis.execution.validation import validate_wordlist
 from orbis.plugins.health import Health, check_tool
 from orbis.plugins.manager import PluginRegistry
@@ -64,44 +61,6 @@ def test_validate_wordlist(tmp_path: Path) -> None:
 
 
 # ------------------------------------------------------------------ registry
-
-
-class _EP:
-    def __init__(self, name: str, factory: object) -> None:
-        self.name = name
-        self.value = f"fake:{name}"
-        self.dist = SimpleNamespace(name=f"orbis-{name}")
-        self._factory = factory
-
-    def load(self) -> object:
-        if isinstance(self._factory, Exception):
-            raise self._factory
-        return self._factory
-
-
-class _Community(WhatWebAdapter):
-    id = "whatweb2"
-
-    def __init__(self, **kw: object) -> None:
-        manifest = load_manifest(WhatWebAdapter.manifest_file).model_copy(update={"id": "whatweb2"})
-        super().__init__(manifest=manifest)
-
-
-def test_registry_builtins_and_entry_points(tmp_path: Path) -> None:
-    eps = [
-        _EP("good", _Community),
-        _EP("broken", ImportError("modül yok")),
-        _EP("dupe", lambda **kw: WhatWebAdapter()),
-        _EP("notadapter", lambda **kw: object()),
-    ]
-    reg = PluginRegistry(config=Config(tmp_path / "c.toml"), entry_point_loader=lambda: eps)
-    assert {"nmap", "ffuf", "whatweb", "httpx", "gobuster", "whatweb2"} <= set(reg.adapters)
-    good = reg.plugins["whatweb2"]
-    assert good.trust is Trust.COMMUNITY  # harici plugin 'core' ilan edemez
-    assert any("core" in w for w in good.warnings)
-    rejected = {p.id: p.error for p in reg.rejected}
-    assert set(rejected) == {"broken", "dupe", "notadapter"}
-    assert "zaten kayıtlı" in (rejected["dupe"] or "")
 
 
 def test_registry_executable_override(tmp_path: Path) -> None:

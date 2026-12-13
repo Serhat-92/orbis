@@ -1,2 +1,2 @@
 token: -duc
-summary: Güncelleme denetimini kapatır (platform ekler).
+summary: "Güncelleme denetimini kapatır. Platform her zaman ekler; profil veya ham argümanla kaldırılamaz."

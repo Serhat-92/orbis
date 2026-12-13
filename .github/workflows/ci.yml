@@ -65,7 +65,10 @@ jobs:
       - name: Araçlar (nmap, gobuster, WhatWeb bağımlılıkları)
         run: |
           sudo apt-get update
-          sudo apt-get install -y nmap gobuster ruby ruby-addressable ruby-ipaddress ruby-json ruby-rchardet
+          sudo apt-get install -y nmap gobuster ruby ruby-addressable ruby-ipaddress ruby-json ruby-rchardet strace
+      - name: Ağsız çalıştırma bekçisi için kullanıcı ad alanları (tests/netguard.py)
+        # Ubuntu 24.04+ AppArmor ayrıcalıksız user namespace'i kısıtlar; bekçi "unshare -rn" ister.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
       - name: WhatWeb v0.6.4 (upstream)
         # Ubuntu 26.04'ün whatweb 0.6.3 paketi bozuk: /usr/bin/whatweb kütüphanelerini
         # /usr/bin/lib/ altında arıyor (LoadError). Yereldeki sürümle aynı etiket kullanılır.

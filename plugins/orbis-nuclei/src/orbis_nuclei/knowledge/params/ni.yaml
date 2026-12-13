@@ -1,2 +1,2 @@
 token: -ni
-summary: Interactsh/OAST dış sunucusunu kapatır; OAST şablonları dışlanır (platform ekler).
+summary: "Interactsh/OAST dış sunucusunu kapatır, OAST şablonları dışlanır. Platform her zaman ekler; kaldırılamaz."

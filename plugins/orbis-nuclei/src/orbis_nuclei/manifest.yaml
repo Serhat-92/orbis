@@ -23,6 +23,9 @@ capabilities: [vulnerability_scanning, technology_detection]
 scope_test_type: active-web
 risk: active
 target_kinds: [url]
+# Ad içeren URL'ler kapsamda doğrulanan IP'ye sabitlenir (Host başlığı + SNI): nuclei hedef
+# için DNS sorgusu yapmaz; varsayılan çözücüleri dış sunuculardır (1.1.1.1, 8.8.8.8).
+pin_resolved_ips: true
 
 # Varsayılan: yalnızca bilgi (info) şablonları; müdahaleci etiketler dışlanır. Şablonların
 # kendisi kullanıcının nuclei-templates dizininden gelir; platform şablon indirmez/güncellemez.
@@ -81,7 +84,8 @@ forbidden_raw_flags:
    "-dast-proxy-auth", "-mp", "-metrics-port", "-ep", "-enable-pprof", "-hae",
    "-http-api-endpoint",
    "-p", "-proxy", "-pi", "-proxy-internal", "-rp", "-replay-proxy", "-replay",
-   "-fr", "-follow-redirects", "-fhr", "-follow-host-redirects", "-mr", "-max-redirects"]
+   "-fr", "-follow-redirects", "-fhr", "-follow-host-redirects", "-mr", "-max-redirects",
+   "-duc", "-disable-update-check", "-ni", "-no-interactsh", "-H", "-header", "-sni"]
 
 output:
   primary:

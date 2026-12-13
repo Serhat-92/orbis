@@ -1,0 +1,3 @@
+token: -ept
+summary: "Bu şablon türlerini dışlar. Platform her zaman dns,whois ekler: bu türler dış çözücülere (1.1.1.1, 8.8.8.8) ve whois sunucularına sorgu gönderir."
+takes_value: true

@@ -1,2 +1,2 @@
 token: -duc
-summary: Nuclei ve şablon güncelleme denetimini kapatır (platform ekler; ağa çıkılmaz).
+summary: "Nuclei motoru ve nuclei-templates güncelleme denetimini kapatır. Platform her zaman ekler; profil veya ham argümanla kaldırılamaz."

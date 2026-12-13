@@ -1,0 +1,3 @@
+token: -H
+summary: "İstek başlığı. Platform IP sabitlemede özgün adı Host başlığıyla verir (hedef için DNS sorgusu yok); kullanıcı veremez."
+takes_value: true

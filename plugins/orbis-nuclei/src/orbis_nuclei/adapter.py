@@ -24,6 +24,25 @@ MUST_EXCLUDE = frozenset({"intrusive", "dos", "fuzz", "bruteforce", "brute-force
 INCLUDE_FLAGS = ("-tags", "-itags", "-include-tags")
 EXCLUDE_FLAGS = ("-etags", "-exclude-tags")
 
+# Her zaman eklenen, kaldırılamayan bayraklar (ağ dışına çıkışı kapatır):
+# -duc: nuclei motoru ve nuclei-templates güncelleme denetimi (3.x'te ikisini birden kapatır)
+# -ni: interactsh/OAST dış sunucusu
+# -ept dns,whois: dış çözücülere (varsayılan 1.1.1.1, 8.8.8.8) ve whois sunucularına sorgu
+#   gönderen şablon türleri
+ENFORCED_ARGS = ("-duc", "-ni", "-ept", "dns,whois")
+# Bu bayraklar profilde veya ham argümanda görünemez ("-duc=false" gibi geri alma dahil).
+PROTECTED_FLAGS = frozenset({"-duc", "-disable-update-check", "-ni", "-no-interactsh"})
+EXTERNAL_TYPES = frozenset({"dns", "whois"})
+TYPE_FLAGS = ("-pt", "-type")
+# Şablon indirme kaynaklarını ortam değişkeniyle de kapatır (nuclei 3.x; -duc'a ek savunma).
+ENFORCED_ENV = {
+    "DISABLE_NUCLEI_TEMPLATES_PUBLIC_DOWNLOAD": "true",
+    "DISABLE_NUCLEI_TEMPLATES_GITHUB_DOWNLOAD": "true",
+    "DISABLE_NUCLEI_TEMPLATES_GITLAB_DOWNLOAD": "true",
+    "DISABLE_NUCLEI_TEMPLATES_AWS_DOWNLOAD": "true",
+    "DISABLE_NUCLEI_TEMPLATES_AZURE_DOWNLOAD": "true",
+}
+
 
 def _values(args: list[str], flags: tuple[str, ...]) -> list[str]:
     out: list[str] = []
@@ -54,14 +73,31 @@ class NucleiAdapter(BaseAdapter):
     id = "nuclei"
     parsers = (NucleiJsonlParser(),)
     target_flag = "-u"  # nuclei "--" ayracını desteklemez; her hedef -u ile
+    # IP sabitleme (manifest pin_resolved_ips): ad içeren URL kapsamda doğrulanan IP'ye
+    # çevrilir; nuclei hedef için DNS sorgusu yapmaz (varsayılan çözücüleri dış sunuculardır).
+    host_header_flag = "-H"
+    host_header_template = "Host: {}"
+    sni_flag = "-sni"
 
     def tool_args(self, request: ScanRequest, targets: tuple[Target, ...]) -> list[str]:
-        # -duc: güncelleme denetimi yok; -ni: interactsh (dış OAST sunucusu) yok;
-        # -or/-ot: ham istek/yanıt ve şablon gövdesi çıktıya yazılmaz.
-        return ["-duc", "-ni", "-nc", "-silent", "-or", "-ot"]
+        # Zorunlu ağ kapatma bayrakları + -or/-ot: ham istek/yanıt ve şablon gövdesi yazılmaz.
+        return [*ENFORCED_ARGS, "-nc", "-silent", "-or", "-ot"]
 
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
+        profile = self.manifest.profiles.get(request.profile)
+        user_args = [*(profile.args if profile else ()), *request.raw_args]
+        for tok in user_args:
+            if tok.split("=", 1)[0] in PROTECTED_FLAGS:
+                raise InputError(
+                    f"{tok}: bu bayrak platform tarafından zorunlu eklenir, değiştirilemez"
+                )
+        if EXTERNAL_TYPES.intersection(_values(user_args, TYPE_FLAGS)):
+            raise InputError("dns/whois şablon türleri dış sunuculara sorgu gönderir; kapalı")
         spec = super().build(request, workdir)
+        missing = [a for a in ENFORCED_ARGS if a not in spec.argv]
+        if missing:  # pragma: no cover - tool_args değiştirilirse savunma
+            raise InputError(f"zorunlu bayraklar eksik: {' '.join(missing)}")
+        spec = dataclasses.replace(spec, env_overrides={**spec.env_overrides, **ENFORCED_ENV})
         if any(t.startswith("-") for t in _values(list(spec.argv), ("-t", "-templates"))):
             raise InputError("şablon yolu '-' ile başlayamaz")
         args = list(spec.argv[1:])

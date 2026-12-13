@@ -94,9 +94,9 @@ def test_subfinder_is_passive(subfinder: object) -> None:
         "subfinder",
         "-max-time",
         "10",
+        "-duc",
         "-silent",
         "-nc",
-        "-duc",
         "-cs",
         "-oJ",
         "-o",
@@ -204,6 +204,90 @@ def test_nuclei_forbidden_flags(nuclei: object, flag: str) -> None:
 def test_nuclei_template_path_cannot_be_an_option(nuclei: object) -> None:
     with pytest.raises(InputError):
         nuclei_spec(nuclei, "custom", "-t", "-u")
+
+
+# ------------------------------------------------------------------ zorunlu bayraklar
+NUCLEI_ENFORCED = ("-duc", "-ni", "-ept", "dns,whois")
+NUCLEI_RAW = (
+    (),
+    ("-t", "templates/"),
+    ("-tags", "tech", "-etags", "intrusive,dos,fuzz,bruteforce,brute-force"),
+    ("-rl", "5", "-ept", "http"),  # ek dışlama birleşir, zorunlu olanı kaldırmaz
+)
+
+
+def _subsequence(needle: tuple[str, ...], hay: tuple[str, ...]) -> bool:
+    return any(hay[i : i + len(needle)] == needle for i in range(len(hay)))
+
+
+@pytest.mark.parametrize("raw", NUCLEI_RAW, ids=["none", "templates", "tags", "ept"])
+@pytest.mark.parametrize("profile", ["standard", "deep", "intrusive", "custom"])
+def test_nuclei_enforced_flags_in_every_profile(
+    nuclei: object, profile: str, raw: tuple[str, ...]
+) -> None:
+    if profile == "custom" and not raw:
+        pytest.skip("custom profili ham argüman ister (E1007)")
+    spec = nuclei_spec(nuclei, profile, *raw)
+    assert "-duc" in spec.argv and "-ni" in spec.argv
+    assert _subsequence(("-ept", "dns,whois"), spec.argv)
+    assert spec.env_overrides["DISABLE_NUCLEI_TEMPLATES_PUBLIC_DOWNLOAD"] == "true"
+    assert spec.env_overrides["DISABLE_NUCLEI_TEMPLATES_GITHUB_DOWNLOAD"] == "true"
+    # Önizleme: zorunlu bayrakların her biri KB'den açıklanır
+    explained = {e.token.split()[0]: e.summary for e in nuclei.explain(spec)}  # type: ignore[attr-defined]
+    for flag in ("-duc", "-ni", "-ept"):
+        assert "açıklama yok" not in explained[flag]
+    assert "kaldırılamaz" in explained["-duc"]
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        ("-duc=false",),
+        ("-disable-update-check=false",),
+        ("-ni=false",),
+        ("-no-interactsh=false",),
+        ("-H", "Host: other.example"),
+        ("-sni", "other.example"),
+        ("-pt", "dns"),
+        ("-type", "http,whois"),
+    ],
+)
+def test_nuclei_enforced_flags_cannot_be_undone(nuclei: object, raw: tuple[str, ...]) -> None:
+    for profile in ("standard", "custom"):
+        with pytest.raises(InputError):
+            nuclei_spec(nuclei, profile, *raw)
+
+
+def test_nuclei_pins_named_targets(nuclei: object) -> None:
+    assert nuclei.manifest.pin_resolved_ips is True  # type: ignore[attr-defined]
+    spec = nuclei.build(  # type: ignore[attr-defined]
+        ScanRequest(
+            ("http://192.0.2.10:8080/",),
+            options={"pin_host_header": "app.example.com:8080", "pin_sni": "app.example.com"},
+        ),
+        WD,
+    )
+    assert _subsequence(("-H", "Host: app.example.com:8080"), spec.argv)
+    assert _subsequence(("-sni", "app.example.com"), spec.argv)
+
+
+@pytest.mark.parametrize("profile", ["standard", "deep", "custom"])
+@pytest.mark.parametrize("raw", [(), ("-all",), ("-s", "crtsh", "-t", "5")])
+def test_subfinder_enforced_flags(subfinder: object, profile: str, raw: tuple[str, ...]) -> None:
+    if profile == "custom" and not raw:
+        pytest.skip("custom profili ham argüman ister (E1007)")
+    spec = subfinder.build(ScanRequest(("example.com",), profile, raw_args=raw), WD)  # type: ignore[attr-defined]
+    assert "-duc" in spec.argv
+    explained = {e.token.split()[0]: e.summary for e in subfinder.explain(spec)}  # type: ignore[attr-defined]
+    assert "kaldırılamaz" in explained["-duc"]
+    # Önizleme pasif kaynakların internete sorulduğunu söyler
+    assert "internet" in explained["-d"] and "hedefe paket gitmez" in explained["-d"]
+
+
+@pytest.mark.parametrize("raw", [("-duc=false",), ("-disable-update-check=false",), ("-up",)])
+def test_subfinder_enforced_flags_cannot_be_undone(subfinder: object, raw: tuple[str, ...]) -> None:
+    with pytest.raises(InputError):
+        subfinder.build(ScanRequest(("example.com",), "custom", raw_args=raw), WD)  # type: ignore[attr-defined]
 
 
 # ------------------------------------------------------------------ onay ve keşif

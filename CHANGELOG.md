@@ -43,6 +43,18 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 ### Changed (Faz 6 — şablon ve rehber)
 - `BaseAdapter` coverage alanı çıktı bayraklarını (`-json`, `--log-json=…`) içermez.
 
+### Security (Faz 6 — nuclei sertleştirme)
+- `orbis-nuclei`: `-duc`, `-ni` ve `-ept dns,whois` her profilde zorunlu; profilde/ham
+  argümanda geri alınamaz (`-duc=false` dahil). Şablon indirme kaynakları ortam değişkenleriyle
+  kapalı. Ad içeren URL'ler IP'ye sabitlenir (nuclei hedef için dış çözücüye sorgu yapmaz);
+  `-H`/`-sni` kullanıcıya kapalı (kırıcı: önceden ham argümanla başlık verilebiliyordu).
+  `-pt dns|whois` reddedilir.
+- `orbis-subfinder`: `-duc` zorunlu ve geri alınamaz; önizleme pasif kaynakların internete
+  sorulduğunu söyler.
+- Test bekçisi `tests/netguard.py`: araç boş ağ ad alanında çalışır, her dış bağlantı denemesi
+  strace ile yakalanır ve testi kırar. Nuclei'nin tek kaçınılmaz denemesi (cdncheck `init()`
+  IPv6 yoklaması, veri göndermeyen UDP `connect`) belgelenmiş, dar bir istisnadır.
+
 ### Added (Faz 6 — topluluk adaptörleri)
 - `plugins/orbis-subfinder`: pasif alt alan adı keşfi; adlar kapsam adayı, taramaya girdi olmaz;
   çözümleme yapan seçenekler yasak.

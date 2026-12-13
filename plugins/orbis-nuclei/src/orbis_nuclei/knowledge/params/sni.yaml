@@ -1,0 +1,3 @@
+token: -sni
+summary: "TLS SNI adı. Platform IP sabitlemede özgün adı verir; kullanıcı veremez."
+takes_value: true

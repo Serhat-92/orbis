@@ -4,6 +4,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Docs (Faz 6 — izolasyon araştırması)
+- [docs/research/plugin-isolation.md](docs/research/plugin-isolation.md): plugin izolasyonu ve
+  imzalama raporu (tehdit senaryoları, seçenek karşılaştırması, mimari etkisi, izin modeli,
+  tedarik zinciri, öneriler, dürüst sınırlar); denemeler `docs/research/spikes/`.
+- ADR taslakları (**Önerildi**, kabul edilmedi): ADR-010 plugin host süreci, ADR-011 plugin
+  izinleri, ADR-012 `verified` tedarik zinciri, ADR-013 plugin çıktısının doğrulanması.
+
 ### Changed — KIRICI (Faz 6 — plugin API)
 - Harici plugin'ler (`orbis.plugins` entry point'leri) artık **onay verilmeden içe
   aktarılmaz**: `orbis plugin install <dağıtım>` ile onaylanır; onay paket sürümüne bağlıdır,

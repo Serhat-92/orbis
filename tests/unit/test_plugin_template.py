@@ -60,9 +60,11 @@ def test_renamed_copy_passes(copy: Path, name: str, dist: str, cls: str) -> None
     """Kabul: kopyalanıp adı değiştirildiğinde testleri geçer."""
     rename = load(copy / "rename.py", "plugin_rename")
     rename.rename(copy, name)
+    # rename.py'nin içe aktarılması __pycache__ bırakabilir (bytecode yazımı açıksa)
+    files = [p for p in copy.rglob("*") if "__pycache__" not in p.parts]
     leftovers = [
         str(p.relative_to(copy))
-        for p in copy.rglob("*")
+        for p in files
         if "mytool" in p.name.lower()
         or (p.is_file() and p.name != "rename.py" and re.search("mytool", p.read_text(), re.I))
     ]

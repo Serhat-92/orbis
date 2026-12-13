@@ -95,7 +95,7 @@ rehberi gerçek bir araç üzerinde dener. Araştırma kod üretmediği için pa
   `Observation` kurucular, hedef doğrulama ve argv yardımcıları, coverage yardımcıları). Çekirdek
   iç modülleri (`orbis.core`, `orbis.storage` …) SDK'nın parçası değildir; mimari test plugin
   şablonunun yalnızca `orbis.sdk` içe aktardığını denetler.
-- Test standardı: `orbis plugin test <dizin>` ve pytest eklentisi (`pytest -p orbis.sdk.testing`)
+- Test standardı: `orbis plugin test <dizin>` ve pytest eklentisi (`pytest -p orbis.sdk.pytest_plugin`)
   aynı sözleşme testlerini çalıştırır:
   - `build()` saf mı (aynı istek → aynı argv; dosya/ağ/süreç yok),
   - kullanıcı değerleri `-` ile başlayamıyor ve hedefler `--` sonrasında mı (T1),

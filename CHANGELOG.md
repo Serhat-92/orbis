@@ -21,6 +21,16 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - Güven seviyeleri kaynaktan (core / verified kaydı / community / local); kullanıcı belgesi:
   [docs/plugins.md](docs/plugins.md).
 
+### Added (Faz 6 — SDK)
+- `orbis.sdk`: plugin'ler için kararlı yüzey (`BaseAdapter`, `BaseParser`, veri tipleri, gözlem
+  kurucuları, hedef normalleştirme); sürümü `plugin_api` ile bağlı (`SDK_VERSION`).
+- `orbis plugin test <dizin> [--update-golden]` ve pytest eklentisi
+  (`pytest -p orbis.sdk.pytest_plugin`): 14 sözleşme kuralı (SDK001–SDK014) — saf `build()`,
+  shell yok, düşmanca hedef/ham argüman, hedef yeri, coverage, KB, fixture + golden.
+- Plugin'ler kendi KB girdilerini getirebilir (`manifest.knowledge`); `plan` açıklamaları bunları
+  kullanır.
+- Örnek SDK plugin'i: WhatWeb (`tests/fixtures/plugins/orbis-sdk-whatweb`).
+
 ### Fixed
 - Bir plugin'in `SystemExit` yükseltmesi veya entry point taramasının bozulması platformu
   düşürebiliyordu; artık hata yalnızca o plugin'e yazılır.

@@ -42,6 +42,16 @@ jobs:
       - run: uv build --wheel -o dist
       - run: python scripts/guide_walk.py --wheel "dist/orbis_recon-*.whl"
 
+  plugin-isolation:
+    # Faz 6, 16.3: plugin değişikliği çekirdeğe (src/orbis) dokunmaz; çekirdek eki ayrı PR'dır.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/check_plugin_isolation.py --base "origin/${{ github.base_ref }}"
+
   integration:
     # Gerçek araçlar YALNIZCA lab ortamına (docker compose, 127.0.0.1) karşı çalışır.
     runs-on: ubuntu-latest
@@ -73,7 +83,10 @@ jobs:
           go install github.com/ffuf/ffuf/v2@v2.3.0
           go install github.com/projectdiscovery/httpx/cmd/httpx@v1.13.0
           go install github.com/projectdiscovery/dnsx/cmd/dnsx@v1.3.1
+          # Topluluk plugin'i (plugins/orbis-nuclei): yerel lab şablonlarıyla, -duc -ni
+          go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@v3.11.1
           echo "ORBIS_TOOLS_DNSX_EXECUTABLE=$(go env GOPATH)/bin/dnsx" >> "$GITHUB_ENV"
+          echo "ORBIS_TOOLS_NUCLEI_EXECUTABLE=$(go env GOPATH)/bin/nuclei" >> "$GITHUB_ENV"
           echo "ORBIS_TOOLS_HTTPX_EXECUTABLE=$(go env GOPATH)/bin/httpx" >> "$GITHUB_ENV"
           echo "ORBIS_TOOLS_FFUF_EXECUTABLE=$(go env GOPATH)/bin/ffuf" >> "$GITHUB_ENV"
       - name: Laboratuvarı başlat (web, ssh, CoreDNS)

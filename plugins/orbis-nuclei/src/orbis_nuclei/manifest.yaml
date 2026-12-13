@@ -1,0 +1,101 @@
+id: nuclei
+name: Nuclei (ProjectDiscovery)
+version: 0.1.0
+plugin_api: "1"
+description: "Şablon tabanlı web taraması; risk şablon etiketlerinden hesaplanır"
+homepage: https://github.com/projectdiscovery/nuclei
+license_note: "Nuclei MIT lisanslıdır; bu plugin yalnızca kurulu ikili dosyayı çağırır."
+
+tool:
+  executable: nuclei
+  version_command: ["-version"]
+  version_regex: "Engine Version: v?([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"
+  supported_versions: ">=3.0,<4"
+  install_hints:
+    go: "go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest"
+    arch: "pacman -S nuclei"
+
+consumes: [web_service]
+produces: [finding, endpoint, technology]
+capabilities: [vulnerability_scanning, technology_detection]
+
+# Müdahaleci şablonlar çalışacaksa adaptör test türünü "intrusive" yapar (kapsam izni ister).
+scope_test_type: active-web
+risk: active
+target_kinds: [url]
+
+# Varsayılan: yalnızca bilgi (info) şablonları; müdahaleci etiketler dışlanır. Şablonların
+# kendisi kullanıcının nuclei-templates dizininden gelir; platform şablon indirmez/güncellemez.
+profiles:
+  standard:
+    description: "Bilgi toplama şablonları (severity info); müdahaleci etiketler dışlanır"
+    args: ["-s", "info", "-etags", "intrusive,dos,fuzz,bruteforce,brute-force,oast",
+           "-rl", "50", "-c", "10"]
+    risk: active
+  deep:
+    description: "Tüm önem dereceleri; müdahaleci etiketler yine dışlanır"
+    args: ["-s", "info,low,medium,high,critical",
+           "-etags", "intrusive,dos,fuzz,bruteforce,brute-force,oast", "-rl", "50", "-c", "10"]
+    risk: active
+  intrusive:
+    description: "Müdahaleci etiketli şablonlar dahil (MÜDAHALECİ; güçlü onay ve kapsamda intrusive izni)"
+    args: ["-s", "info,low,medium,high,critical", "-rl", "20", "-c", "5"]
+    risk: intrusive
+
+# Fuzz/DAST modları müdahalecidir.
+param_risk_overrides:
+  "-dast": intrusive
+  "-fuzz": intrusive
+  "-fa": intrusive
+  "-fuzz-aggression": intrusive
+
+raw_flag_style: exact
+# Hedef listesi/girdi, dosya yazan dışa aktarımlar, ağdan şablon/iş akışı/AI, şablon ve motor
+# güncelleme, harici servisler (interactsh, PDCP bulut, uncover, DAST sunucusu, proxy),
+# yerel kod/dosya erişimi, kapsam dışına çıkabilecek seçenekler (yönlendirme takibi, tüm IP'ler,
+# port taraması) yasaktır. Çıktı, güncelleme kapatma ve interactsh kapatma platformca eklenir.
+forbidden_raw_flags:
+  ["-u", "-target", "-l", "-list", "-targets-inline", "-resume", "-im", "-input-mode",
+   "-eh", "-exclude-hosts", "-sa", "-scan-all-ips", "-preflight-portscan",
+   "-uc", "-uncover", "-uq", "-uncover-query", "-ue", "-uncover-engine", "-uf", "-uncover-field",
+   "-ul", "-uncover-limit", "-ur", "-uncover-ratelimit",
+   "-turl", "-template-url", "-wurl", "-workflow-url", "-ai", "-prompt", "-llm", "-llm-provider",
+   "-llm-base-url", "-llm-model", "-tp", "-profile", "-as", "-automatic-scan", "-auto-tech",
+   "-code", "-file", "-lfa", "-allow-local-file-access", "-ev", "-env-vars",
+   "-esc", "-enable-self-contained", "-headless", "-sc", "-system-chrome", "-cdpe",
+   "-cdp-endpoint", "-ho", "-headless-options", "-sign",
+   "-o", "-output", "-j", "-jsonl", "-sresp", "-store-resp", "-srd", "-store-resp-dir",
+   "-store-events", "-me", "-markdown-export", "-se", "-sarif-export", "-je", "-json-export",
+   "-jle", "-jsonl-export", "-ce", "-csv-export", "-pe", "-pdf-export", "-rdb", "-report-db",
+   "-rc", "-report-config", "-config", "-tlog", "-trace-log", "-elog", "-error-log",
+   "-profile-mem", "-project", "-project-path", "-plan", "-run-plan", "-vfp", "-var-file-paths",
+   "-cc", "-client-cert", "-ck", "-client-key", "-ca", "-client-ca", "-r", "-resolvers",
+   "-sf", "-secret-file", "-ps", "-prefetch-secrets",
+   "-up", "-update", "-ut", "-update-templates", "-utc", "-update-templates-channel",
+   "-ud", "-update-template-dir", "-reset",
+   "-iserver", "-interactsh-server", "-itoken", "-interactsh-token",
+   "-auth", "-tid", "-team-id", "-cup", "-cloud-upload", "-sid", "-scan-id", "-sname",
+   "-scan-name", "-pd", "-dashboard", "-pdu", "-dashboard-upload",
+   "-dts", "-dast-server", "-dtr", "-dast-report", "-dtst", "-dast-server-token", "-dtsa",
+   "-dast-server-address", "-dtp", "-dast-proxy", "-dtpa", "-dast-proxy-address", "-dtpau",
+   "-dast-proxy-auth", "-mp", "-metrics-port", "-ep", "-enable-pprof", "-hae",
+   "-http-api-endpoint",
+   "-p", "-proxy", "-pi", "-proxy-internal", "-rp", "-replay-proxy", "-replay",
+   "-fr", "-follow-redirects", "-fhr", "-follow-host-redirects", "-mr", "-max-redirects"]
+
+output:
+  primary:
+    format: jsonl
+    argv_template: ["-jsonl", "-o", "{workdir}/raw.jsonl"]
+    parser: nuclei_jsonl@1
+
+coverage:
+  - check: nuclei_templates
+
+execution:
+  default_timeout: 1800
+  max_timeout: 14400
+
+knowledge:
+  tool_doc: knowledge/tool.yaml
+  params_dir: knowledge/params/

@@ -1,0 +1,64 @@
+id: subfinder
+name: Subfinder (ProjectDiscovery)
+version: 0.1.0
+plugin_api: "1"
+description: "Pasif alt alan adı keşfi; bulunan adlar kapsam adayıdır, tarama girdisi olmaz"
+homepage: https://github.com/projectdiscovery/subfinder
+license_note: "Subfinder MIT lisanslıdır; bu plugin yalnızca kurulu ikili dosyayı çağırır."
+
+tool:
+  executable: subfinder
+  version_command: ["-version"]
+  version_regex: "Current Version: v?([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"
+  supported_versions: ">=2.6,<3"
+  install_hints:
+    go: "go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest"
+    arch: "pacman -S subfinder"
+
+consumes: [hostname]
+produces: [hostname]
+capabilities: [subdomain_enumeration]
+
+# PASİF: hedefe hiç paket gönderilmez; yalnızca üçüncü taraf pasif kaynaklara (sertifika
+# şeffaflığı, DNS veri kümeleri …) sorulur. Çözümleme yapan seçenekler (-active, -nW, -ip)
+# yasaktır; bulunan adları doğrulamak ayrı ve kapsamlı bir adımdır (ör. dnsx).
+scope_test_type: passive
+contacts_target: false
+risk: passive
+target_kinds: [hostname]
+
+profiles:
+  standard:
+    description: "Varsayılan pasif kaynaklar, en fazla 10 dakika"
+    args: ["-max-time", "10"]
+    risk: passive
+  deep:
+    description: "Tüm pasif kaynaklar (-all; API anahtarı gerektirenler dahil), en fazla 30 dakika"
+    args: ["-all", "-max-time", "30"]
+    risk: passive
+
+raw_flag_style: exact
+# Girdi/çıktı dosyaları, yapılandırma ve sağlayıcı (API anahtarı) dosyaları, çözümleme yapan
+# (aktif) seçenekler, proxy, güncelleme. Çıktı ve güncelleme kapatma platformca eklenir.
+forbidden_raw_flags:
+  ["-d", "-domain", "-dL", "-list", "-o", "-output", "-oJ", "-json", "-oD", "-output-dir",
+   "-cs", "-collect-sources", "-config", "-pc", "-provider-config", "-r", "-rL", "-rlist",
+   "-nW", "-active", "-ip", "-oI", "-ei", "-exclude-ip", "-proxy", "-up", "-update", "-duc",
+   "-disable-update-check", "-ls", "-list-sources", "-stats"]
+
+output:
+  primary:
+    format: jsonl
+    argv_template: ["-oJ", "-o", "{workdir}/raw.jsonl"]
+    parser: subfinder_jsonl@1
+
+coverage:
+  - check: subdomains_passive
+
+execution:
+  default_timeout: 900
+  max_timeout: 3600
+
+knowledge:
+  tool_doc: knowledge/tool.yaml
+  params_dir: knowledge/params/

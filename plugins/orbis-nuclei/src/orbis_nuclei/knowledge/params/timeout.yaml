@@ -1,0 +1,3 @@
+token: -timeout
+summary: İstek başına zaman aşımı (saniye).
+takes_value: true

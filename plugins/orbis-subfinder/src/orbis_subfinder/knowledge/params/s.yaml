@@ -1,0 +1,3 @@
+token: -s
+summary: Yalnızca bu pasif kaynakları kullanır (virgülle ayrılmış).
+takes_value: true

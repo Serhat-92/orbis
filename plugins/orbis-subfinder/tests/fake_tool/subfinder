@@ -1,0 +1,18 @@
+#!/usr/bin/env python3
+"""Sahte subfinder: ağa (ve pasif kaynaklara) çıkmaz. Her -d alanı için iki uydurma ad yazar.
+
+Uçtan uca denemeler için: ``ORBIS_TOOLS_SUBFINDER_EXECUTABLE=$PWD/tests/fake_tool/subfinder``.
+"""
+import json
+import sys
+
+args = sys.argv[1:]
+if args == ["-version"]:
+    print("[INF] Current Version: v2.6.6", file=sys.stderr)
+    sys.exit(0)
+out = args[args.index("-o") + 1]
+domains = [args[i + 1] for i, a in enumerate(args) if a == "-d"]
+with open(out, "w", encoding="utf-8") as fh:
+    for d in domains:
+        for sub, sources in (("www", ["crtsh", "alienvault"]), ("dev", ["crtsh"])):
+            fh.write(json.dumps({"host": f"{sub}.{d}", "input": d, "sources": sources}) + "\n")

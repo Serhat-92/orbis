@@ -1,0 +1,3 @@
+token: -o
+summary: Çıktı dosyası (platform ekler, kullanıcı veremez).
+takes_value: true

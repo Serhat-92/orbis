@@ -1,0 +1,24 @@
+id: orbis-lab-title
+
+info:
+  name: orbis lab - page title
+  author: orbis
+  severity: info
+  description: Lab hedefinin sayfa başlığını çıkarır (yalnızca GET /).
+  tags: tech,orbis-lab
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/"
+    matchers:
+      - type: word
+        part: body
+        words:
+          - "<title>orbis lab"
+    extractors:
+      - type: regex
+        part: body
+        group: 1
+        regex:
+          - "<title>([^<]{1,60})"

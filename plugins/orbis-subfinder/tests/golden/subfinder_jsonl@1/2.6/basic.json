@@ -1,0 +1,39 @@
+{
+  "status": "PARTIAL",
+  "tool_version": null,
+  "warnings": [
+    "satır 5: cdn.example.net example.com altında değil; atlandı"
+  ],
+  "observations": [
+    {
+      "type": "hostname",
+      "subject_key": "www.example.com",
+      "attributes": {
+        "source": "alienvault,crtsh"
+      },
+      "locator": "line:1",
+      "parser_id": "subfinder_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "hostname",
+      "subject_key": "dev.example.com",
+      "attributes": {
+        "source": "crtsh"
+      },
+      "locator": "line:2",
+      "parser_id": "subfinder_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "hostname",
+      "subject_key": "api.example.com",
+      "attributes": {
+        "source": "hackertarget"
+      },
+      "locator": "line:3",
+      "parser_id": "subfinder_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

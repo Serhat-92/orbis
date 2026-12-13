@@ -106,13 +106,14 @@ my-plugin/
 from orbis.sdk import BaseAdapter, ScanRequest, Target
 from .parser import MyParser
 
+
 class MyAdapter(BaseAdapter):
-    id = "mytool"                 # manifest.id ile aynı
-    parsers = (MyParser(),)       # manifestteki output.primary.parser buradan çözülür
-    target_flag = None            # None: hedefler "--" sonrasında; ya da "-u" gibi bir bayrak
+    id = "mytool"  # manifest.id ile aynı
+    parsers = (MyParser(),)  # manifestteki output.primary.parser buradan çözülür
+    target_flag = None  # None: hedefler "--" sonrasında; ya da "-u" gibi bir bayrak
 
     def tool_args(self, request: ScanRequest, targets: tuple[Target, ...]) -> list[str]:
-        return ["--no-color"]     # araca özgü sabit bayraklar
+        return ["--no-color"]  # araca özgü sabit bayraklar
 ```
 
 `build()` argv'yi şu sırayla kurar: araç, profil argümanları, ham argümanlar, `tool_args()`,

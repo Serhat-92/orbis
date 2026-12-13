@@ -43,6 +43,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 ### Changed (Faz 6 — şablon ve rehber)
 - `BaseAdapter` coverage alanı çıktı bayraklarını (`-json`, `--log-json=…`) içermez.
 
+### Added (Faz 6 — SDK gözlemleri)
+- Pasif kaynaklardan gelen adlar (IP'siz `hostname` gözlemi) envanterde ad olarak oluşur ve
+  kapsam kurallarınca tanımlı değilse **aday** kalır (spec 10.5); önceden yok sayılıyordu.
+- Aracın doğrudan raporladığı bulgular için `finding` gözlem türü: tür, başlık ve önem derecesi
+  araçtan; parmak izi tekrarları birleştirir, `direct` sinyal güveni `firm` yapar.
+- `orbis.sdk`: `hostname_observation`, `finding_observation`, `OBS_FINDING`, `SEVERITIES`,
+  `SIGNALS` (`plugin_api` 1 içinde geriye uyumlu ekleme).
+
 ### Fixed
 - Bir plugin'in `SystemExit` yükseltmesi veya entry point taramasının bozulması platformu
   düşürebiliyordu; artık hata yalnızca o plugin'e yazılır.

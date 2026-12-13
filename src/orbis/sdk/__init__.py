@@ -24,6 +24,7 @@ from orbis.core.models.enums import ParseStatus, Risk, TestType
 from orbis.core.models.observation import (
     OBS_DNS,
     OBS_ENDPOINT,
+    OBS_FINDING,
     OBS_HOST,
     OBS_HOSTNAME,
     OBS_SERVICE,
@@ -44,6 +45,12 @@ from orbis.parsers._web import as_int, clip, endpoint_observation, technology_ob
 from orbis.parsers.base import ParseContext, ParseResult
 from orbis.plugins.api import PLUGIN_API
 from orbis.sdk.adapter import BaseAdapter
+from orbis.sdk.observations import (
+    SEVERITIES,
+    SIGNALS,
+    finding_observation,
+    hostname_observation,
+)
 from orbis.sdk.parser import BaseParser
 
 SDK_VERSION = PLUGIN_API
@@ -51,12 +58,15 @@ SDK_VERSION = PLUGIN_API
 __all__ = [
     "OBS_DNS",
     "OBS_ENDPOINT",
+    "OBS_FINDING",
     "OBS_HOST",
     "OBS_HOSTNAME",
     "OBS_SERVICE",
     "OBS_TECHNOLOGY",
     "PLUGIN_API",
     "SDK_VERSION",
+    "SEVERITIES",
+    "SIGNALS",
     "BaseAdapter",
     "BaseParser",
     "CommandSpec",
@@ -79,6 +89,8 @@ __all__ = [
     "classify_target",
     "clip",
     "endpoint_observation",
+    "finding_observation",
+    "hostname_observation",
     "normalize_hostname",
     "normalize_ip",
     "normalize_url",

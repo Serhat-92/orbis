@@ -43,6 +43,10 @@ OBS_ENDPOINT = "endpoint"
 # DNS yanıtı (DNSx): subject = sorgulanan ad; a/aaaa/cname/rcode/wildcard nitelikleri
 OBS_DNS = "dns_resolution"
 OBS_TECHNOLOGY = "technology"
+# Aracın doğrudan raporladığı bulgu (ör. Nuclei şablon eşleşmesi; Faz 6 plugin'leri).
+# Nitelikler: type, title, severity, location, signal, source_id, url?, description?,
+# references?, tags? — kural dosyasından değil aracın kendisinden gelir.
+OBS_FINDING = "finding"
 
 
 def technology_key(url: str, name: str) -> str:

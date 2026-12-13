@@ -83,6 +83,8 @@ test` bunları içe aktaran plugin'i reddeder (SDK003). SDK sürümü `plugin_ap
 | `CommandSpec`, `ScanRequest`, `CoverageClaim`, `OutputFile` | Adaptör sözleşmesinin veri tipleri |
 | `ParseContext`, `ParseResult`, `ParseStatus`, `Observation`, `OBS_*` | Parser sözleşmesi |
 | `endpoint_observation`, `technology_observation`, `service_key`, `technology_key`, `as_int`, `clip` | Gözlem kurucuları ve yardımcılar |
+| `hostname_observation` | Keşfedilen ad; IP'siz (pasif kaynak) ad envanterde **aday** olur, taramaya girdi olmaz |
+| `finding_observation`, `SEVERITIES`, `SIGNALS` | Aracın doğrudan raporladığı bulgu (tür, başlık, önem derecesi araçtan; `direct` sinyal → `firm`) |
 | `Target`, `TargetKind`, `classify_target`, `normalize_*` | Hedef sınıflama ve normalleştirme |
 | `InputError`, `InvalidTargetError`, `OrbisError`, `Risk`, `TestType` | Hatalar ve sabitler |
 

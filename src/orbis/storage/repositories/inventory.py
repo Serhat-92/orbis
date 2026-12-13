@@ -80,7 +80,7 @@ class InventoryRepository:
             if row.type == OBS_DNS and not row.attributes.get("probe"):
                 self._dns_from(row, stats)
             elif row.type == OBS_HOSTNAME:
-                self._nmap_hostname_from(row, stats)
+                self._hostname_from(row, stats)
         return stats
 
     # ------------------------------------------------- seviye 2 korelasyon (spec 8.2)
@@ -154,13 +154,17 @@ class InventoryRepository:
         for ip in a.get("aaaa") or []:
             self.resolve_link(hn, ip, "AAAA", row, stats)
 
-    def _nmap_hostname_from(self, row: ObservationRow, stats: dict[str, int]) -> None:
+    def _hostname_from(self, row: ObservationRow, stats: dict[str, int]) -> None:
+        """Ad gözlemi. IP'li (Nmap PTR/kullanıcı adı) → Hostname + çözümleme bağlantısı;
+        IP'siz (pasif kaynaklar, ör. Subfinder) → yalnızca Hostname. Kapsam durumu
+        ``recompute_scope``'ta belirlenir: kurallarca tanımlı değilse ad bir **aday**dır ve
+        öneri motorunun ya da taramaların girdisi olamaz (spec 10.5)."""
         a = row.attributes
         ip = a.get("ip")
-        if not ip:
-            return
         hn = self._hostname(row.subject_key, self._seen(row), stats)
         self._link("hostname", hn.id, row.id)
+        if not ip:
+            return
         record = "PTR" if a.get("record_type") == "PTR" else "USER"
         self.resolve_link(hn, ip, record, row, stats)
 

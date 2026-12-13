@@ -26,6 +26,14 @@ class AcmescanJsonlParser(BaseParser):
   kanıt zinciri buna dayanır.
 - **Yardımcılar**: `endpoint_observation`, `technology_observation` (adları normalleştirir),
   `as_int`, `clip` (uzun metni kırpar), `self.json()` (boyut sınırlı).
+- **Adlar**: `hostname_observation(ad, ..., source=…)`. Pasif kaynaklardan gelen (IP'siz) ad
+  envanterde ad olarak görünür; kapsam kurallarınca tanımlı değilse **aday**dır ve hiçbir
+  taramanın girdisi olmaz (spec 10.5).
+- **Bulgular**: araç bir bulguyu kendisi raporluyorsa (ör. şablon eşleşmesi)
+  `finding_observation(tür, başlık, konum, ..., severity=…, signal=…, source_id=…, url=…)`.
+  Önem derecesini **aracın** verdiği değerden alın, uydurmayın; `signal="direct"` yalnızca araç
+  koşulu gerçekten doğruladıysa. Aynı tür + konum + kaynak tekrar raporlanınca yeni bulgu
+  açılmaz. Geçersiz derece veya sinyal `ValueError` olur: kaydı atlayın, uyarı ekleyin.
 - **Sürüm**: çıktı biçimi ya da ürettiğiniz gözlemler değişirse `version`'ı artırın ve
   manifestteki `output.primary.parser`'ı güncelleyin (`acmescan_jsonl@2`). Golden'lar sürüm
   dizininde tutulur.

@@ -1,0 +1,3 @@
+token: -pt
+summary: "Yalnızca bu protokol türündeki şablonlar; dns ve whois kapalıdır."
+takes_value: true

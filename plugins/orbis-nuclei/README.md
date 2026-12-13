@@ -18,7 +18,20 @@ orbis scan run nuclei http://127.0.0.1:18080/
   `-dast`/`-fuzz` her zaman müdahalecidir.
 - **Profiller**: `standard` (yalnızca `info`, müdahaleci etiketler dışlı), `deep` (tüm dereceler,
   müdahaleci etiketler dışlı), `intrusive` (hepsi; MÜDAHALECİ).
-- **Dış servisler kapalı**: güncelleme denetimi (`-duc`), interactsh/OAST (`-ni`). Şablon
+- **Zorunlu bayraklar** (her profilde, ham argümanla bile; profilde/ham argümanda görünmeleri
+  `-duc=false` gibi geri alma dahil reddedilir): `-duc` (motor ve şablon güncelleme denetimi),
+  `-ni` (interactsh/OAST), `-ept dns,whois` (dış çözücülere ve whois sunucularına sorgu gönderen
+  şablon türleri). Ayrıca şablon indirme kaynakları ortam değişkenleriyle kapatılır
+  (`DISABLE_NUCLEI_TEMPLATES_{PUBLIC,GITHUB,GITLAB,AWS,AZURE}_DOWNLOAD=true`). Önizlemede her
+  birinin açıklaması görünür.
+- **IP sabitleme**: ad içeren URL'ler kapsamda doğrulanan IP'ye çevrilir (`-H Host: …`, `-sni`);
+  nuclei hedef için DNS sorgusu yapmaz (varsayılan çözücüleri 1.1.1.1/8.8.8.8 gibi dış
+  sunuculardır). `-H` ve `-sni` kullanıcıya kapalıdır.
+- **Bilinen, kapatılamayan deneme**: nuclei'nin bağımlılığı projectdiscovery/cdncheck (v1.4.0)
+  süreç başlarken `[2001:4860:4860::8888]:53`'e bir UDP `connect` yapar (IPv6 yoklaması). UDP
+  `connect` tek başına paket göndermez; ağsız testte bu tek deneme dışında hiçbir dış deneme
+  olmadığı ve o sokete veri gönderilmediği doğrulanır (`tests/integration/test_offline_guard.py`).
+- **Diğer dış servisler kapalı**: Şablon
   indirme/güncelleme, ağdan şablon/iş akışı (`-turl`, `-wurl`, `-ai`), PDCP bulut, uncover,
   DAST sunucusu, proxy, yönlendirme takibi, tüm IP'leri tarama, port taraması, yerel kod ve dosya
   erişimi (`-code`, `-file`, `-lfa`, `-headless`) ve dosya yazan dışa aktarımlar yasaktır.

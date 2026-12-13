@@ -18,6 +18,9 @@ orbis scan run subfinder example.com
 - **Bulunan adlar kapsam adayıdır** (spec 10.5): envantere ad olarak girer, kapsam kurallarınca
   tanımlı değilse öneri motorunun ve taramaların girdisi olmaz. Kapsamı genişletmek
   kullanıcının kararıdır (`orbis scope add …`).
+- **Zorunlu bayrak**: `-duc` (güncelleme denetimi kapalı) her profilde eklenir; profilde veya
+  ham argümanda görünmesi (`-duc=false`, `-up` dahil) reddedilir. Önizlemede `-d` açıklaması
+  pasif kaynakların internete sorulduğunu söyler.
 - Girdi alanının altında olmayan adlar atlanır (uyarı + `PARTIAL`).
 - **Yasak**: çözümleme yapan seçenekler (`-active`, `-nW`, `-ip`, `-oI`), girdi/çıktı ve
   sağlayıcı (API anahtarı) dosyaları, yapılandırma, proxy, güncelleme. API anahtarlarınızı

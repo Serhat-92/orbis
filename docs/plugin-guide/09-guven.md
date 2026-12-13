@@ -1,0 +1,24 @@
+# 09 — Güven seviyeleri ve T5
+
+| Seviye | Kaynak |
+|---|---|
+| `core` | orbis'le gelen adaptörler |
+| `verified` | Bakımcıların incelediği dağıtım **ve sürüm** (`plugins/data/verified.yaml`) |
+| `community` | Kurulu ve kullanıcının onayladığı diğer paketler |
+| `local` | `orbis plugin dev <dizin>` ile geliştirici modu |
+
+Seviye manifestteki beyandan değil **kaynaktan** belirlenir; `trust:` alanı yok sayılır.
+Onaylanmamış bir plugin'in kodu hiç içe aktarılmaz.
+
+## T5: community plugin tam yetkili koddur
+
+Onaylanan bir plugin orbis süreciyle **aynı yetkide** çalışır: dosyalarınızı okuyabilir, ağa
+çıkabilir, workspace veritabanına yazabilir. Sözleşme testleri (SDK003, SDK005 …) dürüst bir
+plugin'in hatalarını yakalar; **kötü niyetli bir plugin'i durdurmaz**. `verified` bir inceleme
+işaretidir, yalıtım değildir. Yalıtım ve imzalama Faz 6'da araştırma konusudur
+(`docs/plans/faz-6.md`, dal 5).
+
+Kullanıcı olarak: yalnızca kaynağını incelediğiniz veya güvendiğiniz plugin'leri onaylayın;
+`orbis plugin list` her plugin'in seviyesini ve dağıtımını gösterir, `orbis plugin revoke`
+onayı geri alır. Plugin yazarı olarak: bağımlılıklarınızı az tutun, sabitleyin ve
+`pip-audit` ile denetleyin.

@@ -69,6 +69,8 @@ Pydantic modelinden üretilir ve testte modelle karşılaştırılır. Ek kurall
 
 ## Plugin yazmak: `orbis.sdk`
 
+Adım adım rehber ve şablon: [plugin-guide](plugin-guide/README.md), `templates/plugin/`.
+
 Plugin'ler çekirdeğe **yalnızca `orbis.sdk` üzerinden** bağlanır. `orbis.core`, `orbis.storage`,
 `orbis.adapters` gibi iç modüller sözleşme değildir, haber vermeden değişebilir; `orbis plugin
 test` bunları içe aktaran plugin'i reddeder (SDK003). SDK sürümü `plugin_api` ile aynıdır
@@ -126,6 +128,7 @@ gerekiyorsa `build()` geçersiz kılınabilir; sözleşme testleri yine geçmeli
 orbis plugin test ./my-plugin                   # insan okunur; başarısızlıkta çıkış kodu 1
 orbis --json plugin test ./my-plugin            # makine okunur
 orbis plugin test ./my-plugin --update-golden   # golden'ları parser çıktısıyla yeniden yaz
+orbis plugin test ./my-plugin --verified        # verified kriterleri: uyarılar da başarısızlık
 pytest -p orbis.sdk.pytest_plugin               # plugin deposunda: her kural ayrı bir test
 ```
 

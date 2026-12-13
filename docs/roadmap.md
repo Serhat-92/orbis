@@ -31,7 +31,7 @@ Plan: [plans/faz-6.md](plans/faz-6.md).
 | 1 `faz-6/plugin-api` — sürümleme, güven seviyeleri, yükleyici, CLI | ✔ ([#27](https://github.com/Serhat-92/orbis/pull/27)) |
 | 2 `faz-6/sdk` — `orbis.sdk` ve plugin test standardı | ✔ ([#28](https://github.com/Serhat-92/orbis/pull/28)) |
 | 3 `faz-6/template-docs` — şablon, rehber, `verified` kriterleri | ✔ ([#29](https://github.com/Serhat-92/orbis/pull/29)) |
-| 4 `faz-6/community-adapters` — Subfinder, Nuclei (ayrı paketler) | ◐ (çekirdek ön koşulu [#30](https://github.com/Serhat-92/orbis/pull/30)) |
+| 4 `faz-6/community-adapters` — Subfinder, Nuclei (ayrı paketler) | ◐ (çekirdek ön koşulu ✔ [#30](https://github.com/Serhat-92/orbis/pull/30)) |
 | 5 `faz-6/isolation-research` — izolasyon ve imzalama raporu | ☐ |
 | 6 `faz-6/closure` — kapanış ve v0.6.0 | ☐ |
 

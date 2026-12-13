@@ -1,0 +1,5 @@
+tool: whatweb
+tool_version: 0.5.5
+variant: synthetic
+source: "elle yazılmış (orbis tests/fixtures/synthetic/whatweb/0.5)"
+argv: [whatweb, -a, '1', --log-json=WORKSPACE/raw.json, --color=never, --no-errors, --follow-redirect=never, --, http://192.0.2.10/]

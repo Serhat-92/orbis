@@ -1,0 +1,8 @@
+{
+  "status": "FAILED",
+  "tool_version": null,
+  "warnings": [
+    "JSON dizisi eksik; kayıtlar tek tek kurtarıldı."
+  ],
+  "observations": []
+}

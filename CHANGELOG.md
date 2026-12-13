@@ -43,6 +43,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 ### Changed (Faz 6 — şablon ve rehber)
 - `BaseAdapter` coverage alanı çıktı bayraklarını (`-json`, `--log-json=…`) içermez.
 
+### Added (Faz 6 — topluluk adaptörleri)
+- `plugins/orbis-subfinder`: pasif alt alan adı keşfi; adlar kapsam adayı, taramaya girdi olmaz;
+  çözümleme yapan seçenekler yasak.
+- `plugins/orbis-nuclei`: şablon tabanlı tarama; risk şablon etiketlerinden (müdahaleci etiket →
+  MÜDAHALECİ, test türü `intrusive`, güçlü onay); güncelleme denetimi ve interactsh kapalı;
+  şablon indirme/güncelleme ve dış servis bayrakları yasak; eşleşmeler bulgu olur. Lab
+  şablonları ve gerçek nuclei 3.11.1 fixture'ları.
+- CI: `plugin-isolation` (plugin PR'ı `src/orbis/`'e dokunamaz), entegrasyon işinde nuclei.
+
 ### Added (Faz 6 — SDK gözlemleri)
 - Pasif kaynaklardan gelen adlar (IP'siz `hostname` gözlemi) envanterde ad olarak oluşur ve
   kapsam kurallarınca tanımlı değilse **aday** kalır (spec 10.5); önceden yok sayılıyordu.

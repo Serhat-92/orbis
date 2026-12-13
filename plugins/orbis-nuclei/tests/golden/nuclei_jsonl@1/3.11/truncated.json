@@ -1,0 +1,65 @@
+{
+  "status": "PARTIAL",
+  "tool_version": null,
+  "warnings": [
+    "satır 2: Unterminated string starting at: line 1 column 417 (char 416)"
+  ],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/",
+        "params": [],
+        "status_code": null,
+        "content_length": null,
+        "title": null,
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null
+      },
+      "locator": "line:1",
+      "parser_id": "nuclei_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "finding",
+      "subject_key": "http://192.0.2.10:18080/",
+      "attributes": {
+        "type": "nuclei:orbis-lab-nginx",
+        "title": "orbis lab - web server version [nginx]",
+        "severity": "info",
+        "signal": "direct",
+        "location": "http://192.0.2.10:18080/",
+        "source_id": "orbis-lab-nginx:nginx",
+        "url": "http://192.0.2.10:18080/",
+        "description": "Server başlığından web sunucusu ve sürümü (yalnızca GET /).\nÇıkarılan: 1.27.5",
+        "tags": [
+          "tech",
+          "orbis-lab"
+        ]
+      },
+      "locator": "line:1",
+      "parser_id": "nuclei_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:18080/#nginx",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "name": "nginx",
+        "raw_name": "nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:1/matcher-name",
+      "parser_id": "nuclei_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

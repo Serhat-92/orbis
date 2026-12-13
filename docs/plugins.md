@@ -154,3 +154,16 @@ pytest -p orbis.sdk.pytest_plugin               # plugin deposunda: her kural ay
 Testler aracı **çalıştırmaz** ve ağa çıkmaz; örnek hedefler belgeleme aralıklarındandır
 (192.0.2.0/24, `app.example.com`). Plugin kodu ise içe aktarılır: güvenmediğiniz bir plugin'i
 `plugin test` ile denetlemek, onu çalıştırmak demektir.
+
+## Topluluk adaptörleri
+
+Depoda ama çekirdek paketin dışında, ayrı dağıtımlar olarak (yalnızca `orbis.sdk`):
+
+| Paket | Araç | Davranış |
+|---|---|---|
+| [`plugins/orbis-subfinder`](../plugins/orbis-subfinder/README.md) | Subfinder | PASİF; bulunan adlar kapsam **adayı**, taramaya girdi olmaz |
+| [`plugins/orbis-nuclei`](../plugins/orbis-nuclei/README.md) | Nuclei | Risk şablon etiketlerinden; müdahaleci etiketler → MÜDAHALECİ + güçlü onay |
+
+Kurulum: `pip install ./plugins/orbis-nuclei` ve `orbis plugin install orbis-nuclei`. Plugin
+değişiklikleri çekirdeğe dokunamaz: CI'daki `plugin-isolation` işi, aynı PR'da `plugins/` ve
+`src/orbis/` birlikte değişirse başarısız olur; çekirdek eki ayrı bir PR'dır.

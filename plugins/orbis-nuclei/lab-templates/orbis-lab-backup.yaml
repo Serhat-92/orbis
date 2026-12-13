@@ -1,0 +1,19 @@
+id: orbis-lab-backup-dir
+
+info:
+  name: orbis lab - backup directory present (forbidden)
+  author: orbis
+  severity: low
+  description: /backup/ dizini var ama erişim reddediliyor (403); yalnızca GET.
+  reference:
+    - https://owasp.org/www-project-web-security-testing-guide/
+  tags: exposure,orbis-lab
+
+http:
+  - method: GET
+    path:
+      - "{{BaseURL}}/backup/"
+    matchers:
+      - type: status
+        status:
+          - 403

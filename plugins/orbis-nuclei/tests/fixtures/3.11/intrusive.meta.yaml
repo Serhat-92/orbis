@@ -1,0 +1,7 @@
+tool: nuclei
+tool_version: 3.11.1
+variant: normal
+source: lab (lab/docker-compose.yml web-static) + plugins/orbis-nuclei/lab-templates; nuclei -duc -ni
+argv: [nuclei, -s, 'info,low,medium,high,critical', -rl, '20', -c, '5', -duc, -ni, -nc, -silent, -or, -ot, -t, lab-templates, -jsonl, -o, WORKSPACE/raw.jsonl, -u, 'http://192.0.2.10:18080/']
+captured_at: '2026-12-13T13:45:00Z'
+sanitized: 127.0.0.1→192.0.2.10, mutlak yollar kaldırıldı

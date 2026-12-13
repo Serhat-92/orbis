@@ -1,0 +1,86 @@
+{
+  "status": "PARTIAL",
+  "tool_version": null,
+  "warnings": [
+    "JSON dizisi eksik; kayıtlar tek tek kurtarıldı."
+  ],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10/",
+      "attributes": {
+        "url": "http://192.0.2.10/",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 80,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": null,
+        "title": "<script>alert(1)</script> | Login",
+        "redirect_to": null,
+        "content_type": null,
+        "ip": null
+      },
+      "locator": "/0",
+      "parser_id": "sdkweb_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10/#apache-httpd",
+      "attributes": {
+        "url": "http://192.0.2.10/",
+        "name": "apache-httpd",
+        "raw_name": "Apache",
+        "version": "2.4.41",
+        "category": null
+      },
+      "locator": "/0/plugins/Apache",
+      "parser_id": "sdkweb_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10/#cookies",
+      "attributes": {
+        "url": "http://192.0.2.10/",
+        "name": "cookies",
+        "raw_name": "Cookies",
+        "version": null,
+        "category": null
+      },
+      "locator": "/0/plugins/Cookies",
+      "parser_id": "sdkweb_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10/#jquery",
+      "attributes": {
+        "url": "http://192.0.2.10/",
+        "name": "jquery",
+        "raw_name": "JQuery",
+        "version": "3.5.1",
+        "category": null
+      },
+      "locator": "/0/plugins/JQuery",
+      "parser_id": "sdkweb_json@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10/#php",
+      "attributes": {
+        "url": "http://192.0.2.10/",
+        "name": "php",
+        "raw_name": "PHP",
+        "version": "7.4.3",
+        "category": null
+      },
+      "locator": "/0/plugins/PHP",
+      "parser_id": "sdkweb_json@1",
+      "observed_at": null
+    }
+  ]
+}

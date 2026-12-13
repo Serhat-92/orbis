@@ -40,17 +40,28 @@ class ToolEntry:
 
 
 class KnowledgeService:
+    """Çekirdek KB + plugin'lerin kendi KB dizinleri (Faz 6: plugin, açıklamalarını kendisi
+    taşır; ``tool.yaml`` ve ``params/*.yaml``, çekirdekle aynı biçim)."""
+
     def __init__(self, data_dir: Path = DATA_DIR) -> None:
         self.data_dir = data_dir
+        self._tool_dirs: dict[str, Path] = {}
+
+    def add_tool_source(self, tool: str, directory: Path) -> None:
+        """Bir plugin aracının KB dizini (``tool.yaml`` + ``params/``)."""
+        self._tool_dirs[tool] = directory
+
+    def tool_dir(self, tool: str) -> Path:
+        return self._tool_dirs.get(tool, self.data_dir / "tools" / tool)
 
     def param(self, tool: str, token: str) -> ParamEntry | None:
-        return _load_params(self.data_dir, tool).get(token)
+        return _load_params(self.tool_dir(tool), tool).get(token)
 
     def params(self, tool: str) -> dict[str, ParamEntry]:
-        return dict(_load_params(self.data_dir, tool))
+        return dict(_load_params(self.tool_dir(tool), tool))
 
     def tool(self, tool: str) -> ToolEntry | None:
-        path = self.data_dir / "tools" / tool / "tool.yaml"
+        path = self.tool_dir(tool) / "tool.yaml"
         if not path.is_file():
             return None
         d = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -67,9 +78,9 @@ class KnowledgeService:
 
 
 @cache
-def _load_params(data_dir: Path, tool: str) -> dict[str, ParamEntry]:
+def _load_params(tool_dir: Path, tool: str) -> dict[str, ParamEntry]:
     out: dict[str, ParamEntry] = {}
-    pdir = data_dir / "tools" / tool / "params"
+    pdir = tool_dir / "params"
     if not pdir.is_dir():
         return out
     for f in sorted(pdir.glob("*.yaml")):

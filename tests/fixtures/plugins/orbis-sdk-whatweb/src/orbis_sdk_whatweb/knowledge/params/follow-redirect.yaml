@@ -1,0 +1,2 @@
+token: --follow-redirect
+summary: Yönlendirme politikası; platform 'never' kullanır (kapsam güvenliği).

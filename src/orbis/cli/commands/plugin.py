@@ -35,6 +35,7 @@ from orbis.plugins.manager import (
 )
 from orbis.plugins.manifest import load_manifest_with_warnings
 from orbis.plugins.trust import TrustStore, normalize_dist
+from orbis.sdk.testing import Status, check_plugin
 
 app = typer.Typer(help=_("Plugin'ler: keşif, doğrulama, onay."), no_args_is_help=True)
 
@@ -216,6 +217,40 @@ def validate_cmd(
                     if extra:
                         console.print(safe(f"  {extra}", "dim"))
     if not ok:
+        raise typer.Exit(ExitCode.ERROR)
+
+
+# ------------------------------------------------------------------ test
+@app.command("test")
+def test_cmd(
+    path: Path = typer.Argument(..., help=_("Plugin dizini (pyproject.toml)")),
+    update_golden: bool = typer.Option(
+        False, "--update-golden", help=_("Golden dosyalarını parser çıktısıyla yeniden yaz")
+    ),
+) -> None:
+    """Plugin'i SDK sözleşme testlerinden geçir (kod bu makinede içe aktarılır, araç çalışmaz)."""
+    if not (path / "pyproject.toml").is_file():
+        raise InputError(_("Bulunamadı: {path}").format(path=path / "pyproject.toml"), code="E1011")
+    report = check_plugin(path, update_golden=update_golden)
+    if STATE.json:
+        emit_json(report.as_dict())
+    else:
+        marks = {
+            Status.PASS: ("✔", "green"),
+            Status.WARN: ("⚠", "yellow"),
+            Status.FAIL: ("✖", "red"),
+        }
+        for r in report.results:
+            mark, style = marks[r.status]
+            console.print(safe(f"{mark} {r.rule} {r.title}: {r.detail}", style))
+        for written in report.golden_written:
+            console.print(safe(_("Golden yazıldı: {file}").format(file=written), "cyan"))
+        failed = sum(r.status is Status.FAIL for r in report.results)
+        if failed:
+            console.print(safe(_("{n} kural başarısız").format(n=failed), "red"))
+        else:
+            console.print(safe(_("Sözleşme testleri geçti"), "green"))
+    if not report.ok:
         raise typer.Exit(ExitCode.ERROR)
 
 

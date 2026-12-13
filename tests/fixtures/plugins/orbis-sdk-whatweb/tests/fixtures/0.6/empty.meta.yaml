@@ -1,0 +1,16 @@
+tool: whatweb
+tool_version: 0.6.4
+variant: empty
+source: lab (lab/docker-compose.yml)
+argv:
+- whatweb
+- -a
+- '1'
+- --log-json=WORKSPACE/scans/0007/raw.json
+- --color=never
+- --no-errors
+- --follow-redirect=never
+- --
+- http://192.0.2.10:12222/
+captured_at: '2026-12-05T21:54:45Z'
+sanitized: 127.0.0.1→192.0.2.10, localhost→lab.example.com, mutlak yollar kaldırıldı

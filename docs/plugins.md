@@ -36,6 +36,7 @@ orbis plugin revoke orbis-ornek-plugin     # onayı geri al: kodu bir daha yükl
 
 orbis plugin validate ./my-plugin          # manifest + pyproject (kod çalıştırılmaz)
 orbis plugin dev ./my-plugin               # geliştirici modu (local); kapatmak: --off
+orbis plugin test ./my-plugin              # SDK sözleşme testleri (aşağıda); araç çalışmaz
 ```
 
 `orbis plugin install` yalnızca pip/uv ile **zaten kurulu** paketleri keşfeder; kurulu değilse
@@ -65,3 +66,86 @@ platform sürümü boyunca uyarı verilir (spec 18.5).
 JSON Schema (draft 2020-12): [schemas/plugin-manifest-v1.json](schemas/plugin-manifest-v1.json).
 Pydantic modelinden üretilir ve testte modelle karşılaştırılır. Ek kurallar (şemanın ötesinde):
 `plugin_api` desteklenen sürümlerden biri olmalı; harici plugin'de `trust` beyanı yok sayılır.
+
+## Plugin yazmak: `orbis.sdk`
+
+Plugin'ler çekirdeğe **yalnızca `orbis.sdk` üzerinden** bağlanır. `orbis.core`, `orbis.storage`,
+`orbis.adapters` gibi iç modüller sözleşme değildir, haber vermeden değişebilir; `orbis plugin
+test` bunları içe aktaran plugin'i reddeder (SDK003). SDK sürümü `plugin_api` ile aynıdır
+(`orbis.sdk.SDK_VERSION`): SDK'daki kırıcı değişiklik yeni bir `plugin_api` demektir.
+
+| Ad | Ne işe yarar |
+|---|---|
+| `BaseAdapter` | Manifest güdümlü adaptör: hedef doğrulama, profil/ham argüman, yasak bayraklar, risk, zaman aşımı, çıktı argümanı, açıklama (KB) ve coverage hazır |
+| `BaseParser` | Parser tabanı: `observation()`, `jsonl()` (bozuk satır → uyarı + `PARTIAL`), `json()` (boyut sınırlı) |
+| `CommandSpec`, `ScanRequest`, `CoverageClaim`, `OutputFile` | Adaptör sözleşmesinin veri tipleri |
+| `ParseContext`, `ParseResult`, `ParseStatus`, `Observation`, `OBS_*` | Parser sözleşmesi |
+| `endpoint_observation`, `technology_observation`, `service_key`, `technology_key`, `as_int`, `clip` | Gözlem kurucuları ve yardımcılar |
+| `Target`, `TargetKind`, `classify_target`, `normalize_*` | Hedef sınıflama ve normalleştirme |
+| `InputError`, `InvalidTargetError`, `OrbisError`, `Risk`, `TestType` | Hatalar ve sabitler |
+
+### Dizin düzeni
+
+```text
+my-plugin/
+  pyproject.toml                      [project.entry-points."orbis.plugins"] mytool = "pkg.adapter:MyAdapter"
+  src/pkg/adapter.py                  class MyAdapter(BaseAdapter)
+  src/pkg/parser.py                   class MyParser(BaseParser)
+  src/pkg/manifest.yaml               adapter.py ile aynı dizinde (varsayılan)
+  src/pkg/knowledge/tool.yaml         araç açıklaması
+  src/pkg/knowledge/params/*.yaml     argv'deki her seçenek için bir girdi (token, summary, takes_value)
+  tests/fixtures/<araç sürümü>/<ad>.<uzantı>   gerçek veya sentetik ham çıktı
+  tests/fixtures/<araç sürümü>/<ad>.meta.yaml  tool_version, argv, source
+  tests/golden/<parser@sürüm>/<araç sürümü>/<ad>.json   parser çıktısı (--update-golden üretir)
+```
+
+Çalışan bir örnek: [tests/fixtures/plugins/orbis-sdk-whatweb](../tests/fixtures/plugins/orbis-sdk-whatweb)
+(WhatWeb: 15 satırlık adaptör ve kendi parser'ı; çekirdekte değişiklik gerektirmez).
+
+```python
+from orbis.sdk import BaseAdapter, ScanRequest, Target
+from .parser import MyParser
+
+
+class MyAdapter(BaseAdapter):
+    id = "mytool"  # manifest.id ile aynı
+    parsers = (MyParser(),)  # manifestteki output.primary.parser buradan çözülür
+    target_flag = None  # None: hedefler "--" sonrasında; ya da "-u" gibi bir bayrak
+
+    def tool_args(self, request: ScanRequest, targets: tuple[Target, ...]) -> list[str]:
+        return ["--no-color"]  # araca özgü sabit bayraklar
+```
+
+`build()` argv'yi şu sırayla kurar: araç, profil argümanları, ham argümanlar, `tool_args()`,
+çıktı argümanı (`output.primary.argv_template`), hedefler (`target_args()`). Farklı bir düzen
+gerekiyorsa `build()` geçersiz kılınabilir; sözleşme testleri yine geçmelidir.
+
+### Sözleşme testleri
+
+```bash
+orbis plugin test ./my-plugin                   # insan okunur; başarısızlıkta çıkış kodu 1
+orbis --json plugin test ./my-plugin            # makine okunur
+orbis plugin test ./my-plugin --update-golden   # golden'ları parser çıktısıyla yeniden yaz
+pytest -p orbis.sdk.pytest_plugin               # plugin deposunda: her kural ayrı bir test
+```
+
+| Kural | Denetim |
+|---|---|
+| SDK001 | `pyproject.toml`'da `orbis.plugins` entry point'i |
+| SDK002 | Manifest geçerli, `plugin_api` destekleniyor |
+| SDK003 | Kaynak yalnızca `orbis.sdk` içe aktarıyor (AST) |
+| SDK004 | Entry point yükleniyor; Adapter sözleşmesi; `id` = `manifest.id` |
+| SDK005 | `build()` saf: aynı istek → aynı argv; süreç, ağ, çalışma dizinine yazma yok |
+| SDK006 | Shell yok: `argv[0]` manifestteki araç; `sh -c`, `env` yok |
+| SDK007 | `-` ile başlayan ve kabuk meta karakterli hedefler `InputError` ile reddediliyor (T1) |
+| SDK008 | `forbidden_raw_flags` beyan edilmiş, ham argümanda reddediliyor, profillerde yok |
+| SDK009 | Hedefler `--` sonrasında ya da `target_flag` değeri olarak |
+| SDK010 | Coverage beyanı var, her hedef için talep üretiliyor |
+| SDK011 | KB'de `tool.yaml` ve argv'deki her seçenek için girdi |
+| SDK012 | Birincil parser plugin'in `parsers` listesinde (veya bir çekirdek parser) |
+| SDK013 | Fixture'lar ve `meta.yaml` (`tool_version`); tek araç sürümü uyarıdır — `verified` için en az iki (18.4) |
+| SDK014 | Her fixture'ın golden'ı var ve parser çıktısı onunla aynı |
+
+Testler aracı **çalıştırmaz** ve ağa çıkmaz; örnek hedefler belgeleme aralıklarındandır
+(192.0.2.0/24, `app.example.com`). Plugin kodu ise içe aktarılır: güvenmediğiniz bir plugin'i
+`plugin test` ile denetlemek, onu çalıştırmak demektir.

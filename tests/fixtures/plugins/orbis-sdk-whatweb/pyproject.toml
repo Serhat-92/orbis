@@ -1,0 +1,15 @@
+# orbis SDK örnek plugin'i: WhatWeb, yalnızca ``orbis.sdk`` ile (Faz 6, spec 16.3).
+# Çekirdekteki whatweb adaptörünün aynısı değildir; SDK'nın yeterliliğini gösterir.
+[project]
+name = "orbis-sdk-whatweb"
+version = "0.1.0"
+description = "WhatWeb adapter for orbis, written against orbis.sdk"
+requires-python = ">=3.12"
+dependencies = ["orbis"]
+
+[project.entry-points."orbis.plugins"]
+sdkweb = "orbis_sdk_whatweb.adapter:SdkWebAdapter"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

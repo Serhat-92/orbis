@@ -15,7 +15,7 @@ from datetime import UTC, datetime
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from orbis.core.models.observation import OBS_ENDPOINT, OBS_TECHNOLOGY
+from orbis.core.models.observation import OBS_ENDPOINT, OBS_FINDING, OBS_TECHNOLOGY
 from orbis.intelligence.correlation import tool_of
 from orbis.intelligence.findings import FindingRule, Match, confidence, evaluate, load_rules
 from orbis.storage.tables import (
@@ -43,7 +43,7 @@ class FindingRepository:
     def refresh(self) -> dict[str, int]:
         rows = self.s.scalars(
             select(ObservationRow)
-            .where(ObservationRow.type.in_((OBS_ENDPOINT, OBS_TECHNOLOGY)))
+            .where(ObservationRow.type.in_((OBS_ENDPOINT, OBS_TECHNOLOGY, OBS_FINDING)))
             .order_by(ObservationRow.observed_at, ObservationRow.created_at)
         ).all()
         return self.derive_from(rows)
@@ -118,7 +118,7 @@ class FindingRepository:
             return None, None, None
         svc = self.s.get(Service, ep.service_id) if ep.service_id else None
         # Teknoloji bulguları servis düzeyindedir; endpoint'e bağlanmaz
-        endpoint_id = ep.id if row.type == OBS_ENDPOINT else None
+        endpoint_id = ep.id if row.type in (OBS_ENDPOINT, OBS_FINDING) else None
         return (svc.host_id if svc else None), (svc.id if svc else None), endpoint_id
 
     def _next_short_id(self) -> str:
@@ -144,7 +144,14 @@ class FindingRepository:
 
     def _recompute_confidence(self, f: Finding) -> None:
         rule = self._rules_by_id.get(f.source_id)
-        signal = rule.signal if rule else "indirect"
+        if rule is not None:
+            signal = rule.signal
+        else:  # aracın doğrudan raporladığı bulgu: sinyal gözlemin kendisinde
+            direct = any(
+                r.type == OBS_FINDING and r.attributes.get("signal") == "direct"
+                for r in self.sources(f.id)
+            )
+            signal = "direct" if direct else "indirect"
         f.confidence = confidence(signal, self.tools(f.id), f.status)
 
     def recompute_confidence(self, f: Finding) -> None:

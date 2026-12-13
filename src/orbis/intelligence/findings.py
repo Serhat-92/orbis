@@ -1,9 +1,12 @@
 """Bulgu kuralları, parmak izi ve güven düzeyi (spec 7.6, 8.5).
 
-Mevcut araç setinde (Nmap, FFUF, WhatWeb, httpx, Gobuster, DNSx) hiçbir araç doğrudan bulgu
+Çekirdek araç setinde (Nmap, FFUF, WhatWeb, httpx, Gobuster, DNSx) hiçbir araç doğrudan bulgu
 raporlamaz. Bulgular gözlemlerden, düzenlenebilir bir kural dosyasıyla türetilir
 (``rules/findings.yaml``). Başlık, tür, önem derecesi ve açıklama **kural dosyasındadır**,
 kodda değil: platform kendi önem derecesini uydurmaz; varsayılan ``info``.
+
+Bulgu raporlayan araçlar (ör. Nuclei plugin'i) ``finding`` gözlemi üretir (``direct_match``):
+tür, başlık ve önem derecesi aracın kendisinden gelir; parmak izi ve güven hesabı aynıdır.
 
 Kurallar bildirimseldir (ADR-006): ``workflow/filters.py`` operatörleri, ``eval`` yok.
 
@@ -23,7 +26,7 @@ from urllib.parse import urlsplit
 import yaml
 
 from orbis.core.exceptions import OrbisError
-from orbis.core.models.observation import OBS_ENDPOINT, OBS_TECHNOLOGY
+from orbis.core.models.observation import OBS_ENDPOINT, OBS_FINDING, OBS_TECHNOLOGY
 from orbis.i18n import _
 from orbis.intelligence.correlation import WEB_SERVER_TECHNOLOGIES
 from orbis.workflow.filters import matches, validate_where
@@ -167,9 +170,35 @@ def origin(url: str) -> str:
     return f"{u.scheme}://{u.netloc}/"
 
 
+def direct_match(attributes: Mapping[str, Any]) -> Match | None:
+    """Aracın doğrudan raporladığı bulgu (``OBS_FINDING``): başlık, tür ve önem derecesi
+    aracın kendisinden gelir (ör. Nuclei şablonu); platform uydurmaz. Eksik veya geçersiz
+    nitelikli gözlem bulgu üretmez (gözlem kanıt olarak kalır)."""
+    ftype, title, location = (str(attributes.get(k) or "") for k in ("type", "title", "location"))
+    source = str(attributes.get("source_id") or ftype)
+    severity = str(attributes.get("severity") or "info")
+    signal = str(attributes.get("signal") or "indirect")
+    if not (ftype and title and location) or severity not in SEVERITIES or signal not in SIGNALS:
+        return None
+    rule = FindingRule(
+        id=source,
+        type=ftype,
+        title=title,
+        severity=severity,
+        signal=signal,
+        observation=OBS_FINDING,
+        where={},
+        description=str(attributes.get("description") or "").strip(),
+    )
+    return Match(rule, location)
+
+
 def evaluate(
     obs_type: str, attributes: Mapping[str, Any], rules: Iterable[FindingRule]
 ) -> list[Match]:
+    if obs_type == OBS_FINDING:
+        match = direct_match(attributes)
+        return [match] if match is not None else []
     if obs_type == OBS_ENDPOINT:
         record = endpoint_record(attributes)
     elif obs_type == OBS_TECHNOLOGY:

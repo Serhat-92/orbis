@@ -1,0 +1,57 @@
+name: Hata bildirimi / Bug report
+description: orbis'te beklenmeyen bir davranış (güvenlik açığı değil). Unexpected behaviour (not a vulnerability).
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Güvenlik açığıysa burada açmayın** — [özel bildirim](https://github.com/Serhat-92/orbis/security/advisories/new) kullanın.
+        Lütfen gerçek IP, alan adı, kimlik bilgisi veya müşteri verisi paylaşmayın; belgeleme aralıklarını kullanın (192.0.2.0/24, example.com).
+        Yetkisiz bir sisteme tarama için yardım istekleri kapatılır (CODE_OF_CONDUCT.md).
+  - type: input
+    id: version
+    attributes:
+      label: orbis sürümü / version
+      description: "`orbis --version`"
+      placeholder: orbis 0.6.0
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Ortam / Environment
+      description: İşletim sistemi, Python sürümü, ilgili araç ve sürümü (`orbis doctor` çıktısı yardımcı olur).
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Yeniden üretme adımları / Steps to reproduce
+      description: Mümkünse lab ortamıyla (`lab/docker-compose.yml`) ya da sahte araçla.
+      placeholder: |
+        1. orbis init lab --accept-terms
+        2. orbis scope add 127.0.0.1 --tests active-web
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Beklenen ve gerçekleşen / Expected vs actual
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Çıktı / Logs
+      description: Hata mesajı, hata kodu (E....), `--json` çıktısı. Maskelenmemiş token veya parola eklemeyin.
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Kontrol / Checklist
+      options:
+        - label: Bu bir güvenlik açığı değil (öyleyse özel bildirim kullandım).
+          required: true
+        - label: Paylaştığım çıktıda gerçek hedef, kimlik bilgisi veya kişisel veri yok.
+          required: true

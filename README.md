@@ -13,6 +13,29 @@ türetilir ve zaman içinde güvenilir biçimde karşılaştırılır.
 > yasal izin belgesi değildir. Yetkisiz tarama Türkiye'de TCK md. 243–245 kapsamında suçtur.
 > orbis istismar modülü içermez ve kendi zafiyet imza veritabanını geliştirmez.
 
+## In English (summary)
+
+**orbis** is a modular reconnaissance and orchestration CLI for security tools (Nmap, FFUF,
+WhatWeb, httpx, Gobuster, DNSx, plus plugins such as Nuclei and Subfinder). Every run is
+**scope-checked**, **previewed** (exact command, meaning of each parameter, scope decision) and
+**evidence-linked** (each finding traces back to the scan, raw output file and location).
+
+- **Who it is for:** penetration testers, security engineers and CTF players working on systems
+  they own or are explicitly authorised to test.
+- **Ethical boundary:** use orbis only on your own systems, in written-authorised tests, labs
+  and CTFs. The scope manager is a guard rail, not a legal permit. orbis ships no exploit
+  modules and accepts none (see CONTRIBUTING.md).
+- **Install:** from source — `git clone https://github.com/Serhat-92/orbis && cd orbis &&
+  uv sync --extra dev` (or `pip install -e '.[dev]'`), then `orbis doctor`. External tools are
+  not bundled. **Not published on PyPI yet.**
+- **Status:** `v0.6.0`, **pre-alpha — APIs, CLI output and data formats may still change.**
+  The user interface supports Turkish and English (`ORBIS_LANG=en`); most documentation is
+  currently in Turkish.
+- **Plugins run code:** approving a plugin runs its code with orbis's privileges; `verified`
+  means "reviewed", not "sandboxed".
+- **Security reports:** privately via [GitHub security advisories](https://github.com/Serhat-92/orbis/security/advisories/new) (SECURITY.md).
+- **License:** Apache-2.0.
+
 ## Neden orbis?
 
 Recon araçlarını zincirleyen başka projeler de var; orbis'i ayıran üç şey var. **Önizleme:**
@@ -41,6 +64,9 @@ bulgular. Ayrıntı: [docs/roadmap.md](docs/roadmap.md); gerçek araçlarla uçt
 > değişti — [CHANGELOG](CHANGELOG.md).
 
 ## Kurulum
+
+> **Pre-alpha:** API'ler, CLI çıktısı ve veri biçimleri değişebilir (kırıcı değişiklikler
+> CHANGELOG'da işaretlenir). orbis **PyPI'de yayımlanmadı**; kurulum kaynaktan yapılır.
 
 ```bash
 git clone https://github.com/Serhat-92/orbis && cd orbis

@@ -38,7 +38,7 @@ jobs:
           dig +short @127.0.0.1 -p 15353 ext.lab.example
           dig @127.0.0.1 -p 15353 missing.lab.example | grep status
           dig @127.0.0.1 -p 15353 example.com | grep status
-      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --python 3.12 --extra dev --frozen
       - name: Fixture yakala
         run: uv run python scripts/capture_fixtures.py ${{ github.event.inputs.tools || 'dnsx' }}

@@ -41,6 +41,7 @@ from orbis.tui.actions.workflow import (
     WorkflowRunScreen,
 )
 from orbis.tui.app import OrbisApp
+from tests.tui_support import settle, wait_until
 
 SIZE = (130, 45)
 
@@ -56,18 +57,8 @@ class KeyboardOnly(OrbisApp):
         return super().on_event(event)
 
 
-async def settle(tui: OrbisApp, pilot: Any, rounds: int = 4) -> None:
-    for _ in range(rounds):
-        await tui.workers.wait_for_complete()
-        await pilot.pause()
-
-
 async def wait_for(pilot: Any, tui: OrbisApp, cond: Any, timeout: float = 30) -> None:
-    deadline = time.monotonic() + timeout
-    while not cond():
-        assert time.monotonic() < deadline, "zaman aşımı"
-        await pilot.pause(0.05)
-    await pilot.pause()  # yeni ekran çizilsin (sorgulardan önce)
+    await wait_until(tui, pilot, cond, "koşul", timeout)
 
 
 async def type_text(pilot: Any, text: str) -> None:
@@ -514,7 +505,7 @@ async def test_r8_tui_reads_while_workflow_runs_in_background(lab: Application, 
         while worker.is_alive() or reads < 20:
             for key in ("d", "a", "s", "w", "f"):
                 await pilot.press(key)
-                await settle(tui, pilot, rounds=1)
+                await settle(tui, pilot)
                 reads += 1
         worker.join(timeout=120)
         await settle(tui, pilot)

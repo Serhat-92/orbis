@@ -1,8 +1,10 @@
 # Uçtan uca demolar
 
-Üç kayıt: **v0.3.0** kapsam farkında diff (aşağıda), **v0.4.0** aynı keşfin
-[workflow ile](#v040-aynı-keşif-bir-workflow-ile) yürütülmesi ve **v0.5.0** aynı keşfin
-[TUI'den yalnızca klavyeyle](#v050-aynı-keşif-tuiden-yalnızca-klavyeyle) yürütülmesi.
+Dört kayıt: **v0.3.0** kapsam farkında diff (aşağıda), **v0.4.0** aynı keşfin
+[workflow ile](#v040-aynı-keşif-bir-workflow-ile) yürütülmesi, **v0.5.0** aynı keşfin
+[TUI'den yalnızca klavyeyle](#v050-aynı-keşif-tuiden-yalnızca-klavyeyle) yürütülmesi ve
+**v0.6.0** [plugin ekosistemi](#v060-plugin-ekosistemi-rehber--kendi-pluginin--topluluk-adaptörü--lab):
+rehberle kendi plugin'ini yazmak, uyumsuz `plugin_api`, topluluk adaptörüyle lab taraması.
 
 # v0.3.0: kapsam farkında diff
 
@@ -650,3 +652,250 @@ dokunulmaz. Çıkış kodları spec 6.3'e göre ([cli.md](cli.md#çıkış-kodla
 Yok (sürüm demosu). Faz 5 dallarında ekran görüntülerinden bulunan hatalar ilgili PR'larda ve
 CHANGELOG'da: önizlemede yerel workspace yolu (`-oX` açıklaması), kapsam kuralı değişince
 güncellenmeyen kapsam durumları, sekme etiketlerinin markup sanılması, tablo genişlikleri.
+
+# v0.6.0: plugin ekosistemi (rehber → kendi plugin'in → topluluk adaptörü → lab)
+
+Tarih: 2026-12-15. Ortam: Linux, Python 3.14, **temiz bir sanal ortama yalnızca orbis
+wheel'i** (`orbis_recon-0.6.0-py3-none-any.whl`) kuruldu, orbis kaynak ağacı içe aktarılmadı
+(`HOME` ve `ORBIS_HOME` geçici). Lab: `docker compose -f lab/docker-compose.yml up -d web-static`
+(yalnızca `127.0.0.1:18080`); demo sonunda durduruldu. Yollar `<orbis>`, `<demo>`,
+`<çalışma>`, `<workspace>` ile kısaltıldı. Komutlar ve çıktılar olduğu gibi.
+
+## P0. Wheel'den gelen orbis
+
+```text
+0.6.0 <demo>/venv/lib/python3.14/site-packages/orbis/__init__.py
+```
+
+## P1. Rehberi izleyerek: şablon → adlandır → doğrula → test → onayla → tara
+
+[docs/plugin-guide/01-baslangic.md](plugin-guide/01-baslangic.md) adımları. Plugin onaydan önce
+`⏸ onay bekliyor` (kodu içe aktarılmadı); `orbis plugin test . --verified` 14 kuralın hepsi.
+Tarama şablonun **sahte aracıyla** (ağa çıkmaz) lab adresine.
+
+```text
+$ cp -r <orbis>/templates/plugin orbis-acmescan
+[çıkış kodu: 0]
+
+$ python rename.py acmescan
+15 dosya güncellendi
+[çıkış kodu: 0]
+
+$ pip -q install --disable-pip-version-check -e .
+[çıkış kodu: 0]
+
+$ orbis plugin validate .
+✔ pyproject.toml: acmescan = orbis_acmescan.adapter:AcmescanAdapter
+✔ src/orbis_acmescan/manifest.yaml: acmescan 0.1.0 · plugin_api 1 · active-light · active-web
+[çıkış kodu: 0]
+
+$ orbis plugin test . --verified
+✔ SDK001 entry point: acmescan
+✔ SDK002 manifest: acmescan 0.1.0 · plugin_api 1
+✔ SDK003 içe aktarımlar: yalnızca orbis.sdk
+✔ SDK004 adaptör sözleşmesi: acmescan
+✔ SDK005 saf build(): 2 profil, deterministik, yan etkisiz
+✔ SDK006 shell yok: argv listesi, doğrudan araç
+✔ SDK007 düşmanca hedef: 6 değer reddedildi
+✔ SDK008 yasak bayraklar: 6 bayrak beyan edilmiş
+✔ SDK009 hedef yeri: hedefler seçenek olarak yorumlanamaz
+✔ SDK010 coverage: web_tech
+✔ SDK011 KB girdileri: tüm seçenekler açıklanmış
+✔ SDK012 parser: acmescan_jsonl@1 (plugin)
+✔ SDK013 fixture: 3 fixture, araç sürümleri: 1.1.4, 1.2.0
+✔ SDK014 golden: 3 fixture golden ile aynı
+Sözleşme testleri geçti
+[çıkış kodu: 0]
+
+$ orbis init demo --accept-terms --advanced
+╭───────────────────────────────────────────── Sorumlu kullanım ─────────────────────────────────────────────╮
+│ orbis yalnızca yetkili hedeflerde (kendi sistemleriniz, yazılı izinli testler, laboratuvar ve CTF          │
+│ ortamları) kullanılmalıdır.                                                                                │
+│ Kapsam yöneticisi bir korkuluktur; yasal izin belgesi değildir. Yetkisiz tarama birçok ülkede (Türkiye'de  │
+│ TCK md. 243-245) suçtur.                                                                                   │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+✔ Workspace oluşturuldu: demo
+  Konum: <workspace>
+  Sonraki adım: orbis scope add <hedef>
+[çıkış kodu: 0]
+
+$ orbis plugin list --no-health
+┏━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━┓
+┃ ID       ┃ Sürüm ┃ Kaynak                     ┃ Güven     ┃ plugin_api ┃ Sağlık ┃ Durum           ┃
+┡━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━┩
+│ nmap     │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi      │
+│ ffuf     │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi      │
+│ whatweb  │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi      │
+│ httpx    │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi      │
+│ gobuster │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi      │
+│ dnsx     │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi      │
+│ acmescan │ 0.1.0 │ entry_point:orbis-acmescan │ community │ —          │ —      │ ⏸ onay bekliyor │
+└──────────┴───────┴────────────────────────────┴───────────┴────────────┴────────┴─────────────────┘
+acmescan: Harici plugin; kodu onay verilmeden yüklenmez.
+  → orbis plugin install orbis-acmescan
+[çıkış kodu: 0]
+
+$ orbis plugin install orbis-acmescan --yes
+╭─────────────────────────────────────────────── Plugin onayı ───────────────────────────────────────────────╮
+│ orbis-acmescan 0.1.0  ·  community Summary: acmescan adapter for orbis entry points: acmescan =            │
+│ orbis_acmescan.adapter:AcmescanAdapter                                                                     │
+│ İncelenmemiş üçüncü taraf kod (community). Plugin platformla aynı süreçte ve aynı yetkide çalışır:         │
+│ dosyalarınızı okuyabilir, ağa çıkabilir, süreç başlatabilir. orbis bunu engellemez; yalnızca güvendiğiniz  │
+│ paketleri onaylayın.                                                                                       │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+✔ yüklendi acmescan 0.1.0 (community)
+  ⚠ İncelenmemiş plugin: platformla aynı yetkide çalışan üçüncü taraf koddur.
+[çıkış kodu: 0]
+
+$ orbis scope add 127.0.0.1 --tests active-web
+✔ r1: include ip 127.0.0.1  [active-web]
+[çıkış kodu: 0]
+
+$ orbis scope add 18080 --kind port
+✔ r2: include port 18080  [passive, active-discovery, active-web, intrusive]
+[çıkış kodu: 0]
+
+$ orbis scan run acmescan http://127.0.0.1:18080/ --yes --no-explain
+╭───────────────────────────────────────────── Komut önizlemesi ─────────────────────────────────────────────╮
+│ <çalışma>/orbis-acmescan/tests/fake_tool/acmescan -rate 10      │
+│ -silent -json -o                                                                                           │
+│ <workspace>/scans/0001/raw.jsonl --          │
+│ http://127.0.0.1:18080/                                                                                    │
+│                                                                                                            │
+│ Araç         acmescan 1.2.0                                                                                │
+│ Profil       standard                                                                                      │
+│ Risk         AKTİF-HAFİF (active-light)                                                                    │
+│ Test türü    active-web                                                                                    │
+│ Zaman aşımı  300 sn                                                                                        │
+│ Root         gerekmez ✔                                                                                    │
+│ Tarama       0001                                                                                          │
+│                                                                                                            │
+│  Hedef                    Kapsam    Kural / neden                                                          │
+│  http://127.0.0.1:18080/  ✔ izinli  include:r1                                                             │
+│                                                                                                            │
+│ Kapsama (coverage): web_tech=args:-rate -silent                                                            │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Tarama 0001: COMPLETED
+  Süre: 0.1 sn
+  Ayrıştırma: OK
+  Gözlem: 3
+  Envanter: +1 host, +1 servis, +1 endpoint, +2 teknoloji
+
+Önerilen sonraki adımlar:
+  [1] ffuf (standard) → http://127.0.0.1:18080/
+  Önizlemek için: orbis suggest run <numara>
+[çıkış kodu: 0]
+```
+
+## P2. Uyumsuz `plugin_api`: açık hata kodu (E2005)
+
+Aynı şablon, manifestte `plugin_api: "9"`. Kod çalıştırılmadan reddedilir, çıkış kodu 1, yön
+(daha yeni bir orbis için) ve çözüm söylenir.
+
+```text
+$ cp -r <orbis>/templates/plugin orbis-eski
+[çıkış kodu: 0]
+
+$ orbis plugin validate orbis-eski
+✔ pyproject.toml: mytool = orbis_mytool.adapter:MytoolAdapter
+✖ E2005 orbis-eski/src/orbis_mytool/manifest.yaml: mytool: uyumsuz plugin_api '9'; bu platform 1 destekliyor.
+  Plugin daha yeni bir orbis için yazılmış.
+  orbis'i güncelleyin veya plugin'in bu orbis ile uyumlu sürümünü kurun.
+[çıkış kodu: 1]
+```
+
+## P3. Topluluk adaptörü: Nuclei, gerçek araç, lab'a karşı
+
+`plugins/orbis-nuclei` ayrı bir paket olarak kuruldu ve onaylandı. Tarama nuclei 3.11.1 ile,
+yalnızca depodaki **yerel lab şablonlarıyla** (`plugins/orbis-nuclei/lab-templates`); argv'de
+zorunlu bayraklar (`-duc -ni -ept dns,whois`) görünür. Müdahaleci etiketler dışlandığı için risk
+`active`; `intrusive` etiketli lab şablonu çalışmadı. Bulguların önem derecesi şablonların
+kendisinden (F-0001 çekirdeğin `version-disclosure` kuralı, teknoloji gözleminden).
+
+```text
+$ pip -q install --disable-pip-version-check <orbis>/plugins/orbis-nuclei
+[çıkış kodu: 0]
+
+$ orbis plugin install orbis-nuclei --yes
+╭─────────────────────────────────────────────── Plugin onayı ───────────────────────────────────────────────╮
+│ orbis-nuclei 0.1.0  ·  community Summary: Nuclei adapter for orbis (template-based scanning with tag-based │
+│ risk) entry points: nuclei = orbis_nuclei.adapter:NucleiAdapter                                            │
+│ İncelenmemiş üçüncü taraf kod (community). Plugin platformla aynı süreçte ve aynı yetkide çalışır:         │
+│ dosyalarınızı okuyabilir, ağa çıkabilir, süreç başlatabilir. orbis bunu engellemez; yalnızca güvendiğiniz  │
+│ paketleri onaylayın.                                                                                       │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+✔ yüklendi nuclei 0.1.0 (community)
+  ⚠ İncelenmemiş plugin: platformla aynı yetkide çalışan üçüncü taraf koddur.
+[çıkış kodu: 0]
+
+$ orbis plugin list --no-health
+┏━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━┓
+┃ ID       ┃ Sürüm ┃ Kaynak                     ┃ Güven     ┃ plugin_api ┃ Sağlık ┃ Durum      ┃
+┡━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━┩
+│ nmap     │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi │
+│ ffuf     │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi │
+│ whatweb  │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi │
+│ httpx    │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi │
+│ gobuster │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi │
+│ dnsx     │ 1.0.0 │ builtin                    │ core      │ 1          │ —      │ ✔ yüklendi │
+│ nuclei   │ 0.1.0 │ entry_point:orbis-nuclei   │ community │ 1          │ —      │ ✔ yüklendi │
+│ acmescan │ 0.1.0 │ entry_point:orbis-acmescan │ community │ 1          │ —      │ ✔ yüklendi │
+└──────────┴───────┴────────────────────────────┴───────────┴────────────┴────────┴────────────┘
+⚠ nuclei: İncelenmemiş plugin: platformla aynı yetkide çalışan üçüncü taraf koddur.
+⚠ acmescan: İncelenmemiş plugin: platformla aynı yetkide çalışan üçüncü taraf koddur.
+[çıkış kodu: 0]
+
+$ orbis scan run nuclei http://127.0.0.1:18080/ -p custom --raw-args -t <orbis>/plugins/orbis-nuclei/lab-templates -s info,low,medium -etags intrusive,dos,fuzz,bruteforce,brute-force --yes --no-explain
+╭───────────────────────────────────────────── Komut önizlemesi ─────────────────────────────────────────────╮
+│ nuclei -t <orbis>/plugins/orbis-nuclei/lab-templates -s info,low,medium -etags           │
+│ intrusive,dos,fuzz,bruteforce,brute-force -duc -ni -ept dns,whois -nc -silent -or -ot -jsonl -o            │
+│ <workspace>/scans/0002/raw.jsonl -u          │
+│ http://127.0.0.1:18080/                                                                                    │
+│                                                                                                            │
+│ Araç         nuclei 3.11.1                                                                                 │
+│ Profil       custom                                                                                        │
+│ Risk         AKTİF (active)                                                                                │
+│ Test türü    active-web                                                                                    │
+│ Zaman aşımı  1800 sn                                                                                       │
+│ Root         gerekmez ✔                                                                                    │
+│ Tarama       0002                                                                                          │
+│                                                                                                            │
+│  Hedef                    Kapsam    Kural / neden                                                          │
+│  http://127.0.0.1:18080/  ✔ izinli  include:r1                                                             │
+│                                                                                                            │
+│ Kapsama (coverage):                                                                                        │
+│ nuclei_templates=severity:info,low,medium;tags:all;exclude:brute-force,bruteforce,dos,fuzz,intrusive       │
+│ ⚠ Ham argümanlar (--raw-args) kullanılıyor: -t                                                             │
+│ <orbis>/plugins/orbis-nuclei/lab-templates -s info,low,medium -etags                     │
+│ intrusive,dos,fuzz,bruteforce,brute-force                                                                  │
+╰────────────────────────────────────────────────────────────────────────────────────────────────────────────╯
+Tarama 0002: COMPLETED
+  Süre: 0.2 sn
+  Ayrıştırma: OK
+  Gözlem: 7
+  Envanter: +0 host, +0 servis, +1 endpoint, +0 teknoloji
+
+Önerilen sonraki adımlar:
+  [1] ffuf (standard) → http://127.0.0.1:18080/
+  Önizlemek için: orbis suggest run <numara>
+[çıkış kodu: 0]
+
+$ orbis findings list
+┏━━━━━━━━┳━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━━━━┓
+┃ #      ┃ Önem ┃ Başlık                     ┃ Konum                      ┃ Güven ┃ Durum ┃ Son görülme      ┃
+┡━━━━━━━━╇━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━━━━┩
+│ F-0001 │ info │ Sunucu yazılımı sürümünü   │ http://127.0.0.1:18080/#n… │ firm  │ open  │ 2026-12-15 14:28 │
+│        │      │ açıklıyor                  │                            │       │       │                  │
+│ F-0002 │ info │ orbis lab - web server     │ http://127.0.0.1:18080/    │ firm  │ open  │ 2026-12-15 14:28 │
+│        │      │ version [nginx]            │                            │       │       │                  │
+│ F-0003 │ low  │ orbis lab - backup         │ http://127.0.0.1:18080/ba… │ firm  │ open  │ 2026-12-15 14:28 │
+│        │      │ directory present          │                            │       │       │                  │
+│        │      │ (forbidden)                │                            │       │       │                  │
+│ F-0004 │ info │ orbis lab - page title     │ http://127.0.0.1:18080/    │ firm  │ open  │ 2026-12-15 14:28 │
+└────────┴──────┴────────────────────────────┴────────────────────────────┴───────┴───────┴──────────────────┘
+[çıkış kodu: 0]
+```
+
+Not: nuclei'nin bağımlılığı cdncheck süreç başlarken Google DNS'e veri göndermeyen bir UDP
+`connect` yapar (kapatılamaz; ayrıntı `plugins/orbis-nuclei/README.md`,
+`tests/integration/test_offline_guard.py`). Hedef IP olduğu için DNS sorgusu gerekmez.

@@ -25,16 +25,20 @@ yanlış alarm vermez.
 
 ## Durum
 
-`v0.5.0` — Faz 5 (Raporlama ve TUI): `orbis tui` ile tüm akış terminalde komut yazmadan ve
-yalnızca klavyeyle yürür ([docs/tui.md](docs/tui.md)); tek dosya HTML (CSP, JavaScript yok) ve
-şemalı JSON rapor ([docs/reports.md](docs/reports.md)); Türkçe/İngilizce arayüz ve spec 6.3 çıkış
-kodları ([docs/cli.md](docs/cli.md)). Faz 4'ten workflow'lar
-([docs/workflows.md](docs/workflows.md)), Faz 3'ten kapsam farkında diff, aday akışı, korelasyon ve
-bulgular. Ayrıntı: [docs/roadmap.md](docs/roadmap.md), gerçek araçlarla uçtan uca kayıtlar:
+`v0.6.0` — Faz 6 (Plugin ekosistemi): yeni araç adaptörleri çekirdeğe dokunmadan, ayrı paketler
+olarak yazılır ([plugin rehberi](docs/plugin-guide/README.md), şablon `templates/plugin/`,
+`orbis.sdk`, `orbis plugin test` ile 14 sözleşme kuralı). Örnek topluluk adaptörleri:
+[Subfinder](plugins/orbis-subfinder/README.md) ve [Nuclei](plugins/orbis-nuclei/README.md).
+Faz 5'ten `orbis tui` ([docs/tui.md](docs/tui.md)), HTML/JSON rapor
+([docs/reports.md](docs/reports.md)), Türkçe/İngilizce arayüz; Faz 4'ten workflow'lar
+([docs/workflows.md](docs/workflows.md)); Faz 3'ten kapsam farkında diff, adaylar, korelasyon,
+bulgular. Ayrıntı: [docs/roadmap.md](docs/roadmap.md); gerçek araçlarla uçtan uca kayıtlar:
 [docs/demo.md](docs/demo.md).
 
-> **v0.5.0'da kırıcı değişiklik:** çıkış kodları spec 6.3'e hizalandı (iptal `4`, araç
-> bulunamadı `5`, kullanım hatası `2`, workflow onay bekliyor `6`) — [CHANGELOG](CHANGELOG.md).
+> **v0.6.0'da kırıcı değişiklik:** harici plugin'ler (`orbis.plugins` entry point'leri) artık
+> **onay verilmeden içe aktarılmaz** (`orbis plugin install <dağıtım>`); manifestteki `trust:`
+> beyanı yok sayılır; uyumsuz `plugin_api` `E2005` ile reddedilir; `orbis plugin list` çıktısı
+> değişti — [CHANGELOG](CHANGELOG.md).
 
 ## Kurulum
 
@@ -133,6 +137,25 @@ süreci tek seferlik yükseltilir:
 sudo -v                                        # kimliği önbelleğe al (parolayı orbis görmez)
 orbis scan services 10.10.10.5 --advanced --raw-args "-sS" --sudo
 ```
+
+## Plugin'ler
+
+```bash
+pip install ./plugins/orbis-nuclei          # paketi siz kurarsınız; orbis indirmez
+orbis plugin list                           # kaynak, güven seviyesi, plugin_api, durum
+orbis plugin install orbis-nuclei           # uyarıyı gösterir, onay ister, sonra yükler
+orbis plugin test ./my-plugin --verified    # kendi plugin'iniz için sözleşme testleri
+```
+
+> **Plugin'ler kod çalıştırır.** Bir orbis plugin'ini onayladığınızda (`orbis plugin
+> install`), o paketin kodu orbis ile aynı yetkide çalışır: dosyalarınızı okuyabilir, ağa
+> erişebilir, workspace'inizdeki müşteri verisini görebilir ve tarama sonuçlarını
+> değiştirebilir. `verified` işareti, bakımcıların o sürümü incelediğini gösterir; bir
+> güvenlik sınırı değildir. Yalnızca kaynağını incelediğiniz ya da yayımlayanına
+> güvendiğiniz plugin'leri onaylayın; sürüm değiştiğinde onay yeniden istenir. Hassas
+> müşteri verisi içeren workspace'lerde community plugin kullanmayın.
+
+İzolasyon ve imzalama araştırması: [docs/research/plugin-isolation.md](docs/research/plugin-isolation.md).
 
 ## Güvenlik tasarımı (özet)
 

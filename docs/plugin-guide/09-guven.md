@@ -15,10 +15,25 @@ Onaylanmamış bir plugin'in kodu hiç içe aktarılmaz.
 Onaylanan bir plugin orbis süreciyle **aynı yetkide** çalışır: dosyalarınızı okuyabilir, ağa
 çıkabilir, workspace veritabanına yazabilir. Sözleşme testleri (SDK003, SDK005 …) dürüst bir
 plugin'in hatalarını yakalar; **kötü niyetli bir plugin'i durdurmaz**. `verified` bir inceleme
-işaretidir, yalıtım değildir. Yalıtım ve imzalama Faz 6'da araştırma konusudur
-(`docs/plans/faz-6.md`, dal 5).
+işaretidir, yalıtım değildir. Yalıtım ve imzalama Faz 6'da araştırıldı:
+[araştırma raporu](../research/plugin-isolation.md).
 
 Kullanıcı olarak: yalnızca kaynağını incelediğiniz veya güvendiğiniz plugin'leri onaylayın;
 `orbis plugin list` her plugin'in seviyesini ve dağıtımını gösterir, `orbis plugin revoke`
 onayı geri alır. Plugin yazarı olarak: bağımlılıklarınızı az tutun, sabitleyin ve
 `pip-audit` ile denetleyin.
+
+## Kullanıcıya gösterilecek uyarı
+
+README'de ve bu rehberde (`orbis plugin install` ekranı aynı uyarıyı kısaca verir):
+
+> **Plugin'ler kod çalıştırır.** Bir orbis plugin'ini onayladığınızda (`orbis plugin
+> install`), o paketin kodu orbis ile aynı yetkide çalışır: dosyalarınızı okuyabilir, ağa
+> erişebilir, workspace'inizdeki müşteri verisini görebilir ve tarama sonuçlarını
+> değiştirebilir. `verified` işareti, bakımcıların o sürümü incelediğini gösterir; bir
+> güvenlik sınırı değildir. Yalnızca kaynağını incelediğiniz ya da yayımlayanına
+> güvendiğiniz plugin'leri onaylayın; sürüm değiştiğinde onay yeniden istenir. Hassas
+> müşteri verisi içeren workspace'lerde community plugin kullanmayın.
+
+Yalıtım seçenekleri ve önerilen yol: [araştırma raporu](../research/plugin-isolation.md)
+(ADR-010…013 taslakları, durum: Önerildi).

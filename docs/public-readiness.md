@@ -5,6 +5,21 @@
 - **Yöntem:** Salt okunur. Git geçmişi taraması, depo içeriği ve GitHub API ile depo ayarları
   okundu (`gh api`). **Hiçbir ayar değiştirilmedi, geçmiş yeniden yazılmadı.**
 
+## Durum güncellemesi (2026-12-16)
+
+| Öneri (aşağıdaki karar bölümü) | Durum |
+|---|---|
+| 1. Private vulnerability reporting | ✔ açık (`GET …/private-vulnerability-reporting` → `enabled: true`) |
+| 2. `main` ruleset | ✔ `main-koruma`: silme ve zorla push yok, doğrusal geçmiş, PR zorunlu (onay sayısı 0: tek bakımcı), zorunlu kontroller `test (3.12)`, `test (3.13)`, `integration`, `guide-walk`; bypass tanımlı değil |
+| 3. Secret scanning, push protection, Dependabot | ✔ hepsi açık |
+| 4. `CODE_OF_CONDUCT.md` | ◐ eklendi; **bildirim iletişimi bakımcıdan bekleniyor** |
+| 5. Issue şablonları ve `config.yml` | ✔ |
+| 6. README İngilizce özet ve pre-alpha notu | ✔ (belgelerin geri kalanı Türkçe) |
+| 7. CONTRIBUTING kötüye kullanım politikası | ✔ |
+| 8. Actions SHA sabitleme, `dependabot.yml`, yalnızca squash | ✔ |
+| İsteğe bağlı: DCO denetimi | ✔ CI `dco` işi (zorunlu kontrollere eklenmedi) |
+| İsteğe bağlı: SPDX, CodeQL, noreply e-posta | ☐ açık |
+
 ## ⚠ Önce: depo zaten public
 
 `gh repo view` ve `GET /repos/Serhat-92/orbis` yanıtları:

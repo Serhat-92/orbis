@@ -21,8 +21,8 @@ jobs:
       ORBIS_LAB_URL: http://127.0.0.1:18080/
       ORBIS_LAB_DNS: 127.0.0.1:15353
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-go@v6
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
           go-version: stable
           cache: false
@@ -38,7 +38,7 @@ jobs:
           dig +short @127.0.0.1 -p 15353 ext.lab.example
           dig @127.0.0.1 -p 15353 missing.lab.example | grep status
           dig @127.0.0.1 -p 15353 example.com | grep status
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
       - run: uv sync --python 3.12 --extra dev --frozen
       - name: Fixture yakala
         run: uv run python scripts/capture_fixtures.py ${{ github.event.inputs.tools || 'dnsx' }}
@@ -49,7 +49,7 @@ jobs:
           echo
           echo "ORBIS-FIXTURES-END"
           sha256sum tests/fixtures/dnsx/*/*
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: captured-fixtures
           path: tests/fixtures/dnsx/

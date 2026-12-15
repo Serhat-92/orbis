@@ -1,0 +1,13 @@
+# Haftalık bağımlılık güncellemeleri. Dependabot commit'leri DCO denetiminden muaftır
+# (scripts/check_dco.py); güncellemeler yine PR ve zorunlu CI kontrollerinden geçer.
+version: 2
+updates:
+  - package-ecosystem: "uv"          # pyproject.toml + uv.lock
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions"   # SHA ile sabitlenmiş eylemler; yorumdaki sürüm de güncellenir
+    directory: "/"
+    schedule:
+      interval: "weekly"

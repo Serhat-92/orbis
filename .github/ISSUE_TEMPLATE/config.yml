@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Güvenlik açığı bildir (özel) / Report a vulnerability (private)
+    url: https://github.com/Serhat-92/orbis/security/advisories/new
+    about: Güvenlik açıklarını herkese açık issue olarak açmayın; GitHub özel bildirim yolunu kullanın (SECURITY.md). Do not open public issues for vulnerabilities.
+  - name: Plugin rehberi / Plugin guide
+    url: https://github.com/Serhat-92/orbis/tree/main/docs/plugin-guide
+    about: Kendi araç adaptörünüzü yazmak için (çekirdeğe dokunmadan). To write your own tool adapter.

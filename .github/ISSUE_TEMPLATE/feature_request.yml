@@ -1,0 +1,31 @@
+name: Özellik isteği / Feature request
+description: Yeni bir özellik ya da iyileştirme öner. Suggest a feature or improvement.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Yeni bir **araç adaptörü** mü istiyorsunuz? Çoğu zaman çekirdekte değil, ayrı bir plugin paketi olarak yazılır: [plugin rehberi](https://github.com/Serhat-92/orbis/tree/main/docs/plugin-guide).
+        orbis istismar (exploit) modülü, payload üretimi, kalıcılık veya uzaktan kontrol özellikleri kabul etmez (CONTRIBUTING.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Hangi sorunu çözüyor? / Problem
+      description: Kim, hangi durumda, neyi yapamıyor?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Öneri / Proposal
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Güvenlik ve kapsam etkisi / Safety and scope impact
+      description: Yeni bir dış süreç, ağ erişimi, dosya yolu ya da kapsam kararı değişikliği getiriyor mu? Risk düzeyi ne olmalı?
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Değerlendirilen alternatifler / Alternatives

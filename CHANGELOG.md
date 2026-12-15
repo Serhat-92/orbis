@@ -4,6 +4,26 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (public depo sertleştirmesi)
+- GitHub ayarları (depo dışında; `gh api` ile): özel güvenlik açığı bildirimi, secret scanning
+  ve push protection, Dependabot uyarıları ve güvenlik güncellemeleri açıldı. `main` ruleset'i:
+  PR zorunlu, zorla push ve silme yok, doğrusal geçmiş, zorunlu kontroller `test (3.12)`,
+  `test (3.13)`, `integration`, `guide-walk`. Birleştirme yalnızca squash, dal otomatik silinir.
+- GitHub Actions eylemleri commit SHA ile sabitlendi (yorumda sürüm); şablonun iş akışı dahil.
+- CI `dco` işi: PR'daki her commit'te `Signed-off-by:` (`scripts/check_dco.py`; bot ve
+  birleştirme commit'leri muaf).
+- `.github/dependabot.yml` (uv ve github-actions, haftalık), `.github/CODEOWNERS`.
+
+### Docs
+- `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1 uyarlaması; bildirim iletişimi bakımcıdan
+  bekleniyor).
+- Issue formları: hata bildirimi, özellik isteği; `config.yml` (boş issue kapalı, güvenlik için
+  özel bildirim bağlantısı).
+- README: İngilizce özet; "pre-alpha, PyPI'de yok" notu.
+- CONTRIBUTING: kabul edilmeyen katkılar (istismar, payload, kalıcılık/C2, atlatma) ve kötüye
+  kullanım içeren issue'lar için yanıt politikası.
+- `docs/public-readiness.md`: kapanan maddelerin durumu.
+
 ## [0.6.0] - 2026-12-15
 
 Faz 6 — Plugin ekosistemi. Yeni araç adaptörleri çekirdeğe dokunmadan ayrı paketler olarak:

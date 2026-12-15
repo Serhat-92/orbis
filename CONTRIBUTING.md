@@ -9,9 +9,37 @@
 6. Yeni dış süreç çağrısı yalnızca `orbis.execution` üzerinden yapılır (ADR-003).
 7. Mimari kararlar `docs/adr/` altında ADR olarak kaydedilir.
 8. Commit'ler [Conventional Commits](https://www.conventionalcommits.org/) biçiminde ve DCO
-   imzalı olmalı: `git commit -s`. PR şablonundaki güvenlik kontrol listesini doldurun.
+   imzalı olmalı: `git commit -s` (CI'daki `dco` işi PR'daki her commit'i denetler; bot
+   commit'leri muaf). PR şablonundaki güvenlik kontrol listesini doldurun.
 9. Çıkış kodu, CLI sözleşmesi, workspace şeması veya plugin API'si gibi dışarıdan görünen
    bir değişiklik PR'da ve CHANGELOG'da **kırıcı** olarak işaretlenir.
+
+## Kabul edilmeyen katkılar
+
+orbis yetkili testler için bir **keşif ve orkestrasyon** aracıdır. Aşağıdakiler, plugin olarak
+da dahil, kabul edilmez:
+
+- istismar (exploit) modülleri veya bir zafiyeti otomatik olarak sömüren akışlar;
+- payload, shellcode veya zararlı yazılım üretimi;
+- kalıcılık (persistence), uzaktan kontrol (C2), yanal hareket veya kimlik bilgisi toplama
+  özellikleri;
+- kapsam denetimini, onayı veya güvenlik uyarılarını atlatmaya yönelik değişiklikler;
+- tespit/iz atlatma (log silme, EDR/IDS atlatma) özellikleri.
+
+Bir araç adaptörü bu tür işler yapabilen bir aracı çağırıyorsa, o yetenekleri açan bayraklar
+manifestte yasaklanmalı (`forbidden_raw_flags`) ve risk düzeyi dürüstçe beyan edilmelidir.
+
+## Kötüye kullanım içeren issue ve PR'lar
+
+Yetkisiz bir sisteme tarama, istismar ya da bir korumayı atlatma için yardım isteyen issue'lar,
+tartışmalar veya PR'lar şu yanıtla kapatılır ve gerekirse kilitlenir:
+
+> orbis yalnızca kendi sistemleriniz, yazılı izinli testler, laboratuvar ve CTF ortamları
+> içindir. Bu istek kapsam dışında olduğu için kapatılıyor (README "Sorumlu kullanım",
+> CODE_OF_CONDUCT.md).
+
+Tekrarlayan durumlar davranış kurallarının uygulama yönergelerine göre ele alınır. Bir
+güvenlik açığı şüphesi ise asla herkese açık issue'da tartışılmaz: [SECURITY.md](SECURITY.md).
 
 ## Plugin katkıları
 

@@ -22,6 +22,23 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 | 14 | CLI: init, scope, scan services, history, assets | ✔ |
 | 15 | audit.jsonl + terminal çıktısı temizleme (T9) | ✔ |
 
+## Faz 7 (v1.0.0) durumu
+
+Plan: [plans/faz-7.md](plans/faz-7.md) (taslak; yerel AI ve plugin host için öneri: v1.1+, karar bekliyor).
+
+| Dal | Durum |
+|---|---|
+| 1 `faz-7/stability-contract` — uyumluluk taahhüdü ve testleri | ☐ |
+| 2 `faz-7/plugin-hardening` — ADR-013, ADR-012, SDK015 | ☐ |
+| 3 `faz-7/replay` — en küçük işe yarar Replay | ☐ |
+| 4 `faz-7/kb-complete` — tam KB ve çeviri | ☐ |
+| 5 `faz-7/correlation-l3` — Seviye 3 önerileri | ☐ |
+| 6 `faz-7/performance` — büyük workspace'ler | ☐ |
+| 7 `faz-7/release-process` — PyPI trusted publishing ve attestation | ☐ |
+| 8 `faz-7/docs` — İngilizce çekirdek belgeler | ☐ |
+| G `faz-7/guide-feedback` — harici katkıcı geri bildirimi | bekliyor |
+| 9 `faz-7/closure` — v1.0.0 | ☐ |
+
 ## Faz 6 (v0.6.0) durumu
 
 Plan: [plans/faz-6.md](plans/faz-6.md).

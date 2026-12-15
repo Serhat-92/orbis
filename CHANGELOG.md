@@ -4,6 +4,35 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-15
+
+Faz 6 — Plugin ekosistemi. Yeni araç adaptörleri çekirdeğe dokunmadan ayrı paketler olarak:
+[docs/plugin-guide](docs/plugin-guide/README.md), şablon `templates/plugin/`, `orbis.sdk`,
+[docs/plugins.md](docs/plugins.md). Uçtan uca kayıt (temiz venv + wheel, rehber, uyumsuz
+`plugin_api`, Nuclei ile lab):
+[docs/demo.md](docs/demo.md#v060-plugin-ekosistemi-rehber--kendi-pluginin--topluluk-adaptörü--lab);
+bitti kontrolü: [docs/plans/faz-6.md](docs/plans/faz-6.md#faz-6-bitti-kontrolü-v060-kanıtla)
+(ilk madde **harici doğrulama bekliyor**: [docs/contributor-trial.md](docs/contributor-trial.md));
+risk durumu: [docs/risks.md](docs/risks.md).
+
+> **Kırıcı değişiklik:** harici plugin'ler artık **onay verilmeden içe aktarılmaz**
+> (`orbis plugin install <dağıtım>`; onay sürüme bağlı); manifestteki `trust:` beyanı yok
+> sayılır; uyumsuz `plugin_api` `E2005` (yeni kodlar `E2006`–`E2008`); `orbis plugin list`
+> sütunları ve JSON alanları değişti. Ayrıntı aşağıda "Changed — KIRICI".
+
+### Docs (Faz 6 — kapanış)
+- README: v0.6.0 durumu, plugin bölümü ve kullanıcı uyarısı; plugin rehberinde aynı uyarı.
+- [docs/contributor-trial.md](docs/contributor-trial.md): harici katkıcı denemesi (görev,
+  önerilen araç, geri bildirim formu).
+- docs/demo.md v0.6.0 kaydı; risk kaydı (R7, R10, R12 ve araştırmadan çıkan R13–R15).
+
+### Bilinen sınırlar (sonraki sürümlere)
+- Harici katkıyla doğrulama henüz yapılmadı (16.3 ilk madde "kısmen").
+- Plugin'ler hâlâ orbis süreciyle aynı yetkide çalışır; izolasyon ADR-010…013 taslaklarında
+  (Önerildi).
+- Topluluk adaptörlerinde tek araç sürümü (`verified` değil); Subfinder fixture'ları sentetik.
+- orbis ve plugin paketleri PyPI'de yayımlanmadı (kaynaktan kurulum).
+
 ### Docs (Faz 6 — izolasyon araştırması)
 - [docs/research/plugin-isolation.md](docs/research/plugin-isolation.md): plugin izolasyonu ve
   imzalama raporu (tehdit senaryoları, seçenek karşılaştırması, mimari etkisi, izin modeli,
@@ -413,7 +442,8 @@ PyPI yayını henüz yapılmadı.
 ### Fixed (Faz 1)
 - Süreç pipe transport'ları GC'ye bırakılmadan kapatılıyor (fd sızıntısı).
 
-[Unreleased]: https://github.com/Serhat-92/orbis/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Serhat-92/orbis/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.6.0
 [0.5.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.5.0
 [0.4.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.4.0
 [0.3.0]: https://github.com/Serhat-92/orbis/releases/tag/v0.3.0

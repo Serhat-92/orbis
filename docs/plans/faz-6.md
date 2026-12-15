@@ -1,6 +1,7 @@
 # Faz 6 planı — Plugin ekosistemi (v0.6.0)
 
-Durum: **plan** (kod yok). Kaynak: proje tanıtımı v2.0, 16.3 Faz 6; 6.5 (Plugin Manager, güven
+Durum: **kapanış** (v0.6.0 hazır; etiket bekliyor). Bitti kontrolü en altta; ilk madde
+**harici doğrulama bekliyor**. Kaynak: proje tanıtımı v2.0, 16.3 Faz 6; 6.5 (Plugin Manager, güven
 seviyeleri), 6.6 (Adapter sözleşmesi), 6.8 (Parser sözleşmesi), 13.2 T5 (kötü niyetli plugin)
 ve T12 (tedarik zinciri), 18.4 (katkı süreci, `verified` kabul kriterleri), 18.5 (sürümleme),
 Ek C (manifest şeması), ADR-008 (plugin sözleşmesi). Faz 7 (Replay, yerel AI, v1.0) için kod
@@ -226,3 +227,29 @@ araştırması (5).
 ## İlk dal
 
 `faz-6/plugin-api`, bu planın PR'ı açıldıktan sonra `main`'den açılır.
+
+## Faz 6 bitti kontrolü (v0.6.0, kanıtla)
+
+Kanıtların çoğu test adı (birim testler CI'da her PR'da; entegrasyon testleri yalnızca lab'a
+karşı) veya komut çıktısıdır. CI çalıştırması: [#33](https://github.com/Serhat-92/orbis/pull/33)
+(`test`, `integration`, `guide-walk`, `plugin-isolation` hepsi yeşil); uçtan uca kayıt:
+[demo.md, v0.6.0](../demo.md#v060-plugin-ekosistemi-rehber--kendi-pluginin--topluluk-adaptörü--lab).
+
+| Bitti tanımı / kapsam maddesi | Sonuç | Kanıt |
+|---|---|---|
+| Başka bir geliştirici **çekirdek kaynak kodunu değiştirmeden** yeni bir araç adaptörü geliştirebiliyor | ✔ teknik olarak | CI `guide-walk`: temiz venv + yalnızca wheel, rehber komutları sırayla; orbis'in kurulu wheel'den geldiği denetleniyor (`scripts/guide_walk.py`). CI `plugin-isolation`: plugin PR'ı `src/orbis/`'e dokunamaz (`scripts/check_plugin_isolation.py`, `test_isolation_check`); #32 bu işi geçti. Demo P1 |
+| …**en az bir harici katkıyla doğrulanmış** | ◐ **harici doğrulama bekliyor** | Henüz yapılmadı. Görev ve geri bildirim formu: [contributor-trial.md](../contributor-trial.md). Topluluk adaptörlerinde çekirdek eki gerekti ve ayrı bir PR oldu (#30); bu, harici bir yazarın da karşılaşabileceği bir sınırdır |
+| Uyumsuz `plugin_api` sürümüne sahip bir plugin açık bir hata mesajıyla reddediliyor | ✔ | `test_invalid_or_missing_plugin_api`, `test_unsupported_plugin_api_explains_direction`, `test_broken_plugin_is_isolated_and_coded` (E2005 durumu), `test_cli_validate_and_dev` (`--json` çıktısında `E2005`), `test_nmap_adapter.py::test_manifest_validation`; demo P2 (`E2005 … uyumsuz plugin_api '9'; bu platform 1 destekliyor`, çıkış 1) |
+| Plugin SDK | ✔ | `orbis.sdk` (`BaseAdapter`, `BaseParser`, gözlem kurucuları, `hostname_observation`, `finding_observation`); `tests/unit/test_sdk.py` (37 test: örnek WhatWeb plugin'i 14 kuralı geçer, her kural için bozuk varyant yakalanır) |
+| Şablon deposu | ✔ | `templates/plugin/` (`rename.py`, sahte araç, iki araç sürümünden fixture + golden, CI iş akışı); `tests/unit/test_plugin_template.py` (32 test: adlandırılmış kopya `--verified` geçer) |
+| Geliştirme rehberi | ✔ | [docs/plugin-guide/](../plugin-guide/README.md) 10 bölüm (bağlantılar testte doğrulanıyor); `CONTRIBUTING.md` plugin bölümü; PR şablonunda güvenlik kontrol listesi |
+| Test standardı (fixture + golden zorunluluğu) | ✔ | `orbis plugin test` / `pytest -p orbis.sdk.pytest_plugin`: SDK001–SDK014; `--verified` uyarıları başarısızlık sayar (iki araç sürümü); `verified` kabul kriterleri ve başvuru akışı [10-verified.md](../plugin-guide/10-verified.md) |
+| `plugin_api` sürümleme ve uyumluluk kontrolü | ✔ | `test_plugin_api_is_independent_of_platform_version`, `test_deprecated_plugin_api_warns`; ADR-009 |
+| Güven seviyeleri | ✔ | `test_unacknowledged_plugin_code_is_never_imported`, `test_acknowledged_community_plugin_loads_with_warning`, `test_manifest_cannot_declare_its_own_trust`, `test_verified_comes_from_registry_and_still_needs_acknowledgement`, `test_new_package_version_requires_acknowledgement_again`, `test_broken_plugin_is_isolated_and_coded` (E2006: çekirdek kimliği `whatweb` ezilemez), `test_local_plugin_only_via_dev_mode`; demo P1/P3 (onay bekliyor → community uyarısı) |
+| Örnek topluluk adaptörleri (Nuclei, Subfinder) | ✔ | `plugins/orbis-nuclei`, `plugins/orbis-subfinder` (ayrı `pyproject.toml`, yalnızca `orbis.sdk`); `tests/unit/test_community_plugins.py` (95 test: sözleşme, onay sonrası keşif, risk, zorunlu bayraklar); `tests/integration/test_lab_plugins.py` (gerçek nuclei 3.11.1, lab); `tests/integration/test_offline_guard.py` (ağsız çalışma, dış bağlantı denemesi testi kırar); demo P3. Sınır: Subfinder fixture'ları sentetik (gerçek çıktı internet gerektirir); ikisi de tek araç sürümü (`verified` değil) |
+| Plugin izolasyonu ve imzalama araştırma raporu | ✔ | [research/plugin-isolation.md](../research/plugin-isolation.md) + 4 deneme (`docs/research/spikes/`); ADR-010…013 taslakları (durum: **Önerildi**, karar bakımcıda) |
+
+**Sonuç:** Faz 6'nın kapsam maddelerinin hepsi teslim edildi; bitti tanımının ikinci maddesi
+karşılandı; ilk madde **teknik olarak** karşılandı ama spec'in istediği **harici katkı** henüz
+yok, bu yüzden "kısmen / harici doğrulama bekliyor".
+

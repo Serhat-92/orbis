@@ -15,6 +15,13 @@ ilgili araçların kendilerine aittir; orbis'in lisansı (Apache-2.0) bu araçla
 | httpx (ProjectDiscovery) | MIT | Kurulu `httpx` ikilisi | Python `httpx` CLI'ı farklı bir projedir. `-duc` ile güncelleme kontrolü kapalı. |
 | dnsx (ProjectDiscovery) | MIT | Kurulu `dnsx` ikilisi | `-duc` ile güncelleme kontrolü kapalı; sorgular yalnızca verilen çözücüye (`-r`) gider. |
 
+## Topluluk adaptörlerinin çağırdığı araçlar (`plugins/`, ayrı paketler)
+
+| Araç | Lisans | Nasıl kullanılır | Not |
+|---|---|---|---|
+| Nuclei (ProjectDiscovery) | MIT | Kurulu `nuclei` ikilisi (`orbis-nuclei` plugin'i) | `-duc -ni -ept dns,whois` zorunlu; şablonlar kullanıcının `nuclei-templates` dizininden veya `-t` ile yerel yoldan gelir, orbis şablon indirmez ve paketlemez. Depodaki `plugins/orbis-nuclei/lab-templates` orbis'e aittir (Apache-2.0). |
+| Subfinder (ProjectDiscovery) | MIT | Kurulu `subfinder` ikilisi (`orbis-subfinder` plugin'i) | `-duc` zorunlu; pasif kaynak API anahtarları aracın kendi yapılandırmasındadır, orbis okumaz. |
+
 ## Laboratuvar imajları (yalnızca test ortamı, `lab/docker-compose.yml`)
 
 | İmaj | Lisans | Not |

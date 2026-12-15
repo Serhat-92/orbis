@@ -20,6 +20,7 @@ from orbis.tui.app import TABS, OrbisApp
 from orbis.tui.help import HelpScreen
 from orbis.tui.text import plain
 from orbis.tui.widgets import StatusBar, TopBar, describe
+from tests.tui_support import settle
 
 TUI = Path(__file__).parents[2] / "src" / "orbis" / "tui"
 BANNED = (
@@ -72,7 +73,7 @@ async def test_keyboard_navigation_help_and_theme(lab: Application) -> None:
     tui = OrbisApp(lab)
     async with tui.run_test(size=(120, 40)) as pilot:
         await tui.workers.wait_for_complete()
-        await pilot.pause()
+        await settle(tui, pilot)
         tabs = tui.query_one(TabbedContent)
         assert tabs.active == "dashboard"
         for tab, key, _label, _pane in TABS:
@@ -116,14 +117,14 @@ async def test_events_from_another_thread_reach_the_ui(lab: Application) -> None
         t = threading.Thread(target=worker)
         t.start()
         t.join()
-        await pilot.pause()
+        await settle(tui, pilot)
         assert status_text(tui) == "Tarama 0042: RUNNING"
         log = tui.query_one("#events", RichLog)
         assert any("Tarama 0042: RUNNING" in line.text for line in log.lines)
         n = len(log.lines)
         for done in (1, 2, 3):
             lab.bus.emit("scan.progress", correlation_id="0042", data={"done": done, "total": 9})
-        await pilot.pause()
+        await settle(tui, pilot)
         assert status_text(tui) == "Tarama 0042: 3/9" and len(log.lines) == n
 
 
@@ -135,9 +136,9 @@ async def test_real_scan_events_update_status_and_summary(
         await tui.workers.wait_for_complete()
         p = await lab.scans.prepare("nmap", ScanRequest(targets=("192.0.2.10",)))
         await lab.scans.execute(p, approved_via="--yes")
-        await pilot.pause()
+        await settle(tui, pilot)
         await tui.workers.wait_for_complete()
-        await pilot.pause()
+        await settle(tui, pilot)
         log = tui.query_one("#events", RichLog)
         lines = [line.text for line in log.lines]
         assert any("Onay bekliyor: 0002" in ln for ln in lines)
@@ -151,7 +152,7 @@ async def test_t9_target_text_is_shown_as_plain_text(lab: Application) -> None:
     async with tui.run_test(size=(120, 40)) as pilot:
         await tui.workers.wait_for_complete()
         lab.bus.emit(SCOPE_CANDIDATE_FOUND, data={"value": hostile, "kind": "hostname"})
-        await pilot.pause()
+        await settle(tui, pilot)
         shown = status_text(tui)
         assert "[bold red]evil[/bold red]" in shown  # markup yorumlanmadı
         assert "\x1b" not in shown and "\x07" not in shown and "\n" not in shown
@@ -211,7 +212,7 @@ async def test_layout_tab_labels_and_status_bar_visible(lab: Application) -> Non
     tui = OrbisApp(lab)
     async with tui.run_test(size=(100, 28)) as pilot:
         await tui.workers.wait_for_complete()
-        await pilot.pause()
+        await settle(tui, pilot)
         labels = [str(getattr(t.label, "plain", t.label)) for t in tui.query(Tab)]
         assert labels == [label for _tab, _key, label, _pane in TABS]
         bar = tui.query_one(StatusBar)

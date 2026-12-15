@@ -25,6 +25,7 @@ from orbis.tui.panes.base import Pane
 from orbis.workflow.loader import load_workflow
 from orbis.workflow.state import RunState, TaskState
 from tests.report_fixtures import build, normalize
+from tests.tui_support import settle, wait_until
 
 GOLDEN = Path(__file__).parents[1] / "golden" / "tui"
 EK_D = Path(__file__).parents[1] / "fixtures" / "workflows" / "web-recon-basic.yaml"
@@ -95,12 +96,6 @@ async def rich(
     store.transition_task("R-0001", "services", TaskState.AWAITING_APPROVAL, reason="onay bekliyor")
     app.reports.generate("html", "tui")
     return app
-
-
-async def settle(tui: OrbisApp, pilot: Any) -> None:
-    for _ in range(3):
-        await tui.workers.wait_for_complete()
-        await pilot.pause()
 
 
 async def open_tab(tui: OrbisApp, pilot: Any, key: str) -> None:
@@ -189,14 +184,15 @@ async def test_scope_check_from_screen(rich: Application) -> None:
         await open_tab(tui, pilot, "p")
         box = tui.query_one("#target", Input)
         box.focus()
+        decision = tui.query_one("#decision", Static)
         await pilot.press(*"203.0.113.5", "enter")
-        await settle(tui, pilot)
-        decision = str(tui.query_one("#decision", Static).render())
-        assert "REDDEDİLDİ" in decision and "203.0.113.5" in decision
+        # Karar bir worker'da hesaplanır ve call_from_thread ile yazılır: karar görünene kadar
+        await wait_until(tui, pilot, lambda: "203.0.113.5" in str(decision.render()), "ilk karar")
+        assert "REDDEDİLDİ" in str(decision.render())
         box.value = ""
         await pilot.press(*"192.0.2.10", "enter")
-        await settle(tui, pilot)
-        assert "İZİN VERİLDİ" in str(tui.query_one("#decision", Static).render())
+        await wait_until(tui, pilot, lambda: "192.0.2.10" in str(decision.render()), "ikinci karar")
+        assert "İZİN VERİLDİ" in str(decision.render())
     # karar CLI'daki scope check gibi audit log'a yazıldı
     assert rich.audit.path.read_text().count('"event": "scope.decision"') >= 2
 

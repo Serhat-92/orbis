@@ -23,6 +23,11 @@ Mesaj kuyruklarının boş olması **aranmaz**: periyodik zamanlayıcılar (üst
 ``set_interval(1)``) kuyruğu sürekli doldurur. Yavaş bir makinede "iki tur üst üste boş kuyruk"
 koşulu hiç sağlanmayabilir (ilk düzeltme denemesi CI'da bu yüzden zaman aşımına uğradı).
 
+Zaman aşımında hata iletisi her turun kaydını özetler (beklenen worker'lar, worker / animasyon /
+``pause`` süreleri, tur sonunda çalışan worker'lar). Bitişteki anlık durum yetmiyor: CI'da (Python
+3.12, yavaş makine) ``worker=[] kuyruk={}`` ile zaman aşımı görüldü; süreyi tüketen iş rapor
+yazılırken bitmişti.
+
 ``wait_until`` ise belirli bir koşulu (ekrandaki karar, açılan ekran, dosyanın oluşması) yoklar;
 uzun süren worker'ları beklemez. Zaman sınırları yalnızca emniyettir, bekleme süresi değildir.
 """
@@ -33,6 +38,7 @@ import asyncio
 import contextlib
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Any
 
 from textual.worker import WorkerCancelled
@@ -60,19 +66,71 @@ def _pending(app: Any) -> str:
     return f"worker={workers} kuyruk={kinds}"
 
 
+@dataclass(frozen=True)
+class _Round:
+    """Bir ``settle`` turunun kaydı: beklenen worker'lar, aşama süreleri, tur sonunda çalışanlar."""
+
+    awaited: tuple[str, ...]
+    workers: float
+    animation: float
+    pause: float
+    started: tuple[str, ...]
+
+    @property
+    def total(self) -> float:
+        return self.workers + self.animation + self.pause
+
+    def __str__(self) -> str:
+        return (
+            f"bekle={list(self.awaited)} worker={self.workers:.2f}s "
+            f"animasyon={self.animation:.2f}s pause={self.pause:.2f}s "
+            f"sonra_çalışan={list(self.started)}"
+        )
+
+
+def _label(worker: Any) -> str:
+    return f"{worker.group}:{worker.name}"
+
+
+def _report(app: Any, rounds: list[_Round], quiet: int, elapsed: float) -> str:
+    """Zaman aşımı teşhisi. Bitişteki anlık durum tek başına yetmez (CI'da ``worker=[]
+    kuyruk={}`` görüldü: süreyi tüketen iş, rapor yazılırken çoktan bitmişti). Bu yüzden
+    tur sayısı, sıfırlamalar, en yavaş turlar ve son turlar da yazılır."""
+    resets = sum(1 for r in rounds if r.started)
+    slowest = sorted(rounds, key=lambda r: r.total, reverse=True)[:3]
+    lines = [
+        f"TUI sessizleşmedi ({elapsed:.1f}s): {_pending(app)} tur={len(rounds)} "
+        f"sıfırlama={resets} sessiz={quiet}/{_depth(app) + 2}",
+        "en yavaş turlar:",
+        *(f"  {r}" for r in slowest),
+        "son turlar:",
+        *(f"  {r}" for r in rounds[-5:]),
+    ]
+    return "\n".join(lines)
+
+
 async def settle(app: Any, pilot: Any, timeout: float = 30.0) -> None:
     """Başlamış mesaj zincirleri ve worker'lar bitene kadar bekle (bkz. modül belgesi)."""
-    deadline = time.monotonic() + timeout
+    start = time.monotonic()
+    deadline = start + timeout
     quiet = 0
+    rounds: list[_Round] = []
     while quiet < _depth(app) + 2:
+        t0 = time.monotonic()
+        awaited = tuple(_label(w) for w in app.workers if w.is_running)
         # exclusive=True bir önceki worker'ı iptal ederse o iş bitmiş sayılır
         with contextlib.suppress(WorkerCancelled):
             await app.workers.wait_for_complete()
+        t1 = time.monotonic()
         await app.animator.wait_until_complete()  # sekme alt çizgisi vb. (anlık görüntüler)
+        t2 = time.monotonic()
         await pilot.pause(0)  # deterministik: _wait_for_screen + zamanlayıcı güncellemesi
-        quiet = 0 if _running(app) else quiet + 1
+        t3 = time.monotonic()
+        started = tuple(_label(w) for w in app.workers if w.is_running)
+        quiet = 0 if started else quiet + 1
+        rounds.append(_Round(awaited, t1 - t0, t2 - t1, t3 - t2, started))
         if time.monotonic() > deadline:
-            raise AssertionError(f"TUI sessizleşmedi: {_pending(app)}")
+            raise AssertionError(_report(app, rounds, quiet, time.monotonic() - start))
 
 
 async def wait_until(

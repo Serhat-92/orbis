@@ -4,6 +4,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Fixed
+- TUI: sekme etkinleşme iletisi, ekranlar DOM'dan sökülürken (kapanış) gelirse uygulama
+  `NoMatches` ile çökmüyor; ileti yok sayılıyor. CI'da Python 3.12'de görüldü.
+- Testler: `settle` zaman aşımında yalnızca anlık durumu değil, tur kaydını (beklenen worker'lar,
+  worker / animasyon / `pause` süreleri, en yavaş ve son turlar) yazar. CI'daki
+  `TUI sessizleşmedi: worker=[] kuyruk={}` iletisi kök neden için bilgi vermiyordu.
+
 ### Security (public depo sertleştirmesi)
 - GitHub ayarları (depo dışında; `gh api` ile): özel güvenlik açığı bildirimi, secret scanning
   ve push protection, Dependabot uyarıları ve güvenlik güncellemeleri açıldı. `main` ruleset'i:

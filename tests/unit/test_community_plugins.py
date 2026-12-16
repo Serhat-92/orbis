@@ -324,8 +324,10 @@ def test_discovered_only_after_approval(
     assert "orbis_nuclei" not in sys.modules  # onaysız kod içe aktarılmaz
 
     trust = TrustStore(config)
-    trust.acknowledge("orbis-subfinder", "0.1.0")
-    trust.acknowledge("orbis-nuclei", "0.1.0")
+    from importlib.metadata import version
+
+    trust.acknowledge("orbis-subfinder", version("orbis-subfinder"))  # kurulu sürüm
+    trust.acknowledge("orbis-nuclei", version("orbis-nuclei"))
     reg = PluginRegistry(config=config)
     for pid in ("subfinder", "nuclei"):
         info = reg.plugins[pid]

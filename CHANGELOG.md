@@ -19,6 +19,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   Önceden `ScanService._tool_version` her araçta `version_command`'ı doğrudan çalıştırıyordu;
   böylece önizleme bile dnsx/httpx/nuclei/subfinder'ı ağa çıkarabiliyordu.
 - Plugin rehberi ve `docs/plugins.md`: "sağlık denetimi ağ bağlantısı kurmaz" kuralı.
+- **Topluluk plugin'leri:** `orbis-nuclei` ve `orbis-subfinder` 0.1.1. Sağlık denetimleri ağ
+  bağlantısı kurmuyor: sürüm `go_module` ile ikiliden okunuyor, araç çalıştırılmıyor; sürüm
+  komutuna `-duc` eklendi. `nuclei -version` (3.11.x) ve `subfinder -version` (2.17.0) başlangıçta
+  `[2001:4860:4860::8888]:53`'e UDP connect yapıyordu (ölçüldü; veri yok). Yeni manifest alanı
+  nedeniyle `go_module` destekleyen orbis gerekir (#60 sonrası).
+- Test: kayıtlı tüm adaptörlerin (çekirdek, topluluk, şablon, SDK örneği; glob ile, yeni plugin
+  otomatik kapsanır) sağlık denetimi ağsız ad alanında sıfırdan çalıştırılıyor; hiçbirinde dış
+  bağlantı denemesi yok (`tests/integration/test_health_offline.py`).
 
 ### Security (sağlık denetimi ağa çıkmaz)
 - **dnsx sağlık denetimi artık hiçbir ağ bağlantısı denemiyor.** `dnsx -version` (ve `-h`;

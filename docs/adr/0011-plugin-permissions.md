@@ -1,6 +1,7 @@
 # ADR-011: Plugin izinleri — bildirimsel manifest; Linux'ta uygulanır, diğer sistemlerde gösterilir
 
-- **Durum:** Önerildi (2026-12-13). Karar bakımcıya aittir; kabul edilmedi.
+- **Durum:** Önerildi (2026-12-13). **v1.1'e ertelendi (Faz 7 kararı, 2026-12-16)**; v1.0'da
+  "host'a hazır" sözleşme (SDK015, Faz 7 dal 2) var. Kabul edilmedi.
 - **İlgili:** ADR-010; `docs/research/plugin-isolation.md` §2.3, §4.
 
 ## Bağlam

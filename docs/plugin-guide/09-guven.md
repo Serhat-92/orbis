@@ -36,4 +36,5 @@ README'de ve bu rehberde (`orbis plugin install` ekranı aynı uyarıyı kısaca
 > müşteri verisi içeren workspace'lerde community plugin kullanmayın.
 
 Yalıtım seçenekleri ve önerilen yol: [araştırma raporu](../research/plugin-isolation.md)
-(ADR-010…013 taslakları, durum: Önerildi).
+(ADR-012 ve ADR-013 kabul edildi, Faz 7'de uygulanacak; ADR-010 ve ADR-011 Önerildi, v1.1'e
+ertelendi).

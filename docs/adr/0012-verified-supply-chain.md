@@ -1,6 +1,7 @@
 # ADR-012: `verified` tedarik zinciri — dosya özeti sabitleme ve inceleme anında attestation doğrulaması
 
-- **Durum:** Önerildi (2026-12-13). Karar bakımcıya aittir; kabul edilmedi.
+- **Durum:** Kabul edildi (2026-12-16, Faz 7 kararı). Faz 7 dal 2'de (`faz-7/plugin-hardening`)
+  uygulanacak. Önerilme: 2026-12-13.
 - **İlgili:** ADR-009; `docs/research/plugin-isolation.md` §5.
 
 ## Bağlam
@@ -10,7 +11,7 @@ derleme ya da kurulumdan sonra değiştirilmiş dosyalar fark edilmez (T12). PyP
 (PEP 740, Final; PyPI Kasım 2024'ten beri) yayımlayan kimliği kanıtlar, ama pip kurulumda
 doğrulamaz. Proje tek bakımcılı; süreç küçük olmalı.
 
-## Karar (önerilen)
+## Karar
 
 1. `verified.yaml`'da her incelenen sürüm için şunlar tutulur:
    - `wheel_sha256`

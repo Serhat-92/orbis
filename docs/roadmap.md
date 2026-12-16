@@ -24,17 +24,19 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 
 ## Faz 7 (v1.0.0) durumu
 
-Plan: [plans/faz-7.md](plans/faz-7.md) (taslak; yerel AI ve plugin host için öneri: v1.1+, karar bekliyor).
+Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugin host
+(ADR-010/011) v1.1+; ADR-012 ve ADR-013 kabul edildi (dal 2); `--json` taahhüdü 7 komut; KB
+"desteklenen parametreler"; PyPI yayını bakımcıda (dal 7). İlk dal: `faz-7/stability-contract`.
 
 | Dal | Durum |
 |---|---|
 | 1 `faz-7/stability-contract` — uyumluluk taahhüdü ve testleri | ☐ |
-| 2 `faz-7/plugin-hardening` — ADR-013, ADR-012, SDK015 | ☐ |
+| 2 `faz-7/plugin-hardening` — ADR-013, ADR-012 (kabul edildi), SDK015 | ☐ |
 | 3 `faz-7/replay` — en küçük işe yarar Replay | ☐ |
 | 4 `faz-7/kb-complete` — tam KB ve çeviri | ☐ |
 | 5 `faz-7/correlation-l3` — Seviye 3 önerileri | ☐ |
 | 6 `faz-7/performance` — büyük workspace'ler | ☐ |
-| 7 `faz-7/release-process` — PyPI trusted publishing ve attestation | ☐ |
+| 7 `faz-7/release-process` — PyPI trusted publishing ve attestation (yayın: bakımcı) | ☐ |
 | 8 `faz-7/docs` — İngilizce çekirdek belgeler | ☐ |
 | G `faz-7/guide-feedback` — harici katkıcı geri bildirimi | bekliyor |
 | 9 `faz-7/closure` — v1.0.0 | ☐ |

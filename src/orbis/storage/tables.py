@@ -28,7 +28,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from orbis.core.models.ids import new_id, utcnow
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 
 class Base(DeclarativeBase):
@@ -97,7 +97,10 @@ class Coverage(Base):
 
 class ObservationRow(Base):
     __tablename__ = "observations"
-    __table_args__ = (Index("ix_obs_subject", "type", "subject_key"),)
+    __table_args__ = (
+        Index("ix_obs_subject", "type", "subject_key"),
+        Index("ix_obs_replay", "replay_id"),
+    )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     scan_id: Mapped[str] = mapped_column(ForeignKey("scans.id", ondelete="CASCADE"))
@@ -109,6 +112,29 @@ class ObservationRow(Base):
     attributes: Mapped[dict[str, Any]] = mapped_column(JSON)
     observed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = _dt()
+    # Replay (Faz 7): None → taramanın etkin gözlemi; dolu → bir replay'in ürettiği, envantere
+    # girmeyen gözlem (orbis replay apply ile etkinleşir). Etkin gözlem sorguları bunu süzer.
+    replay_id: Mapped[str | None] = mapped_column(String(36))
+
+
+class Replay(Base):
+    """Bir taramanın saklanan ham çıktısının yeniden ayrıştırılması (hedefe dokunmadan)."""
+
+    __tablename__ = "replays"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    short_id: Mapped[str] = mapped_column(String(16), unique=True)
+    scan_id: Mapped[str] = mapped_column(ForeignKey("scans.id", ondelete="CASCADE"))
+    parser_id: Mapped[str] = mapped_column(String(64))
+    previous_parser_id: Mapped[str | None] = mapped_column(String(64))
+    evidence_path: Mapped[str] = mapped_column(Text)
+    evidence_sha256: Mapped[str] = mapped_column(String(64))
+    parse_status: Mapped[str] = mapped_column(String(16))
+    observations: Mapped[int] = mapped_column(Integer)
+    warnings: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    state: Mapped[str] = mapped_column(String(16), default="ready")  # ready | applied
+    created_at: Mapped[datetime] = _dt()
+    applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Host(Base):

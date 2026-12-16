@@ -32,7 +32,7 @@ Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugi
 |---|---|
 | 1 `faz-7/stability-contract` — uyumluluk taahhüdü ve testleri | ✔ [#53](https://github.com/Serhat-92/orbis/pull/53) |
 | 2 `faz-7/plugin-hardening` — ADR-013, ADR-012 (kabul edildi), SDK015 | ◐ [#56](https://github.com/Serhat-92/orbis/pull/56) |
-| 3 `faz-7/replay` — en küçük işe yarar Replay | ☐ |
+| 3 `faz-7/replay` — en küçük işe yarar Replay | ◐ [#57](https://github.com/Serhat-92/orbis/pull/57) |
 | 4 `faz-7/kb-complete` — tam KB ve çeviri | ☐ |
 | 5 `faz-7/correlation-l3` — Seviye 3 önerileri | ☐ |
 | 6 `faz-7/performance` — büyük workspace'ler | ☐ |

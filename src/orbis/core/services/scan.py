@@ -849,6 +849,10 @@ class ScanService:
             if result and result.finished_at
             else None,
         }
+        if prepared.spec.url_pins:
+            # Replay (Faz 7) ham çıktıyı yeniden ayrıştırırken sabitlenmiş URL'leri özgün ada
+            # çevirmek için gerekir; yalnızca ekleme.
+            data["url_pins"] = [list(p) for p in prepared.spec.url_pins]
         if imported_from is not None:
             data.update(state="IMPORTED", origin="import", imported_from=imported_from)
         (workdir / "command.json").write_text(

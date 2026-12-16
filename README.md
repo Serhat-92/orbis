@@ -157,6 +157,7 @@ orbis workflow approve R-0001 dirs --all · resume · status · history · cance
 orbis --json <komut>                           # betikler için JSON çıktı (şemalar: docs/stability.md)
 orbis --quiet <komut> · orbis --no-color <komut>  # yalnızca hata/sonuç · renksiz
 orbis report generate -f html|json [-o kopya] [--diff 0001 0004]
+orbis replay 0004 [--parser nmap_xml@2] · orbis replay diff|apply 0004 P-0001   # ham çıktıyı yeniden ayrıştır (docs/replay.md)
 orbis tui                                      # terminal arayüzü (docs/tui.md)
 ```
 

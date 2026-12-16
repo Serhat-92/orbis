@@ -9,7 +9,17 @@ import pytest
 # Testler kaynak dilde (Türkçe) çalışır; İngilizce testleri dili kendisi seçer (set_language).
 os.environ["ORBIS_LANG"] = "tr"
 
-from orbis.core.application import Application
+# TUI testleri animasyonsuz çalışır. Sekme alt çizgisi gibi animasyonlar zamanlayıcıya bağlıdır ve
+# CI'da iki kez tamamlanmadı: yerelde 970 s, CI'da 30 s (settle: "animasyon bitmedi: çalışan=
+# [highlight_start, highlight_end]"). Kök neden Textual'ın animatör zamanlayıcısında, bulunamadı.
+# Animasyonsuz modda alt çizgi doğrudan son konumuna gider; ekran görüntüleri aynıdır.
+# Textual sabiti içe aktarımda okur; içe aktarım sırasından bağımsız olsun diye sabit de ayarlanır.
+os.environ["TEXTUAL_ANIMATIONS"] = "none"
+import textual.constants as _textual_constants
+
+_textual_constants.TEXTUAL_ANIMATIONS = "none"
+
+from orbis.core.application import Application  # noqa: E402 — ortam önce ayarlanır
 
 TESTS = Path(__file__).parent
 FIXTURES = TESTS / "fixtures"

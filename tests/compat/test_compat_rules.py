@@ -137,8 +137,8 @@ def _first_props(node: Any) -> list[dict[str, Any]]:
 def test_manifest_new_required_field_breaks_new_optional_passes() -> None:
     old = schema("plugin-manifest-v1.json")
     optional = copy.deepcopy(old)
-    optional["properties"]["permissions"] = {"type": "array", "items": {"type": "string"}}
+    optional["properties"]["ornek_izinler"] = {"type": "array", "items": {"type": "string"}}
     assert schema_breaks(old, optional, direction="input") == []
     required = copy.deepcopy(optional)
-    required["required"].append("permissions")
-    assert schema_breaks(old, required, direction="input") == ["$.permissions: yeni zorunlu alan"]
+    required["required"].append("ornek_izinler")
+    assert schema_breaks(old, required, direction="input") == ["$.ornek_izinler: yeni zorunlu alan"]

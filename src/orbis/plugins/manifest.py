@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
@@ -97,6 +97,26 @@ class KnowledgeRef(BaseModel):
     params_dir: str
 
 
+class Permissions(BaseModel):
+    """Plugin'in istediği izinler (ADR-011). **Bildirimseldir:** v1.0'da yalnızca gösterilir
+    (``orbis plugin install``); uygulanması plugin host ile gelir (ADR-010/011, v1.1).
+    İstisna: ``env``'de beyan edilen değişkenleri plugin ``env_overrides`` ile verebilir; çekirdek
+    yine de yol, yükleyici ve vekil değişkenlerini reddeder (ADR-013)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    # "none" ya da "host:port" listesi (ör. "api.example.com:443")
+    network: (
+        Literal["none"] | list[Annotated[str, Field(pattern=r"^[A-Za-z0-9.*_-]+:\d{1,5}$")]]
+    ) = "none"
+    read: list[str] = Field(default_factory=list)
+    write: list[str] = Field(default_factory=list)
+    env: list[Annotated[str, Field(pattern=r"^[A-Z_][A-Z0-9_]{0,63}$")]] = Field(
+        default_factory=list
+    )
+    subprocess: bool = False
+
+
 class Manifest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -137,6 +157,8 @@ class Manifest(BaseModel):
     # True: hostname hedefleri kapsam kontrolünde doğrulanan IP'lerle değiştirilir (IP sabitleme,
     # spec 10.4): kontrol edilen ile kullanılan adres arasındaki TOCTOU farkını kapatır.
     pin_resolved_ips: bool = False
+    # Faz 7 (ADR-011, isteğe bağlı): istenen izinler; bildirimsel, v1.0'da yalnızca gösterim
+    permissions: Permissions | None = None
 
     @field_validator("profiles")
     @classmethod

@@ -28,6 +28,8 @@ SDK011      argv'deki her seçenek için KB girdisi var (``tool.yaml`` dahil)
 SDK012      manifestteki birincil parser çözülebiliyor
 SDK013      fixture var ve her fixture'ın ``meta.yaml``'ı araç sürümünü veriyor (verified: ≥2 sürüm)
 SDK014      her fixture'ın golden'ı var ve parser çıktısı golden ile aynı
+SDK015      "host'a hazır": her profilin ``CommandSpec``'i ve her fixture'ın gözlemleri JSON'a gidip
+            aynen geri geliyor (plugin ayrı süreçte çalıştırılabilir; ADR-010)
 ==========  ==================================================================================
 """
 
@@ -56,6 +58,7 @@ from orbis.i18n import N_, _, translate
 from orbis.parsers.base import ParseContext, Parser, get_parser
 from orbis.plugins.manager import LocalEntryPoint, local_entry_points
 from orbis.plugins.manifest import Manifest, load_manifest_with_warnings
+from orbis.plugins.wire import observation_roundtrip_problem, spec_roundtrip_problem
 
 SAMPLE_TARGETS = {
     "ip": "192.0.2.10",
@@ -81,6 +84,7 @@ RULES: dict[str, str] = {
     "SDK012": N_("parser"),
     "SDK013": N_("fixture"),
     "SDK014": N_("golden"),
+    "SDK015": N_("serileştirme"),
 }
 
 
@@ -218,6 +222,7 @@ def _check(root: Path, *, update_golden: bool) -> ContractReport:
     manifest = adapter.manifest
 
     # SDK005–SDK011
+    specs: list[CommandSpec] = []
     with tempfile.TemporaryDirectory(prefix="orbis-plugin-test-") as tmp:
         tmp_path = Path(tmp)
         specs = _rule_build(adapter, tmp_path, report)
@@ -230,7 +235,42 @@ def _check(root: Path, *, update_golden: bool) -> ContractReport:
     # SDK012–SDK014
     parser = _rule_parser(adapter, report)
     _rule_fixtures(root, manifest, parser, report, update_golden=update_golden)
+
+    # SDK015
+    report.results.append(_rule_serializable(root, specs, parser))
     return report
+
+
+def _rule_serializable(root: Path, specs: list[CommandSpec], parser: Parser | None) -> RuleResult:
+    """SDK015: plugin sınırını geçen veri JSON'a gidip aynen geri gelmeli ("host'a hazır")."""
+    problems: list[str] = []
+    for spec in specs:
+        if (p := spec_roundtrip_problem(spec)) is not None:
+            problems.append(
+                _("CommandSpec ({argv}): {problem}").format(argv=spec.argv[0], problem=p)
+            )
+    observed = 0
+    fx_root = root / "tests" / "fixtures"
+    if parser is not None and fx_root.is_dir():
+        for fx in sorted(fx_root.rglob("*")):
+            if not fx.is_file() or fx.name.endswith(FIXTURE_SKIP):
+                continue
+            try:
+                result = parser.parse(fx, ParseContext(scan_id="sdk015"))
+            except Exception:  # noqa: S112 — parser istisnası SDK014'te raporlanır
+                continue
+            for obs in result.observations:
+                observed += 1
+                if (p := observation_roundtrip_problem(obs)) is not None:
+                    problems.append(
+                        _("{file}: gözlem JSON'a gidip aynen gelmiyor: {problem}").format(
+                            file=fx.relative_to(root), problem=p
+                        )
+                    )
+    if not specs:
+        problems.append(_("build() çalışmadı (SDK005)"))
+    ok = _("{n} komut, {m} gözlem JSON'a gidip aynen geliyor").format(n=len(specs), m=observed)
+    return _result("SDK015", problems[:10], ok)
 
 
 def _manifest_files(root: Path) -> list[Path]:

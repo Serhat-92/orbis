@@ -46,6 +46,12 @@ from orbis.core.exceptions import (
 )
 from orbis.core.models.enums import ParseStatus, Risk, ScanState
 from orbis.core.models.observation import OBS_DNS, Observation
+from orbis.core.plugin_guard import (
+    PluginOutputError,
+    SpecContext,
+    check_observations,
+    validate_spec,
+)
 from orbis.core.progress import parse_progress
 from orbis.core.services.scope import ScopeService
 from orbis.execution.lifecycle import Lifecycle
@@ -56,7 +62,7 @@ from orbis.i18n import _
 from orbis.intelligence.coverage import coverage_result, nmap_claims, worst
 from orbis.normalize.pinning import unpin_observation, unpin_url
 from orbis.parsers.base import ParseContext, ParseResult, get_parser
-from orbis.plugins.manifest import version_satisfies
+from orbis.plugins.manifest import Manifest, version_satisfies
 from orbis.scope.evaluator import ScopeDecision
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
@@ -165,12 +171,63 @@ class ScanService:
         lifecycle = Lifecycle(on_change=self._state_cb(short_id))
         lifecycle.to(ScanState.VALIDATING)
         try:
-            spec = adapter.build(request, workdir)
+            spec = self._built(tool_id, adapter, request, workdir)
         except Exception as exc:
             lifecycle.to(ScanState.REJECTED)
             if short_id:
                 self._finish_rejected(short_id, f"validation: {exc}")
             raise
+        try:
+            return await self._prepare_rest(
+                tool_id, adapter, request, workdir, spec, short_id, lifecycle, elevate, dry_run
+            )
+        except PluginOutputError as exc:
+            lifecycle.to(ScanState.REJECTED)
+            if short_id:
+                self._finish_rejected(short_id, f"validation: {exc}")
+            raise
+
+    def _built(
+        self,
+        tool_id: str,
+        adapter: Adapter,
+        request: ScanRequest,
+        workdir: Path,
+        resolved: tuple[str, ...] = (),
+    ) -> CommandSpec:
+        """``adapter.build`` + çekirdek doğrulaması (ADR-013): plugin çıktısı güvenilmezdir."""
+        spec = adapter.build(request, workdir)
+        manifest = getattr(adapter, "manifest", None)
+        core_values: tuple[str, ...] = ()
+        from orbis.plugins.manager import BUILTIN  # noqa: PLC0415 — döngüsel içe aktarma
+
+        if type(adapter) in BUILTIN:  # yalnızca platform adaptörleri; alt sınıflar değil
+            extras = getattr(adapter, "core_values", None)
+            core_values = tuple(extras(request)) if callable(extras) else ()
+        ctx = SpecContext.build(
+            request,
+            workdir,
+            manifest if isinstance(manifest, Manifest) else None,
+            self.config.get(f"tools.{tool_id}.executable"),
+            resolved,
+            getattr(adapter, "target_flag", None),
+            core_values,
+        )
+        validate_spec(spec, ctx)
+        return spec
+
+    async def _prepare_rest(
+        self,
+        tool_id: str,
+        adapter: Adapter,
+        request: ScanRequest,
+        workdir: Path,
+        spec: CommandSpec,
+        short_id: str | None,
+        lifecycle: Lifecycle,
+        elevate: bool,
+        dry_run: bool,
+    ) -> PreparedScan:
 
         manifest = getattr(adapter, "manifest", None)
         contacts = getattr(manifest, "contacts_target", True)
@@ -195,7 +252,7 @@ class ScanService:
                             pins[host] = d.resolved_addresses
                     request = plan.request
                     spec = dataclasses.replace(
-                        adapter.build(request, workdir), url_pins=plan.url_pins
+                        self._built(tool_id, adapter, request, workdir), url_pins=plan.url_pins
                     )
                     decisions = [
                         self.scope.check(
@@ -225,7 +282,7 @@ class ScanService:
                         pinned.append(target)
                 if pins:
                     request = dataclasses.replace(request, targets=tuple(pinned))
-                    spec = adapter.build(request, workdir)
+                    spec = self._built(tool_id, adapter, request, workdir)
                     decisions = [
                         self.scope.check(
                             t,
@@ -542,7 +599,7 @@ class ScanService:
         raw.chmod(0o400)  # ham kanıt değiştirilmez
 
         parser = get_parser(primary.parser)
-        pr = parser.parse(raw, ParseContext(short_id, None, ()))
+        pr = _guarded(parser.parse(raw, ParseContext(short_id, None, ())))
         # Komut satırı bilinmediği için yalnızca çıktıdan çıkarılabilen coverage (spec 5.12).
         claims = nmap_claims((), (), pr.observations) if tool_id == "nmap" else []
         targets = sorted({c.target for c in claims})
@@ -826,7 +883,9 @@ class ScanService:
             return None, ParseStatus.FAILED, {}
 
         parser = get_parser(primary.parser)
-        pr = parser.parse(raw, ParseContext(short_id, prepared.tool_version, prepared.spec.targets))
+        pr = _guarded(
+            parser.parse(raw, ParseContext(short_id, prepared.tool_version, prepared.spec.targets))
+        )
         # Sabitlenen adların ad → IP ilişkisi kaybolmasın: platform çözücüsünün yanıtı, kendi
         # kaynağıyla (orbis-resolver@1) bu taramanın gözlemi olarak kaydedilir.
         for name, addrs in prepared.pins.items():
@@ -949,3 +1008,16 @@ MEDIA_TYPES = {
     ".jsonl": "application/x-ndjson",
     ".txt": "text/plain",
 }
+
+
+def _guarded(pr: ParseResult) -> ParseResult:
+    """Parser çıktısı güvenilmez veridir (ADR-013): bilinmeyen tür, eksik zorunlu nitelik, JSON'a
+    gitmeyen ya da sınırı aşan gözlemler kaydedilmez; ayrıştırma kısmi sayılır."""
+    check = check_observations(pr.observations)
+    if not check.dropped:
+        return pr
+    pr.observations = check.kept
+    pr.warnings.extend(check.warnings)
+    if pr.status is ParseStatus.OK:
+        pr.status = ParseStatus.PARTIAL
+    return pr

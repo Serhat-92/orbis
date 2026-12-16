@@ -30,7 +30,19 @@ Otomatik (`orbis plugin test . --verified` yeşil olmalı):
 2. orbis deposunda **"Plugin verified başvurusu"** başlıklı bir issue açın: dağıtım adı,
    sürüm, depo bağlantısı, yukarıdaki kontrol listesi.
 3. Bakımcı incelemesi; bulgular issue'da kapatılır.
-4. Kabul edilirse bir PR `src/orbis/plugins/data/verified.yaml`'a dağıtımı, **incelenen
-   sürümleri** ve tarihi ekler; bir sonraki orbis sürümüyle yayımlanır.
-5. Yeni plugin sürümleri yeniden inceleme gerektirir; incelenmemiş sürüm `community`
-   seviyesinde kalır.
+4. Bakımcı, sürümün PyPI attestation'ını (PEP 740) `pypi-attestations`/`sigstore` ile
+   doğrular; yayıncı kimliği (depo ve iş akışı) beklenenle aynı olmalı. Bu adım kurulum
+   zamanında değil, kayda eklemeden önce yapılır (ADR-012).
+5. Kabul edilirse bir PR `src/orbis/plugins/data/verified.yaml`'a dağıtımı ve **incelenen her
+   sürüm için** şunları ekler: kurulu dosyaların özeti (`files_sha256`), wheel özeti
+   (`wheel_sha256`), yayıncı (`publisher`). Girdi
+   `python scripts/verified_entry.py <dağıtım> --wheel <wheel> --publisher <kimlik>` ile
+   üretilir. Bir sonraki orbis sürümüyle yayımlanır.
+6. **Yüklemede:** orbis kurulu dağıtımın `.py`/`.yaml` dosyalarını özetler ve kayıtla
+   karşılaştırır (ağ yok).
+   - Özet uyuşmazsa (kurulumdan sonra değiştirilmiş dosyalar ya da aynı sürüm numaralı farklı
+     bir derleme) plugin `community` olur ve onay, o kuruluma bağlanarak yeniden istenir.
+   - `orbis plugin install`, kayıtta wheel özeti varsa hash sabitli kurulum satırını önerir
+     (`pip install --require-hashes`).
+7. Yeni plugin sürümleri yeniden inceleme gerektirir; incelenmemiş ya da özeti olmayan sürüm
+   `community` seviyesinde kalır.

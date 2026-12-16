@@ -22,7 +22,7 @@ import tomllib
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
-from importlib.metadata import EntryPoint, entry_points
+from importlib.metadata import Distribution, EntryPoint, entry_points
 from pathlib import Path
 from typing import Any
 
@@ -182,17 +182,25 @@ class PluginRegistry:
         dist = str(getattr(dist_obj, "name", None) or ep.name)
         version = getattr(dist_obj, "version", None)
         version = str(version) if version is not None else None
-        trust = Trust.VERIFIED if self.trust.is_verified(dist, version) else Trust.COMMUNITY
+        check = self.trust.verify(
+            dist, version, dist_obj if isinstance(dist_obj, Distribution) else None
+        )
+        trust = Trust.VERIFIED if check.ok else Trust.COMMUNITY
         source = f"entry_point:{normalize_dist(dist)}"
-        if not self.trust.is_acknowledged(dist, version):
+        mismatch = _(
+            "Kurulu dosyalar verified kaydındaki özetle uyuşmuyor (değiştirilmiş kurulum ya da "
+            "farklı derleme); community olarak ele alınıyor (ADR-012)."
+        )
+        if not self.trust.is_acknowledged(dist, version, check.ack_token):
             acked = self.trust.acknowledged_version(dist)
-            why = (
-                _("Paket sürümü değişti ({old} → {new}); onay yeniden gerekli.").format(
+            if check.status == "mismatch":
+                why = mismatch + " " + _("Onay yeniden gerekli.")
+            elif acked:
+                why = _("Paket sürümü değişti ({old} → {new}); onay yeniden gerekli.").format(
                     old=acked, new=version
                 )
-                if acked
-                else _("Harici plugin; kodu onay verilmeden yüklenmez.")
-            )
+            else:
+                why = _("Harici plugin; kodu onay verilmeden yüklenmez.")
             self.pending.append(
                 PluginInfo(
                     id=ep.name,
@@ -207,6 +215,10 @@ class PluginRegistry:
             )
             return
         self._import(ep.load, ep.name, source, trust, dist, version)
+        if check.status == "mismatch":
+            for info in self.plugins.values():
+                if info.source == source:
+                    info.warnings.append(mismatch)
 
     def _load_local(self, key: str, root: Path) -> None:
         source = f"local:{root}"

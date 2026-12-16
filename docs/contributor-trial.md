@@ -59,7 +59,7 @@ Teslimde bu soruları kısaca yanıtlayın (madde işaretleri yeterli):
    değiştirmek zorunda kaldınız?
 5. **SDK:** `orbis.sdk` dışından bir şeye ihtiyaç duydunuz mu? (Evet ise ne ve neden; SDK003
    bunu reddeder.)
-6. **Sözleşme testleri:** Hangi kural (SDK001–SDK014) başarısız oldu, hata mesajı neyi
+6. **Sözleşme testleri:** Hangi kural (SDK001–SDK015) başarısız oldu, hata mesajı neyi
    düzelteceğinizi açıkça söyledi mi?
 7. **Çekirdek:** orbis'in kaynak kodunu değiştirmeniz ya da okumanız gerekti mi? Hangi dosya,
    neden?

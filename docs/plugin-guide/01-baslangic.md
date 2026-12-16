@@ -32,7 +32,7 @@ orbis plugin test . --verified
 python -m pytest -q
 ```
 
-`orbis plugin test` aracı çalıştırmaz; 14 kuralı (SDK001–SDK014) denetler. `--verified`
+`orbis plugin test` aracı çalıştırmaz; 15 kuralı (SDK001–SDK015) denetler. `--verified`
 uyarıları da başarısızlık sayar (ör. tek araç sürümünün fixture'ı). Ayrıntı: [07 — Test](07-test.md).
 
 ## 3. Onayla ve uçtan uca dene

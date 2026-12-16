@@ -4,6 +4,43 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (Faz 7 dal 2: plugin sertleştirmesi)
+- **ADR-013 uygulandı:** çekirdek, plugin'in ürettiği komutu çalıştırmadan önce yeniden
+  doğruluyor (`orbis.core.plugin_guard`). Denetlenenler:
+  - `argv[0]` beklenen araç mı;
+  - hedefler istenen hedeflerin alt kümesi mi ve yalnızca hedef yerinde mi; hedef benzeri bir
+    değer (IP, CIDR, URL, ad) yalnızca hedef yerinde ya da çekirdeğin eklediği bir değer olarak
+    görünebilir;
+  - plugin girdi/çıktı dosyası bayrağı ekliyor mu; kullanıcının ham argümanları çekirdekte
+    yeniden denetleniyor;
+  - risk ve test türü manifestten düşük mü (test türü yalnızca `intrusive`'e yükseltilebilir);
+  - ortam değişkenleri ve çıktı yolları izinli mi.
+
+  Geçmeyen komut çalıştırılmaz: yeni hata kodu `E2009`, tarama `REJECTED`. Parser çıktısı da
+  doğrulanıyor: bilinmeyen tür, eksik zorunlu nitelik, JSON'a gitmeyen ya da sınırı aşan
+  gözlemler kaydedilmez, ayrıştırma `PARTIAL` olur, gözlem sayısı sınırlı (100 000). Mevcut 4
+  örnek plugin ve 6 çekirdek adaptör değişmeden geçiyor.
+- **ADR-012 uygulandı:** `verified.yaml`'da her incelenen sürüm kurulu dosyaların özetini
+  (`files_sha256`), wheel özetini (`wheel_sha256`) ve yayıncıyı (`publisher`) taşıyor.
+  - Yüklemede kurulu dağıtımın `.py`/`.yaml` dosyaları özetlenip karşılaştırılıyor (ağ yok).
+  - Özet uyuşmazsa plugin `community` olur ve onay, o kuruluma bağlanarak yeniden istenir.
+  - `plugin install`, wheel özeti varsa hash sabitli kurulum satırını öneriyor.
+  - Bakımcı aracı: `scripts/verified_entry.py`.
+  - **Davranış değişikliği:** eski liste biçimindeki (`versions: ["1.0"]`) ya da özeti olmayan
+    kayıt artık `verified` sayılmıyor. Kayıt bugün boş; etkilenen kurulum yok.
+- **SDK015 ("host'a hazır" sözleşme):** `orbis plugin test`, her profilin `CommandSpec`'inin
+  ve her fixture'ın gözlemlerinin JSON'a gidip aynen geri geldiğini denetliyor
+  (`orbis.plugins.wire`). `plugin_api` "1" belgesine "plugin kodu ayrı bir süreçte
+  çalıştırılabilir" maddesi eklendi (docs/plugins.md). Böylece ADR-010 (v1.1) `plugin_api`
+  "1"i kırmadan gelebilir. Mevcut 4 örnek plugin değişmeden geçiyor. Sözleşme kuralı sayısı
+  14 → 15.
+- Manifeste isteğe bağlı `permissions:` bölümü (ADR-011 biçimi: `network`, `read`, `write`,
+  `env`, `subprocess`). v1.0'da bildirimsel: `orbis plugin install` onaydan önce, kodu içe
+  aktarmadan gösteriyor. Uygulanması v1.1'de (ADR-010/011). `env`'de beyan edilen değişkenler
+  ADR-013 ortam denetiminde izinli sayılıyor; tehlikeli adlar yine reddediliyor.
+- KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/error-codes.json`'a `E2009`,
+  `tests/compat/snapshots/schemas/plugin-manifest-v1.json`'a isteğe bağlı `permissions` eklendi.
+
 ### KIRICI (v1.0 öncesi `--json` düzeltmeleri)
 - **KIRICI:** `orbis --json scope check` artık JSON veriyor: `target`, `test_type`, `allowed`,
   `reason`, `matched_rules`, `resolved_addresses`, `warnings`. Önceden `--json` yok sayılıp insan

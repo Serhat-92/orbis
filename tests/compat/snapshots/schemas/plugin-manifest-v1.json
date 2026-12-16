@@ -235,6 +235,19 @@
           "title": "Executable",
           "type": "string"
         },
+        "go_module": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._~/-]{1,200}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Go Module"
+        },
         "install_hints": {
           "additionalProperties": {
             "type": "string"
@@ -252,6 +265,11 @@
           },
           "title": "Version Command",
           "type": "array"
+        },
+        "version_probe_offline": {
+          "default": false,
+          "title": "Version Probe Offline",
+          "type": "boolean"
         },
         "version_regex": {
           "title": "Version Regex",

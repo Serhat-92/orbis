@@ -260,6 +260,24 @@
           },
           "title": "Install Hints",
           "type": "object"
+        },
+        "go_module": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9._~/-]{1,200}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Go Module"
+        },
+        "version_probe_offline": {
+          "default": false,
+          "title": "Version Probe Offline",
+          "type": "boolean"
         }
       },
       "required": [

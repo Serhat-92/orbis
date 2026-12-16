@@ -4,6 +4,20 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (sağlık denetimi ağa çıkmaz)
+- **dnsx sağlık denetimi artık hiçbir ağ bağlantısı denemiyor.** `dnsx -version` (ve `-h`;
+  `-duc` kapatmıyor) başlangıçta `[2001:4860:4860::8888]:53`'e (Google DNS) UDP `connect`
+  yapıyordu. Veri gönderilmiyordu, ama bir bağlantı denemesiydi.
+  - Bu çağrı `orbis doctor`'da ve **her tarama ya da içe aktarmadan sonra** gösterilen
+    önerilerin hesaplanmasında çalışıyordu.
+  - Artık sürüm, ikilinin Go yapı bilgisinden okunuyor ve araç çalıştırılmıyor.
+  - Yapı bilgisi yoksa sürüm komutu yalnızca boş bir ağ ad alanında çalışıyor; o da yoksa araç
+    hiç çalıştırılmıyor (uyarı).
+  - Manifeste isteğe bağlı `tool.go_module` ve `tool.version_probe_offline` alanları eklendi.
+    KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/schemas/plugin-manifest-v1.json`.
+  - Test: ağsız ad alanında, sıfırdan sağlık denetimi bağlantı denemesi yapmıyor
+    (`tests/integration/test_health_offline.py`).
+
 ### KIRICI (Faz 7 dal 3: replay)
 - **KIRICI:** workspace şeması 7 → 8 (göç `0008_replays`: `replays` tablosu,
   `observations.replay_id`). v0.6+ workspace'leri açılışta otomatik göç eder, göçten önce yedek

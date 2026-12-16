@@ -145,14 +145,97 @@ def test_contacts_target_skips_resolution_and_port_checks_only() -> None:
     assert not e.evaluate("other.example", AD, contacts_target=False).allowed
 
 
-async def test_doctor_reads_dnsx_version(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    bindir = tmp_path / "bin"
-    bindir.mkdir()
+def _fake_dnsx(bindir: Path, *, buildinfo: bool) -> Path:
+    """Sahte dnsx: gerçek dnsx gibi sürüm satırı basar. ``buildinfo`` ise dosyada Go yapı bilgisi
+    (sihirli dizi + ``mod`` satırı) da bulunur; bu bölüm kabuğun yorum satırıdır."""
+    bindir.mkdir(exist_ok=True)
     fake = bindir / "dnsx"
-    fake.write_text(
-        "#!/usr/bin/env python3\nimport sys\nprint('[\\x1b[34mINF\\x1b[0m] Current Version: 1.3.1', file=sys.stderr)\n"
+    body = (
+        b"#!/bin/sh\n"
+        + (
+            b"# \xff Go buildinf:\nmod\tgithub.com/projectdiscovery/dnsx\tv1.3.1\th1:x\n"
+            if buildinfo
+            else b""
+        )
+        + b"echo 'Current Version: 1.3.1' >&2\n"
     )
+    fake.write_bytes(body)
     fake.chmod(0o755)
-    monkeypatch.setenv("PATH", f"{bindir}:/usr/bin:/bin")
+    return fake
+
+
+@pytest.fixture
+def no_probe(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+    """Çalıştırılan sürüm komutlarını kaydeder (gerçekten çalıştırmaz)."""
+    from orbis.execution.runner import ExecutionEngine
+
+    calls: list[list[str]] = []
+
+    async def probe(self: object, argv: list[str], timeout_s: float = 10.0) -> tuple[int, str]:
+        calls.append(list(argv))
+        return 0, "Current Version: 1.3.1"
+
+    monkeypatch.setattr(ExecutionEngine, "probe", probe)
+    return calls
+
+
+async def test_dnsx_version_is_read_from_the_binary_without_running_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, no_probe: list[list[str]]
+) -> None:
+    """dnsx her çağrıda (-version dahil) ağa çıkıyor: sürüm Go yapı bilgisinden okunur."""
+    _fake_dnsx(tmp_path / "bin", buildinfo=True)
+    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
     r = await check_tool(DnsxAdapter().manifest)
     assert r.status is Health.OK and r.version == "1.3.1"
+    assert no_probe == []  # araç hiç çalıştırılmadı
+    assert any("çalıştırılmadı" in n for n in r.notes)
+
+
+async def test_dnsx_without_buildinfo_runs_only_in_an_empty_network_namespace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, no_probe: list[list[str]]
+) -> None:
+    from orbis.plugins import health
+
+    _fake_dnsx(tmp_path / "bin", buildinfo=False)
+    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
+
+    async def yes() -> bool:
+        return True
+
+    monkeypatch.setattr(health, "netns_available", yes)
+    r = await check_tool(DnsxAdapter().manifest)
+    assert r.status is Health.OK and r.version == "1.3.1"
+    assert no_probe and no_probe[0][:2] == ["unshare", "-rn"]
+
+
+async def test_dnsx_is_not_run_when_neither_offline_way_exists(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, no_probe: list[list[str]]
+) -> None:
+    from orbis.plugins import health
+
+    _fake_dnsx(tmp_path / "bin", buildinfo=False)
+    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:/usr/bin:/bin")
+
+    async def no() -> bool:
+        return False
+
+    monkeypatch.setattr(health, "netns_available", no)
+    r = await check_tool(DnsxAdapter().manifest)
+    assert no_probe == []  # hiçbir koşulda ağa çıkabilecek çağrı yok
+    assert r.status is Health.WARN and r.version is None and r.usable
+    assert "çevrimdışı" in r.message
+
+
+def test_go_build_version_parsing(tmp_path: Path) -> None:
+    from orbis.execution.offline import go_build_version
+
+    good = _fake_dnsx(tmp_path / "a", buildinfo=True)
+    assert go_build_version(good, "github.com/projectdiscovery/dnsx") == "1.3.1"
+    assert go_build_version(good, "github.com/projectdiscovery/nuclei") is None
+    assert (
+        go_build_version(
+            _fake_dnsx(tmp_path / "b", buildinfo=False), "github.com/projectdiscovery/dnsx"
+        )
+        is None
+    )
+    assert go_build_version(tmp_path / "yok", "x") is None

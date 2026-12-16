@@ -36,6 +36,12 @@ class ToolSpec(BaseModel):
     version_regex: str
     supported_versions: str
     install_hints: dict[str, str] = Field(default_factory=dict)
+    # Sağlık denetimi ağa çıkmamalı. ``go_module`` verilirse sürüm Go ikilisinin gömülü yapı
+    # bilgisinden okunur, araç çalıştırılmaz. ``version_probe_offline``: araç sürüm komutunda
+    # bile ağa çıkıyorsa sürüm komutu yalnızca boş bir ağ ad alanında çalıştırılır; o da yoksa
+    # çalıştırılmaz (orbis.execution.offline).
+    go_module: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._~/-]{1,200}$")
+    version_probe_offline: bool = False
 
     @field_validator("version_regex")
     @classmethod

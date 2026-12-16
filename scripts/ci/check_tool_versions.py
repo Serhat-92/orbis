@@ -4,7 +4,8 @@
 
 Her araç için manifesti yükler ve ``check_tool``'u çağırır. Çalıştırılabilir dosya,
 ``ORBIS_TOOLS_<ARAÇ>_EXECUTABLE`` ortam değişkeninden (orbis yapılandırmasıyla aynı) gelir.
-Sağlık ``ok`` değilse ya da okunan sürüm beklenenden farklıysa çıkış 1. ProjectDiscovery
+Araç bulunamazsa, sağlık ``fail``/``miss`` ise, sürüm desteklenen aralık dışındaysa ya da okunan
+sürüm beklenenden farklıysa çıkış 1; sürümle ilgisiz uyarılar (ör. wordlist yok) yalnızca yazılır. ProjectDiscovery
 araçlarının sürümü ikilinin Go yapı bilgisinden okunur; araç çalıştırılmaz.
 """
 
@@ -32,7 +33,14 @@ async def check(tool: str, expected: str) -> bool:
     manifest = load_manifest(MANIFESTS[tool])
     exe = os.environ.get(f"ORBIS_TOOLS_{tool.upper()}_EXECUTABLE")
     report = await check_tool(manifest, executable=exe)
-    ok = report.status.value == "ok" and report.version == expected
+    # Bekçi araç kimliği ve sürüm içindir: kurulu, desteklenen aralıkta, sürüm sabitle aynı.
+    # Sürümle ilgisiz uyarılar (ör. wordlist yok) bilgi olarak yazılır, adımı düşürmez.
+    ok = (
+        report.found
+        and report.status.value in ("ok", "warn")
+        and report.supported is True
+        and report.version == expected
+    )
     mark = "ok " if ok else "HATA"
     print(
         f"{mark} {tool}: beklenen {expected}, okunan {report.version} "

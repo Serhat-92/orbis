@@ -8,6 +8,17 @@ on:
 permissions:
   contents: read
 
+# Lab araçlarının sabit sürümleri. "tools" işi bunları bir kez derler/indirir ve önbelleğe yazar;
+# integration işi yalnızca önbellekten alır. Go sürümü sabit: önbellek anahtarının parçası.
+env:
+  GO_VERSION: "1.27.5"
+  FFUF_VERSION: "2.3.0"
+  # ffuf_2.3.0_checksums.txt (release) ile doğrulandı
+  FFUF_SHA256: b2a3c725fcb9da175159682f54d6e9149f2905b00d84d155e7efc5d599975ceb
+  HTTPX_VERSION: "1.13.0"
+  DNSX_VERSION: "1.3.1"
+  NUCLEI_VERSION: "3.11.1"
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -74,10 +85,63 @@ jobs:
           fetch-depth: 0
       - run: python3 scripts/check_plugin_isolation.py --base "origin/${{ github.base_ref }}"
 
+  tools:
+    # Lab araçları: ffuf release ikilisi (SHA-256 doğrulamalı); ProjectDiscovery araçları go install
+    # (sürümleri orbis'in sağlık denetimi ikilinin Go yapı bilgisinden okur; release ikililerinde
+    # bu bilgi yok). Her araç kendi önbellek anahtarıyla; önbellek varsa hiçbir şey indirilmez.
+    # Geçici hatalara karşı 3 deneme (scripts/ci/retry.sh); modül doğrulaması açık kalır.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tool: [ffuf, httpx, dnsx, nuclei]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Önbellek anahtarı
+        id: key
+        run: |
+          case "${{ matrix.tool }}" in
+            ffuf)   echo "key=tool-${{ runner.os }}-ffuf-$FFUF_VERSION-sha256-$FFUF_SHA256" >> "$GITHUB_OUTPUT" ;;
+            httpx)  echo "key=tool-${{ runner.os }}-go$GO_VERSION-httpx-$HTTPX_VERSION" >> "$GITHUB_OUTPUT" ;;
+            dnsx)   echo "key=tool-${{ runner.os }}-go$GO_VERSION-dnsx-$DNSX_VERSION" >> "$GITHUB_OUTPUT" ;;
+            nuclei) echo "key=tool-${{ runner.os }}-go$GO_VERSION-nuclei-$NUCLEI_VERSION" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Önbellekte var mı?
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/orbis-tools/${{ matrix.tool }}
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+      - if: steps.cache.outputs.cache-hit != 'true' && matrix.tool != 'ffuf'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Kur (önbellek yoksa)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          out="$HOME/.cache/orbis-tools/${{ matrix.tool }}"
+          case "${{ matrix.tool }}" in
+            ffuf)
+              scripts/ci/release_tool.sh "$out" \
+                "https://github.com/ffuf/ffuf/releases/download/v$FFUF_VERSION/ffuf_${FFUF_VERSION}_linux_amd64.tar.gz" \
+                "$FFUF_SHA256" ffuf ;;
+            httpx)  scripts/ci/go_tool.sh "$out" "github.com/projectdiscovery/httpx/cmd/httpx@v$HTTPX_VERSION" ;;
+            dnsx)   scripts/ci/go_tool.sh "$out" "github.com/projectdiscovery/dnsx/cmd/dnsx@v$DNSX_VERSION" ;;
+            nuclei) scripts/ci/go_tool.sh "$out" "github.com/projectdiscovery/nuclei/v3/cmd/nuclei@v$NUCLEI_VERSION" ;;
+          esac
+          ls -la "$out"
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/orbis-tools/${{ matrix.tool }}
+          key: ${{ steps.key.outputs.key }}
+
   integration:
     # Gerçek araçlar YALNIZCA lab ortamına (docker compose, 127.0.0.1) karşı çalışır.
     runs-on: ubuntu-latest
-    needs: test
+    needs: [test, tools]
     env:
       ORBIS_LAB_URL: http://127.0.0.1:18080/
       ORBIS_LAB_DNS: 127.0.0.1:15353
@@ -101,37 +165,49 @@ jobs:
           ruby -e 'require "getoptlong"' 2>/dev/null || sudo gem install --no-document getoptlong
           "$RUNNER_TEMP/whatweb/whatweb" --version
           echo "ORBIS_TOOLS_WHATWEB_EXECUTABLE=$RUNNER_TEMP/whatweb/whatweb" >> "$GITHUB_ENV"
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      - name: Araçlar önbellekten (ffuf)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          go-version: stable
-          cache: false
-      - name: Araçlar (ffuf, ProjectDiscovery httpx)
+          path: ~/.cache/orbis-tools/ffuf
+          key: tool-${{ runner.os }}-ffuf-${{ env.FFUF_VERSION }}-sha256-${{ env.FFUF_SHA256 }}
+          fail-on-cache-miss: true
+      - name: Araçlar önbellekten (httpx)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/orbis-tools/httpx
+          key: tool-${{ runner.os }}-go${{ env.GO_VERSION }}-httpx-${{ env.HTTPX_VERSION }}
+          fail-on-cache-miss: true
+      - name: Araçlar önbellekten (dnsx)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/orbis-tools/dnsx
+          key: tool-${{ runner.os }}-go${{ env.GO_VERSION }}-dnsx-${{ env.DNSX_VERSION }}
+          fail-on-cache-miss: true
+      - name: Araçlar önbellekten (nuclei; topluluk plugin'i, yerel lab şablonlarıyla -duc -ni)
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/orbis-tools/nuclei
+          key: tool-${{ runner.os }}-go${{ env.GO_VERSION }}-nuclei-${{ env.NUCLEI_VERSION }}
+          fail-on-cache-miss: true
+      - name: Araç yolları
         run: |
-          go install github.com/ffuf/ffuf/v2@v2.3.0
-          go install github.com/projectdiscovery/httpx/cmd/httpx@v1.13.0
-          go install github.com/projectdiscovery/dnsx/cmd/dnsx@v1.3.1
-          # Topluluk plugin'i (plugins/orbis-nuclei): yerel lab şablonlarıyla, -duc -ni
-          go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@v3.11.1
-          echo "ORBIS_TOOLS_DNSX_EXECUTABLE=$(go env GOPATH)/bin/dnsx" >> "$GITHUB_ENV"
-          echo "ORBIS_TOOLS_NUCLEI_EXECUTABLE=$(go env GOPATH)/bin/nuclei" >> "$GITHUB_ENV"
-          echo "ORBIS_TOOLS_HTTPX_EXECUTABLE=$(go env GOPATH)/bin/httpx" >> "$GITHUB_ENV"
-          echo "ORBIS_TOOLS_FFUF_EXECUTABLE=$(go env GOPATH)/bin/ffuf" >> "$GITHUB_ENV"
-      - name: Docker Hub girişi (lab imajları; jeton yoksa atlanır)
-        # Kimliksiz çekmeler koşucu IP'si başına sınırlı ve koşucudaki eski kimlik bilgisi
-        # "incorrect username or password" ile reddedilebiliyor. Sır: DOCKERHUB_TOKEN (Docker Hub
-        # "Public Repo Read-only" erişim jetonu); değişken: DOCKERHUB_USERNAME. Çatallardan gelen
-        # PR'larda sırlar verilmez: adım atlanır, çekme kimliksiz yapılır.
-        if: env.HAS_DOCKERHUB_TOKEN == 'true'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          for t in ffuf httpx dnsx nuclei; do
+            exe="$HOME/.cache/orbis-tools/$t/$t"
+            test -x "$exe"
+            echo "ORBIS_TOOLS_${t^^}_EXECUTABLE=$exe" >> "$GITHUB_ENV"
+            # sağlık testleri (tests/integration/test_health_offline.py) araçları PATH'te arar
+            echo "$HOME/.cache/orbis-tools/$t" >> "$GITHUB_PATH"
+          done
       - name: Laboratuvarı başlat (web, ssh, CoreDNS)
         run: |
           docker compose -f lab/docker-compose.yml up -d --wait
           dig +short @127.0.0.1 -p 15353 web.lab.example
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --python 3.12 --extra dev --frozen
+      - name: Araç sürümleri (orbis sağlık denetimi; sürüm kayması bekçisi)
+        run: >-
+          uv run python scripts/ci/check_tool_versions.py
+          ffuf=$FFUF_VERSION httpx=$HTTPX_VERSION dnsx=$DNSX_VERSION nuclei=$NUCLEI_VERSION
       - name: Araç sağlığı
         run: uv run orbis doctor || true
       - run: uv run pytest -m integration -v

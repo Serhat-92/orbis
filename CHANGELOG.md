@@ -4,6 +4,20 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### CI (araç kurulumu)
+- Yeni `tools` işi lab araçlarını bir kez hazırlıyor, her birini kendi önbellek anahtarıyla
+  (araç + sürüm + Go sürümü + runner OS) yazıyor; `integration` yalnızca önbellekten alıyor,
+  önbellek yoksa düşüyor. Önbellek varken hiçbir şey indirilmiyor.
+  - **ffuf:** GitHub release ikilisi (v2.3.0), SHA-256 sabit (release checksum dosyasından);
+    uyuşmazsa adım düşüyor.
+  - **ProjectDiscovery araçları** (httpx 1.13.0, dnsx 1.3.1, nuclei 3.11.1): `go install`
+    kalıyor. Release ikililerinde Go modül bilgisi yok ve orbis sürümlerini oradan okuyor.
+  - İndirme ve `go install` 3 denemeli (10 s, 30 s); modül doğrulaması açık. Neden:
+    proxy.golang.org "stream error: INTERNAL_ERROR" ile `go install` düşmüştü.
+  - Go sürümü sabit: 1.27.5.
+  - Kurulum sonrası `scripts/ci/check_tool_versions.py`, orbis'in sağlık denetiminin her araç
+    için beklenen sabit sürümü okuduğunu doğruluyor (sürüm kayması bekçisi).
+
 ### CI (lab imajları)
 - Lab imajları (`lab/docker-compose.yml`) etiket + çoklu mimari dizin özetiyle sabit:
   `nginx:1.27-alpine`, `coredns/coredns:1.12.1`, `linuxserver/openssh-server:latest`.

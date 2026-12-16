@@ -59,3 +59,29 @@ Tek etkili kısım `env`: burada beyan edilen değişkenleri plugin `env_overrid
 Aracın kendi adını taşıyan değişkenler (ör. `DISABLE_NUCLEI_…`) ve `LANG`, `LC_ALL`, `NO_COLOR`,
 `TERM`, `COLUMNS` beyansız da serbesttir. Yol, yükleyici ve vekil değişkenleri (`PATH`, `LD_*`,
 `PYTHON*`, `*_PROXY` …) beyan edilse de reddedilir.
+
+## Sağlık denetimi ağa çıkmamalı (`tool.go_module`, `tool.version_probe_offline`)
+
+`orbis doctor` ve her taramadan sonra gösterilen öneriler, aracın sürümünü öğrenmek için
+`version_command`'ı çalıştırır. Bu çağrı **ağa çıkmamalıdır**. Bazı araçlar sürüm sorgusunda bile
+dış bir adrese bağlanmaya çalışır. Örnek: ProjectDiscovery'nin Go araçları (dnsx, nuclei)
+başlangıçta `[2001:4860:4860::8888]:53`'e UDP connect yapar; `-version`, `-h` ve `-duc` ile de.
+Böyle bir araç için:
+
+```yaml
+tool:
+  executable: mytool
+  version_command: ["-version"]
+  version_regex: "Current Version: v?([0-9.]+)"
+  go_module: github.com/example/mytool   # sürüm ikilinin Go yapı bilgisinden okunur; çalıştırılmaz
+  version_probe_offline: true            # okunamazsa yalnızca boş bir ağ ad alanında (unshare -rn)
+```
+
+- `go_module` verilirse orbis sürümü Go ikilisinin gömülü yapı bilgisinden okur ve aracı
+  **çalıştırmaz**. Bu bilgi `go install` ile kurulan dosyalarda vardır.
+- Yapı bilgisi yoksa ve `version_probe_offline: true` ise sürüm komutu yalnızca boş bir ağ ad
+  alanında çalıştırılır.
+- O da mümkün değilse araç çalıştırılmaz; sağlık "sürüm çevrimdışı belirlenemedi" (uyarı) olur.
+
+Aracınızın sürüm sorgusunun ağa çıkıp çıkmadığını `strace -f -e trace=connect <araç> -version`
+ile görebilirsiniz.

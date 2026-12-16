@@ -10,6 +10,7 @@ from enum import StrEnum
 
 from orbis.core.config import Config
 from orbis.core.exceptions import ToolNotFoundError
+from orbis.execution.offline import go_build_version, netns_available
 from orbis.execution.process import is_root, minimal_env
 from orbis.execution.runner import ExecutionEngine
 from orbis.i18n import _
@@ -62,23 +63,58 @@ async def check_tool(
     engine = engine or ExecutionEngine()
     exe = executable or manifest.tool.executable
     hints = manifest.tool.install_hints
-    try:
-        _rc, out = await engine.probe([exe, *manifest.tool.version_command])
-    except ToolNotFoundError:
-        return HealthReport(
-            manifest.id,
-            exe,
-            False,
-            None,
-            None,
-            _("kurulu değil"),
-            hints,
-            Health.MISS,
-            (f"Kurulum ipucu: orbis kb tool {manifest.id}",),
-        )
+    not_found = HealthReport(
+        manifest.id,
+        exe,
+        False,
+        None,
+        None,
+        _("kurulu değil"),
+        hints,
+        Health.MISS,
+        (f"Kurulum ipucu: orbis kb tool {manifest.id}",),
+    )
+    path = shutil.which(exe, path=minimal_env().get("PATH"))
+    if path is None:
+        return not_found
+    offline_note: str | None = None
+    # Ağa çıkan araçlar (orbis.execution.offline): önce çalıştırmadan, sonra yalnızca ağsız
+    version: str | None = None
+    if manifest.tool.go_module:
+        version = go_build_version(path, manifest.tool.go_module)
+        if version is not None:
+            offline_note = _("Sürüm ikilinin Go yapı bilgisinden okundu; araç çalıştırılmadı.")
+    out = ""
+    if version is None:
+        argv = [path, *manifest.tool.version_command]
+        if manifest.tool.version_probe_offline:
+            if not await netns_available():
+                return HealthReport(
+                    manifest.id,
+                    exe,
+                    True,
+                    None,
+                    None,
+                    _("sürüm çevrimdışı belirlenemedi"),
+                    hints,
+                    Health.WARN,
+                    (
+                        _(
+                            "{name} sürüm sorgusunda bile ağa çıkıyor; orbis onu ağsız "
+                            "çalıştıramadığı (unshare -rn yok) ve ikilide Go yapı bilgisi olmadığı "
+                            "için çalıştırmadı."
+                        ).format(name=manifest.name),
+                    ),
+                )
+            argv = ["unshare", "-rn", *argv]
+            offline_note = _("Sürüm komutu boş bir ağ ad alanında çalıştırıldı (unshare -rn).")
+        try:
+            _rc, out = await engine.probe(argv)
+        except ToolNotFoundError:
+            return not_found
 
-    m = re.search(manifest.tool.version_regex, out)
-    if not m:
+    m = re.search(manifest.tool.version_regex, out) if version is None else None
+    if version is None and not m:
         first = next((ln.strip() for ln in out.splitlines() if ln.strip()), _("(çıktı yok)"))
         return HealthReport(
             manifest.id,
@@ -101,10 +137,12 @@ async def check_tool(
             ),
         )
 
-    version = m.group(1)
+    if version is None:
+        assert m is not None  # noqa: S101
+        version = m.group(1)
     supported = version_satisfies(version, manifest.tool.supported_versions)
     status = Health.OK
-    notes: list[str] = []
+    notes: list[str] = [offline_note] if offline_note else []
     message = _("hazır")
     if not supported:
         status = Health.WARN

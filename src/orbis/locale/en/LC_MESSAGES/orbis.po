@@ -893,17 +893,20 @@ msgstr "Install it first: uv pip install {name}  (or pip install {name})"
 #: orbis/cli/commands/replay.py:59
 msgid ""
 "Ham çıktıyı yeniden ayrıştır; yeni gözlemler ayrı saklanır, envanter değişmez."
-msgstr "Re-parse the raw output; new observations are stored separately, the inventory is not changed."
+msgstr ""
+"Re-parse the raw output; new observations are stored separately, the inventory is not changed."
 
 #: orbis/cli/commands/replay.py:116
 msgid ""
 "Etkin gözlemler ile replay gözlemleri: eklenen, kaybolan, değişen (tür + konu anahtarı)."
-msgstr "Active vs replay observations: added, removed, changed (type + subject key)."
+msgstr ""
+"Active vs replay observations: added, removed, changed (type + subject key)."
 
 #: orbis/cli/commands/replay.py:156
 msgid ""
 "Replay gözlemlerini etkin yap; envanter yeniden türetilir. Eski gözlemler silinmez."
-msgstr "Make the replay observations active; the inventory is re-derived. Old observations are not deleted."
+msgstr ""
+"Make the replay observations active; the inventory is re-derived. Old observations are not deleted."
 
 #: orbis/cli/commands/replay.py:183
 msgid "Replay kayıtları."
@@ -980,7 +983,8 @@ msgstr "Apply it?"
 
 #: orbis/cli/commands/replay.py:72
 msgid "Replay {replay}: tarama {scan}, {old} → {new}, {n} gözlem ({status})"
-msgstr "Replay {replay}: scan {scan}, {old} → {new}, {n} observations ({status})"
+msgstr ""
+"Replay {replay}: scan {scan}, {old} → {new}, {n} observations ({status})"
 
 #: orbis/cli/commands/replay.py:87
 msgid "Envanter değişmedi. Karşılaştırma: orbis replay diff {scan} {replay}"
@@ -993,7 +997,8 @@ msgstr "Replay {replay} ({old} → {new}): +{a} −{r} ~{c} ={u}"
 #: orbis/cli/commands/replay.py:167
 msgid ""
 "Tarama {scan} gözlemleri replay {replay} ile değiştirilecek: +{a} −{r} ~{c}. Eski gözlemler silinmez; yalnızca eski gözlemlerde olan varlıklar envanterde kalır."
-msgstr "Observations of scan {scan} will be replaced by replay {replay}: +{a} −{r} ~{c}. Old observations are not deleted; assets found only in the old observations stay in the inventory."
+msgstr ""
+"Observations of scan {scan} will be replaced by replay {replay}: +{a} −{r} ~{c}. Old observations are not deleted; assets found only in the old observations stay in the inventory."
 
 #: orbis/cli/commands/replay.py:179
 msgid "Replay {replay} uygulandı."
@@ -2290,7 +2295,8 @@ msgstr "Asset not found: {ip}"
 #: orbis/core/services/replay.py:200
 msgid ""
 "Tarama IP sabitlemeli görünüyor ama command.json'da url_pins yok (eski kayıt); URL'ler sabitlenmiş adresle kalabilir."
-msgstr "The scan looks IP-pinned but command.json has no url_pins (older record); URLs may keep the pinned address."
+msgstr ""
+"The scan looks IP-pinned but command.json has no url_pins (older record); URLs may keep the pinned address."
 
 #: orbis/core/services/replay.py:164
 msgid "Replay yalnızca saklanmış ve özeti kayıtlı ham çıktıyla çalışır."
@@ -2304,7 +2310,8 @@ msgstr "The evidence file was deleted or points outside the workspace."
 #: orbis/core/services/replay.py:183
 msgid ""
 "Workspace yedeğinden geri yükleyin; replay doğrulanamayan çıktıyla çalışmaz."
-msgstr "Restore it from a workspace backup; replay does not work on unverifiable output."
+msgstr ""
+"Restore it from a workspace backup; replay does not work on unverifiable output."
 
 #: orbis/core/services/replay.py:218
 msgid "Taramanın gözlemi yok; hangi parser'ın kullanılacağı bilinmiyor."
@@ -2927,59 +2934,76 @@ msgstr "Add to the manifest: plugin_api: \"{api}\""
 msgid "Manifeste yazın: plugin_api: \"{api}\""
 msgstr "Write in the manifest: plugin_api: \"{api}\""
 
-#: orbis/plugins/health.py:108
+#: orbis/plugins/health.py:146
 msgid "hazır"
 msgstr "ready"
 
-#: orbis/plugins/health.py:82
+#: orbis/plugins/health.py:72
+msgid "kurulu değil"
+msgstr "not installed"
+
+#: orbis/plugins/health.py:86
+msgid "Sürüm ikilinin Go yapı bilgisinden okundu; araç çalıştırılmadı."
+msgstr "Version read from the binary's Go build info; the tool was not run."
+
+#: orbis/plugins/health.py:110
+msgid "Sürüm komutu boş bir ağ ad alanında çalıştırıldı (unshare -rn)."
+msgstr "The version command ran in an empty network namespace (unshare -rn)."
+
+#: orbis/plugins/health.py:118
 msgid "(çıktı yok)"
 msgstr "(no output)"
 
-#: orbis/plugins/health.py:89
+#: orbis/plugins/health.py:125
 msgid ""
 "beklenmeyen sürüm çıktısı — farklı bir program olabilir veya çalışmıyor"
 msgstr ""
 "unexpected version output — it may be a different program or not working"
 
-#: orbis/plugins/health.py:116
+#: orbis/plugins/health.py:154
 msgid "Yapılandırılmış çıktı yok; metin parser kullanılıyor (text-fallback)"
 msgstr "No structured output; a text parser is used (text-fallback)"
 
-#: orbis/plugins/health.py:74
-msgid "kurulu değil"
-msgstr "not installed"
-
-#: orbis/plugins/health.py:111
+#: orbis/plugins/health.py:149
 msgid "desteklenmeyen sürüm (beklenen {supported_versions})"
 msgstr "unsupported version (expected {supported_versions})"
 
-#: orbis/plugins/health.py:93
+#: orbis/plugins/health.py:98
+msgid "sürüm çevrimdışı belirlenemedi"
+msgstr "version could not be determined offline"
+
+#: orbis/plugins/health.py:129
 msgid ""
 "'{exe}' bulundu ama {name} gibi davranmıyor (ör. Python 'httpx' CLI ≠ ProjectDiscovery httpx)."
 msgstr ""
 "'{exe}' was found but does not behave like {name} (e.g. the Python 'httpx' CLI ≠ ProjectDiscovery httpx)."
 
-#: orbis/plugins/health.py:97
+#: orbis/plugins/health.py:133
 msgid "Çıktı: {v0}"
 msgstr "Output: {v0}"
 
-#: orbis/plugins/health.py:98
+#: orbis/plugins/health.py:134
 msgid ""
 "Doğru aracı kurup gerekirse: orbis config set tools.{id}.executable <ad>"
 msgstr ""
 "Install the right tool and, if needed: orbis config set tools.{id}.executable <name>"
 
-#: orbis/plugins/health.py:123
+#: orbis/plugins/health.py:161
 msgid ""
 "Wordlist bulunamadı ({v0}): orbis config set wordlists.web.<profil> <yol> veya SecLists kurun"
 msgstr ""
 "Wordlist not found ({v0}): orbis config set wordlists.web.<profile> <path> or install SecLists"
 
-#: orbis/plugins/health.py:132
+#: orbis/plugins/health.py:170
 msgid ""
 "Ham soket yetkisi yok: {v0} için --sudo veya setcap cap_net_raw,cap_net_admin+eip gerekir (varsayılan profiller etkilenmez)"
 msgstr ""
 "No raw socket privilege: {v0} needs --sudo or setcap cap_net_raw,cap_net_admin+eip (default profiles are not affected)"
+
+#: orbis/plugins/health.py:102
+msgid ""
+"{name} sürüm sorgusunda bile ağa çıkıyor; orbis onu ağsız çalıştıramadığı (unshare -rn yok) ve ikilide Go yapı bilgisi olmadığı için çalıştırmadı."
+msgstr "{name} reaches the network even for a version query; orbis did not run it because it cannot run it without network access (no unshare -rn) and the binary has no Go build info."
 
 #: orbis/plugins/manager.py:190
 msgid ""
@@ -3054,45 +3078,45 @@ msgstr ""
 msgid "Parser {ref} zaten kayıtlı; plugin sürümü yok sayıldı"
 msgstr "Parser {ref} is already registered; the plugin's version was ignored"
 
-#: orbis/plugins/manifest.py:48
+#: orbis/plugins/manifest.py:54
 msgid "version_regex bir yakalama grubu içermeli"
 msgstr "version_regex must contain a capture group"
 
-#: orbis/plugins/manifest.py:167
+#: orbis/plugins/manifest.py:173
 msgid "Her adaptör en az 'standard' profilini tanımlamalıdır."
 msgstr "Every adapter must define at least the 'standard' profile."
 
-#: orbis/plugins/manifest.py:174
+#: orbis/plugins/manifest.py:180
 msgid "Manifest bir 'primary' çıktı tanımlamalıdır."
 msgstr "The manifest must define a 'primary' output."
 
-#: orbis/plugins/manifest.py:181
+#: orbis/plugins/manifest.py:187
 msgid "tool.executable bir yol değil, yalnızca araç adı olmalı."
 msgstr "tool.executable must be only the tool name, not a path."
 
-#: orbis/plugins/manifest.py:196
+#: orbis/plugins/manifest.py:202
 msgid "Manifest kökünde bir eşleme (mapping) bekleniyordu."
 msgstr "A mapping was expected at the root of the manifest."
 
-#: orbis/plugins/manifest.py:195
-#: orbis/plugins/manifest.py:204
-#: orbis/plugins/manifest.py:208
+#: orbis/plugins/manifest.py:201
+#: orbis/plugins/manifest.py:210
+#: orbis/plugins/manifest.py:214
 msgid "Manifest geçersiz: {path}"
 msgstr "Invalid manifest: {path}"
 
-#: orbis/plugins/manifest.py:65
+#: orbis/plugins/manifest.py:71
 msgid "Profilde izin verilmeyen bayrak: {v0}"
 msgstr "Flag not allowed in a profile: {v0}"
 
-#: orbis/plugins/manifest.py:221
+#: orbis/plugins/manifest.py:227
 msgid "Manifest okunamadı: {path}"
 msgstr "Manifest could not be read: {path}"
 
-#: orbis/plugins/manifest.py:257
+#: orbis/plugins/manifest.py:263
 msgid "Geçersiz sürüm belirteci: {clause!r}"
 msgstr "Invalid version specifier: {clause!r}"
 
-#: orbis/plugins/manifest.py:46
+#: orbis/plugins/manifest.py:52
 msgid "Geçersiz version_regex: {exc}"
 msgstr "Invalid version_regex: {exc}"
 

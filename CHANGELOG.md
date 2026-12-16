@@ -36,6 +36,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   v0.6.0 koduyla üretilmiş küçük bir workspace (`tests/compat/workspaces/v0.6.0`,
   `generate.sh`) güncel kodda açılır ve sorgulanır; ek bir göçle yedeğin alındığı ve verinin
   korunduğu doğrulanır. KIRICI değil — yalnızca ekleme: anlık görüntüler ilk kez oluşturuldu.
+- CI `breaking-guard` işi (`scripts/check_breaking.py`): `tests/compat/snapshots/` altını
+  değiştiren bir PR, CHANGELOG `[Unreleased]` bölümüne `KIRICI` içeren bir satır eklemezse düşer.
 
 ### Changed
 - Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel

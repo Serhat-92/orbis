@@ -39,6 +39,17 @@ jobs:
           fetch-depth: 0
       - run: python3 scripts/check_dco.py --base "origin/${{ github.base_ref }}"
 
+  breaking-guard:
+    # Uyumluluk anlık görüntüsü (tests/compat/snapshots) değiştiyse CHANGELOG [Unreleased]'de
+    # KIRICI satırı şart (scripts/check_breaking.py, docs/stability.md).
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/check_breaking.py --base "origin/${{ github.base_ref }}"
+
   guide-walk:
     # Plugin rehberi yürüyüşü (Faz 6, 16.3): temiz sanal ortam + yalnızca orbis wheel'i;
     # docs/plugin-guide/01-baslangic.md'deki komutlar sırayla. Tarama sahte araçla, ağsız.

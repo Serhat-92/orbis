@@ -368,3 +368,17 @@ Bakımcı, plandaki önerilerin hepsini kabul etti.
 6. **PyPI:** `orbis-recon` adı ve trusted publishing bakımcının hesabında; dal 7'de bakımcı yapar.
    Claude hiçbir şeyi yayımlamaz.
 7. **İlk dal:** `faz-7/stability-contract`.
+
+### Dal 1 sonrası kararlar (2026-12-16)
+
+[#53](https://github.com/Serhat-92/orbis/pull/53) açık bıraktığı sorular, bakımcının seçtiği
+önerilerle kapandı (`docs/stability.md`'ye işlendi):
+
+1. **Kimlik alanı adları:** `scan` ve `run` çıktılarındaki kendi kimlik alanı adları olduğu gibi
+   kalır (`id`'ye çevrilmez).
+2. **Host sıralaması:** IP metnine göre sıra kalır.
+3. **`--json` hata nesnesi:** v1.0'da yok; gerekirse v1.x'te ekleme olarak.
+4. **Zorunlu kontroller:** `breaking-guard` `main` ruleset'inde zorunlu kontrol olur. Ayarı
+   bakımcı yapar.
+5. **Sürüm duyurusu:** dal 1'in kırıcı `--json` düzeltmelerinin hangi sürümde duyurulacağı
+   bakımcıya ait; açık.

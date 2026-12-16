@@ -36,13 +36,16 @@ Diğer komutların `--json` çıktısı var ama taahhüt dışındadır (ileride
 ### `--json` kuralları (7 komutun hepsi)
 
 - **Tek belge, stdout'ta.** Hata durumunda stdout boştur; hata insan okunur biçimde stderr'e
-  yazılır ve anlam çıkış kodundadır (`E####` kodu iletide).
+  yazılır ve anlam çıkış kodundadır (`E####` kodu iletide). `--json`'da stdout'a bir hata
+  nesnesi v1.0'da yok; gerekirse v1.x'te ekleme olarak gelir (karar 2026-12-16).
 - **Zaman damgaları** ISO 8601 / RFC 3339, her zaman açık UTC: `2026-12-16T11:57:49.707413Z`.
   Mikrosaniye kısmı sıfırsa yazılmaz (`…T05:46:41Z`).
 - **Yokluk `null`'dır.** Boş metin (`""`) "yok" anlamında kullanılmaz. Listeler hiçbir zaman
   `null` değildir; boşsa `[]`.
 - **Sıra belirlenimcidir.** Her listenin sıralama anahtarı şemanın `description` alanında yazılı;
-  eşitlikte ikincil anahtarlar kullanılır. Aynı veriyle aynı komut aynı sırayı verir.
+  eşitlikte ikincil anahtarlar kullanılır. Aynı veriyle aynı komut aynı sırayı verir. Host'lar IP
+  metnine göre sıralanır (`192.0.2.10`, `192.0.2.9`'dan önce gelir); sayısal sıra değil
+  (karar 2026-12-16).
 - **Enum değerleri olduğu gibi kalır.** Durum değerlerinin yazımı kavrama göre değişir ve
   dondurulmuştur: tarama, ayrıştırma, workflow çalışması ve görev durumları BÜYÜK
   (`COMPLETED`, `PAUSED`); risk, test türü, bulgu, kapsam ve plugin değerleri küçük
@@ -50,7 +53,8 @@ Diğer komutların `--json` çıktısı var ama taahhüt dışındadır (ileride
   bilinmeyen değere hazırlıklı olmalı.
 - **Kimlik alanları:** bir öğenin kendi kimliği `history`, `findings list` ve `plugin list`'te
   `id`; `scan` çıktısında `scan`, workflow çıktısında `run` adını taşır. Başka bir kayda gönderme
-  yapan alanlar o kaydın adını taşır (ör. görevdeki `scan`).
+  yapan alanlar o kaydın adını taşır (ör. görevdeki `scan`). Bu adlar olduğu gibi dondurulmuştur
+  (karar 2026-12-16).
 
 ## Taahhüt verilmeyenler
 

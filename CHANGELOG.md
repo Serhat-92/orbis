@@ -75,6 +75,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - `.github/dependabot.yml` (uv ve github-actions, haftalık), `.github/CODEOWNERS`.
 
 ### Docs
+- Dal 1 sonrası kararlar (2026-12-16) `docs/stability.md` ve Faz 7 planına işlendi: kimlik alanı
+  adları ve IP metin sırası olduğu gibi donduruldu; `--json` hata nesnesi v1.x'e kaldı;
+  `breaking-guard` zorunlu kontrol olacak (ayar bakımcıda).
 - Faz 7 kararları (2026-12-16) kayda geçti: yerel AI v1.1+ (v1.0'da yalnızca ADR taslağı);
   ADR-012 ve ADR-013 **Kabul edildi** (Faz 7 dal 2); ADR-010 ve ADR-011 v1.1'e ertelendi, durumları
   "Önerildi"; `--json` taahhüdü 7 komut; KB "desteklenen parametreler"; PyPI yayını bakımcıda.

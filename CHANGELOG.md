@@ -10,6 +10,27 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   alınır. Göç edilmiş bir workspace eski orbis sürümleriyle açılamaz (geri göç desteklenmez;
   `docs/stability.md`).
 
+### Added (Faz 7 dal 3: Replay Mode, spec 5.9)
+- `orbis replay <tarama> [--parser kimlik@sürüm]`, `replay diff`, `replay apply`, `replay list`.
+  Saklanan ham çıktı hedefe dokunmadan yeniden ayrıştırılır; yeni gözlemler ayrı bir replay
+  kimliğiyle (`P-0001`) saklanır, envanter değişmez.
+  - `diff`: `(type, subject_key)` anahtarıyla eklenen, kaybolan ve değişen gözlemler (değişen
+    nitelik adlarıyla); `--json` ile de.
+  - `apply` (onaylı): yeni gözlemler etkin olur ve envanter yeniden türetilir; eski gözlemler
+    silinmez, replay kimliğinde kalır. Yalnızca eski gözlemlerde olan varlıklar envanterde kalır.
+  - Ham çıktının SHA-256'sı replay öncesi doğrulanır; uyuşmazlık ya da eksik dosyada replay
+    reddedilir (yeni hata kodu `E6003`). Parser çıktısı ADR-013'teki gibi doğrulanır.
+  - Replay ağ kullanmaz: test, ağsız ad alanında hiçbir dış bağlantı denemesi olmadığını
+    doğrular.
+- `command.json`'a IP sabitlemeli taramalarda `url_pins` eklendi (yalnızca ekleme): replay
+  sabitlenmiş URL'leri özgün ada çevirebilsin diye. Eski kayıtlarda yoksa replay uyarır.
+- KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/error-codes.json`'a `E6003` eklendi.
+
+### Fixed
+- Envanter türetmesi, veritabanından okunan (saat dilimsiz) gözlem zamanlarını da açık UTC ile
+  karşılaştırıyor. Önceden yalnızca yeni oluşturulan satırlar türetildiği için görülmüyordu;
+  replay apply ile ortaya çıktı.
+
 ### Security (Faz 7 dal 2: plugin sertleştirmesi)
 - **ADR-013 uygulandı:** çekirdek, plugin'in ürettiği komutu çalıştırmadan önce yeniden
   doğruluyor (`orbis.core.plugin_guard`). Denetlenenler:

@@ -14,6 +14,7 @@ from orbis.core.services.curation import CurationService
 from orbis.core.services.diff import DiffService
 from orbis.core.services.findings import FindingService
 from orbis.core.services.inventory import InventoryService
+from orbis.core.services.replay import ReplayService
 from orbis.core.services.report import ReportService
 from orbis.core.services.scan import ScanService
 from orbis.core.services.scope import ScopeService
@@ -117,6 +118,10 @@ class Application:
             self.bus,
             config=self.config,
         )
+
+    @cached_property
+    def replays(self) -> ReplayService:
+        return ReplayService(self.layout, self.db, self.audit, self.scans)
 
     @cached_property
     def inventory(self) -> InventoryService:

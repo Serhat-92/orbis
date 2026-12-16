@@ -16,6 +16,7 @@ from orbis.cli.commands import (
     findings,
     misc,
     plugin,
+    replay,
     scan,
     scope,
     suggest,
@@ -95,6 +96,7 @@ app.add_typer(extras.report_app, name="report")
 app.add_typer(extras.import_app, name="import")
 app.add_typer(extras.config_app, name="config")
 app.add_typer(plugin.app, name="plugin")
+app.add_typer(replay.app, name="replay")
 
 
 def _localize_help(t: typer.Typer) -> None:

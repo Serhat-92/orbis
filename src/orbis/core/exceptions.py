@@ -164,3 +164,9 @@ class StorageError(OrbisError):
 
 class SchemaVersionError(StorageError):
     code = "E6002"
+
+
+class EvidenceIntegrityError(StorageError):
+    """Saklanan ham çıktı (kanıt) kayıttaki SHA-256 ile uyuşmuyor ya da yok (replay reddedilir)."""
+
+    code = "E6003"

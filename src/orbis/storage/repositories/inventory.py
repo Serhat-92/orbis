@@ -169,7 +169,9 @@ class InventoryRepository:
         self.resolve_link(hn, ip, record, row, stats)
 
     def _seen(self, row: ObservationRow) -> datetime:
-        return row.observed_at or utcnow()
+        # Veritabanından okunan satırda saat dilimi yoktur (SQLite); replay apply böyle satırları
+        # türetir. Karşılaştırmalar açık UTC ile yapılır.
+        return _aware(row.observed_at) if row.observed_at else utcnow()
 
     def _host(self, ip: str, version: int, seen: datetime, stats: dict[str, int]) -> Host:
         host = self.s.scalar(select(Host).where(Host.ip == ip))

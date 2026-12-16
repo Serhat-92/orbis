@@ -787,6 +787,7 @@ msgid "Plugin onayı"
 msgstr "Plugin acknowledgement"
 
 #: orbis/cli/commands/plugin.py:397
+#: orbis/cli/commands/replay.py:164
 #: orbis/cli/commands/scan.py:53
 msgid "--json ile etkileşimli onay alınamaz."
 msgstr "Interactive approval is not possible with --json."
@@ -824,6 +825,7 @@ msgstr ""
 "This version is in the verified registry, but the installed files do not match the recorded digest (modified installation or a different build). It is treated as community."
 
 #: orbis/cli/commands/plugin.py:397
+#: orbis/cli/commands/replay.py:164
 msgid "--yes ekleyin."
 msgstr "Add --yes."
 
@@ -834,7 +836,8 @@ msgstr "{id}: no permissions declared."
 #: orbis/cli/commands/plugin.py:427
 msgid ""
 "{id} izinleri (bildirimsel; bu sürümde uygulanmaz): ağ: {network}; okuma: {read}; yazma: {write}; ortam: {env}; alt süreç: {subprocess}"
-msgstr "{id} permissions (declarative; not enforced in this version): network: {network}; read: {read}; write: {write}; env: {env}; subprocess: {subprocess}"
+msgstr ""
+"{id} permissions (declarative; not enforced in this version): network: {network}; read: {read}; write: {write}; env: {env}; subprocess: {subprocess}"
 
 #: orbis/cli/commands/plugin.py:179
 #: orbis/sdk/testing.py:194
@@ -886,6 +889,115 @@ msgstr "Not in developer mode: {path}"
 #: orbis/cli/commands/plugin.py:336
 msgid "Önce kurun: uv pip install {name}  (veya pip install {name})"
 msgstr "Install it first: uv pip install {name}  (or pip install {name})"
+
+#: orbis/cli/commands/replay.py:59
+msgid ""
+"Ham çıktıyı yeniden ayrıştır; yeni gözlemler ayrı saklanır, envanter değişmez."
+msgstr "Re-parse the raw output; new observations are stored separately, the inventory is not changed."
+
+#: orbis/cli/commands/replay.py:116
+msgid ""
+"Etkin gözlemler ile replay gözlemleri: eklenen, kaybolan, değişen (tür + konu anahtarı)."
+msgstr "Active vs replay observations: added, removed, changed (type + subject key)."
+
+#: orbis/cli/commands/replay.py:156
+msgid ""
+"Replay gözlemlerini etkin yap; envanter yeniden türetilir. Eski gözlemler silinmez."
+msgstr "Make the replay observations active; the inventory is re-derived. Old observations are not deleted."
+
+#: orbis/cli/commands/replay.py:183
+msgid "Replay kayıtları."
+msgstr "Replay records."
+
+#: orbis/cli/commands/replay.py:37
+msgid "Ham çıktıyı hedefe dokunmadan yeniden ayrıştır (replay)."
+msgstr "Re-parse raw output without touching the target (replay)."
+
+#: orbis/cli/commands/replay.py:141
+msgid "FARK"
+msgstr "CHANGE"
+
+#: orbis/cli/commands/replay.py:141
+msgid "TÜR"
+msgstr "TYPE"
+
+#: orbis/cli/commands/replay.py:141
+msgid "KONU"
+msgstr "SUBJECT"
+
+#: orbis/cli/commands/replay.py:141
+msgid "NİTELİKLER"
+msgstr "ATTRIBUTES"
+
+#: orbis/cli/commands/replay.py:195
+msgid "TARAMA"
+msgstr "SCAN"
+
+#: orbis/cli/commands/replay.py:195
+msgid "GÖZLEM"
+msgstr "OBSERVATIONS"
+
+#: orbis/cli/commands/replay.py:195
+msgid "DURUM"
+msgstr "STATE"
+
+#: orbis/cli/commands/replay.py:60
+msgid "Tarama kimliği, ör. 0001"
+msgstr "Scan ID, e.g. 0001"
+
+#: orbis/cli/commands/replay.py:62
+msgid "Parser kimliği@sürüm (varsayılan: taramanınki)"
+msgstr "Parser id@version (default: the scan's)"
+
+#: orbis/cli/commands/replay.py:117
+#: orbis/cli/commands/replay.py:157
+msgid "Tarama kimliği"
+msgstr "Scan ID"
+
+#: orbis/cli/commands/replay.py:118
+msgid "Replay kimliği (varsayılan: en son)"
+msgstr "Replay ID (default: the latest)"
+
+#: orbis/cli/commands/replay.py:158
+msgid "Replay kimliği, ör. P-0001"
+msgstr "Replay ID, e.g. P-0001"
+
+#: orbis/cli/commands/replay.py:159
+msgid "Onay sorma"
+msgstr "Do not ask for confirmation"
+
+#: orbis/cli/commands/replay.py:184
+msgid "Tarama kimliği (boşsa tümü)"
+msgstr "Scan ID (all if empty)"
+
+#: orbis/cli/commands/replay.py:192
+msgid "Henüz replay yok."
+msgstr "No replays yet."
+
+#: orbis/cli/commands/replay.py:173
+msgid "Uygulansın mı?"
+msgstr "Apply it?"
+
+#: orbis/cli/commands/replay.py:72
+msgid "Replay {replay}: tarama {scan}, {old} → {new}, {n} gözlem ({status})"
+msgstr "Replay {replay}: scan {scan}, {old} → {new}, {n} observations ({status})"
+
+#: orbis/cli/commands/replay.py:87
+msgid "Envanter değişmedi. Karşılaştırma: orbis replay diff {scan} {replay}"
+msgstr "Inventory unchanged. Compare: orbis replay diff {scan} {replay}"
+
+#: orbis/cli/commands/replay.py:128
+msgid "Replay {replay} ({old} → {new}): +{a} −{r} ~{c} ={u}"
+msgstr "Replay {replay} ({old} → {new}): +{a} −{r} ~{c} ={u}"
+
+#: orbis/cli/commands/replay.py:167
+msgid ""
+"Tarama {scan} gözlemleri replay {replay} ile değiştirilecek: +{a} −{r} ~{c}. Eski gözlemler silinmez; yalnızca eski gözlemlerde olan varlıklar envanterde kalır."
+msgstr "Observations of scan {scan} will be replaced by replay {replay}: +{a} −{r} ~{c}. Old observations are not deleted; assets found only in the old observations stay in the inventory."
+
+#: orbis/cli/commands/replay.py:179
+msgid "Replay {replay} uygulandı."
+msgstr "Replay {replay} applied."
 
 #: orbis/cli/commands/scan.py:225
 msgid "Port + servis keşfi (Nmap)."
@@ -1680,33 +1792,33 @@ msgstr "  Location: {path}"
 msgid "✔ Aktif workspace: {name}"
 msgstr "✔ Active workspace: {name}"
 
-#: orbis/cli/main.py:35
+#: orbis/cli/main.py:36
 msgid ""
 "Modüler siber güvenlik keşif ve orkestrasyon platformu — yalnızca yetkili hedefler için."
 msgstr ""
 "Modular cybersecurity reconnaissance and orchestration platform — for authorized targets only."
 
-#: orbis/cli/main.py:53
+#: orbis/cli/main.py:54
 msgid "Bu komut için workspace"
 msgstr "Workspace for this command"
 
-#: orbis/cli/main.py:56
+#: orbis/cli/main.py:57
 msgid "Root olarak çalışmaya izin ver (önerilmez)"
 msgstr "Allow running as root (not recommended)"
 
-#: orbis/cli/main.py:59
+#: orbis/cli/main.py:60
 msgid "Makine tarafından okunur JSON çıktısı"
 msgstr "Machine-readable JSON output"
 
-#: orbis/cli/main.py:61
+#: orbis/cli/main.py:62
 msgid "Yalnızca hata ve sonuç (çıkış kodu, --json çıktısı)"
 msgstr "Only errors and the result (exit code, --json output)"
 
-#: orbis/cli/main.py:63
+#: orbis/cli/main.py:64
 msgid "Renksiz çıktı (NO_COLOR ile aynı)"
 msgstr "Output without colour (same as NO_COLOR)"
 
-#: orbis/cli/main.py:70
+#: orbis/cli/main.py:71
 msgid ""
 "✖ E4003  orbis root olarak çalıştırılmamalı (T11). Yalnızca gereken araç süreci yükseltilmelidir.\n"
 "  Zorunluysa: --i-know-what-i-am-doing"
@@ -1714,7 +1826,7 @@ msgstr ""
 "✖ E4003  orbis must not run as root (T11). Only the tool process that needs it should be elevated.\n"
 "  If unavoidable: --i-know-what-i-am-doing"
 
-#: orbis/cli/main.py:133
+#: orbis/cli/main.py:135
 msgid "✖ İptal edildi."
 msgstr "✖ Cancelled."
 
@@ -2101,30 +2213,32 @@ msgstr "Detach it first: orbis assets unmerge {aname}"
 msgid "En az bir tarama kimliği gerekli."
 msgstr "At least one scan ID is required."
 
-#: orbis/core/services/diff.py:95
+#: orbis/core/services/diff.py:99
 msgid ""
 "Karşılaştırma için aynı araç ve hedefle en az iki tamamlanmış tarama gerekli."
 msgstr ""
 "Comparison needs at least two completed scans with the same tool and targets."
 
-#: orbis/core/services/diff.py:102
+#: orbis/core/services/diff.py:106
 msgid "Eski ve yeni taramalar kesişmemeli."
 msgstr "Old and new scans must not overlap."
 
-#: orbis/core/services/diff.py:68
+#: orbis/core/services/diff.py:72
 #: orbis/core/services/diff.py:36
+#: orbis/core/services/replay.py:124
 msgid "orbis history"
 msgstr "orbis history"
 
-#: orbis/core/services/diff.py:96
+#: orbis/core/services/diff.py:100
 msgid "orbis history  ·  orbis diff 0001 0004"
 msgstr "orbis history  ·  orbis diff 0001 0004"
 
-#: orbis/core/services/diff.py:65
+#: orbis/core/services/diff.py:69
 msgid "Karşılaştırma için {n} tamamlanmış tarama gerekli, {v1} bulundu."
 msgstr "Comparison needs {n} completed scans, found {v1}."
 
 #: orbis/core/services/diff.py:36
+#: orbis/core/services/replay.py:124
 msgid "Tarama bulunamadı: {sid}"
 msgstr "Scan not found: {sid}"
 
@@ -2172,6 +2286,61 @@ msgstr "Allowed transitions from {status}: {allowed}"
 #: orbis/core/services/inventory.py:62
 msgid "Varlık bulunamadı: {ip}"
 msgstr "Asset not found: {ip}"
+
+#: orbis/core/services/replay.py:200
+msgid ""
+"Tarama IP sabitlemeli görünüyor ama command.json'da url_pins yok (eski kayıt); URL'ler sabitlenmiş adresle kalabilir."
+msgstr "The scan looks IP-pinned but command.json has no url_pins (older record); URLs may keep the pinned address."
+
+#: orbis/core/services/replay.py:164
+msgid "Replay yalnızca saklanmış ve özeti kayıtlı ham çıktıyla çalışır."
+msgstr "Replay only works with stored raw output whose digest is recorded."
+
+#: orbis/core/services/replay.py:171
+msgid "Kanıt dosyası silinmiş ya da workspace dışına işaret ediyor."
+msgstr "The evidence file was deleted or points outside the workspace."
+
+#: orbis/core/services/replay.py:172
+#: orbis/core/services/replay.py:183
+msgid ""
+"Workspace yedeğinden geri yükleyin; replay doğrulanamayan çıktıyla çalışmaz."
+msgstr "Restore it from a workspace backup; replay does not work on unverifiable output."
+
+#: orbis/core/services/replay.py:218
+msgid "Taramanın gözlemi yok; hangi parser'ın kullanılacağı bilinmiyor."
+msgstr "The scan has no observations; it is not known which parser to use."
+
+#: orbis/core/services/replay.py:136
+msgid "Replay bulunamadı: {sid}"
+msgstr "Replay not found: {sid}"
+
+#: orbis/core/services/replay.py:161
+msgid "Taramanın birincil ham çıktısı kayıtlı değil: {scan}"
+msgstr "The scan has no recorded primary raw output: {scan}"
+
+#: orbis/core/services/replay.py:170
+msgid "Ham çıktı bulunamadı: {path}"
+msgstr "Raw output not found: {path}"
+
+#: orbis/core/services/replay.py:179
+msgid "Ham çıktının özeti kayıtla uyuşmuyor: {path}"
+msgstr "Raw output digest does not match the record: {path}"
+
+#: orbis/core/services/replay.py:219
+msgid "--parser <kimlik@sürüm> verin."
+msgstr "Pass --parser <id@version>."
+
+#: orbis/core/services/replay.py:137
+msgid "orbis replay {scan}"
+msgstr "orbis replay {scan}"
+
+#: orbis/core/services/replay.py:180
+msgid "Kayıt: {want}; dosya: {got}. Dosya taramadan sonra değişmiş."
+msgstr "Recorded: {want}; file: {got}. The file changed after the scan."
+
+#: orbis/core/services/replay.py:302
+msgid "Replay zaten uygulandı: {sid}"
+msgstr "Replay already applied: {sid}"
 
 #: orbis/core/services/report.py:92
 msgid "Desteklenenler: md, html, json."

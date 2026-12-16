@@ -280,6 +280,19 @@ E6002:
     details: The workspace was created with a newer schema than this orbis version.
     title: Database schema version mismatch
   title: Veritabanı şema sürümü uyumsuz
+E6003:
+  details: Replay, taramanın saklanan ham çıktısını yeniden ayrıştırmadan önce dosyanın SHA-256
+    özetini kayıtla karşılaştırır. Dosya yoksa, workspace dışına işaret ediyorsa ya da özeti
+    uyuşmuyorsa replay reddedilir; doğrulanamayan çıktıdan gözlem üretilmez.
+  en:
+    details: Before re-parsing a scan's stored raw output, replay compares the file's SHA-256 with
+      the recorded one. If the file is missing, points outside the workspace or its digest does
+      not match, replay is refused; no observations are produced from output that cannot be
+      verified.
+    fix: Restore the file from a workspace backup; replay does not work on unverifiable output.
+    title: Raw output could not be verified
+  fix: Dosyayı workspace yedeğinden geri yükleyin; replay doğrulanamayan çıktıyla çalışmaz.
+  title: Ham çıktı doğrulanamadı
 E7003:
   en:
     title: Invalid filter expression

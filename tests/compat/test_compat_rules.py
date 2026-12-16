@@ -100,7 +100,7 @@ def test_removing_a_report_field_or_making_it_nullable_breaks() -> None:
 def test_adding_a_report_field_passes() -> None:
     old = schema("report-v1.json")
     new = copy.deepcopy(old)
-    _summary(new)["properties"]["subdomains"] = {"type": "integer"}
+    _summary(new)["properties"]["ornek_yeni_alan"] = {"type": "integer"}
     assert schema_breaks(old, new) == []
 
 

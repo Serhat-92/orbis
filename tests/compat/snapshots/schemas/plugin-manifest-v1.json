@@ -127,6 +127,58 @@
       "title": "OutputSpec",
       "type": "object"
     },
+    "Permissions": {
+      "additionalProperties": false,
+      "description": "Plugin'in istediği izinler (ADR-011). **Bildirimseldir:** v1.0'da yalnızca gösterilir\n(``orbis plugin install``); uygulanması plugin host ile gelir (ADR-010/011, v1.1).\nİstisna: ``env``'de beyan edilen değişkenleri plugin ``env_overrides`` ile verebilir; çekirdek\nyine de yol, yükleyici ve vekil değişkenlerini reddeder (ADR-013).",
+      "properties": {
+        "env": {
+          "items": {
+            "pattern": "^[A-Z_][A-Z0-9_]{0,63}$",
+            "type": "string"
+          },
+          "title": "Env",
+          "type": "array"
+        },
+        "network": {
+          "anyOf": [
+            {
+              "const": "none",
+              "type": "string"
+            },
+            {
+              "items": {
+                "pattern": "^[A-Za-z0-9.*_-]+:\\d{1,5}$",
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "default": "none",
+          "title": "Network"
+        },
+        "read": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Read",
+          "type": "array"
+        },
+        "subprocess": {
+          "default": false,
+          "title": "Subprocess",
+          "type": "boolean"
+        },
+        "write": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Write",
+          "type": "array"
+        }
+      },
+      "title": "Permissions",
+      "type": "object"
+    },
     "Profile": {
       "additionalProperties": false,
       "properties": {
@@ -335,6 +387,17 @@
       },
       "title": "Param Risk Overrides",
       "type": "object"
+    },
+    "permissions": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Permissions"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "pin_resolved_ips": {
       "default": false,

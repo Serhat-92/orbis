@@ -36,3 +36,26 @@ profillerde kabul etmez.
 `intrusive`). Aracın gerçekte ne yaptığını yazın: ek istek atan, form gönderen veya yük
 deneyen profiller daha yüksek risktedir. `scope_test_type` kapsamın bu taramaya izin verip
 vermediğini belirler; yanlış beyan kapsam denetimini anlamsızlaştırır.
+
+Çekirdek bunu çalışma anında da denetler (ADR-013): `build()`'in ürettiği komutun riski profilin
+ve `param_risk_overrides`'ın verdiğinden düşük olamaz. Test türü ya manifestteki olur ya da en
+kısıtlayıcısı (`intrusive`); başka bir türe geçen komut çalıştırılmaz (`E2009`).
+
+## İzin beyanı (`permissions`, isteğe bağlı)
+
+```yaml
+permissions:
+  network: none            # ya da ["api.example.com:443"]
+  read: []                 # okunacak yollar (bilgi)
+  write: []
+  env: [MYTOOL_TOKEN]      # plugin'in env_overrides ile verebileceği ek değişkenler
+  subprocess: false
+```
+
+Bu bölüm v1.0'da **bildirimseldir**: `orbis plugin install` onaydan önce gösterir ama uygulamaz.
+Uygulanması plugin host ve Linux sandbox ile gelir (ADR-010/011, v1.1).
+
+Tek etkili kısım `env`: burada beyan edilen değişkenleri plugin `env_overrides` ile verebilir.
+Aracın kendi adını taşıyan değişkenler (ör. `DISABLE_NUCLEI_…`) ve `LANG`, `LC_ALL`, `NO_COLOR`,
+`TERM`, `COLUMNS` beyansız da serbesttir. Yol, yükleyici ve vekil değişkenleri (`PATH`, `LD_*`,
+`PYTHON*`, `*_PROXY` …) beyan edilse de reddedilir.

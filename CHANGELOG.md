@@ -34,7 +34,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   çalıştırılabilir" maddesi eklendi (docs/plugins.md). Böylece ADR-010 (v1.1) `plugin_api`
   "1"i kırmadan gelebilir. Mevcut 4 örnek plugin değişmeden geçiyor. Sözleşme kuralı sayısı
   14 → 15.
-- KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/error-codes.json`'a `E2009` eklendi.
+- Manifeste isteğe bağlı `permissions:` bölümü (ADR-011 biçimi: `network`, `read`, `write`,
+  `env`, `subprocess`). v1.0'da bildirimsel: `orbis plugin install` onaydan önce, kodu içe
+  aktarmadan gösteriyor. Uygulanması v1.1'de (ADR-010/011). `env`'de beyan edilen değişkenler
+  ADR-013 ortam denetiminde izinli sayılıyor; tehlikeli adlar yine reddediliyor.
+- KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/error-codes.json`'a `E2009`,
+  `tests/compat/snapshots/schemas/plugin-manifest-v1.json`'a isteğe bağlı `permissions` eklendi.
 
 ### KIRICI (v1.0 öncesi `--json` düzeltmeleri)
 - **KIRICI:** `orbis --json scope check` artık JSON veriyor: `target`, `test_type`, `allowed`,

@@ -673,7 +673,7 @@ msgid ""
 msgstr ""
 "Acknowledge an installed plugin package (no download). Without acknowledgement its code is not loaded."
 
-#: orbis/cli/commands/plugin.py:410
+#: orbis/cli/commands/plugin.py:445
 msgid ""
 "Bir plugin paketinin onayını geri al (kodu bir daha yüklenmez; paket kurulu kalır)."
 msgstr ""
@@ -740,19 +740,19 @@ msgstr "Distribution name installed with pip/uv"
 msgid "Uyarıyı okudum; onayla"
 msgstr "I have read the warning; acknowledge"
 
-#: orbis/cli/commands/plugin.py:362
+#: orbis/cli/commands/plugin.py:364
 msgid ""
 "Proje bakımcılarının incelediği sürüm (verified): kurulu dosyalar kayıttaki özetle aynı. Yine de platformla aynı yetkide çalışır."
 msgstr ""
 "Version reviewed by the project maintainers (verified): the installed files match the recorded digest. It still runs with the platform's privileges."
 
-#: orbis/cli/commands/plugin.py:385
+#: orbis/cli/commands/plugin.py:387
 msgid ""
 "İncelenmemiş üçüncü taraf kod (community). Plugin platformla aynı süreçte ve aynı yetkide çalışır: dosyalarınızı okuyabilir, ağa çıkabilir, süreç başlatabilir. orbis bunu engellemez; yalnızca güvendiğiniz paketleri onaylayın."
 msgstr ""
 "Unreviewed third-party code (community). The plugin runs in the same process and with the same privileges as the platform: it can read your files, reach the network and start processes. orbis does not prevent this; only acknowledge packages you trust."
 
-#: orbis/cli/commands/plugin.py:410
+#: orbis/cli/commands/plugin.py:445
 msgid "Dağıtım adı"
 msgstr "Distribution name"
 
@@ -776,22 +776,22 @@ msgstr ""
 msgid "Geliştirici modu (local)"
 msgstr "Developer mode (local)"
 
-#: orbis/cli/commands/plugin.py:371
+#: orbis/cli/commands/plugin.py:373
 msgid ""
 "Hash sabitli kurulum (requirements dosyasına, pip install --require-hashes):"
 msgstr ""
 "Hash-pinned install (in a requirements file, pip install --require-hashes):"
 
-#: orbis/cli/commands/plugin.py:392
+#: orbis/cli/commands/plugin.py:394
 msgid "Plugin onayı"
 msgstr "Plugin acknowledgement"
 
-#: orbis/cli/commands/plugin.py:395
+#: orbis/cli/commands/plugin.py:397
 #: orbis/cli/commands/scan.py:53
 msgid "--json ile etkileşimli onay alınamaz."
 msgstr "Interactive approval is not possible with --json."
 
-#: orbis/cli/commands/plugin.py:396
+#: orbis/cli/commands/plugin.py:398
 msgid "Bu paketi onaylıyor musunuz?"
 msgstr "Do you acknowledge this package?"
 
@@ -817,15 +817,24 @@ msgstr ""
 msgid "{name} bir orbis plugin paketi değil."
 msgstr "{name} is not an orbis plugin package."
 
-#: orbis/cli/commands/plugin.py:377
+#: orbis/cli/commands/plugin.py:379
 msgid ""
 "Bu sürüm verified kaydında, ama kurulu dosyalar kayıttaki özetle uyuşmuyor (değiştirilmiş kurulum ya da farklı derleme). Community olarak ele alınır."
 msgstr ""
 "This version is in the verified registry, but the installed files do not match the recorded digest (modified installation or a different build). It is treated as community."
 
-#: orbis/cli/commands/plugin.py:395
+#: orbis/cli/commands/plugin.py:397
 msgid "--yes ekleyin."
 msgstr "Add --yes."
+
+#: orbis/cli/commands/plugin.py:424
+msgid "{id}: izin beyanı yok."
+msgstr "{id}: no permissions declared."
+
+#: orbis/cli/commands/plugin.py:427
+msgid ""
+"{id} izinleri (bildirimsel; bu sürümde uygulanmaz): ağ: {network}; okuma: {read}; yazma: {write}; ortam: {env}; alt süreç: {subprocess}"
+msgstr "{id} permissions (declarative; not enforced in this version): network: {network}; read: {read}; write: {write}; env: {env}; subprocess: {subprocess}"
 
 #: orbis/cli/commands/plugin.py:179
 #: orbis/sdk/testing.py:194
@@ -840,11 +849,21 @@ msgstr "Package not installed: {name}"
 msgid "Pakette '{group}' entry point'i yok."
 msgstr "The package has no '{group}' entry point."
 
-#: orbis/cli/commands/plugin.py:415
+#: orbis/cli/commands/plugin.py:436
+#: orbis/tui/panes/settings.py:91
+msgid "evet"
+msgstr "yes"
+
+#: orbis/cli/commands/plugin.py:436
+#: orbis/tui/panes/settings.py:91
+msgid "hayır"
+msgstr "no"
+
+#: orbis/cli/commands/plugin.py:450
 msgid "✔ Onay geri alındı: {name}"
 msgstr "✔ Acknowledgement revoked: {name}"
 
-#: orbis/cli/commands/plugin.py:417
+#: orbis/cli/commands/plugin.py:452
 msgid "Onaylı değil: {name}"
 msgstr "Not acknowledged: {name}"
 
@@ -2870,25 +2889,25 @@ msgstr "Parser {ref} is already registered; the plugin's version was ignored"
 msgid "version_regex bir yakalama grubu içermeli"
 msgstr "version_regex must contain a capture group"
 
-#: orbis/plugins/manifest.py:145
+#: orbis/plugins/manifest.py:167
 msgid "Her adaptör en az 'standard' profilini tanımlamalıdır."
 msgstr "Every adapter must define at least the 'standard' profile."
 
-#: orbis/plugins/manifest.py:152
+#: orbis/plugins/manifest.py:174
 msgid "Manifest bir 'primary' çıktı tanımlamalıdır."
 msgstr "The manifest must define a 'primary' output."
 
-#: orbis/plugins/manifest.py:159
+#: orbis/plugins/manifest.py:181
 msgid "tool.executable bir yol değil, yalnızca araç adı olmalı."
 msgstr "tool.executable must be only the tool name, not a path."
 
-#: orbis/plugins/manifest.py:174
+#: orbis/plugins/manifest.py:196
 msgid "Manifest kökünde bir eşleme (mapping) bekleniyordu."
 msgstr "A mapping was expected at the root of the manifest."
 
-#: orbis/plugins/manifest.py:173
-#: orbis/plugins/manifest.py:182
-#: orbis/plugins/manifest.py:186
+#: orbis/plugins/manifest.py:195
+#: orbis/plugins/manifest.py:204
+#: orbis/plugins/manifest.py:208
 msgid "Manifest geçersiz: {path}"
 msgstr "Invalid manifest: {path}"
 
@@ -2896,11 +2915,11 @@ msgstr "Invalid manifest: {path}"
 msgid "Profilde izin verilmeyen bayrak: {v0}"
 msgstr "Flag not allowed in a profile: {v0}"
 
-#: orbis/plugins/manifest.py:199
+#: orbis/plugins/manifest.py:221
 msgid "Manifest okunamadı: {path}"
 msgstr "Manifest could not be read: {path}"
 
-#: orbis/plugins/manifest.py:235
+#: orbis/plugins/manifest.py:257
 msgid "Geçersiz sürüm belirteci: {clause!r}"
 msgstr "Invalid version specifier: {clause!r}"
 
@@ -3814,14 +3833,6 @@ msgstr "Configuration (config.toml, read-only)"
 #: orbis/tui/panes/settings.py:50
 msgid "Araç sağlığı"
 msgstr "Tool health"
-
-#: orbis/tui/panes/settings.py:91
-msgid "evet"
-msgstr "yes"
-
-#: orbis/tui/panes/settings.py:91
-msgid "hayır"
-msgstr "no"
 
 #: orbis/tui/panes/settings.py:83
 msgid "açık"

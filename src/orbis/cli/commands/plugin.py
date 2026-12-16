@@ -11,7 +11,7 @@ import asyncio
 import contextlib
 import os
 from dataclasses import asdict, dataclass, field
-from importlib.metadata import PackageNotFoundError, distribution
+from importlib.metadata import Distribution, PackageNotFoundError, distribution
 from pathlib import Path
 
 import typer
@@ -33,7 +33,7 @@ from orbis.plugins.manager import (
     PluginStatus,
     local_entry_points,
 )
-from orbis.plugins.manifest import load_manifest_with_warnings
+from orbis.plugins.manifest import load_manifest, load_manifest_with_warnings
 from orbis.plugins.trust import TrustStore, normalize_dist
 from orbis.sdk.testing import Status, check_plugin
 
@@ -357,6 +357,8 @@ def install_cmd(
         safe("entry points: " + ", ".join(f"{e.name} = {e.value}" for e in eps) + "\n")
     )
     body.append("\n")
+    for line in _permission_lines(dist):
+        body.append_text(line)
     if verified:
         body.append(
             _(
@@ -404,6 +406,39 @@ def install_cmd(
         files_mismatch=check.status == "mismatch",
     )
     _report_loaded(_registry(), source_prefix=f"entry_point:{normalize_dist(name)}")
+
+
+def _permission_lines(dist: Distribution) -> list[Text]:
+    """Paketteki manifestlerin istediği izinler (ADR-011). Kod içe aktarılmadan, yalnızca YAML
+    okunarak gösterilir; v1.0'da bildirimseldir, uygulanmaz."""
+    out: list[Text] = []
+    for rel in dist.files or ():
+        if rel.name != "manifest.yaml":
+            continue
+        try:
+            manifest = load_manifest(Path(str(dist.locate_file(rel))))
+        except OrbisError:
+            continue
+        perms = manifest.permissions
+        if perms is None:
+            line = _("{id}: izin beyanı yok.").format(id=manifest.id)
+        else:
+            network = perms.network if isinstance(perms.network, str) else ", ".join(perms.network)
+            line = _(
+                "{id} izinleri (bildirimsel; bu sürümde uygulanmaz): ağ: {network}; okuma: "
+                "{read}; yazma: {write}; ortam: {env}; alt süreç: {subprocess}"
+            ).format(
+                id=manifest.id,
+                network=network,
+                read=", ".join(perms.read) or "—",
+                write=", ".join(perms.write) or "—",
+                env=", ".join(perms.env) or "—",
+                subprocess=_("evet") if perms.subprocess else _("hayır"),
+            )
+        out.append(safe(line + "\n"))
+    if out:
+        out.append(Text("\n"))
+    return out
 
 
 @app.command("revoke")

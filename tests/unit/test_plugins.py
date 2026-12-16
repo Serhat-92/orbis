@@ -604,3 +604,60 @@ def test_verified_entry_script_matches_load_time_digest(config: Config, tmp_path
     assert item["wheel_sha256"] == hashlib.sha256(b"wheel").hexdigest()
     reg = registry(config, verified_ep(dist), verified=out)
     assert reg.pending[0].trust is Trust.VERIFIED
+
+
+# ------------------------------------------------------------------ izin beyanı (ADR-011)
+SDKWEB_MANIFEST = (
+    Path(__file__).parents[1]
+    / "fixtures/plugins/orbis-sdk-whatweb/src/orbis_sdk_whatweb/manifest.yaml"
+).read_text()
+
+
+def _with_permissions(block: str) -> dict[str, Any]:
+    data: dict[str, Any] = yaml.safe_load(SDKWEB_MANIFEST)
+    data["permissions"] = yaml.safe_load(block)
+    return data
+
+
+def test_permissions_are_optional_and_validated() -> None:
+    assert validate_manifest_data(yaml.safe_load(SDKWEB_MANIFEST), "m")[0].permissions is None
+    ok = validate_manifest_data(
+        _with_permissions("{network: ['api.example.com:443'], env: [SDKWEB_TOKEN]}"), "m"
+    )[0]
+    assert ok.permissions is not None and ok.permissions.network == ["api.example.com:443"]
+    assert ok.permissions.subprocess is False and ok.permissions.read == []
+    for bad in ("{network: anywhere}", "{env: ['lower']}", "{network: ['host']}", "{exec: true}"):
+        with pytest.raises(ManifestError):
+            validate_manifest_data(_with_permissions(bad), "m")
+
+
+def test_install_panel_shows_declared_permissions_without_importing(tmp_path: Path) -> None:
+    from orbis.cli.commands.plugin import _permission_lines
+
+    text = yaml.safe_dump(
+        _with_permissions("{network: none, env: [SDKWEB_TOKEN], subprocess: true}")
+    )
+    dist = FakeDistribution(
+        tmp_path / "site",
+        {"orbis_web2/manifest.yaml": text, "orbis_web2/__init__.py": "raise SystemExit(9)\n"},
+    )
+    lines = " ".join(t.plain for t in _permission_lines(dist))
+    assert "bildirimsel" in lines and "SDKWEB_TOKEN" in lines and "ağ: none" in lines
+    assert "alt süreç: evet" in lines
+
+
+def test_declared_env_is_allowed_but_dangerous_names_never(tmp_path: Path) -> None:
+    from orbis.core.plugin_guard import SpecContext, spec_problems
+
+    manifest = Manifest.model_validate(
+        _with_permissions("{env: [EXTRA_TOKEN, LD_PRELOAD]}") | {"trust": "community"}
+    )
+    adapter = WhatWebAdapter(manifest=manifest)
+    req = ScanRequest(targets=("http://192.0.2.10/",))
+    spec = adapter.build(req, tmp_path)
+    ctx = SpecContext.build(req, tmp_path, manifest)
+    import dataclasses
+
+    assert spec_problems(dataclasses.replace(spec, env_overrides={"EXTRA_TOKEN": "x"}), ctx) == []
+    out = spec_problems(dataclasses.replace(spec, env_overrides={"LD_PRELOAD": "/x.so"}), ctx)
+    assert any("LD_PRELOAD" in p for p in out)

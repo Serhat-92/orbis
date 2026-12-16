@@ -4,6 +4,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Changed
+- Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel
+  sabitlemelerine çekildi: `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0. Dependabot
+  şablon dizinini taramadığı için yeni test (`tests/unit/test_workflow_pins.py`) şablon
+  sabitlemelerinin depodakilerle aynı olmasını ve her `uses:` satırının SHA + sürüm yorumu
+  taşımasını denetler.
+
 ### Fixed
 - TUI: sekme etkinleşme iletisi, ekranlar DOM'dan sökülürken (kapanış) gelirse uygulama
   `NoMatches` ile çökmüyor; ileti yok sayılıyor. CI'da Python 3.12'de görüldü.

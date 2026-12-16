@@ -41,4 +41,9 @@ class ScanRepository:
         return self.s.scalars(select(Coverage).where(Coverage.scan_id == scan_id)).all()
 
     def observations(self, scan_id: str) -> Sequence[ObservationRow]:
-        return self.s.scalars(select(ObservationRow).where(ObservationRow.scan_id == scan_id)).all()
+        """Taramanın **etkin** gözlemleri (replay gözlemleri hariç)."""
+        return self.s.scalars(
+            select(ObservationRow).where(
+                ObservationRow.scan_id == scan_id, ObservationRow.replay_id.is_(None)
+            )
+        ).all()

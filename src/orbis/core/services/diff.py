@@ -39,7 +39,11 @@ class DiffService:
             scans.sort(key=lambda x: x.created_at)
             ids = [x.id for x in scans]
             order = {x.id: i for i, x in enumerate(scans)}
-            rows = s.scalars(select(ObservationRow).where(ObservationRow.scan_id.in_(ids))).all()
+            rows = s.scalars(
+                select(ObservationRow).where(
+                    ObservationRow.scan_id.in_(ids), ObservationRow.replay_id.is_(None)
+                )
+            ).all()
             rows = sorted(rows, key=lambda r: (order[r.scan_id], r.created_at))
             cov = s.scalars(select(Coverage).where(Coverage.scan_id.in_(ids))).all()
             short = tuple(x.short_id for x in scans)

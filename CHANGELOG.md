@@ -4,6 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### KIRICI (Faz 7 dal 3: replay)
+- **KIRICI:** workspace şeması 7 → 8 (göç `0008_replays`: `replays` tablosu,
+  `observations.replay_id`). v0.6+ workspace'leri açılışta otomatik göç eder, göçten önce yedek
+  alınır. Göç edilmiş bir workspace eski orbis sürümleriyle açılamaz (geri göç desteklenmez;
+  `docs/stability.md`).
+
 ### Security (Faz 7 dal 2: plugin sertleştirmesi)
 - **ADR-013 uygulandı:** çekirdek, plugin'in ürettiği komutu çalıştırmadan önce yeniden
   doğruluyor (`orbis.core.plugin_guard`). Denetlenenler:

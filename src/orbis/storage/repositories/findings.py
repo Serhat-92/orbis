@@ -43,7 +43,10 @@ class FindingRepository:
     def refresh(self) -> dict[str, int]:
         rows = self.s.scalars(
             select(ObservationRow)
-            .where(ObservationRow.type.in_((OBS_ENDPOINT, OBS_TECHNOLOGY, OBS_FINDING)))
+            .where(
+                ObservationRow.type.in_((OBS_ENDPOINT, OBS_TECHNOLOGY, OBS_FINDING)),
+                ObservationRow.replay_id.is_(None),
+            )
             .order_by(ObservationRow.observed_at, ObservationRow.created_at)
         ).all()
         return self.derive_from(rows)

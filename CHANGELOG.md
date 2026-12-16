@@ -13,6 +13,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   Etkilenen alanlar: `history.created_at`, `assets list` içindeki `first_seen`/`last_seen`,
   `findings list` içindeki `first_seen`/`last_seen` ve diğer `--json` komutlarındaki tüm zaman
   damgaları.
+- **KIRICI:** JSON raporda (`report-v1`) tüm zaman damgaları açık UTC (`…Z`). Önceden yalnızca
+  `generated_at` öyleydi; veritabanından gelenler (`created_at`, `first_seen`, `last_seen` …)
+  saat dilimsiz yazılıyordu. Şema (`report-v1.json`) değişmedi; değerler artık şemadaki
+  `date-time` biçimine (RFC 3339) uyuyor. HTML ve Markdown görünümü değişmedi.
 
 ### Changed
 - Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel

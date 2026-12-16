@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-plugin-list.json",
+  "title": "orbis plugin list",
+  "description": "Sıra: yüklenenler (çekirdek, sonra keşif sırası), bekleyenler, reddedilenler.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "version",
+      "source",
+      "dist",
+      "trust",
+      "status",
+      "plugin_api",
+      "health",
+      "error_code",
+      "error",
+      "fix",
+      "warnings"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "version": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "source": {
+        "type": "string"
+      },
+      "dist": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "trust": {
+        "enum": [
+          "core",
+          "verified",
+          "community",
+          "local"
+        ]
+      },
+      "status": {
+        "enum": [
+          "loaded",
+          "pending",
+          "rejected"
+        ]
+      },
+      "plugin_api": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "health": {
+        "enum": [
+          "ok",
+          "warn",
+          "miss",
+          "fail",
+          null
+        ]
+      },
+      "error_code": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "error": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "fix": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

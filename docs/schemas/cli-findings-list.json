@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-findings-list.json",
+  "title": "orbis findings list",
+  "description": "Sıra: bulgu kimliği.",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "type",
+      "rule",
+      "title",
+      "severity",
+      "confidence",
+      "status",
+      "location",
+      "fingerprint",
+      "first_seen",
+      "last_seen"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "type": {
+        "type": "string"
+      },
+      "rule": {
+        "type": "string"
+      },
+      "title": {
+        "type": "string"
+      },
+      "severity": {
+        "enum": [
+          "info",
+          "low",
+          "medium",
+          "high",
+          "critical"
+        ]
+      },
+      "confidence": {
+        "enum": [
+          "tentative",
+          "firm",
+          "confirmed"
+        ]
+      },
+      "status": {
+        "enum": [
+          "open",
+          "confirmed",
+          "resolved",
+          "false_positive",
+          "accepted_risk"
+        ]
+      },
+      "location": {
+        "type": "string"
+      },
+      "fingerprint": {
+        "type": "string"
+      },
+      "first_seen": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$",
+        "description": "ISO 8601 / RFC 3339, her zaman açık UTC (…Z)."
+      },
+      "last_seen": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$",
+        "description": "ISO 8601 / RFC 3339, her zaman açık UTC (…Z)."
+      }
+    }
+  }
+}

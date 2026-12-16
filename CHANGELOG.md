@@ -24,6 +24,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   gerekçe yoksa `reason` artık `null`; önceden boş metindi (`""`). Diğer `--json` çıktılarındaki
   "yok" değerleriyle (ör. `scan`'deki `rejection`) aynı.
 
+### Added
+- `docs/stability.md`: v1.0'dan itibaren taahhüt edilen ve edilmeyen yüzeyler, `--json` kuralları,
+  kırıcı değişiklik süreci. README'den bağlantı.
+- `docs/schemas/cli-*.json`: 7 komutun `--json` şeması (`scan`, `history`, `assets list`,
+  `findings list`, `scope check`, `plugin list`, `workflow status`). Her komutun boş ve dolu
+  workspace'teki çıktısı şemaya karşı doğrulanır (`tests/unit/test_cli_json_schemas.py`).
+
 ### Changed
 - Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel
   sabitlemelerine çekildi: `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0. Dependabot

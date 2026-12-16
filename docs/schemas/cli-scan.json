@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-scan.json",
+  "title": "orbis scan (services | web | run)",
+  "description": "`orbis --json scan …` stdout belgesi. Taahhüt: docs/stability.md (v1.x boyunca alan yalnızca eklenir).",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scan",
+        "tool",
+        "tool_version",
+        "profile",
+        "argv",
+        "risk",
+        "test_type",
+        "allowed",
+        "rejection",
+        "elevated",
+        "scope",
+        "warnings",
+        "explanations"
+      ],
+      "properties": {
+        "scan": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tool": {
+          "type": "string"
+        },
+        "tool_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "profile": {
+          "type": "string"
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "risk": {
+          "enum": [
+            "passive",
+            "active-light",
+            "active",
+            "intrusive"
+          ]
+        },
+        "test_type": {
+          "enum": [
+            "passive",
+            "active-discovery",
+            "active-web",
+            "intrusive"
+          ]
+        },
+        "allowed": {
+          "type": "boolean"
+        },
+        "rejection": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "elevated": {
+          "type": "boolean"
+        },
+        "scope": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "target",
+              "allowed",
+              "reason"
+            ],
+            "properties": {
+              "target": {
+                "type": "string"
+              },
+              "allowed": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "explanations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "token",
+              "summary"
+            ],
+            "properties": {
+              "token": {
+                "type": "string"
+              },
+              "summary": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "description": "Önizleme: --dry-run ya da kapsam reddi (çıkış 3). Hiçbir şey çalıştırılmadı."
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scan",
+        "state",
+        "parse_status",
+        "exit_code",
+        "observations",
+        "warnings",
+        "inventory"
+      ],
+      "properties": {
+        "scan": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "PENDING",
+            "VALIDATING",
+            "AWAITING_APPROVAL",
+            "READY",
+            "RUNNING",
+            "COMPLETED",
+            "FAILED",
+            "TIMEOUT",
+            "CANCELLED",
+            "REJECTED",
+            "DECLINED"
+          ]
+        },
+        "parse_status": {
+          "enum": [
+            "NOT_STARTED",
+            "OK",
+            "PARTIAL",
+            "FAILED",
+            "SKIPPED"
+          ]
+        },
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "observations": {
+          "type": "integer"
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inventory": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Envanter değişiklik sayaçları (ör. hosts_created)."
+        }
+      },
+      "description": "Sonuç: tarama çalıştırıldı (--yes)."
+    }
+  ]
+}

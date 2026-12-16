@@ -29,6 +29,8 @@ WhatWeb, httpx, Gobuster, DNSx, plus plugins such as Nuclei and Subfinder). Ever
   uv sync --extra dev` (or `pip install -e '.[dev]'`), then `orbis doctor`. External tools are
   not bundled. **Not published on PyPI yet.**
 - **Status:** `v0.6.0`, **pre-alpha — APIs, CLI output and data formats may still change.**
+  What will be frozen from v1.0 (SDK, workspace schema, exit/error codes, `--json` of 7
+  commands, JSON report) is listed in [docs/stability.md](docs/stability.md).
   The user interface supports Turkish and English (`ORBIS_LANG=en`); most documentation is
   currently in Turkish.
 - **Plugins run code:** approving a plugin runs its code with orbis's privileges; `verified`
@@ -56,7 +58,9 @@ Faz 5'ten `orbis tui` ([docs/tui.md](docs/tui.md)), HTML/JSON rapor
 ([docs/reports.md](docs/reports.md)), Türkçe/İngilizce arayüz; Faz 4'ten workflow'lar
 ([docs/workflows.md](docs/workflows.md)); Faz 3'ten kapsam farkında diff, adaylar, korelasyon,
 bulgular. Ayrıntı: [docs/roadmap.md](docs/roadmap.md); gerçek araçlarla uçtan uca kayıtlar:
-[docs/demo.md](docs/demo.md).
+[docs/demo.md](docs/demo.md). v1.0'dan itibaren neyin kırılmayacağı (SDK, workspace şeması,
+çıkış ve hata kodları, 7 komutun `--json` çıktısı, JSON rapor):
+[docs/stability.md](docs/stability.md).
 
 > **v0.6.0'da kırıcı değişiklik:** harici plugin'ler (`orbis.plugins` entry point'leri) artık
 > **onay verilmeden içe aktarılmaz** (`orbis plugin install <dağıtım>`); manifestteki `trust:`
@@ -150,7 +154,7 @@ orbis workflow list                                    # şablonlar: web-recon-b
 orbis workflow validate|show web-recon-basic -i target=10.10.10.5   # doğrulama ve risk özeti
 orbis workflow run web-recon-basic -i target=10.10.10.5 [--dry-run]   # özet + onay, sonra görevler (docs/workflows.md)
 orbis workflow approve R-0001 dirs --all · resume · status · history · cancel
-orbis --json <komut>                           # betikler için JSON çıktı
+orbis --json <komut>                           # betikler için JSON çıktı (şemalar: docs/stability.md)
 orbis --quiet <komut> · orbis --no-color <komut>  # yalnızca hata/sonuç · renksiz
 orbis report generate -f html|json [-o kopya] [--diff 0001 0004]
 orbis tui                                      # terminal arayüzü (docs/tui.md)

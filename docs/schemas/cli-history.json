@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-history.json",
+  "title": "orbis history",
+  "description": "En yeni önce (oluşturma zamanı, sonra kimlik; azalan).",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "id",
+      "tool",
+      "tool_version",
+      "profile",
+      "targets",
+      "state",
+      "parse_status",
+      "risk",
+      "origin",
+      "created_at"
+    ],
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "tool": {
+        "type": "string"
+      },
+      "tool_version": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "profile": {
+        "type": "string"
+      },
+      "targets": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "state": {
+        "enum": [
+          "PENDING",
+          "VALIDATING",
+          "AWAITING_APPROVAL",
+          "READY",
+          "RUNNING",
+          "COMPLETED",
+          "FAILED",
+          "TIMEOUT",
+          "CANCELLED",
+          "REJECTED",
+          "DECLINED"
+        ]
+      },
+      "parse_status": {
+        "enum": [
+          "NOT_STARTED",
+          "OK",
+          "PARTIAL",
+          "FAILED",
+          "SKIPPED"
+        ]
+      },
+      "risk": {
+        "enum": [
+          "passive",
+          "active-light",
+          "active",
+          "intrusive"
+        ]
+      },
+      "origin": {
+        "type": "string",
+        "description": "platform | import (eklenebilir)"
+      },
+      "created_at": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "Z$",
+        "description": "ISO 8601 / RFC 3339, her zaman açık UTC (…Z)."
+      }
+    }
+  }
+}

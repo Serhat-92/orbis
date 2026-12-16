@@ -271,6 +271,15 @@ BROKEN: dict[str, tuple[str, Callable[[Path], None]]] = {
     "meta-missing": ("SDK013", _remove("tests/fixtures/0.6/basic.meta.yaml")),
     "golden-missing": ("SDK014", _remove("tests/golden/sdkweb_json@1/0.5/basic.json")),
     "golden-drift": ("SDK014", _tamper_golden),
+    "not-serializable": (
+        "SDK015",
+        _adapter_body(
+            "\n    def build(self, request, workdir):\n"
+            "        import dataclasses\n"
+            "        spec = super().build(request, workdir)\n"
+            "        return dataclasses.replace(spec, ports=frozenset({'80'}))\n"
+        ),
+    ),
 }
 
 

@@ -61,6 +61,18 @@ Plugin API sürümü (`plugin_api: "1"`) platform sürümünden bağımsızdır:
 plugin sözleşmesi değişmediği sürece `1` kalır. Bir sürüm kaldırılmadan önce en az bir küçük
 platform sürümü boyunca uyarı verilir (spec 18.5).
 
+**`plugin_api` "1" "host'a hazır"dır:** plugin kodu ayrı bir süreçte çalıştırılabilir (ADR-010,
+v1.1'de). Bu yüzden:
+
+- `build()`'in girdisi (`ScanRequest`) ve çıktısı (`CommandSpec`), `parse()`'ın gözlemleri JSON'a
+  gidip aynen geri gelebilmelidir: tuple yerine liste, `datetime` yerine ISO metin, küme yok
+  (SDK015).
+- Plugin, çağrılar arasında paylaşılan süreç durumuna (modül düzeyi önbellek, çekirdek nesneleri)
+  güvenmemelidir.
+- Çekirdek, plugin çıktısını güvenilmez veri olarak yeniden doğrular (ADR-013): kapsam kararı
+  olmayan hedef, düşürülmüş risk, girdi/çıktı dosyası bayrağı, yol değiştiren ortam değişkeni
+  ya da sınırı aşan gözlem kabul edilmez (`E2009`; gözlemler için uyarı ve `PARTIAL`).
+
 ## Manifest şeması
 
 JSON Schema (draft 2020-12): [schemas/plugin-manifest-v1.json](schemas/plugin-manifest-v1.json).
@@ -150,6 +162,7 @@ pytest -p orbis.sdk.pytest_plugin               # plugin deposunda: her kural ay
 | SDK012 | Birincil parser plugin'in `parsers` listesinde (veya bir çekirdek parser) |
 | SDK013 | Fixture'lar ve `meta.yaml` (`tool_version`); tek araç sürümü uyarıdır — `verified` için en az iki (18.4) |
 | SDK014 | Her fixture'ın golden'ı var ve parser çıktısı onunla aynı |
+| SDK015 | "Host'a hazır": her profilin `CommandSpec`'i ve her fixture'ın gözlemleri JSON'a gidip aynen geri geliyor (`orbis.plugins.wire`) |
 
 Testler aracı **çalıştırmaz** ve ağa çıkmaz; örnek hedefler belgeleme aralıklarındandır
 (192.0.2.0/24, `app.example.com`). Plugin kodu ise içe aktarılır: güvenmediğiniz bir plugin'i

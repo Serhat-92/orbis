@@ -28,6 +28,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   - Bakımcı aracı: `scripts/verified_entry.py`.
   - **Davranış değişikliği:** eski liste biçimindeki (`versions: ["1.0"]`) ya da özeti olmayan
     kayıt artık `verified` sayılmıyor. Kayıt bugün boş; etkilenen kurulum yok.
+- **SDK015 ("host'a hazır" sözleşme):** `orbis plugin test`, her profilin `CommandSpec`'inin
+  ve her fixture'ın gözlemlerinin JSON'a gidip aynen geri geldiğini denetliyor
+  (`orbis.plugins.wire`). `plugin_api` "1" belgesine "plugin kodu ayrı bir süreçte
+  çalıştırılabilir" maddesi eklendi (docs/plugins.md). Böylece ADR-010 (v1.1) `plugin_api`
+  "1"i kırmadan gelebilir. Mevcut 4 örnek plugin değişmeden geçiyor. Sözleşme kuralı sayısı
+  14 → 15.
 - KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/error-codes.json`'a `E2009` eklendi.
 
 ### KIRICI (v1.0 öncesi `--json` düzeltmeleri)

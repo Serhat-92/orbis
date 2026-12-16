@@ -15,7 +15,7 @@ Kriterler ve akış: [docs/plugin-guide/10-verified.md](../../docs/plugin-guide/
 
 ## Otomatik kriterler
 
-- [ ] `orbis plugin test . --verified` yeşil (SDK001–SDK014, uyarı yok)
+- [ ] `orbis plugin test . --verified` yeşil (SDK001–SDK015, uyarı yok)
 - [ ] En az iki araç sürümünden gerçek (lab) çıktı fixture'ı ve golden
 - [ ] `pip-audit` temiz
 

@@ -52,7 +52,7 @@ yanlış alarm vermez.
 
 `v0.6.0` — Faz 6 (Plugin ekosistemi): yeni araç adaptörleri çekirdeğe dokunmadan, ayrı paketler
 olarak yazılır ([plugin rehberi](docs/plugin-guide/README.md), şablon `templates/plugin/`,
-`orbis.sdk`, `orbis plugin test` ile 14 sözleşme kuralı). Örnek topluluk adaptörleri:
+`orbis.sdk`, `orbis plugin test` ile 15 sözleşme kuralı). Örnek topluluk adaptörleri:
 [Subfinder](plugins/orbis-subfinder/README.md) ve [Nuclei](plugins/orbis-nuclei/README.md).
 Faz 5'ten `orbis tui` ([docs/tui.md](docs/tui.md)), HTML/JSON rapor
 ([docs/reports.md](docs/reports.md)), Türkçe/İngilizce arayüz; Faz 4'ten workflow'lar

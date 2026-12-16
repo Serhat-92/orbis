@@ -11,7 +11,7 @@ Kaynak: [Faz 7 planı](plans/faz-7.md) (dal 1, `faz-7/stability-contract`), kara
 
 | Yüzey | Taahhüt | Koruyan test |
 |---|---|---|
-| **`plugin_api` "1" ve `orbis.sdk`** | `orbis.sdk.__all__` içindeki adlar, imzaları, enum üyeleri ve sabitleri v1.x boyunca kaldırılmaz, anlamı değişmez; yalnızca **ekleme**. Kaldırma `plugin_api` "2" demektir; öncesinde en az bir küçük sürüm boyunca kullanımdan kalkma uyarısı verilir. | `tests/compat/test_sdk_surface.py` (altın kopya: `tests/compat/snapshots/sdk-surface.json`); SDK001–SDK014 sözleşme testleri |
+| **`plugin_api` "1" ve `orbis.sdk`** | `orbis.sdk.__all__` içindeki adlar, imzaları, enum üyeleri ve sabitleri v1.x boyunca kaldırılmaz, anlamı değişmez; yalnızca **ekleme**. Kaldırma `plugin_api` "2" demektir; öncesinde en az bir küçük sürüm boyunca kullanımdan kalkma uyarısı verilir. | `tests/compat/test_sdk_surface.py` (altın kopya: `tests/compat/snapshots/sdk-surface.json`); SDK001–SDK015 sözleşme testleri |
 | **Plugin manifest şeması** | `plugin-manifest-v1.json`'a yalnızca isteğe bağlı alan eklenir. | `tests/compat/test_schema_snapshots.py` |
 | **Workspace şeması** | v0.6+ ile oluşturulmuş bir workspace v1.x'te açılır ve otomatik göç edilir; göçten önce yedek alınır. Geri göç (downgrade) desteklenmez. | `tests/compat/test_workspaces.py` (`tests/compat/workspaces/`: her sürümden dondurulmuş küçük workspace) |
 | **CLI çıkış kodları** | 0–6'nın anlamı değişmez; yeni kod yalnızca eklenir. | `tests/compat/test_codes.py`, `tests/unit/test_exit_codes.py` |

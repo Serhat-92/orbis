@@ -1,4 +1,4 @@
-"""Adaptöre özgü testler. Sözleşme testleri (SDK001–SDK014) pyproject'teki pytest eklentisiyle
+"""Adaptöre özgü testler. Sözleşme testleri (SDK001–SDK015) pyproject'teki pytest eklentisiyle
 ayrıca çalışır; burada aracınıza özgü davranışı sabitleyin."""
 
 from pathlib import Path

@@ -743,7 +743,8 @@ msgstr "I have read the warning; acknowledge"
 #: orbis/cli/commands/plugin.py:362
 msgid ""
 "Proje bakımcılarının incelediği sürüm (verified): kurulu dosyalar kayıttaki özetle aynı. Yine de platformla aynı yetkide çalışır."
-msgstr "Version reviewed by the project maintainers (verified): the installed files match the recorded digest. It still runs with the platform's privileges."
+msgstr ""
+"Version reviewed by the project maintainers (verified): the installed files match the recorded digest. It still runs with the platform's privileges."
 
 #: orbis/cli/commands/plugin.py:385
 msgid ""
@@ -756,7 +757,7 @@ msgid "Dağıtım adı"
 msgstr "Distribution name"
 
 #: orbis/cli/commands/plugin.py:184
-#: orbis/sdk/testing.py:199
+#: orbis/sdk/testing.py:203
 msgid "manifest.yaml bulunamadı"
 msgstr "manifest.yaml not found"
 
@@ -778,7 +779,8 @@ msgstr "Developer mode (local)"
 #: orbis/cli/commands/plugin.py:371
 msgid ""
 "Hash sabitli kurulum (requirements dosyasına, pip install --require-hashes):"
-msgstr "Hash-pinned install (in a requirements file, pip install --require-hashes):"
+msgstr ""
+"Hash-pinned install (in a requirements file, pip install --require-hashes):"
 
 #: orbis/cli/commands/plugin.py:392
 msgid "Plugin onayı"
@@ -818,14 +820,15 @@ msgstr "{name} is not an orbis plugin package."
 #: orbis/cli/commands/plugin.py:377
 msgid ""
 "Bu sürüm verified kaydında, ama kurulu dosyalar kayıttaki özetle uyuşmuyor (değiştirilmiş kurulum ya da farklı derleme). Community olarak ele alınır."
-msgstr "This version is in the verified registry, but the installed files do not match the recorded digest (modified installation or a different build). It is treated as community."
+msgstr ""
+"This version is in the verified registry, but the installed files do not match the recorded digest (modified installation or a different build). It is treated as community."
 
 #: orbis/cli/commands/plugin.py:395
 msgid "--yes ekleyin."
 msgstr "Add --yes."
 
 #: orbis/cli/commands/plugin.py:179
-#: orbis/sdk/testing.py:190
+#: orbis/sdk/testing.py:194
 msgid "[project.entry-points.\"{group}\"] tanımlı değil"
 msgstr "[project.entry-points.\"{group}\"] is not defined"
 
@@ -2793,7 +2796,8 @@ msgstr ""
 #: orbis/plugins/manager.py:190
 msgid ""
 "Kurulu dosyalar verified kaydındaki özetle uyuşmuyor (değiştirilmiş kurulum ya da farklı derleme); community olarak ele alınıyor (ADR-012)."
-msgstr "Installed files do not match the digest in the verified registry (modified installation or a different build); treated as community (ADR-012)."
+msgstr ""
+"Installed files do not match the digest in the verified registry (modified installation or a different build); treated as community (ADR-012)."
 
 #: orbis/plugins/manager.py:291
 msgid "adaptörün 'manifest' özelliği doğrulanmış bir Manifest değil"
@@ -2945,231 +2949,248 @@ msgstr "scope.yaml could not be read: {exc}"
 msgid "Wildcard kuralı '*.alan.adi' biçiminde olmalı: {value!r}"
 msgstr "A wildcard rule must have the form '*.domain.name': {value!r}"
 
-#: orbis/sdk/testing.py:70
+#: orbis/sdk/testing.py:73
 msgid "entry point"
 msgstr "entry point"
 
-#: orbis/sdk/testing.py:71
+#: orbis/sdk/testing.py:74
 msgid "manifest"
 msgstr "manifest"
 
-#: orbis/sdk/testing.py:72
+#: orbis/sdk/testing.py:75
 msgid "içe aktarımlar"
 msgstr "imports"
 
-#: orbis/sdk/testing.py:73
+#: orbis/sdk/testing.py:76
 msgid "adaptör sözleşmesi"
 msgstr "adapter contract"
 
-#: orbis/sdk/testing.py:74
+#: orbis/sdk/testing.py:77
 msgid "saf build()"
 msgstr "pure build()"
 
-#: orbis/sdk/testing.py:75
+#: orbis/sdk/testing.py:78
 msgid "shell yok"
 msgstr "no shell"
 
-#: orbis/sdk/testing.py:76
+#: orbis/sdk/testing.py:79
 msgid "düşmanca hedef"
 msgstr "hostile targets"
 
-#: orbis/sdk/testing.py:77
+#: orbis/sdk/testing.py:80
 msgid "yasak bayraklar"
 msgstr "forbidden flags"
 
-#: orbis/sdk/testing.py:78
+#: orbis/sdk/testing.py:81
 msgid "hedef yeri"
 msgstr "target placement"
 
-#: orbis/sdk/testing.py:79
+#: orbis/sdk/testing.py:82
 msgid "coverage"
 msgstr "coverage"
 
-#: orbis/sdk/testing.py:80
+#: orbis/sdk/testing.py:83
 msgid "KB girdileri"
 msgstr "KB entries"
 
-#: orbis/sdk/testing.py:81
+#: orbis/sdk/testing.py:84
 msgid "parser"
 msgstr "parser"
 
-#: orbis/sdk/testing.py:82
+#: orbis/sdk/testing.py:85
 msgid "fixture"
 msgstr "fixture"
 
-#: orbis/sdk/testing.py:83
+#: orbis/sdk/testing.py:86
 msgid "golden"
 msgstr "golden"
 
-#: orbis/sdk/testing.py:274
+#: orbis/sdk/testing.py:87
+msgid "serileştirme"
+msgstr "serialization"
+
+#: orbis/sdk/testing.py:314
 msgid "iç modül içe aktarılıyor (yalnızca orbis.sdk): {where}"
 msgstr "internal module imported (only orbis.sdk allowed): {where}"
 
-#: orbis/sdk/testing.py:276
+#: orbis/sdk/testing.py:316
 msgid "yalnızca orbis.sdk"
 msgstr "only orbis.sdk"
 
-#: orbis/sdk/testing.py:293
+#: orbis/sdk/testing.py:271
+#: orbis/sdk/testing.py:233
+msgid "build() çalışmadı (SDK005)"
+msgstr "build() did not run (SDK005)"
+
+#: orbis/sdk/testing.py:272
+msgid "{n} komut, {m} gözlem JSON'a gidip aynen geliyor"
+msgstr "{n} command(s), {m} observation(s) survive a JSON round trip"
+
+#: orbis/sdk/testing.py:333
 msgid "'manifest' doğrulanmış bir Manifest değil"
 msgstr "'manifest' is not a validated Manifest"
 
-#: orbis/sdk/testing.py:295
+#: orbis/sdk/testing.py:335
 msgid "build/explain/coverage eksik"
 msgstr "build/explain/coverage missing"
 
-#: orbis/sdk/testing.py:354
+#: orbis/sdk/testing.py:394
 msgid "{n} profil, deterministik, yan etkisiz"
 msgstr "{n} profiles, deterministic, no side effects"
 
-#: orbis/sdk/testing.py:374
+#: orbis/sdk/testing.py:414
 msgid "argv listesi, doğrudan araç"
 msgstr "argv list, tool invoked directly"
 
-#: orbis/sdk/testing.py:392
+#: orbis/sdk/testing.py:432
 msgid "{n} değer reddedildi"
 msgstr "{n} values rejected"
 
-#: orbis/sdk/testing.py:398
+#: orbis/sdk/testing.py:438
 msgid "manifestte forbidden_raw_flags boş"
 msgstr "forbidden_raw_flags is empty in the manifest"
 
-#: orbis/sdk/testing.py:418
+#: orbis/sdk/testing.py:458
 msgid "{n} bayrak beyan edilmiş"
 msgstr "{n} flags declared"
 
-#: orbis/sdk/testing.py:440
+#: orbis/sdk/testing.py:480
 msgid "hedefler seçenek olarak yorumlanamaz"
 msgstr "targets cannot be read as options"
 
-#: orbis/sdk/testing.py:445
+#: orbis/sdk/testing.py:485
 msgid "manifestte coverage beyanı yok"
 msgstr "manifest declares no coverage"
 
-#: orbis/sdk/testing.py:460
+#: orbis/sdk/testing.py:500
 msgid "KB tool.yaml yok (manifest.knowledge)"
 msgstr "no KB tool.yaml (manifest.knowledge)"
 
-#: orbis/sdk/testing.py:465
+#: orbis/sdk/testing.py:505
 msgid "tüm seçenekler açıklanmış"
 msgstr "every option is explained"
 
-#: orbis/sdk/testing.py:491
+#: orbis/sdk/testing.py:531
 msgid "çekirdek"
 msgstr "core"
 
-#: orbis/sdk/testing.py:588
+#: orbis/sdk/testing.py:628
 msgid "{n} fixture golden ile aynı"
 msgstr "{n} fixtures match their golden"
 
-#: orbis/sdk/testing.py:521
+#: orbis/sdk/testing.py:561
 msgid "tests/fixtures/<sürüm>/ altında fixture yok"
 msgstr "no fixtures under tests/fixtures/<version>/"
 
-#: orbis/sdk/testing.py:523
+#: orbis/sdk/testing.py:563
 msgid "fixture yok"
 msgstr "no fixtures"
 
-#: orbis/sdk/testing.py:558
+#: orbis/sdk/testing.py:598
 msgid "parser yok (SDK012)"
 msgstr "no parser (SDK012)"
 
-#: orbis/sdk/testing.py:348
+#: orbis/sdk/testing.py:388
 msgid "build() çalışma dizinine yazdı: {files}"
 msgstr "build() wrote to the work directory: {files}"
 
-#: orbis/sdk/testing.py:352
+#: orbis/sdk/testing.py:392
 msgid "süreç/ağ çağrısı: {calls}"
 msgstr "process/network call: {calls}"
 
-#: orbis/sdk/testing.py:391
+#: orbis/sdk/testing.py:431
 msgid "{value!r} kabul edildi"
 msgstr "{value!r} accepted"
 
-#: orbis/sdk/testing.py:417
+#: orbis/sdk/testing.py:457
 msgid "ham argümanda {flag} kabul edildi"
 msgstr "{flag} accepted in raw arguments"
 
-#: orbis/sdk/testing.py:547
+#: orbis/sdk/testing.py:587
 msgid ""
 "{n} fixture, araç sürümü: {versions} — verified için en az iki araç sürümü gerekir"
 msgstr ""
 "{n} fixtures, tool version: {versions} — verified needs at least two tool versions"
 
-#: orbis/sdk/testing.py:552
+#: orbis/sdk/testing.py:592
 msgid "{n} fixture, araç sürümleri: {versions}"
 msgstr "{n} fixtures, tool versions: {versions}"
 
-#: orbis/sdk/testing.py:138
+#: orbis/sdk/testing.py:142
 msgid "build() içinde {name} çağrıldı"
 msgstr "{name} called inside build()"
 
-#: orbis/sdk/testing.py:175
+#: orbis/sdk/testing.py:179
 msgid "{detail} (verified: uyarıya izin yok)"
 msgstr "{detail} (verified: warnings not allowed)"
 
-#: orbis/sdk/testing.py:228
-msgid "build() çalışmadı (SDK005)"
-msgstr "build() did not run (SDK005)"
+#: orbis/sdk/testing.py:250
+msgid "CommandSpec ({argv}): {problem}"
+msgstr "CommandSpec ({argv}): {problem}"
 
-#: orbis/sdk/testing.py:337
+#: orbis/sdk/testing.py:377
 msgid "{profile}: build() CommandSpec döndürmedi"
 msgstr "{profile}: build() did not return a CommandSpec"
 
-#: orbis/sdk/testing.py:342
+#: orbis/sdk/testing.py:382
 msgid "{profile}: aynı istek farklı argv üretti"
 msgstr "{profile}: the same request produced different argv"
 
-#: orbis/sdk/testing.py:370
+#: orbis/sdk/testing.py:410
 msgid "kabuk üzerinden çalıştırma: {argv}"
 msgstr "runs through a shell: {argv}"
 
-#: orbis/sdk/testing.py:452
+#: orbis/sdk/testing.py:492
 msgid "coverage talebi olmayan hedef: {targets}"
 msgstr "targets without a coverage claim: {targets}"
 
-#: orbis/sdk/testing.py:487
+#: orbis/sdk/testing.py:527
 msgid "{ref} adaptörün parsers listesinde yok"
 msgstr "{ref} is not in the adapter's parsers"
 
-#: orbis/sdk/testing.py:531
+#: orbis/sdk/testing.py:571
 msgid "{file}: meta.yaml yok"
 msgstr "{file}: no meta.yaml"
 
-#: orbis/sdk/testing.py:538
+#: orbis/sdk/testing.py:578
 msgid "{file}: tool_version yok"
 msgstr "{file}: no tool_version"
 
-#: orbis/sdk/testing.py:584
+#: orbis/sdk/testing.py:624
 msgid "{file}: golden yok ({golden})"
 msgstr "{file}: no golden ({golden})"
 
-#: orbis/sdk/testing.py:373
+#: orbis/sdk/testing.py:413
 msgid "argv[0] {exe!r} ≠ manifest tool.executable"
 msgstr "argv[0] {exe!r} ≠ manifest tool.executable"
 
-#: orbis/sdk/testing.py:386
+#: orbis/sdk/testing.py:426
 msgid "{value!r} → {error} (InputError bekleniyordu)"
 msgstr "{value!r} → {error} (expected InputError)"
 
-#: orbis/sdk/testing.py:404
+#: orbis/sdk/testing.py:444
 msgid "{profile} profilinde yasak bayrak: {flag}"
 msgstr "forbidden flag in profile {profile}: {flag}"
 
-#: orbis/sdk/testing.py:436
+#: orbis/sdk/testing.py:476
 msgid "{target!r} '--' sonrasında veya hedef bayrağıyla değil"
 msgstr "{target!r} is neither after '--' nor given with the target flag"
 
-#: orbis/sdk/testing.py:464
+#: orbis/sdk/testing.py:504
 msgid "KB girdisi yok: {token}"
 msgstr "no KB entry: {token}"
 
-#: orbis/sdk/testing.py:570
+#: orbis/sdk/testing.py:610
 msgid "{file}: parser istisnası {error}"
 msgstr "{file}: parser raised {error}"
 
-#: orbis/sdk/testing.py:587
+#: orbis/sdk/testing.py:627
 msgid "{file}: parser çıktısı golden'dan farklı"
 msgstr "{file}: parser output differs from golden"
+
+#: orbis/sdk/testing.py:266
+msgid "{file}: gözlem JSON'a gidip aynen gelmiyor: {problem}"
+msgstr "{file}: observation does not survive a JSON round trip: {problem}"
 
 #: orbis/storage/database.py:89
 msgid "Workspace daha yeni bir orbis sürümüyle oluşturulmuş olabilir."

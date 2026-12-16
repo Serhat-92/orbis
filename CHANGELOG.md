@@ -8,6 +8,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - **KIRICI:** `orbis --json scope check` artık JSON veriyor: `target`, `test_type`, `allowed`,
   `reason`, `matched_rules`, `resolved_addresses`, `warnings`. Önceden `--json` yok sayılıp insan
   okunur metin basılıyordu. Çıkış kodları değişmedi (izin 0, ret 3).
+- **KIRICI:** `--json` çıktılarındaki zaman damgaları ISO 8601 ve açık UTC: `2026-12-16T11:57:49.707413Z`.
+  Önceden `str(datetime)` biçimindeydi (`2026-12-16 11:57:49.707413`: boşluklu, saat dilimsiz).
+  Etkilenen alanlar: `history.created_at`, `assets list` içindeki `first_seen`/`last_seen`,
+  `findings list` içindeki `first_seen`/`last_seen` ve diğer `--json` komutlarındaki tüm zaman
+  damgaları.
 
 ### Changed
 - Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel

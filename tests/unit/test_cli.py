@@ -180,3 +180,34 @@ def test_scope_check_json(fake_nmap_path: Path) -> None:
         "resolved_addresses": [],
         "warnings": [],
     }
+
+
+def test_json_timestamps_are_iso8601_utc(fake_nmap_path: Path) -> None:
+    """``--json`` zaman damgaları ISO 8601, açık UTC; önceden ``str(datetime)`` idi
+    (``2026-12-16 11:57:49.707413``: boşluk, saat dilimi yok)."""
+    import json as _json
+    from datetime import UTC, datetime
+
+    run("init", "lab", "--accept-terms")
+    run("scope", "add", "192.0.2.0/24")
+    run("scan", "services", "192.0.2.10", "--yes")
+    values = [_json.loads(run("--json", "history").output)[0]["created_at"]]
+    host = _json.loads(run("--json", "assets", "list").output)[0]
+    values += [host["first_seen"], host["last_seen"]]
+    for v in values:
+        assert v.endswith("Z") and "T" in v, v
+        assert datetime.fromisoformat(v).tzinfo == UTC
+
+
+def test_json_value_conversions() -> None:
+    from datetime import UTC, date, datetime, timedelta, timezone
+
+    from orbis.cli.state import json_value
+    from orbis.core.models.enums import ScanState
+
+    assert json_value(datetime(2026, 1, 2, 3, 4, 5)) == "2026-01-02T03:04:05Z"
+    plus3 = timezone(timedelta(hours=3))
+    assert json_value(datetime(2026, 1, 2, 6, 4, 5, tzinfo=plus3)) == "2026-01-02T03:04:05Z"
+    assert json_value(datetime(2026, 1, 2, tzinfo=UTC)) == "2026-01-02T00:00:00Z"
+    assert json_value(date(2026, 1, 2)) == "2026-01-02"
+    assert json_value(ScanState.COMPLETED) == "COMPLETED"

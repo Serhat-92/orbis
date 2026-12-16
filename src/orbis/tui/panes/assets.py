@@ -142,9 +142,9 @@ class AssetsPane(Pane):
             entries = self.views.timeline(host.ip)
         except Exception:
             entries = []
-        self.app.call_from_thread(
-            self.query_one("#detail", Static).update, self._host_detail(host, entries)
-        )
+        text = self._host_detail(host, entries)
+        # DOM sorgusu ana iş parçacığında (eskiden worker iş parçacığında yapılıyordu)
+        self.deliver(lambda: self.query_one("#detail", Static).update(text))
 
     @staticmethod
     def _kv(t: Text, key: str, value: Any) -> None:

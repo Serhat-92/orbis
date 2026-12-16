@@ -12,6 +12,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   taşımasını denetler.
 
 ### Fixed
+- TUI: kapanırken biten bir worker'ın sonucu artık uygulamayı çökertmiyor. Ekranlar sonucu
+  ortak `Pane.deliver` ile uyguluyor; uygulama kapanıyorsa ya da ekran DOM'da değilse sonuç
+  bırakılıyor. Önceden ör. öneriler yüklenirken çıkışta `NoMatches '#suggestions'` ile
+  çöküyordu. Varlık ekranındaki zaman çizelgesi DOM'u worker iş parçacığında sorguluyordu;
+  sorgu ana iş parçacığına taşındı.
+- Testler: `settle` süre sınırı artık worker ve animasyon beklemelerini de kapsıyor. Önceden
+  takılan bir animasyon beklemesi sınırı aşıyordu (yerelde 970 s). Aşılırsa hangi aşamada
+  kalındığı ve animatörün durumu raporlanıyor.
 - TUI: sekme etkinleşme iletisi, ekranlar DOM'dan sökülürken (kapanış) gelirse uygulama
   `NoMatches` ile çökmüyor; ileti yok sayılıyor. CI'da Python 3.12'de görüldü.
 - Testler: `settle` zaman aşımında yalnızca anlık durumu değil, tur kaydını (beklenen worker'lar,

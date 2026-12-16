@@ -4,6 +4,7 @@ olay köprüsü ve T9 (dış veri düz metin)."""
 from __future__ import annotations
 
 import ast
+import asyncio
 import threading
 from pathlib import Path
 
@@ -245,3 +246,50 @@ async def test_settle_timeout_reports_rounds(lab: Application) -> None:
     text = str(info.value)
     assert "TUI sessizleşmedi" in text and "tur=1" in text
     assert "en yavaş turlar:" in text and "animasyon=" in text and "son turlar:" in text
+
+
+async def test_worker_result_for_a_detached_pane_is_dropped(lab: Application) -> None:
+    """Kapanışta biten worker'ın sonucu, sökülmüş ekrana uygulanmaz (CI dışında yerelde
+    görüldü: öneriler yüklenirken çıkış → ``NoMatches '#suggestions'``)."""
+    tui = OrbisApp(lab)
+    async with tui.run_test(size=(100, 28)) as pilot:
+        await settle(tui, pilot)
+        pane = tui.pane("dashboard")
+        applied: list[str] = []
+
+        async def deliver_from_worker(tag: str) -> None:
+            # gerçek bir thread worker (Textual bağlamı kopyalanır), uygulama üzerinde
+            worker = tui.run_worker(lambda: pane.deliver(applied.append, tag), thread=True)
+            await worker.wait()
+
+        await deliver_from_worker("bağlı")
+        await pane.remove()
+        await deliver_from_worker("sökülmüş")
+        await settle(tui, pilot)
+    assert applied == ["bağlı"]
+
+
+async def test_settle_reports_a_stuck_animation_wait(
+    lab: Application, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tui = OrbisApp(lab)
+    async with tui.run_test(size=(100, 28)) as pilot:
+        await settle(tui, pilot)
+        never = asyncio.Event()
+        monkeypatch.setattr(tui.animator, "wait_until_complete", never.wait)
+        with pytest.raises(AssertionError, match="animasyon bitmedi: çalışan="):
+            await settle(tui, pilot, timeout=0.2)
+        monkeypatch.undo()
+
+
+async def test_settle_reports_a_stuck_worker_without_cancelling_it(lab: Application) -> None:
+    tui = OrbisApp(lab)
+    release = threading.Event()
+    async with tui.run_test(size=(100, 28)) as pilot:
+        await settle(tui, pilot)
+        worker = tui.run_worker(lambda: release.wait(10), thread=True, name="takılı")
+        with pytest.raises(AssertionError, match=r"worker bitmedi: \['default:takılı'\]"):
+            await settle(tui, pilot, timeout=0.2)
+        assert worker.is_running  # zaman aşımı worker'ı iptal etmedi
+        release.set()
+        await settle(tui, pilot)

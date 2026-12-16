@@ -110,6 +110,8 @@ class OrbisApp(Controller, App[None]):
         self.call_from_thread(self._show_workspace, workspace)
 
     def _show_workspace(self, workspace: WorkspaceView) -> None:
+        if not self.is_running:  # kapanış: üst çubuk sökülmüş olabilir (bkz. Pane.deliver)
+            return
         bar = self.query_one(TopBar)
         bar.workspace, bar.mode = workspace.name, workspace.mode
 

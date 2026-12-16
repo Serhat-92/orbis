@@ -65,7 +65,7 @@ class SettingsPane(Pane):
             reports = self.views.health()
         except Exception:
             reports = {}
-        self.app.call_from_thread(self._show_health, reports)
+        self.deliver(self._show_health, reports)
 
     def _show_health(self, reports: dict[str, HealthReport]) -> None:
         t = self.query_one("#health", DataTable)

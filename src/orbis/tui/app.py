@@ -152,7 +152,11 @@ class OrbisApp(Controller, App[None]):
 
     def on_tabbed_content_tab_activated(self, event: TabbedContent.TabActivated) -> None:
         tab = event.pane.id or ""
-        pane = self.pane(tab)
+        # Etkinleşme iletisi ekran DOM'dan sökülürken (kapanış) işlenebilir: ekran yoksa
+        # yapılacak iş de yok. CI'da kapanışta NoMatches ile uygulama çöktü.
+        pane = next(iter(self.query(f"#pane-{tab}").results(Pane)), None)
+        if pane is None:
+            return
         if not pane.loaded:
             pane.reload()
         pane.focus_main()

@@ -218,3 +218,30 @@ async def test_layout_tab_labels_and_status_bar_visible(lab: Application) -> Non
         bar = tui.query_one(StatusBar)
         assert bar.region.height == 1 and bar.region.bottom == 28
         assert tui.query_one(TopBar).region.y == 0
+
+
+async def test_tab_activation_without_pane_in_dom_is_ignored(lab: Application) -> None:
+    """Kapanışta ekranlar DOM'dan sökülürken gelen etkinleşme iletisi uygulamayı çökertmemeli
+    (CI'da ``NoMatches: '#pane-dashboard'`` görüldü)."""
+    from types import SimpleNamespace
+
+    tui = OrbisApp(lab)
+    async with tui.run_test(size=(100, 28)) as pilot:
+        await settle(tui, pilot)
+        await tui.query_one("#pane-dashboard").remove()
+        event = SimpleNamespace(pane=SimpleNamespace(id="dashboard"))
+        tui.on_tabbed_content_tab_activated(event)  # type: ignore[arg-type]
+        await settle(tui, pilot)
+    assert tui.return_code in (None, 0)
+
+
+async def test_settle_timeout_reports_rounds(lab: Application) -> None:
+    """Zaman aşımı iletisi anlık durumla yetinmez: tur kaydı, aşama süreleri ve en yavaş turlar."""
+    tui = OrbisApp(lab)
+    async with tui.run_test(size=(100, 28)) as pilot:
+        with pytest.raises(AssertionError) as info:
+            await settle(tui, pilot, timeout=0)
+        await settle(tui, pilot)
+    text = str(info.value)
+    assert "TUI sessizleşmedi" in text and "tur=1" in text
+    assert "en yavaş turlar:" in text and "animasyon=" in text and "son turlar:" in text

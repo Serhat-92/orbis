@@ -155,3 +155,28 @@ def test_mode_controls_explanations(fake_nmap_path: Path) -> None:
     out = run("scan", "services", "192.0.2.10", "--dry-run").output
     assert "Parametre" not in out  # Advanced: açıklamalar istenirse
     assert "Parametre" in run("scan", "services", "192.0.2.10", "--dry-run", "--explain").output
+
+
+def test_scope_check_json(fake_nmap_path: Path) -> None:
+    """``--json scope check`` makine okunur karar verir (önceden insan okunur metin basıyordu)."""
+    import json as _json
+
+    run("init", "lab", "--accept-terms")
+    run("scope", "add", "192.0.2.0/24", "--tests", "active-discovery")
+    r = run("--json", "scope", "check", "192.0.2.10")
+    assert r.exit_code == 0
+    ok = _json.loads(r.output)
+    assert ok["allowed"] is True and ok["reason"].startswith("include:")
+    assert ok["matched_rules"] and ok["test_type"] == "active-discovery"
+    r = run("--json", "scope", "check", "203.0.113.1")
+    assert r.exit_code == 3
+    denied = _json.loads(r.output)
+    assert denied == {
+        "target": "203.0.113.1",
+        "test_type": "active-discovery",
+        "allowed": False,
+        "reason": "default-deny",
+        "matched_rules": [],
+        "resolved_addresses": [],
+        "warnings": [],
+    }

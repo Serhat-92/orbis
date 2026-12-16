@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### KIRICI (v1.0 öncesi `--json` düzeltmeleri)
+- **KIRICI:** `orbis --json scope check` artık JSON veriyor: `target`, `test_type`, `allowed`,
+  `reason`, `matched_rules`, `resolved_addresses`, `warnings`. Önceden `--json` yok sayılıp insan
+  okunur metin basılıyordu. Çıkış kodları değişmedi (izin 0, ret 3).
+
 ### Changed
 - Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel
   sabitlemelerine çekildi: `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0. Dependabot

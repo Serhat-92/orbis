@@ -112,7 +112,11 @@ async def test_doctor_detects_wrong_program(
     fake.chmod(0o755)
     monkeypatch.setenv("PATH", f"{bindir}:/usr/bin:/bin")
     m = load_manifest(Path(__file__).parents[2] / "src/orbis/adapters/httpx/manifest.yaml")
+    marker = tmp_path / "ran"
+    fake.write_text(fake.read_text() + f"open({str(marker)!r}, 'w').close()\n")
     r = await check_tool(m)
     assert r.status is Health.FAIL and not r.usable
-    assert any("ProjectDiscovery" in n for n in r.notes)
-    assert any("could not run" in n for n in r.notes)  # gerçek hata görünür
+    # ProjectDiscovery httpx sürüm sorgusunda ağa çıktığı için sürüm yalnızca ikiliden okunur:
+    # Python betiği Go ikilisi değil → farklı program; betik hiç çalıştırılmaz.
+    assert any("Go ikilisi değil" in n and "projectdiscovery/httpx" in n for n in r.notes)
+    assert not marker.exists()

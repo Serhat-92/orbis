@@ -4,6 +4,22 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (sağlık denetimi: geri dönüş yok, httpx)
+- `tool.go_module` verilmişse sürüm **yalnızca** ikilinin Go yapı bilgisinden okunuyor; yapı
+  bilgisi yoksa ikili çalıştırılmıyor (önceden ağsız ad alanında çalıştırılıyordu).
+  - Go ikilisi değil ya da başka modül: "beklenen araç değil" (hata). Ör. Python `httpx` CLI'ı
+    önceden çıktısından, şimdi çalıştırılmadan ayırt ediliyor.
+  - Sürümsüz (`(devel)`): "sürüm bilinmiyor" (uyarı).
+  - Dağıtım paketlerinin basit `exec` sarmalayıcısı (Kali `/usr/bin/nuclei`) bir düzey
+    izleniyor; Go sözde sürümleri `X.Y.Z` ile karşılaştırılıyor.
+- Çekirdek **httpx** adaptörü de `go_module` kullanıyor: ProjectDiscovery httpx `-version`'da
+  dnsx gibi `[2001:4860:4860::8888]:53`'e UDP connect yapıyor (ölçüldü). dnsx ve httpx'in sürüm
+  komutuna `-duc` eklendi (çalıştırılırsa güncelleme denetimi kapalı).
+- Tarama önizlemesindeki (dry-run dahil) araç sürümü de sağlık denetimiyle aynı yoldan geliyor.
+  Önceden `ScanService._tool_version` her araçta `version_command`'ı doğrudan çalıştırıyordu;
+  böylece önizleme bile dnsx/httpx/nuclei/subfinder'ı ağa çıkarabiliyordu.
+- Plugin rehberi ve `docs/plugins.md`: "sağlık denetimi ağ bağlantısı kurmaz" kuralı.
+
 ### Security (sağlık denetimi ağa çıkmaz)
 - **dnsx sağlık denetimi artık hiçbir ağ bağlantısı denemiyor.** `dnsx -version` (ve `-h`;
   `-duc` kapatmıyor) başlangıçta `[2001:4860:4860::8888]:53`'e (Google DNS) UDP `connect`

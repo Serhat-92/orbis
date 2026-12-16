@@ -55,11 +55,37 @@ def fake_nmap_path(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return bindir
 
 
+def go_buildinfo(module: str, version: str) -> bytes:
+    """Go yapı bilgisi taklidi (orbis.execution.offline'ın okuduğu biçim). Kabukta çalışmaz:
+    ``: <<'GOBUILDINFO'`` bloğunun içindedir."""
+    return (
+        b": <<'GOBUILDINFO'\n\xff Go buildinf:\n"
+        + f"mod\t{module}\tv{version}\th1:fake\n".encode()
+        + b"GOBUILDINFO\n"
+    )
+
+
+def go_fake(bindir: Path, name: str, module: str, version: str) -> Path:
+    """Go aracı gibi görünen sahte araç: yapı bilgisi + ``fake_web_tool``'u bu adla çağırır."""
+    path = bindir / name
+    path.write_bytes(
+        b"#!/bin/sh\n"
+        + go_buildinfo(module, version)
+        + f'FAKE_TOOL_NAME={name} FAKE_TOOL_BINDIR="{bindir}" '
+        f'exec python3 "{FAKE_TOOLS / "fake_web_tool"}" "$@"\n'.encode()
+    )
+    path.chmod(0o755)
+    return path
+
+
 @pytest.fixture
 def fake_web_tools(fake_nmap_path: Path) -> Path:
     """PATH'e sahte ffuf/whatweb/httpx/gobuster ekler (nmap de sahte)."""
-    for name in ("ffuf", "whatweb", "httpx", "gobuster"):
+    for name in ("ffuf", "whatweb", "gobuster"):
         (fake_nmap_path / name).symlink_to(FAKE_TOOLS / "fake_web_tool")
+    # httpx ProjectDiscovery Go aracı: sürümü ikiliden okunur (çalıştırılmaz); sahte araç Go yapı
+    # bilgisi taşıyan bir sarmalayıcıdır.
+    go_fake(fake_nmap_path, "httpx", "github.com/projectdiscovery/httpx", "1.6.9")
     # Web akışı gerçek lab çıktılarıyla tutarlı olsun: nmap de lab çıktısını döndürür.
     (fake_nmap_path / "nmap-fixture").write_text("nmap/7.993/lab_services.xml")
     return fake_nmap_path

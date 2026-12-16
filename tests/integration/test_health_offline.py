@@ -23,7 +23,7 @@ PROBE = ("2001:4860:4860::8888", 53)
 # Gerçek dnsx'in başlangıç davranışı: [2001:4860:4860::8888]:53'e UDP connect (veri yok).
 FAKE_DNSX = (
     b"#!/bin/sh\n"
-    b"# \xff Go buildinf:\nmod\tgithub.com/projectdiscovery/dnsx\tv1.3.1\th1:x\n"
+    b": <<'GOBUILDINFO'\n\xff Go buildinf:\nmod\tgithub.com/projectdiscovery/dnsx\tv1.3.1\th1:x\nGOBUILDINFO\n"
     + b'python3 -c "import socket; s=socket.socket(socket.AF_INET6, socket.SOCK_DGRAM)\n'
     b"try: s.connect(('2001:4860:4860::8888', 53))\n"
     b'except OSError: pass"\n'

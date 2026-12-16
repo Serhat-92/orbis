@@ -77,37 +77,74 @@ async def check_tool(
     path = shutil.which(exe, path=minimal_env().get("PATH"))
     if path is None:
         return not_found
-    offline_note: str | None = None
-    # Ağa çıkan araçlar (orbis.execution.offline): önce çalıştırmadan, sonra yalnızca ağsız
+    notes0: list[str] = []
     version: str | None = None
-    if manifest.tool.go_module:
-        version = go_build_version(path, manifest.tool.go_module)
-        if version is not None:
-            offline_note = _("Sürüm ikilinin Go yapı bilgisinden okundu; araç çalıştırılmadı.")
     out = ""
-    if version is None:
+
+    def unknown(reason: str) -> HealthReport:
+        return HealthReport(
+            manifest.id,
+            exe,
+            True,
+            None,
+            None,
+            _("sürüm bilinmiyor"),
+            hints,
+            Health.WARN,
+            (reason,),
+        )
+
+    if manifest.tool.go_module:
+        # Ağa çıkan araç: sürüm yalnızca ikiliden okunur; araç hiçbir durumda çalıştırılmaz
+        # (orbis.execution.offline). Yapı bilgisi yoksa sürüm bilinmiyor.
+        found = go_build_version(path, manifest.tool.go_module)
+        if found.kind in ("not-go", "other"):
+            seen = (
+                _("Go ikilisi değil")
+                if found.kind == "not-go"
+                else _("başka bir Go modülü: {module}").format(module=found.module)
+            )
+            return HealthReport(
+                manifest.id,
+                exe,
+                True,
+                None,
+                None,
+                _("beklenen araç değil — farklı bir program olabilir"),
+                hints,
+                Health.FAIL,
+                (
+                    _("'{exe}' ({binary}): {seen}; beklenen {module}.").format(
+                        exe=exe, binary=found.binary, seen=seen, module=manifest.tool.go_module
+                    ),
+                    _(
+                        "Doğru aracı kurup gerekirse: orbis config set tools.{id}.executable <ad>"
+                    ).format(id=manifest.id),
+                ),
+            )
+        if found.kind == "devel" or found.core is None:
+            return unknown(
+                _(
+                    "{name} ikilisinde sürüm yok ({full}; kaynaktan derlenmiş olabilir). Araç ağa "
+                    "çıktığı için orbis onu sürüm için çalıştırmadı; sürüm doğrulanamadı."
+                ).format(name=manifest.name, full=found.full or "?")
+            )
+        version = found.core
+        notes0.append(_("Sürüm ikilinin Go yapı bilgisinden okundu; araç çalıştırılmadı."))
+        if found.full != found.core:
+            notes0.append(_("Go sürümü: {full}").format(full=found.full))
+    else:
         argv = [path, *manifest.tool.version_command]
         if manifest.tool.version_probe_offline:
             if not await netns_available():
-                return HealthReport(
-                    manifest.id,
-                    exe,
-                    True,
-                    None,
-                    None,
-                    _("sürüm çevrimdışı belirlenemedi"),
-                    hints,
-                    Health.WARN,
-                    (
-                        _(
-                            "{name} sürüm sorgusunda bile ağa çıkıyor; orbis onu ağsız "
-                            "çalıştıramadığı (unshare -rn yok) ve ikilide Go yapı bilgisi olmadığı "
-                            "için çalıştırmadı."
-                        ).format(name=manifest.name),
-                    ),
+                return unknown(
+                    _(
+                        "{name} sürüm sorgusunda ağa çıkıyor; orbis onu ağsız çalıştıramadığı "
+                        "(unshare -rn yok) için çalıştırmadı."
+                    ).format(name=manifest.name)
                 )
             argv = ["unshare", "-rn", *argv]
-            offline_note = _("Sürüm komutu boş bir ağ ad alanında çalıştırıldı (unshare -rn).")
+            notes0.append(_("Sürüm komutu boş bir ağ ad alanında çalıştırıldı (unshare -rn)."))
         try:
             _rc, out = await engine.probe(argv)
         except ToolNotFoundError:
@@ -142,7 +179,7 @@ async def check_tool(
         version = m.group(1)
     supported = version_satisfies(version, manifest.tool.supported_versions)
     status = Health.OK
-    notes: list[str] = [offline_note] if offline_note else []
+    notes: list[str] = notes0
     message = _("hazır")
     if not supported:
         status = Health.WARN

@@ -8,9 +8,10 @@ import os
 import shutil
 import sys
 
-name = os.path.basename(sys.argv[0])
+# Go aracı taklidi sarmalayıcıdan çağrıldığında (tests/conftest.py: go_fake) ad ve dizin ortamdan
+name = os.environ.get("FAKE_TOOL_NAME") or os.path.basename(sys.argv[0])
 here = os.path.dirname(os.path.realpath(__file__))
-bindir = os.path.dirname(os.path.abspath(sys.argv[0]))
+bindir = os.environ.get("FAKE_TOOL_BINDIR") or os.path.dirname(os.path.abspath(sys.argv[0]))
 fixtures = os.path.join(here, "..", "fixtures")
 args = sys.argv[1:]
 

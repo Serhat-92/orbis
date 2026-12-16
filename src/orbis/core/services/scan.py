@@ -6,7 +6,6 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import json
-import re
 import shutil
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
@@ -62,7 +61,7 @@ from orbis.i18n import _
 from orbis.intelligence.coverage import coverage_result, nmap_claims, worst
 from orbis.normalize.pinning import unpin_observation, unpin_url
 from orbis.parsers.base import ParseContext, ParseResult, get_parser
-from orbis.plugins.manifest import Manifest, version_satisfies
+from orbis.plugins.manifest import Manifest
 from orbis.scope.evaluator import ScopeDecision
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
@@ -791,25 +790,31 @@ class ScanService:
         return cb
 
     async def _tool_version(self, tool_id: str, prepared: PreparedScan) -> str | None:
+        """Önizlemedeki araç sürümü. Sağlık denetimiyle aynı yoldan gelir: sürüm sorgusunda ağa
+        çıkan araçlar (``tool.go_module``) çalıştırılmaz, sürüm ikiliden okunur."""
+        from orbis.plugins.health import Health, check_tool  # noqa: PLC0415 — döngüsel içe aktarma
+
         manifest = getattr(self.adapter(tool_id), "manifest", None)
         if manifest is None:
             return None
-        try:
-            exe = getattr(self.adapter(tool_id), "executable", manifest.tool.executable)
-            _rc, out = await self.engine.probe([exe, *manifest.tool.version_command])
-        except ToolNotFoundError:
+        exe = getattr(self.adapter(tool_id), "executable", manifest.tool.executable)
+        report = await check_tool(manifest, self.engine, executable=exe, config=self.config)
+        if not report.found:
             prepared.warnings.append(
                 _("{exe} kurulu değil (orbis doctor).").format(exe=manifest.tool.executable)
             )
             return None
-        m = re.search(manifest.tool.version_regex, out)
-        if not m:
+        version = report.version
+        if version is None:
             prepared.warnings.append(
                 _("Araç sürümü tespit edilemedi — beklenen araç olmayabilir (orbis doctor).")
+                if report.status is Health.FAIL
+                else _("{exe}: {message} (orbis doctor).").format(
+                    exe=manifest.tool.executable, message=report.message
+                )
             )
             return None
-        version = m.group(1)
-        if not version_satisfies(version, manifest.tool.supported_versions):
+        if report.supported is False:
             prepared.warnings.append(
                 _("{exe} {version} desteklenen aralık dışında ({supported}).").format(
                     exe=manifest.tool.executable,

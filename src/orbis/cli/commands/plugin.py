@@ -345,7 +345,8 @@ def install_cmd(
         )
     trust = TrustStore(STATE.app.config)
     name, version = str(dist.metadata["Name"] or dist_name), str(dist.version)
-    verified = trust.is_verified(name, version)
+    check = trust.verify(name, version, dist)
+    verified = check.ok
     level = Trust.VERIFIED if verified else Trust.COMMUNITY
     body = Text()
     body.append_text(safe(f"{name} {version}  ·  {level.value}\n", "bold"))
@@ -359,11 +360,27 @@ def install_cmd(
     if verified:
         body.append(
             _(
-                "Proje bakımcılarının incelediği sürüm (verified; şimdilik yalnızca kayıt, imza "
-                "doğrulaması yok). Yine de platformla aynı yetkide çalışır."
+                "Proje bakımcılarının incelediği sürüm (verified): kurulu dosyalar kayıttaki "
+                "özetle aynı. Yine de platformla aynı yetkide çalışır."
             )
         )
+        wheel = (check.entry or {}).get("wheel_sha256")
+        if wheel:
+            body.append("\n")
+            body.append(
+                _("Hash sabitli kurulum (requirements dosyasına, pip install --require-hashes):")
+            )
+            body.append_text(safe(f"\n  {name}=={version} --hash=sha256:{wheel}", "dim"))
     else:
+        if check.status == "mismatch":
+            body.append(
+                _(
+                    "Bu sürüm verified kaydında, ama kurulu dosyalar kayıttaki özetle uyuşmuyor "
+                    "(değiştirilmiş kurulum ya da farklı derleme). Community olarak ele alınır."
+                )
+                + "\n",
+                style="bold red",
+            )
         body.append(
             _(
                 "İncelenmemiş üçüncü taraf kod (community). Plugin platformla aynı süreçte ve aynı "
@@ -378,8 +395,14 @@ def install_cmd(
             raise InputError(_("--json ile etkileşimli onay alınamaz."), fix=_("--yes ekleyin."))
         if not typer.confirm(_("Bu paketi onaylıyor musunuz?"), default=False):
             raise typer.Exit(ExitCode.CANCELLED)
-    trust.acknowledge(name, version)
-    _audit("plugin.acknowledged", dist=normalize_dist(name), version=version)
+    trust.acknowledge(name, version, check.ack_token)
+    _audit(
+        "plugin.acknowledged",
+        dist=normalize_dist(name),
+        version=version,
+        trust=level.value,
+        files_mismatch=check.status == "mismatch",
+    )
     _report_loaded(_registry(), source_prefix=f"entry_point:{normalize_dist(name)}")
 
 

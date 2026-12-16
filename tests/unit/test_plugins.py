@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import hashlib
 import json
 import os
 import socket
 import subprocess
 import sys
+from importlib.metadata import Distribution
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -41,7 +43,7 @@ from orbis.plugins.manifest import (
     manifest_json_schema,
     validate_manifest_data,
 )
-from orbis.plugins.trust import TrustStore, normalize_dist
+from orbis.plugins.trust import TrustStore, files_digest, normalize_dist
 from orbis.scope.rules import RuleAction
 
 ROOT = Path(__file__).parents[2]
@@ -238,17 +240,84 @@ def test_manifest_cannot_declare_its_own_trust(config: Config, declared: str) ->
     assert any(f"trust: {declared}" in w for w in info.warnings)
 
 
-def test_verified_comes_from_registry_and_still_needs_acknowledgement(config: Config) -> None:
-    verified = {"orbis-web2": {"versions": ["1.0.0"]}}
-    reg = registry(config, EP("web2", adapter_factory()), verified=verified)
+class FakeDistribution(Distribution):
+    """Diskteki küçük bir dağıtım (RECORD + dosyalar): ADR-012 dosya özeti için."""
+
+    def __init__(self, root: Path, files: dict[str, str], version: str = "1.0.0") -> None:
+        self.root = root
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text)
+        self.record = "".join(f"{rel},,\n" for rel in files)
+        self._version = version
+
+    def read_text(self, filename: str) -> str | None:
+        if filename == "RECORD":
+            return self.record
+        if filename == "METADATA":
+            return f"Name: orbis-web2\nVersion: {self._version}\n"
+        return None
+
+    def locate_file(self, path: str | os.PathLike[str]) -> Path:
+        return self.root / str(path)
+
+
+def verified_ep(dist: FakeDistribution, version: str = "1.0.0") -> EP:
+    ep = EP("web2", adapter_factory(), version=version)
+    ep.dist = dist  # type: ignore[assignment]
+    return ep
+
+
+def test_verified_needs_matching_file_digest_and_still_needs_acknowledgement(
+    config: Config, tmp_path: Path
+) -> None:
+    files = {"orbis_web2/__init__.py": "", "orbis_web2/manifest.yaml": "id: web2\n"}
+    dist = FakeDistribution(tmp_path / "site", files)
+    digest = files_digest(dist)
+    assert digest and len(digest) == 64
+    verified = {"orbis-web2": {"versions": {"1.0.0": {"files_sha256": digest}}}}
+    reg = registry(config, verified_ep(dist), verified=verified)
     assert reg.pending[0].trust is Trust.VERIFIED  # tek onay gerekir
     ack(config)
-    reg = registry(config, EP("web2", adapter_factory()), verified=verified)
+    reg = registry(config, verified_ep(dist), verified=verified)
     assert reg.plugins["web2"].trust is Trust.VERIFIED
     # Kayıtta olmayan sürüm verified değildir
     ack(config, version="1.1.0")
-    reg = registry(config, EP("web2", adapter_factory(), version="1.1.0"), verified=verified)
+    other = FakeDistribution(tmp_path / "site2", files, version="1.1.0")
+    reg = registry(config, verified_ep(other, "1.1.0"), verified=verified)
     assert reg.plugins["web2"].trust is Trust.COMMUNITY
+
+
+def test_modified_verified_install_is_community_and_needs_new_approval(
+    config: Config, tmp_path: Path
+) -> None:
+    """ADR-012 kabulü: kurulumdan sonra değiştirilmiş verified paket community olur; eski onay
+    yetmez, onay dosya özetine bağlanarak yeniden istenir."""
+    files = {"orbis_web2/__init__.py": "", "orbis_web2/adapter.py": "X = 1\n"}
+    dist = FakeDistribution(tmp_path / "site", files)
+    verified = {"orbis-web2": {"versions": {"1.0.0": {"files_sha256": files_digest(dist)}}}}
+    ack(config)
+    assert registry(config, verified_ep(dist), verified=verified).plugins["web2"].ok
+    (tmp_path / "site/orbis_web2/adapter.py").write_text("X = 2  # değiştirildi\n")
+    reg = registry(config, verified_ep(dist), verified=verified)
+    (pending,) = reg.pending
+    assert pending.trust is Trust.COMMUNITY and "uyuşmuyor" in (pending.error or "")
+    check = TrustStore(config, verified=verified).verify("orbis-web2", "1.0.0", dist)
+    assert check.status == "mismatch" and check.ack_token
+    TrustStore(config, verified={}).acknowledge("orbis-web2", "1.0.0", check.ack_token)
+    reg = registry(config, verified_ep(dist), verified=verified)
+    info = reg.plugins["web2"]
+    assert info.trust is Trust.COMMUNITY and any("uyuşmuyor" in w for w in info.warnings)
+
+
+def test_registry_entry_without_digest_is_not_verified(config: Config, tmp_path: Path) -> None:
+    dist = FakeDistribution(tmp_path / "site", {"orbis_web2/__init__.py": ""})
+    for verified in (
+        {"orbis-web2": {"versions": ["1.0.0"]}},  # eski liste biçimi
+        {"orbis-web2": {"versions": {"1.0.0": {"wheel_sha256": "ab" * 32}}}},
+    ):
+        reg = registry(config, verified_ep(dist), verified=verified)
+        assert reg.pending[0].trust is Trust.COMMUNITY
 
 
 def test_new_package_version_requires_acknowledgement_again(config: Config) -> None:
@@ -513,3 +582,25 @@ def test_cli_validate_and_dev(isolated_home: Path, tmp_path: Path) -> None:
 
 def test_manifest_file_loader_still_works() -> None:
     assert load_manifest(WHATWEB_MANIFEST).id == "whatweb"
+
+
+def test_verified_entry_script_matches_load_time_digest(config: Config, tmp_path: Path) -> None:
+    """Bakımcı aracının yazdığı özet, yüklemede hesaplananla aynı: kayıt girdisi doğrudan
+    kullanılabilir."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "verified_entry", Path(__file__).parents[2] / "scripts" / "verified_entry.py"
+    )
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    dist = FakeDistribution(tmp_path / "site", {"orbis_web2/__init__.py": "A = 1\n"})
+    wheel = tmp_path / "w.whl"
+    wheel.write_bytes(b"wheel")
+    out = mod.entry(dist, wheel, "github.com/x/y/.github/workflows/release.yml")
+    item = out["orbis-web2"]["versions"]["1.0.0"]
+    assert item["files_sha256"] == files_digest(dist)
+    assert item["wheel_sha256"] == hashlib.sha256(b"wheel").hexdigest()
+    reg = registry(config, verified_ep(dist), verified=out)
+    assert reg.pending[0].trust is Trust.VERIFIED

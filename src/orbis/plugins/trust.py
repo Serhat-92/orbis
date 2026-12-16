@@ -8,15 +8,24 @@
 - ``orbis plugin dev <dizin>`` → ``local``: yalnızca geliştirici modunda, her yüklemede uyarı.
 
 Onay, dağıtım adı ve **sürümüyle** kaydedilir: paket güncellenirse onay yeniden istenir (T5, T12).
+
+``verified`` kaydı (ADR-012) incelenen her sürümün kurulu dosyalarının özetini (``files_sha256``)
+tutar. Yüklemede kurulu dağıtımın ``.py``/``.yaml`` dosyaları özetlenir ve kayıtla karşılaştırılır
+(ağ yok). Özet yoksa ya da uyuşmazsa plugin ``community`` muamelesi görür; uyuşmazlıkta onay,
+dosya özetine bağlanarak yeniden istenir (aynı sürüm numaralı farklı derleme ya da kurulumdan
+sonra değiştirilmiş dosyalar).
 Python plugin'leri platformla aynı süreçte ve aynı yetkiyle çalışır; seviyeler sandbox değildir.
 """
 
 from __future__ import annotations
 
+import hashlib
 import re
+from dataclasses import dataclass
 from importlib import resources
+from importlib.metadata import Distribution
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 
@@ -38,6 +47,51 @@ def _key(name: str) -> str:
     return slug or "plugin"
 
 
+DIGEST_SUFFIXES = (".py", ".yaml", ".yml")
+
+
+def files_digest(dist: Distribution) -> str | None:
+    """Kurulu dağıtımın ``.py``/``.yaml`` dosyalarının sıralı, birleşik SHA-256 özeti (ADR-012).
+
+    Her dosya için ``<RECORD'daki göreli yol>\\0<sha256>\\n``; yola göre sıralı. ``__pycache__``
+    alınmaz. Dosya listesi okunamazsa ``None``."""
+    files = dist.files
+    if files is None:
+        return None
+    lines: list[str] = []
+    for f in sorted(files, key=lambda p: p.as_posix()):
+        posix = f.as_posix()
+        if not posix.endswith(DIGEST_SUFFIXES) or "__pycache__" in posix:
+            continue
+        try:
+            data = Path(str(dist.locate_file(f))).read_bytes()
+        except OSError:
+            return None
+        lines.append(f"{posix}\0{hashlib.sha256(data).hexdigest()}\n")
+    return hashlib.sha256("".join(lines).encode()).hexdigest()
+
+
+Status = Literal["verified", "unlisted", "no-digest", "mismatch"]
+
+
+@dataclass(frozen=True)
+class Verification:
+    """``verified`` kaydına göre bir kurulumun durumu."""
+
+    status: Status
+    digest: str | None = None
+    entry: dict[str, Any] | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.status == "verified"
+
+    @property
+    def ack_token(self) -> str | None:
+        """Uyuşmazlıkta onay bu kuruluma (dosya özeti) bağlanır."""
+        return f"files:{self.digest[:16]}" if self.status == "mismatch" and self.digest else None
+
+
 def load_verified(text: str | None = None) -> dict[str, dict[str, Any]]:
     data = yaml.safe_load(text if text is not None else _DATA.read_text(encoding="utf-8")) or {}
     if not isinstance(data, dict):
@@ -51,22 +105,51 @@ class TrustStore:
         self.verified_registry = load_verified() if verified is None else verified
 
     # ------------------------------------------------------------------ verified
-    def is_verified(self, dist: str, version: str | None) -> bool:
+    def verified_entry(self, dist: str, version: str | None) -> dict[str, Any] | None:
+        """Kayıttaki sürüm girdisi. Eski liste biçimi (``versions: ["1.0"]``) özet taşımaz: boş
+        girdi döner (doğrulanamaz)."""
         entry = self.verified_registry.get(normalize_dist(dist))
         if not entry or version is None:
-            return False
-        return version in [str(v) for v in entry.get("versions", [])]
+            return None
+        versions = entry.get("versions", {})
+        if isinstance(versions, dict):
+            item = versions.get(version, versions.get(str(version)))
+            return dict(item) if isinstance(item, dict) else None
+        return {} if version in [str(v) for v in versions] else None
+
+    def verify(
+        self, dist: str, version: str | None, installed: Distribution | None
+    ) -> Verification:
+        entry = self.verified_entry(dist, version)
+        if entry is None:
+            return Verification("unlisted")
+        expected = entry.get("files_sha256")
+        if not expected or installed is None:
+            return Verification("no-digest", entry=entry)
+        digest = files_digest(installed)
+        if digest is not None and digest == str(expected).lower():
+            return Verification("verified", digest, entry)
+        return Verification("mismatch", digest, entry)
+
+    def is_verified(
+        self, dist: str, version: str | None, installed: Distribution | None = None
+    ) -> bool:
+        return self.verify(dist, version, installed).ok
 
     # ------------------------------------------------------------------ onay
     def acknowledged_version(self, dist: str) -> str | None:
         return self.config.get(ACK_PREFIX + _key(dist))
 
-    def is_acknowledged(self, dist: str, version: str | None) -> bool:
-        ack = self.acknowledged_version(dist)
-        return ack is not None and ack == (version or "")
+    @staticmethod
+    def _ack_value(version: str | None, token: str | None) -> str:
+        return (version or "") + (f"+{token}" if token else "")
 
-    def acknowledge(self, dist: str, version: str | None) -> None:
-        self.config.set(ACK_PREFIX + _key(dist), version or "")
+    def is_acknowledged(self, dist: str, version: str | None, token: str | None = None) -> bool:
+        ack = self.acknowledged_version(dist)
+        return ack is not None and ack == self._ack_value(version, token)
+
+    def acknowledge(self, dist: str, version: str | None, token: str | None = None) -> None:
+        self.config.set(ACK_PREFIX + _key(dist), self._ack_value(version, token))
 
     def revoke(self, dist: str) -> bool:
         return self.config.unset(ACK_PREFIX + _key(dist))

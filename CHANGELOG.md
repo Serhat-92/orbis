@@ -20,6 +20,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   doğrulanıyor: bilinmeyen tür, eksik zorunlu nitelik, JSON'a gitmeyen ya da sınırı aşan
   gözlemler kaydedilmez, ayrıştırma `PARTIAL` olur, gözlem sayısı sınırlı (100 000). Mevcut 4
   örnek plugin ve 6 çekirdek adaptör değişmeden geçiyor.
+- **ADR-012 uygulandı:** `verified.yaml`'da her incelenen sürüm kurulu dosyaların özetini
+  (`files_sha256`), wheel özetini (`wheel_sha256`) ve yayıncıyı (`publisher`) taşıyor.
+  - Yüklemede kurulu dağıtımın `.py`/`.yaml` dosyaları özetlenip karşılaştırılıyor (ağ yok).
+  - Özet uyuşmazsa plugin `community` olur ve onay, o kuruluma bağlanarak yeniden istenir.
+  - `plugin install`, wheel özeti varsa hash sabitli kurulum satırını öneriyor.
+  - Bakımcı aracı: `scripts/verified_entry.py`.
+  - **Davranış değişikliği:** eski liste biçimindeki (`versions: ["1.0"]`) ya da özeti olmayan
+    kayıt artık `verified` sayılmıyor. Kayıt bugün boş; etkilenen kurulum yok.
 - KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/error-codes.json`'a `E2009` eklendi.
 
 ### KIRICI (v1.0 öncesi `--json` düzeltmeleri)

@@ -1,0 +1,1688 @@
+{
+  "names": {
+    "BaseAdapter": {
+      "init": {
+        "params": [
+          {
+            "annotation": "Manifest | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "manifest"
+          },
+          {
+            "annotation": "KnowledgeService | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "knowledge"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "executable"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "build": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "ScanRequest",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "request"
+              },
+              {
+                "annotation": "Path",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "workdir"
+              }
+            ],
+            "returns": "CommandSpec"
+          }
+        },
+        "coverage": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "CommandSpec",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "spec"
+              }
+            ],
+            "returns": "list[CoverageClaim]"
+          }
+        },
+        "coverage_domain": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "CommandSpec",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "spec"
+              }
+            ],
+            "returns": "str"
+          }
+        },
+        "explain": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "CommandSpec",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "spec"
+              }
+            ],
+            "returns": "list[ParamExplanation]"
+          }
+        },
+        "host_header_flag": {
+          "kind": "attribute",
+          "type": "NoneType"
+        },
+        "host_header_template": {
+          "kind": "attribute",
+          "type": "str"
+        },
+        "kb": {
+          "kind": "attribute",
+          "type": "cached_property"
+        },
+        "knowledge_dir": {
+          "kind": "property"
+        },
+        "output_args": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "Path",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "workdir"
+              }
+            ],
+            "returns": "list[str]"
+          }
+        },
+        "parsers": {
+          "kind": "attribute",
+          "type": "tuple"
+        },
+        "pin_args": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "ScanRequest",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "request"
+              }
+            ],
+            "returns": "list[str]"
+          }
+        },
+        "pin_request": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "ScanRequest",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "request"
+              },
+              {
+                "annotation": "Sequence[ScopeDecision]",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "decisions"
+              }
+            ],
+            "returns": "PinPlan | None"
+          }
+        },
+        "ports_of": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": "tuple[Target, ...]",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "targets"
+              }
+            ],
+            "returns": "str | None"
+          }
+        },
+        "primary_output": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              }
+            ],
+            "returns": "Path"
+          }
+        },
+        "primary_parser": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              }
+            ],
+            "returns": "str"
+          }
+        },
+        "profile_args": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "ScanRequest",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "request"
+              }
+            ],
+            "returns": "tuple[list[str], Risk]"
+          }
+        },
+        "raw_args": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "ScanRequest",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "request"
+              }
+            ],
+            "returns": "tuple[str, ...]"
+          }
+        },
+        "requires_root": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "list[str]",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "args"
+              }
+            ],
+            "returns": "bool"
+          }
+        },
+        "risk_for": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "list[str]",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "args"
+              },
+              {
+                "annotation": "Risk",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "base"
+              }
+            ],
+            "returns": "Risk"
+          }
+        },
+        "sni_flag": {
+          "kind": "attribute",
+          "type": "NoneType"
+        },
+        "target_args": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "tuple[Target, ...]",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "targets"
+              }
+            ],
+            "returns": "list[str]"
+          }
+        },
+        "target_flag": {
+          "kind": "attribute",
+          "type": "NoneType"
+        },
+        "targets": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "ScanRequest",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "request"
+              }
+            ],
+            "returns": "tuple[Target, ...]"
+          }
+        },
+        "timeout": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "ScanRequest",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "request"
+              }
+            ],
+            "returns": "int"
+          }
+        },
+        "tool_args": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "ScanRequest",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "request"
+              },
+              {
+                "annotation": "tuple[Target, ...]",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "targets"
+              }
+            ],
+            "returns": "list[str]"
+          }
+        },
+        "wordlist_option": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": "ScanRequest",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "request"
+              }
+            ],
+            "returns": "str"
+          }
+        }
+      }
+    },
+    "BaseParser": {
+      "init": {
+        "params": [],
+        "returns": null
+      },
+      "kind": "class",
+      "members": {
+        "json": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": "Path",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "raw"
+              }
+            ],
+            "returns": "Any"
+          }
+        },
+        "jsonl": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": "Path",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "raw"
+              },
+              {
+                "annotation": "ParseResult",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "result"
+              }
+            ],
+            "returns": "Iterator[tuple[int, Any]]"
+          }
+        },
+        "observation": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "type"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "subject_key"
+              },
+              {
+                "annotation": "dict[str, Any]",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "attributes"
+              },
+              {
+                "annotation": "str",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "locator"
+              }
+            ],
+            "returns": "Observation"
+          }
+        },
+        "parse": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              },
+              {
+                "annotation": "Path",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "raw"
+              },
+              {
+                "annotation": "ParseContext",
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "ctx"
+              }
+            ],
+            "returns": "ParseResult"
+          }
+        },
+        "ref": {
+          "kind": "property"
+        },
+        "version": {
+          "kind": "attribute",
+          "type": "int"
+        }
+      }
+    },
+    "CommandSpec": {
+      "init": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "tool_id"
+          },
+          {
+            "annotation": "tuple[str, ...]",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "argv"
+          },
+          {
+            "annotation": "tuple[str, ...]",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "targets"
+          },
+          {
+            "annotation": "TestType",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "test_type"
+          },
+          {
+            "annotation": "tuple[OutputFile, ...]",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "outputs"
+          },
+          {
+            "annotation": "int",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "timeout_s"
+          },
+          {
+            "annotation": "Risk",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "risk"
+          },
+          {
+            "annotation": "bool",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "requires_root"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "ports"
+          },
+          {
+            "annotation": "tuple[str, ...]",
+            "default": "()",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "raw_args"
+          },
+          {
+            "annotation": "Mapping[str, str]",
+            "default": "<factory>",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "env_overrides"
+          },
+          {
+            "annotation": "tuple[tuple[str, str], ...]",
+            "default": "()",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "url_pins"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "ports": {
+          "kind": "attribute",
+          "type": "NoneType"
+        },
+        "raw_args": {
+          "kind": "attribute",
+          "type": "tuple"
+        },
+        "url_pins": {
+          "kind": "attribute",
+          "type": "tuple"
+        }
+      }
+    },
+    "CoverageClaim": {
+      "init": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "target"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "check"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "domain"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "result"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "result": {
+          "kind": "attribute",
+          "type": "NoneType"
+        }
+      }
+    },
+    "InputError": {
+      "init": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "what"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "why"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "fix"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "code"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "code": {
+          "kind": "attribute",
+          "type": "str"
+        }
+      }
+    },
+    "InvalidTargetError": {
+      "init": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "what"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "why"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "fix"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "code"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "code": {
+          "kind": "attribute",
+          "type": "str"
+        }
+      }
+    },
+    "OBS_DNS": {
+      "kind": "constant",
+      "type": "str",
+      "value": "dns_resolution"
+    },
+    "OBS_ENDPOINT": {
+      "kind": "constant",
+      "type": "str",
+      "value": "endpoint"
+    },
+    "OBS_FINDING": {
+      "kind": "constant",
+      "type": "str",
+      "value": "finding"
+    },
+    "OBS_HOST": {
+      "kind": "constant",
+      "type": "str",
+      "value": "host"
+    },
+    "OBS_HOSTNAME": {
+      "kind": "constant",
+      "type": "str",
+      "value": "hostname"
+    },
+    "OBS_SERVICE": {
+      "kind": "constant",
+      "type": "str",
+      "value": "service"
+    },
+    "OBS_TECHNOLOGY": {
+      "kind": "constant",
+      "type": "str",
+      "value": "technology"
+    },
+    "Observation": {
+      "init": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "type"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "subject_key"
+          },
+          {
+            "annotation": "dict[str, Any]",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "attributes"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "locator"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "parser_id"
+          },
+          {
+            "annotation": "datetime | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "observed_at"
+          },
+          {
+            "annotation": "dict[str, Any]",
+            "default": "<factory>",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "meta"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "as_dict": {
+          "kind": "method",
+          "signature": {
+            "params": [
+              {
+                "annotation": null,
+                "default": null,
+                "has_default": false,
+                "kind": "POSITIONAL_OR_KEYWORD",
+                "name": "self"
+              }
+            ],
+            "returns": "dict[str, Any]"
+          }
+        },
+        "observed_at": {
+          "kind": "attribute",
+          "type": "NoneType"
+        }
+      }
+    },
+    "OrbisError": {
+      "init": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "what"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "why"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "fix"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "code"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "code": {
+          "kind": "attribute",
+          "type": "str"
+        }
+      }
+    },
+    "OutputFile": {
+      "init": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "role"
+          },
+          {
+            "annotation": "Path",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "path"
+          },
+          {
+            "annotation": "str | None",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "parser"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {}
+    },
+    "PLUGIN_API": {
+      "kind": "constant",
+      "type": "str",
+      "value": "1"
+    },
+    "ParamExplanation": {
+      "init": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "token"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "summary"
+          },
+          {
+            "annotation": "str | None",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "kb_ref"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {}
+    },
+    "ParseContext": {
+      "init": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "scan_id"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "tool_version"
+          },
+          {
+            "annotation": "tuple[str, ...]",
+            "default": "()",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "target_hint"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "target_hint": {
+          "kind": "attribute",
+          "type": "tuple"
+        },
+        "tool_version": {
+          "kind": "attribute",
+          "type": "NoneType"
+        }
+      }
+    },
+    "ParseResult": {
+      "init": {
+        "params": [
+          {
+            "annotation": "list[Observation]",
+            "default": "<factory>",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "observations"
+          },
+          {
+            "annotation": "list[str]",
+            "default": "<factory>",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "warnings"
+          },
+          {
+            "annotation": "ParseStatus",
+            "default": "<ParseStatus.OK: 'OK'>",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "status"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "tool_version"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "status": {
+          "kind": "attribute",
+          "type": "ParseStatus"
+        },
+        "tool_version": {
+          "kind": "attribute",
+          "type": "NoneType"
+        }
+      }
+    },
+    "ParseStatus": {
+      "kind": "enum",
+      "members": {
+        "FAILED": "FAILED",
+        "NOT_STARTED": "NOT_STARTED",
+        "OK": "OK",
+        "PARTIAL": "PARTIAL",
+        "SKIPPED": "SKIPPED"
+      }
+    },
+    "Risk": {
+      "kind": "enum",
+      "members": {
+        "ACTIVE": "active",
+        "ACTIVE_LIGHT": "active-light",
+        "INTRUSIVE": "intrusive",
+        "PASSIVE": "passive"
+      }
+    },
+    "SDK_VERSION": {
+      "kind": "constant",
+      "type": "str",
+      "value": null
+    },
+    "SEVERITIES": {
+      "kind": "constant",
+      "type": "tuple",
+      "value": [
+        "info",
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "SIGNALS": {
+      "kind": "constant",
+      "type": "tuple",
+      "value": [
+        "direct",
+        "indirect"
+      ]
+    },
+    "ScanRequest": {
+      "init": {
+        "params": [
+          {
+            "annotation": "tuple[str, ...]",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "targets"
+          },
+          {
+            "annotation": "str",
+            "default": "'standard'",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "profile"
+          },
+          {
+            "annotation": "Mapping[str, object]",
+            "default": "<factory>",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "options"
+          },
+          {
+            "annotation": "tuple[str, ...]",
+            "default": "()",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "raw_args"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "profile": {
+          "kind": "attribute",
+          "type": "str"
+        },
+        "raw_args": {
+          "kind": "attribute",
+          "type": "tuple"
+        }
+      }
+    },
+    "Target": {
+      "init": {
+        "params": [
+          {
+            "annotation": "TargetKind",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "kind"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "value"
+          }
+        ],
+        "returns": "None"
+      },
+      "kind": "class",
+      "members": {
+        "host": {
+          "kind": "property"
+        }
+      }
+    },
+    "TargetKind": {
+      "kind": "enum",
+      "members": {
+        "CIDR": "cidr",
+        "HOSTNAME": "hostname",
+        "IP": "ip",
+        "URL": "url"
+      }
+    },
+    "TestType": {
+      "kind": "enum",
+      "members": {
+        "ACTIVE_DISCOVERY": "active-discovery",
+        "ACTIVE_WEB": "active-web",
+        "INTRUSIVE": "intrusive",
+        "PASSIVE": "passive"
+      }
+    },
+    "as_int": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "object",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "value"
+          }
+        ],
+        "returns": "int | None"
+      }
+    },
+    "classify_target": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "value"
+          }
+        ],
+        "returns": "Target"
+      }
+    },
+    "clip": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "object",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "value"
+          },
+          {
+            "annotation": "int",
+            "default": "1024",
+            "has_default": true,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "limit"
+          }
+        ],
+        "returns": "str | None"
+      }
+    },
+    "endpoint_observation": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "url"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "parser_id"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "locator"
+          },
+          {
+            "annotation": "int | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "status"
+          },
+          {
+            "annotation": "int | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "length"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "title"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "redirect"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "content_type"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "ip"
+          },
+          {
+            "annotation": "dict[str, Any] | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "extra"
+          }
+        ],
+        "returns": "Observation"
+      }
+    },
+    "finding_observation": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "finding_type"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "title"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "location"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "parser_id"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "locator"
+          },
+          {
+            "annotation": "str",
+            "default": "'info'",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "severity"
+          },
+          {
+            "annotation": "str",
+            "default": "'indirect'",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "signal"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "source_id"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "url"
+          },
+          {
+            "annotation": "str",
+            "default": "''",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "description"
+          },
+          {
+            "annotation": "Sequence[str]",
+            "default": "()",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "references"
+          },
+          {
+            "annotation": "Sequence[str]",
+            "default": "()",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "tags"
+          }
+        ],
+        "returns": "Observation"
+      }
+    },
+    "hostname_observation": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "name"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "parser_id"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "locator"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "source"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "ip"
+          }
+        ],
+        "returns": "Observation"
+      }
+    },
+    "normalize_hostname": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "value"
+          }
+        ],
+        "returns": "str"
+      }
+    },
+    "normalize_ip": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "value"
+          }
+        ],
+        "returns": "str"
+      }
+    },
+    "normalize_url": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "value"
+          }
+        ],
+        "returns": "NormalizedUrl"
+      }
+    },
+    "service_key": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "ip"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "transport"
+          },
+          {
+            "annotation": "int",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "port"
+          }
+        ],
+        "returns": "str"
+      }
+    },
+    "technology_key": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "url"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "name"
+          }
+        ],
+        "returns": "str"
+      }
+    },
+    "technology_observation": {
+      "kind": "function",
+      "signature": {
+        "params": [
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "url_key"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "raw_name"
+          },
+          {
+            "annotation": "str | None",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "version"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "parser_id"
+          },
+          {
+            "annotation": "str",
+            "default": null,
+            "has_default": false,
+            "kind": "POSITIONAL_OR_KEYWORD",
+            "name": "locator"
+          },
+          {
+            "annotation": "str | None",
+            "default": "None",
+            "has_default": true,
+            "kind": "KEYWORD_ONLY",
+            "name": "category"
+          }
+        ],
+        "returns": "Observation | None"
+      }
+    }
+  },
+  "plugin_api": "1"
+}

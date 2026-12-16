@@ -1,0 +1,42 @@
+{
+  "scan": "0002",
+  "tool": "ffuf",
+  "tool_version": "2.1.0",
+  "profile": "standard",
+  "argv": [
+    "ffuf",
+    "-u",
+    "http://192.0.2.10:18080/FUZZ",
+    "-w",
+    "/tmp/orbis-compat/in/words.txt",
+    "-t",
+    "40",
+    "-rate",
+    "50",
+    "-mc",
+    "200,204,301,302,307,401,403,429",
+    "-of",
+    "json",
+    "-o",
+    "/tmp/orbis-compat/data/workspaces/compat/scans/0002/raw.json",
+    "-noninteractive"
+  ],
+  "targets": [
+    "http://192.0.2.10:18080/"
+  ],
+  "risk": "active",
+  "test_type": "active-web",
+  "scope": [
+    {
+      "target": "http://192.0.2.10:18080/",
+      "allowed": true,
+      "rules": [
+        "r1"
+      ]
+    }
+  ],
+  "state": "COMPLETED",
+  "exit_code": 0,
+  "started_at": "2026-12-16T12:10:35.021066+00:00",
+  "finished_at": "2026-12-16T12:10:35.072919+00:00"
+}

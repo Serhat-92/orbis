@@ -1,0 +1,88 @@
+{
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-history.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "En yeni önce (oluşturma zamanı, sonra kimlik; azalan).",
+  "items": {
+    "additionalProperties": false,
+    "properties": {
+      "created_at": {
+        "description": "ISO 8601 / RFC 3339, her zaman açık UTC (…Z).",
+        "format": "date-time",
+        "pattern": "Z$",
+        "type": "string"
+      },
+      "id": {
+        "type": "string"
+      },
+      "origin": {
+        "description": "platform | import (eklenebilir)",
+        "type": "string"
+      },
+      "parse_status": {
+        "enum": [
+          "NOT_STARTED",
+          "OK",
+          "PARTIAL",
+          "FAILED",
+          "SKIPPED"
+        ]
+      },
+      "profile": {
+        "type": "string"
+      },
+      "risk": {
+        "enum": [
+          "passive",
+          "active-light",
+          "active",
+          "intrusive"
+        ]
+      },
+      "state": {
+        "enum": [
+          "PENDING",
+          "VALIDATING",
+          "AWAITING_APPROVAL",
+          "READY",
+          "RUNNING",
+          "COMPLETED",
+          "FAILED",
+          "TIMEOUT",
+          "CANCELLED",
+          "REJECTED",
+          "DECLINED"
+        ]
+      },
+      "targets": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "tool": {
+        "type": "string"
+      },
+      "tool_version": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "tool",
+      "tool_version",
+      "profile",
+      "targets",
+      "state",
+      "parse_status",
+      "risk",
+      "origin",
+      "created_at"
+    ],
+    "type": "object"
+  },
+  "title": "orbis history",
+  "type": "array"
+}

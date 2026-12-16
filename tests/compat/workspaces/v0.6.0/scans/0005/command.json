@@ -1,0 +1,38 @@
+{
+  "scan": "0005",
+  "tool": "nmap",
+  "tool_version": "7.95",
+  "profile": "standard",
+  "argv": [
+    "nmap",
+    "-sV",
+    "--top-ports",
+    "1000",
+    "--max-rate",
+    "300",
+    "-oX",
+    "/tmp/orbis-compat/data/workspaces/compat/scans/0005/raw.xml",
+    "--stats-every",
+    "10s",
+    "--",
+    "192.0.2.10"
+  ],
+  "targets": [
+    "192.0.2.10"
+  ],
+  "risk": "active-light",
+  "test_type": "active-discovery",
+  "scope": [
+    {
+      "target": "192.0.2.10",
+      "allowed": true,
+      "rules": [
+        "r1"
+      ]
+    }
+  ],
+  "state": "COMPLETED",
+  "exit_code": 0,
+  "started_at": "2026-12-16T12:10:38.379775+00:00",
+  "finished_at": "2026-12-16T12:10:38.432172+00:00"
+}

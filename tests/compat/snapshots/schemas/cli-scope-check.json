@@ -1,0 +1,54 @@
+{
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-scope-check.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Çıkış kodu: izin 0, ret 3.",
+  "properties": {
+    "allowed": {
+      "type": "boolean"
+    },
+    "matched_rules": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "resolved_addresses": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "target": {
+      "type": "string"
+    },
+    "test_type": {
+      "enum": [
+        "passive",
+        "active-discovery",
+        "active-web",
+        "intrusive"
+      ]
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "target",
+    "test_type",
+    "allowed",
+    "reason",
+    "matched_rules",
+    "resolved_addresses",
+    "warnings"
+  ],
+  "title": "orbis scope check",
+  "type": "object"
+}

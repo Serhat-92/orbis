@@ -308,7 +308,9 @@ class WorkflowRunStore:
 
     def list(self) -> list[RunView]:
         with self.db.session() as s:
-            runs = s.scalars(select(WorkflowRun).order_by(WorkflowRun.created_at)).all()
+            runs = s.scalars(
+                select(WorkflowRun).order_by(WorkflowRun.created_at, WorkflowRun.short_id)
+            ).all()
             return [self._view(r) for r in runs]
 
     def transition_run(self, short_id: str, new: RunState, reason: str = "") -> RunView:

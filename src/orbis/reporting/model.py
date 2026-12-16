@@ -11,7 +11,7 @@ JSON çıktısı bu modelin kendisidir: ``schema_version`` alanı, şema
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -34,6 +34,10 @@ def clean(value: str) -> str:
 def _clean_any(value: Any) -> Any:
     if isinstance(value, str):
         return clean(value)
+    if isinstance(value, datetime) and value.tzinfo is None:
+        # SQLite saat dilimini saklamaz; okunan zaman damgaları UTC'dir. Açık UTC ile tüm
+        # zaman damgaları aynı biçimde (``…Z``) yazılır; önceden yalnızca generated_at öyleydi.
+        return value.replace(tzinfo=UTC)
     if isinstance(value, list | tuple):
         return [_clean_any(v) for v in value]
     return value

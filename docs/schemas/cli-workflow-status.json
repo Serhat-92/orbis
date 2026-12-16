@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-workflow-status.json",
+  "title": "orbis workflow status",
+  "description": "`orbis --json workflow status [çalışma]` stdout belgesi. Taahhüt: docs/stability.md (v1.x boyunca alan yalnızca eklenir).",
+  "oneOf": [
+    {
+      "type": "array",
+      "description": "Çalışma kimliği verilmediğinde. Sıra: oluşturma zamanı, kimlik.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "run",
+          "workflow",
+          "status"
+        ],
+        "properties": {
+          "run": {
+            "type": "string"
+          },
+          "workflow": {
+            "type": "string",
+            "description": "kimlik@sürüm"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "RUNNING",
+              "PAUSED",
+              "COMPLETED",
+              "FAILED",
+              "CANCELLED",
+              "INTERRUPTED"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "workflow",
+        "status",
+        "reason",
+        "tasks"
+      ],
+      "properties": {
+        "run": {
+          "type": "string"
+        },
+        "workflow": {
+          "type": "string",
+          "description": "kimlik@sürüm"
+        },
+        "status": {
+          "enum": [
+            "PENDING",
+            "RUNNING",
+            "PAUSED",
+            "COMPLETED",
+            "FAILED",
+            "CANCELLED",
+            "INTERRUPTED"
+          ]
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task",
+              "status",
+              "attempts",
+              "scan",
+              "reason"
+            ],
+            "properties": {
+              "task": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "PENDING",
+                  "WAITING_DEPS",
+                  "AWAITING_APPROVAL",
+                  "RUNNING",
+                  "COMPLETED",
+                  "FAILED",
+                  "TIMEOUT",
+                  "CANCELLED",
+                  "DECLINED",
+                  "SKIPPED",
+                  "BLOCKED",
+                  "REJECTED",
+                  "INTERRUPTED"
+                ]
+              },
+              "attempts": {
+                "type": "integer"
+              },
+              "scan": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "description": "Çalışma kimliği verildiğinde (workflow run / approve / resume çıktısı da bu biçimde)."
+    }
+  ]
+}

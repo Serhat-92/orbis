@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from datetime import UTC, date, datetime
+from enum import Enum
 from typing import Any
 
 from orbis.core.application import Application
@@ -29,6 +31,20 @@ class CliState:
 STATE = CliState()
 
 
+def json_value(value: object) -> object:
+    """JSON'a doğrudan gitmeyen değerler. Zaman damgaları ISO 8601, açık UTC (``…Z``): SQLite
+    saat dilimini saklamaz, okunan değerler UTC'dir ama saat dilimsiz gelir."""
+    if isinstance(value, datetime):
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=UTC)
+        return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, Enum):
+        return value.value
+    return str(value)
+
+
 def emit_json(data: Any) -> None:
     """--json çıktısı: makine tarafından okunur, stdout'a tek belge."""
-    print(json.dumps(data, ensure_ascii=False, indent=2, default=str))
+    print(json.dumps(data, ensure_ascii=False, indent=2, default=json_value))

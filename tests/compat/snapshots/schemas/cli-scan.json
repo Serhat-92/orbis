@@ -1,0 +1,195 @@
+{
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-scan.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "`orbis --json scan …` stdout belgesi. Taahhüt: docs/stability.md (v1.x boyunca alan yalnızca eklenir).",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "description": "Önizleme: --dry-run ya da kapsam reddi (çıkış 3). Hiçbir şey çalıştırılmadı.",
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "argv": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "elevated": {
+          "type": "boolean"
+        },
+        "explanations": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "summary": {
+                "type": "string"
+              },
+              "token": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "token",
+              "summary"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "profile": {
+          "type": "string"
+        },
+        "rejection": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "risk": {
+          "enum": [
+            "passive",
+            "active-light",
+            "active",
+            "intrusive"
+          ]
+        },
+        "scan": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "scope": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              },
+              "target": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "target",
+              "allowed",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "test_type": {
+          "enum": [
+            "passive",
+            "active-discovery",
+            "active-web",
+            "intrusive"
+          ]
+        },
+        "tool": {
+          "type": "string"
+        },
+        "tool_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "scan",
+        "tool",
+        "tool_version",
+        "profile",
+        "argv",
+        "risk",
+        "test_type",
+        "allowed",
+        "rejection",
+        "elevated",
+        "scope",
+        "warnings",
+        "explanations"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "description": "Sonuç: tarama çalıştırıldı (--yes).",
+      "properties": {
+        "exit_code": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "inventory": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Envanter değişiklik sayaçları (ör. hosts_created).",
+          "type": "object"
+        },
+        "observations": {
+          "type": "integer"
+        },
+        "parse_status": {
+          "enum": [
+            "NOT_STARTED",
+            "OK",
+            "PARTIAL",
+            "FAILED",
+            "SKIPPED"
+          ]
+        },
+        "scan": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "PENDING",
+            "VALIDATING",
+            "AWAITING_APPROVAL",
+            "READY",
+            "RUNNING",
+            "COMPLETED",
+            "FAILED",
+            "TIMEOUT",
+            "CANCELLED",
+            "REJECTED",
+            "DECLINED"
+          ]
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "scan",
+        "state",
+        "parse_status",
+        "exit_code",
+        "observations",
+        "warnings",
+        "inventory"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "orbis scan (services | web | run)"
+}

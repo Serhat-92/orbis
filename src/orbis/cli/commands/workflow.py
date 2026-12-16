@@ -347,14 +347,14 @@ def _print_run(run: RunView) -> None:
                 "run": run.short_id,
                 "workflow": f"{run.workflow_id}@{run.workflow_version}",
                 "status": run.status.value,
-                "reason": run.reason,
+                "reason": run.reason or None,
                 "tasks": [
                     {
                         "task": t.label,
                         "status": t.status.value,
                         "attempts": t.attempts,
                         "scan": t.scan_short_id,
-                        "reason": t.reason,
+                        "reason": t.reason or None,
                     }
                     for t in run.tasks
                 ],
@@ -541,7 +541,14 @@ def status_cmd(run_id: str | None = typer.Argument(None, help=_("Boşsa tüm ça
     runs = store.list()
     if STATE.json:
         emit_json(
-            [{"run": r.short_id, "workflow": r.workflow_id, "status": r.status.value} for r in runs]
+            [
+                {
+                    "run": r.short_id,
+                    "workflow": f"{r.workflow_id}@{r.workflow_version}",
+                    "status": r.status.value,
+                }
+                for r in runs
+            ]
         )
         return
     if not runs:

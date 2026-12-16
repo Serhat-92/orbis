@@ -4,6 +4,41 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### KIRICI (v1.0 öncesi `--json` düzeltmeleri)
+- **KIRICI:** `orbis --json scope check` artık JSON veriyor: `target`, `test_type`, `allowed`,
+  `reason`, `matched_rules`, `resolved_addresses`, `warnings`. Önceden `--json` yok sayılıp insan
+  okunur metin basılıyordu. Çıkış kodları değişmedi (izin 0, ret 3).
+- **KIRICI:** `--json` çıktılarındaki zaman damgaları ISO 8601 ve açık UTC: `2026-12-16T11:57:49.707413Z`.
+  Önceden `str(datetime)` biçimindeydi (`2026-12-16 11:57:49.707413`: boşluklu, saat dilimsiz).
+  Etkilenen alanlar: `history.created_at`, `assets list` içindeki `first_seen`/`last_seen`,
+  `findings list` içindeki `first_seen`/`last_seen` ve diğer `--json` komutlarındaki tüm zaman
+  damgaları.
+- **KIRICI:** JSON raporda (`report-v1`) tüm zaman damgaları açık UTC (`…Z`). Önceden yalnızca
+  `generated_at` öyleydi; veritabanından gelenler (`created_at`, `first_seen`, `last_seen` …)
+  saat dilimsiz yazılıyordu. Şema (`report-v1.json`) değişmedi; değerler artık şemadaki
+  `date-time` biçimine (RFC 3339) uyuyor. HTML ve Markdown görünümü değişmedi.
+- **KIRICI:** `orbis --json workflow status` (liste) `workflow` alanını tekil görünümle aynı
+  biçimde veriyor: `web-recon-basic@1`. Önceden listede yalnızca kimlik vardı (`web-recon-basic`),
+  tekil görünümde `kimlik@sürüm`.
+- **KIRICI:** `orbis --json workflow status <çalışma>` ve `workflow run`/`approve` çıktılarında
+  gerekçe yoksa `reason` artık `null`; önceden boş metindi (`""`). Diğer `--json` çıktılarındaki
+  "yok" değerleriyle (ör. `scan`'deki `rejection`) aynı.
+
+### Added
+- `docs/stability.md`: v1.0'dan itibaren taahhüt edilen ve edilmeyen yüzeyler, `--json` kuralları,
+  kırıcı değişiklik süreci. README'den bağlantı.
+- `docs/schemas/cli-*.json`: 7 komutun `--json` şeması (`scan`, `history`, `assets list`,
+  `findings list`, `scope check`, `plugin list`, `workflow status`). Her komutun boş ve dolu
+  workspace'teki çıktısı şemaya karşı doğrulanır (`tests/unit/test_cli_json_schemas.py`).
+- `tests/compat/`: uyumluluk bekçileri. Anlık görüntüler (`tests/compat/snapshots/`): `orbis.sdk`
+  yüzeyi (`__all__`, imzalar, enum üyeleri, sabitler), yayımlanmış 9 şema (manifest, rapor,
+  7 CLI), çıkış kodları ve `E####` listesi. Kural: ekleme serbest, silme ve değiştirme kırar.
+  v0.6.0 koduyla üretilmiş küçük bir workspace (`tests/compat/workspaces/v0.6.0`,
+  `generate.sh`) güncel kodda açılır ve sorgulanır; ek bir göçle yedeğin alındığı ve verinin
+  korunduğu doğrulanır. KIRICI değil — yalnızca ekleme: anlık görüntüler ilk kez oluşturuldu.
+- CI `breaking-guard` işi (`scripts/check_breaking.py`): `tests/compat/snapshots/` altını
+  değiştiren bir PR, CHANGELOG `[Unreleased]` bölümüne `KIRICI` içeren bir satır eklemezse düşer.
+
 ### Changed
 - Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel
   sabitlemelerine çekildi: `actions/checkout` v7.0.1, `actions/setup-python` v7.1.0. Dependabot
@@ -12,6 +47,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   taşımasını denetler.
 
 ### Fixed
+- `--json` listeleri eşitlik durumunda da belirlenimci sırada: servisler port, taşıma, host;
+  teknolojiler ad, URL, sürüm; tarama geçmişi zaman ve kimlik; workflow çalışmaları zaman ve
+  kimlik. Önceden eşit anahtarlarda sıra veritabanına kalıyordu (TUI de aynı sorguları kullanır).
 - TUI: kapanırken biten bir worker'ın sonucu artık uygulamayı çökertmiyor. Ekranlar sonucu
   ortak `Pane.deliver` ile uyguluyor; uygulama kapanıyorsa ya da ekran DOM'da değilse sonuç
   bırakılıyor. Önceden ör. öneriler yüklenirken çıkışta `NoMatches '#suggestions'` ile

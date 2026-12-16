@@ -119,6 +119,21 @@ def check_cmd(
 ) -> None:
     """Bir hedefin kapsam kararını göster (hiçbir şey çalıştırmaz)."""
     d = STATE.app.scope.check(target, test, ports=ports)
+    if STATE.json:
+        emit_json(
+            {
+                "target": d.target,
+                "test_type": d.test_type.value,
+                "allowed": d.allowed,
+                "reason": d.reason,
+                "matched_rules": list(d.matched_rule_ids),
+                "resolved_addresses": list(d.resolved_addresses),
+                "warnings": list(d.warnings),
+            }
+        )
+        if not d.allowed:
+            raise typer.Exit(ExitCode.SCOPE_DENIED)
+        return
     mark = (
         Text(_("✔ İZİN VERİLDİ"), style="bold green")
         if d.allowed

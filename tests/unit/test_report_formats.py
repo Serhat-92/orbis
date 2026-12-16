@@ -149,6 +149,20 @@ async def test_json_validates_against_schema_with_evidence_hashes(rich: Applicat
     assert ReportModel.model_validate(data).model_dump(mode="json") == data
 
 
+async def test_json_timestamps_are_explicit_utc(rich: Application) -> None:
+    """Tüm ``date-time`` alanları açık UTC (``…Z``). Önceden yalnızca ``generated_at`` öyleydi;
+    veritabanından gelenler saat dilimsizdi (``2026-12-16T11:58:52.883974``)."""
+    import re
+    from datetime import UTC, datetime
+
+    text = generate(rich, "json", "tz")
+    stamps = re.findall(r'"(\d{4}-\d{2}-\d{2}T[^"]+)"', text)
+    assert len(stamps) > 3
+    for v in stamps:
+        assert v.endswith("Z"), v
+        assert datetime.fromisoformat(v).tzinfo == UTC
+
+
 def test_schema_rejects_unknown_fields_and_versions() -> None:
     validator = Draft202012Validator(json.loads(SCHEMA_FILE.read_text()))
     doc = json.loads(ReportModel.model_validate(empty_model_dict()).model_dump_json())

@@ -525,6 +525,13 @@ def test_cli_run_approve_status_cancel(lab: Application, tmp_path: Path) -> None
             == "COMPLETED"
         )
         assert "R-0001" in run("workflow", "status").output
+        # liste ve tekil görünüm "workflow" alanını aynı biçimde verir (kimlik@sürüm)
+        listed = json.loads(run("--json", "workflow", "status").output)
+        single = json.loads(run("--json", "workflow", "status", "R-0001").output)
+        assert listed[0]["workflow"] == single["workflow"] == "web-recon-basic@1"
+        # gerekçesi olmayan görevde "reason" boş metin değil null (diğer --json çıktıları gibi)
+        assert single["reason"] is None
+        assert all(t["reason"] is None for t in single["tasks"])
 
         r = run(
             "workflow", "run", str(src), "--yes", "--non-interactive", "-i", "target=192.0.2.10"

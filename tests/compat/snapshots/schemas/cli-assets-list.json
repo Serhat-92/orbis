@@ -1,0 +1,226 @@
+{
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-assets-list.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "items": {
+        "additionalProperties": false,
+        "description": "--type host (varsayılan). Sıra: IP (metin olarak).",
+        "properties": {
+          "aliases": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "first_seen": {
+            "description": "ISO 8601 / RFC 3339, her zaman açık UTC (…Z).",
+            "format": "date-time",
+            "pattern": "Z$",
+            "type": "string"
+          },
+          "hostnames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "last_seen": {
+            "description": "ISO 8601 / RFC 3339, her zaman açık UTC (…Z).",
+            "format": "date-time",
+            "pattern": "Z$",
+            "type": "string"
+          },
+          "merged_into": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "scope_status": {
+            "description": "in_scope | candidate | out_of_scope | excluded",
+            "type": "string"
+          },
+          "services": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ip",
+          "hostnames",
+          "scope_status",
+          "merged_into",
+          "aliases",
+          "services",
+          "first_seen",
+          "last_seen"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    {
+      "items": {
+        "additionalProperties": false,
+        "description": "--type service. Sıra: port, taşıma, host.",
+        "properties": {
+          "conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "host": {
+            "type": "string"
+          },
+          "last_seen": {
+            "description": "ISO 8601 / RFC 3339, her zaman açık UTC (…Z).",
+            "format": "date-time",
+            "pattern": "Z$",
+            "type": "string"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "port": {
+            "type": "integer"
+          },
+          "product": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transport": {
+            "type": "string"
+          },
+          "tunnel": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "host",
+          "transport",
+          "port",
+          "state",
+          "name",
+          "product",
+          "version",
+          "tunnel",
+          "conflicts",
+          "last_seen"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    {
+      "items": {
+        "additionalProperties": false,
+        "description": "--type endpoint. Sıra: URL.",
+        "properties": {
+          "content_length": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "redirect_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "technologies": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "status_code",
+          "content_length",
+          "title",
+          "redirect_to",
+          "technologies"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    {
+      "items": {
+        "additionalProperties": false,
+        "description": "--type technology. Sıra: ad, URL, sürüm.",
+        "properties": {
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "category",
+          "url"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  ],
+  "description": "`orbis --json assets list [--type …]` stdout belgesi. Taahhüt: docs/stability.md (v1.x boyunca alan yalnızca eklenir).",
+  "title": "orbis assets list"
+}

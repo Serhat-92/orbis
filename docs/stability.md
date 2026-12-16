@@ -1,0 +1,85 @@
+# Kararlılık taahhüdü
+
+Bu belge, orbis'in **v1.0.0'dan itibaren** v1.x boyunca neyi kırmayacağını ve bunun nasıl
+denetlendiğini söyler. v1.0.0 öncesinde (bugün `v0.x`, pre-alpha) yüzeyler hâlâ değişebilir.
+Değişiklikler CHANGELOG'da **KIRICI** olarak işaretlenir ve bu belgedeki bekçiler tarafından
+yakalanır.
+
+Kaynak: [Faz 7 planı](plans/faz-7.md) (dal 1, `faz-7/stability-contract`), kararlar 2026-12-16.
+
+## Taahhüt verilenler (v1.x boyunca)
+
+| Yüzey | Taahhüt | Koruyan test |
+|---|---|---|
+| **`plugin_api` "1" ve `orbis.sdk`** | `orbis.sdk.__all__` içindeki adlar, imzaları, enum üyeleri ve sabitleri v1.x boyunca kaldırılmaz, anlamı değişmez; yalnızca **ekleme**. Kaldırma `plugin_api` "2" demektir; öncesinde en az bir küçük sürüm boyunca kullanımdan kalkma uyarısı verilir. | `tests/compat/test_sdk_surface.py` (altın kopya: `tests/compat/snapshots/sdk-surface.json`); SDK001–SDK014 sözleşme testleri |
+| **Plugin manifest şeması** | `plugin-manifest-v1.json`'a yalnızca isteğe bağlı alan eklenir. | `tests/compat/test_schema_snapshots.py` |
+| **Workspace şeması** | v0.6+ ile oluşturulmuş bir workspace v1.x'te açılır ve otomatik göç edilir; göçten önce yedek alınır. Geri göç (downgrade) desteklenmez. | `tests/compat/test_workspaces.py` (`tests/compat/workspaces/`: her sürümden dondurulmuş küçük workspace) |
+| **CLI çıkış kodları** | 0–6'nın anlamı değişmez; yeni kod yalnızca eklenir. | `tests/compat/test_codes.py`, `tests/unit/test_exit_codes.py` |
+| **Hata kodları** | `E####` kodlarının anlamı değişmez, kod kaldırılmaz; yeni kod eklenir. | `tests/compat/test_codes.py` (bilgi tabanındaki kod listesi) |
+| **CLI `--json` çıktıları** | Aşağıdaki 7 komutun çıktısı yayımlanmış şemaya uyar; alan yalnızca eklenir. | `tests/unit/test_cli_json_schemas.py` (çıktı ↔ şema), `tests/compat/test_schema_snapshots.py` (şema ↔ anlık görüntü) |
+| **JSON rapor şeması** | `report-v1.json`'a yalnızca isteğe bağlı alan eklenir; kırıcı değişiklik `report-v2` demektir. | `tests/unit/test_report_formats.py` (rapor ↔ şema), `tests/compat/test_schema_snapshots.py` |
+
+### `--json` taahhüdündeki komutlar
+
+| Komut | Şema |
+|---|---|
+| `orbis --json scan services\|web\|run …` | [cli-scan.json](schemas/cli-scan.json) — önizleme (`--dry-run` ya da kapsam reddi) veya sonuç (`--yes`) |
+| `orbis --json history` | [cli-history.json](schemas/cli-history.json) |
+| `orbis --json assets list [--type host\|service\|endpoint\|technology]` | [cli-assets-list.json](schemas/cli-assets-list.json) |
+| `orbis --json findings list` | [cli-findings-list.json](schemas/cli-findings-list.json) |
+| `orbis --json scope check <hedef>` | [cli-scope-check.json](schemas/cli-scope-check.json) |
+| `orbis --json plugin list` | [cli-plugin-list.json](schemas/cli-plugin-list.json) |
+| `orbis --json workflow status [çalışma]` | [cli-workflow-status.json](schemas/cli-workflow-status.json) — liste ya da tekil; `workflow run`, `approve`, `resume` da tekil biçimi verir |
+
+Diğer komutların `--json` çıktısı var ama taahhüt dışındadır (ileride eklenebilir).
+
+### `--json` kuralları (7 komutun hepsi)
+
+- **Tek belge, stdout'ta.** Hata durumunda stdout boştur; hata insan okunur biçimde stderr'e
+  yazılır ve anlam çıkış kodundadır (`E####` kodu iletide).
+- **Zaman damgaları** ISO 8601 / RFC 3339, her zaman açık UTC: `2026-12-16T11:57:49.707413Z`.
+  Mikrosaniye kısmı sıfırsa yazılmaz (`…T05:46:41Z`).
+- **Yokluk `null`'dır.** Boş metin (`""`) "yok" anlamında kullanılmaz. Listeler hiçbir zaman
+  `null` değildir; boşsa `[]`.
+- **Sıra belirlenimcidir.** Her listenin sıralama anahtarı şemanın `description` alanında yazılı;
+  eşitlikte ikincil anahtarlar kullanılır. Aynı veriyle aynı komut aynı sırayı verir.
+- **Enum değerleri olduğu gibi kalır.** Durum değerlerinin yazımı kavrama göre değişir ve
+  dondurulmuştur: tarama, ayrıştırma, workflow çalışması ve görev durumları BÜYÜK
+  (`COMPLETED`, `PAUSED`); risk, test türü, bulgu, kapsam ve plugin değerleri küçük
+  (`active-light`, `open`, `in_scope`, `loaded`). Yeni değer eklenebilir; okuyan betikler
+  bilinmeyen değere hazırlıklı olmalı.
+- **Kimlik alanları:** bir öğenin kendi kimliği `history`, `findings list` ve `plugin list`'te
+  `id`; `scan` çıktısında `scan`, workflow çıktısında `run` adını taşır. Başka bir kayda gönderme
+  yapan alanlar o kaydın adını taşır (ör. görevdeki `scan`).
+
+## Taahhüt verilmeyenler
+
+- İnsan okunur CLI çıktısı, TUI düzeni ve kısayollar.
+- HTML/Markdown rapor görünümü, bilgi tabanı (KB) metinleri.
+- `orbis.sdk` dışındaki tüm Python modülleri (`orbis.core`, `orbis.storage` …).
+- Workspace dizin düzeninin iç ayrıntıları (yalnızca açılma ve göç garantisi var).
+- Taahhüt tablosundakiler dışındaki komutların `--json` çıktıları.
+
+## Bilgi tabanı: "desteklenen parametreler"
+
+KB, bir aracın **tüm** parametrelerini değil, **desteklenen** parametrelerini kapsar (Faz 7 kararı 5):
+
+- profillerde kullanılanlar,
+- ham argüman olarak izin verilen yaygın seçenekler,
+- yasak bayraklar ("neden yasak" açıklamasıyla).
+
+Bu tanımın kapsam ölçütü ve İngilizce çevirisi Faz 7 dal 4'te (`faz-7/kb-complete`) gelir. KB
+metinleri taahhüt dışıdır; bir parametre girdisinin varlığı değil, metni değişebilir.
+
+## Kırıcı değişiklik süreci
+
+1. Anlık görüntüler `tests/compat/snapshots/` altındadır. Bir yüzeyi kaldıran ya da değiştiren
+   değişiklik `tests/compat` testlerini kırar. Yalnızca ekleme yapan değişiklik geçer, ama
+   anlık görüntünün güncellenmesi gerekir:
+   `ORBIS_UPDATE_SNAPSHOTS=1 pytest tests/compat`.
+2. `tests/compat/snapshots/` altını değiştiren bir PR, CHANGELOG'un `[Unreleased]` bölümüne
+   **KIRICI** içeren bir satır eklemelidir. Yalnızca ekleme ise satır bunu söyler
+   (ör. "KIRICI değil — yalnızca ekleme: …"). CI'daki `breaking-guard` işi
+   (`scripts/check_breaking.py`) bunu denetler.
+3. v1.x içinde gerçekten kırıcı bir değişiklik yapılamaz. Gerekirse yeni bir sürüm (`plugin_api`
+   "2", `report-v2`, yeni bir şema dosyası) eskisinin yanında yayımlanır.

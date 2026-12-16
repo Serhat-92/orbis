@@ -30,7 +30,9 @@ class ScanRepository:
         )
 
     def list(self, limit: int = 50) -> Sequence[Scan]:
-        return self.s.scalars(select(Scan).order_by(Scan.created_at.desc()).limit(limit)).all()
+        return self.s.scalars(
+            select(Scan).order_by(Scan.created_at.desc(), Scan.short_id.desc()).limit(limit)
+        ).all()
 
     def evidence(self, scan_id: str) -> Sequence[Evidence]:
         return self.s.scalars(select(Evidence).where(Evidence.scan_id == scan_id)).all()

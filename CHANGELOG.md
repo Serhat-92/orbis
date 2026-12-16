@@ -15,6 +15,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - Çekirdek **httpx** adaptörü de `go_module` kullanıyor: ProjectDiscovery httpx `-version`'da
   dnsx gibi `[2001:4860:4860::8888]:53`'e UDP connect yapıyor (ölçüldü). dnsx ve httpx'in sürüm
   komutuna `-duc` eklendi (çalıştırılırsa güncelleme denetimi kapalı).
+- Tarama önizlemesindeki (dry-run dahil) araç sürümü de sağlık denetimiyle aynı yoldan geliyor.
+  Önceden `ScanService._tool_version` her araçta `version_command`'ı doğrudan çalıştırıyordu;
+  böylece önizleme bile dnsx/httpx/nuclei/subfinder'ı ağa çıkarabiliyordu.
 - Plugin rehberi ve `docs/plugins.md`: "sağlık denetimi ağ bağlantısı kurmaz" kuralı.
 
 ### Security (sağlık denetimi ağa çıkmaz)

@@ -153,7 +153,11 @@ def _fake_dnsx(bindir: Path, *, buildinfo: bool | bytes, name: str = "dnsx") -> 
     fake = bindir / name
     if buildinfo is True:
         buildinfo = b"mod\tgithub.com/projectdiscovery/dnsx\tv1.3.1\th1:x"
-    info = b"# \xff Go buildinf:\n" + buildinfo + b"\n" if buildinfo else b""
+    info = (
+        b": <<'GOBUILDINFO'\n\xff Go buildinf:\n" + buildinfo + b"\nGOBUILDINFO\n"
+        if buildinfo
+        else b""
+    )
     fake.write_bytes(b"#!/bin/sh\n" + info + b"echo 'Current Version: 1.3.1' >&2\n")
     fake.chmod(0o755)
     return fake

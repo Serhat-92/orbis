@@ -10,6 +10,7 @@ from orbis.adapters.ffuf.adapter import FfufAdapter
 from orbis.adapters.gobuster.adapter import GobusterAdapter
 from orbis.adapters.httpx.adapter import HttpxAdapter
 from orbis.adapters.whatweb.adapter import WhatWebAdapter
+from orbis.core.application import Application
 from orbis.core.exceptions import InputError, InvalidTargetError
 from orbis.core.models.enums import Risk, TestType
 
@@ -151,3 +152,31 @@ def test_ffuf_fuzz_elsewhere_is_refused(url: str) -> None:
     """(Sorgu dizesi URL normalizasyonunda zaten atılır; ``?q=FUZZ`` adaptöre hiç ulaşmaz.)"""
     with pytest.raises(InputError, match="FUZZ"):
         FfufAdapter().build(ScanRequest(targets=(url,), options={"wordlist": __file__}), Path("/w"))
+
+
+async def test_scan_preview_does_not_run_a_go_module_tool_for_its_version(
+    app: Application, fake_web_tools: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Önizleme (dry-run) de sağlık denetimiyle aynı yoldan: httpx sürüm sorgusunda ağa
+    çıktığı için çalıştırılmaz; sürüm ikilinin Go yapı bilgisinden gelir."""
+    from orbis.execution.runner import ExecutionEngine
+    from orbis.scope.rules import RuleAction
+
+    calls: list[list[str]] = []
+    real = ExecutionEngine.probe
+
+    async def probe(
+        self: ExecutionEngine, argv: list[str], timeout_s: float = 10.0
+    ) -> tuple[int, str]:
+        calls.append(list(argv))
+        return await real(self, argv, timeout_s)
+
+    monkeypatch.setattr(ExecutionEngine, "probe", probe)
+    app.scope.add_rule(
+        app.scope.build_rule("192.0.2.0/24", RuleAction.INCLUDE, (TestType.ACTIVE_WEB,))
+    )
+    prepared = await app.scans.prepare(
+        "httpx", ScanRequest(targets=("http://192.0.2.10:18080/",)), dry_run=True
+    )
+    assert prepared.tool_version == "1.6.9"
+    assert not any(Path(a[0]).name == "httpx" for a in calls), calls

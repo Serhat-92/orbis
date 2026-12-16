@@ -11,7 +11,9 @@
 # - CI'da internetteki hiçbir hosta tarama yapılmaz.
 services:
   web-static:
-    image: nginx:1.27-alpine
+    # Etiket + çoklu mimari dizin özeti (digest): imaj değişirse çekme başarısız olur, sessizce
+    # başka bir içerik gelmez. Güncelleme yöntemi: docs/third-party.md ("Laboratuvar imajları").
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
     read_only: true
     tmpfs: ["/var/cache/nginx", "/var/run", "/tmp"]
     volumes:
@@ -26,7 +28,7 @@ services:
 
   dns:
     # Sürüm sabit (latest kullanılmaz). Yalnızca 127.0.0.1:15353 (UDP+TCP); 53 root ister.
-    image: coredns/coredns:1.12.1
+    image: coredns/coredns:1.12.1@sha256:e8c262566636e6bc340ece6473b0eed193cad045384401529721ddbe6463d31c
     command: ["-conf", "/etc/coredns/Corefile"]
     read_only: true
     volumes:
@@ -37,7 +39,7 @@ services:
     networks: [labnet, edge]
 
   ssh:
-    image: linuxserver/openssh-server:latest
+    image: linuxserver/openssh-server:latest@sha256:8cdd15198d23b44b2d5f2c229927f02f02a4cdce2e11cb430d0ef406160fb210
     environment:
       - PUID=1000
       - PGID=1000

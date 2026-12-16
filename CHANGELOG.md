@@ -4,6 +4,17 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### CI (lab imajları)
+- Lab imajları (`lab/docker-compose.yml`) etiket + çoklu mimari dizin özetiyle sabit:
+  `nginx:1.27-alpine`, `coredns/coredns:1.12.1`, `linuxserver/openssh-server:latest`.
+  `tests/unit/test_workflow_pins.py` her imajın özetle sabit olduğunu denetliyor. Güncelleme
+  yöntemi `docs/third-party.md`'de.
+- Entegrasyon işinde Docker Hub girişi: `docker/login-action` v4.8.0 (commit SHA ile sabit).
+  Yalnızca `DOCKERHUB_TOKEN` sırrı tanımlıysa çalışıyor; yoksa adım atlanıyor ve çekme kimliksiz
+  yapılıyor. Kullanıcı adı `DOCKERHUB_USERNAME` değişkeninden. Neden: 2026-12-16'da CI'da
+  `coredns/coredns:1.12.1` çekimi "authentication required - incorrect username or password"
+  ile reddedildi.
+
 ### Security (sağlık denetimi: geri dönüş yok, httpx)
 - `tool.go_module` verilmişse sürüm **yalnızca** ikilinin Go yapı bilgisinden okunuyor; yapı
   bilgisi yoksa ikili çalıştırılmıyor (önceden ağsız ad alanında çalıştırılıyordu).

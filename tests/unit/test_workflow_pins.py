@@ -44,3 +44,17 @@ def test_template_pins_match_repo_workflows() -> None:
     assert TEMPLATE, "şablonda iş akışı bulunamadı"
     drift = {a: (r, REPO.get(a)) for a, r in TEMPLATE.items() if REPO.get(a) != r}
     assert drift == {}, f"şablon sabitlemeleri depodan farklı (şablon, depo): {drift}"
+
+
+def test_lab_images_are_pinned_by_digest() -> None:
+    """Lab imajları etiket + özetle sabit (docs/third-party.md): etiket taşınsa da içerik aynı."""
+    import yaml
+
+    compose = yaml.safe_load((ROOT / "lab" / "docker-compose.yml").read_text(encoding="utf-8"))
+    images = {name: svc["image"] for name, svc in compose["services"].items() if "image" in svc}
+    assert images
+    for name, image in images.items():
+        assert re.fullmatch(r"[a-z0-9./_-]+:[A-Za-z0-9._-]+@sha256:[0-9a-f]{64}", image), (
+            name,
+            image,
+        )

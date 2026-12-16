@@ -24,11 +24,27 @@ ilgili araçların kendilerine aittir; orbis'in lisansı (Apache-2.0) bu araçla
 
 ## Laboratuvar imajları (yalnızca test ortamı, `lab/docker-compose.yml`)
 
-| İmaj | Lisans | Not |
-|---|---|---|
-| `nginx:1.27-alpine` | BSD-2-Clause (nginx) | Bilinen durumlu web hedefi |
-| `coredns/coredns:1.12.1` | Apache-2.0 | Lab DNS; forward eklentisi yok, dışarı sorgu iletilmez |
-| `linuxserver/openssh-server` | GPL-3.0 (imaj), OpenSSH: BSD tarzı | Lab SSH hedefi |
+| İmaj | Lisans | Sabit özet (çoklu mimari dizin) | Not |
+|---|---|---|---|
+| `nginx:1.27-alpine` | BSD-2-Clause (nginx) | `sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10` | Bilinen durumlu web hedefi |
+| `coredns/coredns:1.12.1` | Apache-2.0 | `sha256:e8c262566636e6bc340ece6473b0eed193cad045384401529721ddbe6463d31c` | Lab DNS; forward eklentisi yok, dışarı sorgu iletilmez |
+| `linuxserver/openssh-server:latest` | GPL-3.0 (imaj), OpenSSH: BSD tarzı | `sha256:8cdd15198d23b44b2d5f2c229927f02f02a4cdce2e11cb430d0ef406160fb210` | Lab SSH hedefi |
+
+İmajlar `lab/docker-compose.yml`'de **etiket + özetle** sabitlenir (`ad:etiket@sha256:…`). Docker
+etiketi değil özeti kullanır: etiket başka bir içeriğe taşınırsa lab değişmez.
+`tests/unit/test_workflow_pins.py` her imajın özetle sabit olduğunu denetler.
+
+Güncellemek için (bakımcı; yalnızca kayıt meta verisi, imaj çekilmez):
+
+```bash
+repo=coredns/coredns; tag=1.12.1
+tok=$(curl -s "https://auth.docker.io/token?service=registry.docker.io&scope=repository:$repo:pull" | jq -r .token)
+curl -sI -H "Authorization: Bearer $tok" \
+  -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+  "https://registry-1.docker.io/v2/$repo/manifests/$tag" | grep -i docker-content-digest
+```
+
+(`nginx` için depo adı `library/nginx`.) Yeni özet compose'a yazılır ve CHANGELOG'a işlenir.
 
 ## Python bağımlılıkları (doğrudan)
 

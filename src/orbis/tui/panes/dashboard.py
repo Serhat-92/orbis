@@ -55,7 +55,7 @@ class DashboardPane(Pane):
             items = self.views.suggestions()
         except Exception:  # öneriler yardımcıdır; ekranı bozmamalı
             items = []
-        self.app.call_from_thread(self._show_suggestions, items)
+        self.deliver(self._show_suggestions, items)
 
     suggestion_rows: list[SuggestionRow] = []  # noqa: RUF012 — örnek başına yeniden atanır
 

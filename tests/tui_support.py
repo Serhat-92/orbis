@@ -88,6 +88,24 @@ class _Round:
         )
 
 
+def _animator(app: Any) -> str:
+    """Animasyon beklemesi bitmediğinde animatörün iç durumu (Textual'ın özel alanları; yalnızca
+    teşhis). Yerelde bir kez, worker ve kuyruk boşken bu bekleme 970 s sürdü."""
+    a = app.animator
+    timer = getattr(a, "_timer", None)
+    return (
+        f"çalışan={list(getattr(a, '_animations', {}))} "
+        f"planlı={list(getattr(a, '_scheduled', {}))} "
+        f"boşta={a._idle_event.is_set()} bitti={a._complete_event.is_set()} "
+        f"zamanlayıcı_etkin={getattr(getattr(timer, '_active', None), 'is_set', lambda: None)()} "
+        f"zamanlayıcı_görevi={getattr(timer, '_task', None)!r}"
+    )
+
+
+def _left(deadline: float) -> float:
+    return max(0.0, deadline - time.monotonic())
+
+
 def _label(worker: Any) -> str:
     return f"{worker.group}:{worker.name}"
 
@@ -118,11 +136,29 @@ async def settle(app: Any, pilot: Any, timeout: float = 30.0) -> None:
     while quiet < _depth(app) + 2:
         t0 = time.monotonic()
         awaited = tuple(_label(w) for w in app.workers if w.is_running)
-        # exclusive=True bir önceki worker'ı iptal ederse o iş bitmiş sayılır
-        with contextlib.suppress(WorkerCancelled):
-            await app.workers.wait_for_complete()
+        # Süre sınırı her beklemeyi kapsar; aşılırsa hangi aşamada kalındığı raporlanır.
+        # Worker beklemesi shield içinde: zaman aşımı worker'ları iptal etmesin.
+        # exclusive=True bir önceki worker'ı iptal ederse o iş bitmiş sayılır.
+        workers = asyncio.ensure_future(app.workers.wait_for_complete())
+        try:
+            with contextlib.suppress(WorkerCancelled):
+                await asyncio.wait_for(asyncio.shield(workers), _left(deadline))
+        except TimeoutError:
+            workers.cancel()
+            rounds.append(_Round(awaited, time.monotonic() - t0, 0.0, 0.0, ()))
+            raise AssertionError(
+                f"{_report(app, rounds, quiet, time.monotonic() - start)}\n"
+                f"worker bitmedi: {[_label(w) for w in app.workers if w.is_running]}"
+            ) from None
         t1 = time.monotonic()
-        await app.animator.wait_until_complete()  # sekme alt çizgisi vb. (anlık görüntüler)
+        try:  # sekme alt çizgisi vb. (anlık görüntüler)
+            await asyncio.wait_for(app.animator.wait_until_complete(), _left(deadline))
+        except TimeoutError:
+            rounds.append(_Round(awaited, t1 - t0, time.monotonic() - t1, 0.0, ()))
+            raise AssertionError(
+                f"{_report(app, rounds, quiet, time.monotonic() - start)}\n"
+                f"animasyon bitmedi: {_animator(app)}"
+            ) from None
         t2 = time.monotonic()
         await pilot.pause(0)  # deterministik: _wait_for_screen + zamanlayıcı güncellemesi
         t3 = time.monotonic()

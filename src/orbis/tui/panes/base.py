@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, cast
 
 from rich.text import Text
+from textual._context import NoActiveAppError
 from textual.containers import Vertical
 from textual.widgets import DataTable
 
@@ -34,9 +36,31 @@ class Pane(Vertical):
         try:
             data = self.fetch()
         except OrbisError as exc:
-            self.app.call_from_thread(self.show_error, exc)
+            self.deliver(self.show_error, exc)
             return
-        self.app.call_from_thread(self.show, data)
+        self.deliver(self.show, data)
+
+    def deliver(self, fn: Callable[..., object], *args: Any) -> None:
+        """Worker iş parçacığından: sonucu ana iş parçacığında arayüze uygula.
+
+        Uygulama kapanıyorsa (``App.is_running`` kapanışın ilk adımında düşer, widget'lar
+        sökülmeden önce) ya da ekran DOM'da değilse sonuç bırakılır. Aksi hâlde kapanırken
+        biten bir worker, alt widget'ları sökülmüş ekranda ``query_one`` ile ``NoMatches``
+        fırlatıp uygulamayı çökertiyordu (ör. öneriler yüklenirken çıkış).
+
+        Textual thread worker'ında etkin uygulama bağlamı yoktur; ``self.app`` DOM'da yukarı
+        yürüyerek bulunur. Ekran sökülmüşse bu ``NoActiveAppError`` verir: sonuç bırakılır.
+        """
+        try:
+            app = self.app
+        except NoActiveAppError:
+            return
+
+        def apply() -> None:
+            if app.is_running and self.is_attached:
+                fn(*args)
+
+        app.call_from_thread(apply)
 
     def fetch(self) -> Any:  # pragma: no cover - alt sınıflar
         raise NotImplementedError

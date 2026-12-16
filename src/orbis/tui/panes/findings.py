@@ -57,7 +57,7 @@ class FindingsPane(Pane):
 
     def _detail(self, fid: str) -> None:
         detail = self.views.finding(fid)
-        self.app.call_from_thread(self._show_detail, detail)
+        self.deliver(self._show_detail, detail)
 
     def _show_detail(self, d: FindingDetail) -> None:
         f = d.finding

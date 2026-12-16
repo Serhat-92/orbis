@@ -111,7 +111,7 @@ class ScopePane(Pane):
             decision: ScopeDecision | OrbisError = self.views.scope_check(target, test_type)
         except OrbisError as exc:
             decision = exc
-        self.app.call_from_thread(self._show_decision, decision)
+        self.deliver(self._show_decision, decision)
 
     def _show_decision(self, d: ScopeDecision | OrbisError) -> None:
         out = self.query_one("#decision", Static)

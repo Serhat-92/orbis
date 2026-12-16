@@ -139,6 +139,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - `.github/dependabot.yml` (uv ve github-actions, haftalık), `.github/CODEOWNERS`.
 
 ### Docs
+- `docs/replay.md`: Replay kullanımı, garantiler (kanıt doğrulaması, parser sürümlerinin birlikte
+  yaşaması, `ParseContext` için gereken alanlar, karşılaştırma anahtarı) ve `apply` sınırı.
+  Plugin rehberine parser sürüm kuralı eklendi.
 - Dal 1 sonrası kararlar (2026-12-16) `docs/stability.md` ve Faz 7 planına işlendi: kimlik alanı
   adları ve IP metin sırası olduğu gibi donduruldu; `--json` hata nesnesi v1.x'e kaldı;
   `breaking-guard` zorunlu kontrol olacak (ayar bakımcıda).

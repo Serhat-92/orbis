@@ -67,6 +67,10 @@ v1.1'de). Bu yüzden:
 - `build()`'in girdisi (`ScanRequest`) ve çıktısı (`CommandSpec`), `parse()`'ın gözlemleri JSON'a
   gidip aynen geri gelebilmelidir: tuple yerine liste, `datetime` yerine ISO metin, küme yok
   (SDK015).
+- **Parser sürümleri birlikte yaşar** (replay, [replay.md](replay.md)): parser'ın davranışını
+  değiştiren bir sürüm yeni bir `version` ile gelir; eski sürüm en az bir küçük plugin sürümü
+  boyunca `parsers` listesinde kalır. Böylece saklanan ham çıktı eski ve yeni sürümle
+  karşılaştırılabilir.
 - Plugin, çağrılar arasında paylaşılan süreç durumuna (modül düzeyi önbellek, çekirdek nesneleri)
   güvenmemelidir.
 - Çekirdek, plugin çıktısını güvenilmez veri olarak yeniden doğrular (ADR-013): kapsam kararı

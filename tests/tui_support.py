@@ -13,7 +13,8 @@ CI; 2 çekirdeğe sabitlenip CPU aç bırakıldığında yerelde 40 tekrarda 1 k
 
 ``settle`` süreye ya da CPU sezgisine dayanmaz:
 
-- her turda çalışan worker'ları ve animasyonları (ör. sekme alt çizgisi) bekler, sonra
+- her turda çalışan worker'ları ve animasyonları bekler (testler animasyonsuz çalışır,
+  tests/conftest.py; kalan animatör beklemesi süre sınırıyla korunur), sonra
   ``pilot.pause(0)``;
 - widget ağacının **derinliği + 2** ardışık turda hiçbir worker çalışmıyorsa döner. Kabarma
   turda en fazla bir widget ilerlediğinden, başlamış her zincir bu turlarda biter. Yeni bir

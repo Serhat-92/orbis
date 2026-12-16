@@ -27,6 +27,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/error-codes.json`'a `E6003` eklendi.
 
 ### Fixed
+- Testler: TUI testleri animasyonsuz çalışıyor (`TEXTUAL_ANIMATIONS=none`, `tests/conftest.py`).
+  `settle`'ın teşhisi CI'daki zaman aşımını gösterdi: sekme alt çizgisi animasyonu
+  (`highlight_start`, `highlight_end`) zamanlayıcı etkinken 30 s tamamlanmadı (yerelde bir kez
+  970 s). Kök neden Textual'ın animatör zamanlayıcısında; bulunamadı. Animasyonsuz modda alt
+  çizgi doğrudan son konumuna gidiyor, ekran görüntüleri aynı. Uygulamanın kendi davranışı
+  değişmedi.
 - Envanter türetmesi, veritabanından okunan (saat dilimsiz) gözlem zamanlarını da açık UTC ile
   karşılaştırıyor. Önceden yalnızca yeni oluşturulan satırlar türetildiği için görülmüyordu;
   replay apply ile ortaya çıktı.

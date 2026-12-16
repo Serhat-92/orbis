@@ -293,3 +293,16 @@ async def test_settle_reports_a_stuck_worker_without_cancelling_it(lab: Applicat
         assert worker.is_running  # zaman aşımı worker'ı iptal etmedi
         release.set()
         await settle(tui, pilot)
+
+
+async def test_tui_tests_run_without_animations(lab: Application) -> None:
+    """Testler animasyonsuz (tests/conftest.py): sekme değişince alt çizgi animasyonu başlamaz,
+    animatör beklemesi zamanlayıcıya bağlı kalmaz."""
+    tui = OrbisApp(lab)
+    assert tui.animation_level == "none"
+    async with tui.run_test(size=(100, 28)) as pilot:
+        await settle(tui, pilot)
+        await pilot.press("w")
+        assert list(tui.animator._animations) == []
+        await settle(tui, pilot)
+        assert tui.query_one(TabbedContent).active == "workflows"

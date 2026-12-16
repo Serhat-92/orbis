@@ -384,7 +384,11 @@ class InventoryRepository:
 
     def services(self) -> Sequence[Service]:
         return self.s.scalars(
-            select(Service).options(selectinload(Service.host)).order_by(Service.port)
+            select(Service)
+            .join(Service.host)
+            .options(selectinload(Service.host))
+            # aynı porttaki servisler (farklı host) için belirlenimci sıra
+            .order_by(Service.port, Service.transport, Host.ip)
         ).all()
 
     def hostnames(self) -> Sequence[Hostname]:
@@ -431,7 +435,11 @@ class InventoryRepository:
 
     def technologies(self) -> Sequence[Technology]:
         return self.s.scalars(
-            select(Technology).options(selectinload(Technology.endpoint)).order_by(Technology.name)
+            select(Technology)
+            .join(Technology.endpoint)
+            .options(selectinload(Technology.endpoint))
+            # aynı teknoloji birden çok uç noktada: belirlenimci sıra
+            .order_by(Technology.name, Endpoint.url, Technology.version)
         ).all()
 
     def endpoints_for_service(self, service_id: str) -> Sequence[Endpoint]:

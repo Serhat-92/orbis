@@ -32,6 +32,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   taşımasını denetler.
 
 ### Fixed
+- `--json` listeleri eşitlik durumunda da belirlenimci sırada: servisler port, taşıma, host;
+  teknolojiler ad, URL, sürüm; tarama geçmişi zaman ve kimlik; workflow çalışmaları zaman ve
+  kimlik. Önceden eşit anahtarlarda sıra veritabanına kalıyordu (TUI de aynı sorguları kullanır).
 - TUI: kapanırken biten bir worker'ın sonucu artık uygulamayı çökertmiyor. Ekranlar sonucu
   ortak `Pane.deliver` ile uyguluyor; uygulama kapanıyorsa ya da ekran DOM'da değilse sonuç
   bırakılıyor. Önceden ör. öneriler yüklenirken çıkışta `NoMatches '#suggestions'` ile

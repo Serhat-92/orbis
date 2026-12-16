@@ -211,3 +211,28 @@ def test_json_value_conversions() -> None:
     assert json_value(datetime(2026, 1, 2, tzinfo=UTC)) == "2026-01-02T00:00:00Z"
     assert json_value(date(2026, 1, 2)) == "2026-01-02"
     assert json_value(ScanState.COMPLETED) == "COMPLETED"
+
+
+def test_json_list_order_is_deterministic_for_ties(tmp_path: Path) -> None:
+    """Aynı porttaki servisler (farklı host) belirlenimci sırada: port, taşıma, host. Önceden
+    yalnızca porta göre sıralanıyordu; eşitlikte sıra veritabanına kalıyordu."""
+    import json as _json
+    import re
+
+    from tests.conftest import FIXTURES
+
+    src = (FIXTURES / "synthetic/nmap/7.94/basic_services.xml").read_text()
+    head, rest = src.split("<host ", 1)
+    host, tail = rest.split("</host>", 1)
+    host = "<host " + host + "</host>"
+    # 192.0.2.3 önce içe aktarılır; sözlük sırasında 192.0.2.20 önce gelir
+    second = re.sub(r'addr="192\.0\.2\.10"', 'addr="192.0.2.20"', host)
+    first = re.sub(r'addr="192\.0\.2\.10"', 'addr="192.0.2.3"', host)
+    xml = tmp_path / "two.xml"
+    xml.write_text(head + first + second + tail)
+    run("init", "lab", "--accept-terms")
+    assert run("import", "nmap", str(xml)).exit_code == 0
+    services = _json.loads(run("--json", "assets", "list", "--type", "service").output)
+    keys = [(s["port"], s["transport"], s["host"]) for s in services]
+    assert keys == sorted(keys)
+    assert [s["host"] for s in services if s["port"] == 80] == ["192.0.2.20", "192.0.2.3"]

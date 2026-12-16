@@ -1,0 +1,9 @@
+{
+  "CANCELLED": 4,
+  "ERROR": 1,
+  "OK": 0,
+  "PENDING_APPROVAL": 6,
+  "SCOPE_DENIED": 3,
+  "TOOL_NOT_FOUND": 5,
+  "USAGE": 2
+}

@@ -1,0 +1,23 @@
+{
+  "scan": "0004",
+  "tool": "nmap",
+  "tool_version": "7.95",
+  "profile": "import",
+  "argv": [
+    "nmap",
+    "<içe aktarıldı>"
+  ],
+  "targets": [
+    "192.0.2.10",
+    "192.0.2.11"
+  ],
+  "risk": "active-light",
+  "test_type": "active-discovery",
+  "scope": [],
+  "state": "IMPORTED",
+  "exit_code": null,
+  "started_at": null,
+  "finished_at": null,
+  "origin": "import",
+  "imported_from": "/tmp/orbis-compat/in/import.xml"
+}

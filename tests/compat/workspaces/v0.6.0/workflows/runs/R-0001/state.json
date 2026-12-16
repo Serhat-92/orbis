@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "run": {
+    "id": "R-0001",
+    "workflow": {
+      "id": "web-recon-basic",
+      "version": 1,
+      "sha256": "6d5180b57b97537febf3e2a733c49904801c44684b55e65e558791533a452cf7",
+      "snapshot": "workflow.yaml"
+    },
+    "status": "PAUSED",
+    "reason": "onay bekleniyor",
+    "inputs": {
+      "target": "192.0.2.10",
+      "dir_profile": "standard"
+    },
+    "created_at": "2026-12-16T12:10:38.323811+00:00",
+    "updated_at": "2026-12-16T12:10:38.642983+00:00",
+    "started_at": "2026-12-16T12:10:38.337805+00:00",
+    "finished_at": null
+  },
+  "tasks": [
+    {
+      "step": "services",
+      "item": "",
+      "status": "COMPLETED",
+      "attempts": 1,
+      "scan": "0005",
+      "reason": "",
+      "item_data": null,
+      "output": {
+        "scan": "0005",
+        "results": 5,
+        "parse": "OK"
+      },
+      "approved_via": "workflow:auto",
+      "pgid": null,
+      "started_at": "2026-12-16T12:10:38.363066+00:00",
+      "finished_at": "2026-12-16T12:10:38.483886+00:00"
+    },
+    {
+      "step": "http_services",
+      "item": "",
+      "status": "COMPLETED",
+      "attempts": 1,
+      "scan": null,
+      "reason": "",
+      "item_data": null,
+      "output": {
+        "entity": "service",
+        "scans": [
+          "0005"
+        ],
+        "results": 1,
+        "count": 1,
+        "items": [
+          {
+            "key": "192.0.2.10:tcp/18080",
+            "fields": {
+              "ip": "192.0.2.10",
+              "transport": "tcp",
+              "port": 18080,
+              "state": "open",
+              "name": "http",
+              "product": "nginx",
+              "version": "1.27.5",
+              "url": "http://192.0.2.10:18080/"
+            }
+          }
+        ]
+      },
+      "approved_via": null,
+      "pgid": null,
+      "started_at": "2026-12-16T12:10:38.486693+00:00",
+      "finished_at": "2026-12-16T12:10:38.491386+00:00"
+    },
+    {
+      "step": "report",
+      "item": "",
+      "status": "WAITING_DEPS",
+      "attempts": 0,
+      "scan": null,
+      "reason": "",
+      "item_data": null,
+      "output": null,
+      "approved_via": null,
+      "pgid": null,
+      "started_at": null,
+      "finished_at": null
+    },
+    {
+      "step": "tech",
+      "item": "192.0.2.10:tcp/18080",
+      "status": "COMPLETED",
+      "attempts": 1,
+      "scan": "0006",
+      "reason": "",
+      "item_data": {
+        "ip": "192.0.2.10",
+        "transport": "tcp",
+        "port": 18080,
+        "state": "open",
+        "name": "http",
+        "product": "nginx",
+        "version": "1.27.5",
+        "url": "http://192.0.2.10:18080/"
+      },
+      "output": {
+        "scan": "0006",
+        "results": 2,
+        "parse": "OK"
+      },
+      "approved_via": "workflow:auto",
+      "pgid": null,
+      "started_at": "2026-12-16T12:10:38.532233+00:00",
+      "finished_at": "2026-12-16T12:10:38.640104+00:00"
+    },
+    {
+      "step": "dirs",
+      "item": "192.0.2.10:tcp/18080",
+      "status": "AWAITING_APPROVAL",
+      "attempts": 0,
+      "scan": null,
+      "reason": "onay bekliyor",
+      "item_data": {
+        "ip": "192.0.2.10",
+        "transport": "tcp",
+        "port": 18080,
+        "state": "open",
+        "name": "http",
+        "product": "nginx",
+        "version": "1.27.5",
+        "url": "http://192.0.2.10:18080/"
+      },
+      "output": null,
+      "approved_via": null,
+      "pgid": null,
+      "started_at": null,
+      "finished_at": null
+    }
+  ]
+}

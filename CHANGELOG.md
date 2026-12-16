@@ -30,6 +30,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - `docs/schemas/cli-*.json`: 7 komutun `--json` şeması (`scan`, `history`, `assets list`,
   `findings list`, `scope check`, `plugin list`, `workflow status`). Her komutun boş ve dolu
   workspace'teki çıktısı şemaya karşı doğrulanır (`tests/unit/test_cli_json_schemas.py`).
+- `tests/compat/`: uyumluluk bekçileri. Anlık görüntüler (`tests/compat/snapshots/`): `orbis.sdk`
+  yüzeyi (`__all__`, imzalar, enum üyeleri, sabitler), yayımlanmış 9 şema (manifest, rapor,
+  7 CLI), çıkış kodları ve `E####` listesi. Kural: ekleme serbest, silme ve değiştirme kırar.
+  v0.6.0 koduyla üretilmiş küçük bir workspace (`tests/compat/workspaces/v0.6.0`,
+  `generate.sh`) güncel kodda açılır ve sorgulanır; ek bir göçle yedeğin alındığı ve verinin
+  korunduğu doğrulanır. KIRICI değil — yalnızca ekleme: anlık görüntüler ilk kez oluşturuldu.
 
 ### Changed
 - Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel

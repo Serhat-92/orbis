@@ -91,3 +91,48 @@ def test_real_dnsx_health_check_makes_no_connection(tmp_path: Path) -> None:
     run = run_offline([sys.executable, "-c", HEALTH], cwd=tmp_path, env=_env(tmp_path, path))
     assert run.returncode == 0, run.stderr
     assert run.external() == [], run.external()
+
+
+# ------------------------------------------------------------------ tüm adaptörler
+# Kayıtlı her adaptör (çekirdek, topluluk plugin'leri, şablon, SDK örneği). Glob ile bulunur:
+# yeni bir plugin eklenince otomatik kapsanır.
+MANIFESTS = sorted(
+    [
+        *REPO.glob("src/orbis/adapters/*/manifest.yaml"),
+        *REPO.glob("plugins/*/src/*/manifest.yaml"),
+        *REPO.glob("templates/plugin/src/*/manifest.yaml"),
+        *REPO.glob("tests/fixtures/plugins/*/src/*/manifest.yaml"),
+    ]
+)
+CHECK = """
+import asyncio, json, sys
+from pathlib import Path
+from orbis.plugins.health import check_tool
+from orbis.plugins.manifest import load_manifest
+r = asyncio.run(check_tool(load_manifest(Path(sys.argv[1]))))
+print(json.dumps({"status": r.status.value, "version": r.version, "message": r.message}))
+"""
+
+
+def test_every_registered_adapter_is_covered() -> None:
+    from orbis.plugins.manager import BUILTIN
+
+    ids = {p.parent.name for p in MANIFESTS}
+    assert {f.id for f in BUILTIN} <= ids  # type: ignore[attr-defined]
+    assert {"orbis_nuclei", "orbis_subfinder", "orbis_mytool", "orbis_sdk_whatweb"} <= ids
+
+
+@pytest.mark.parametrize("manifest", MANIFESTS, ids=lambda p: p.parent.name)
+def test_health_check_of_every_adapter_makes_no_connection(tmp_path: Path, manifest: Path) -> None:
+    """Sıfırdan (önbellek yok; yeni HOME ve orbis dizinleri) sağlık denetimi, makinede kurulu
+    gerçek araçla (PATH; ~/go/bin dahil) ağsız ad alanında hiçbir dış bağlantı denemez. Araç
+    kurulu değilse denetim "kurulu değil" döner; o da bağlantısızdır."""
+    go_bin = Path.home() / "go" / "bin"
+    path = os.pathsep.join(
+        [*([str(go_bin)] if go_bin.is_dir() else []), os.environ.get("PATH", "/usr/bin:/bin")]
+    )
+    run = run_offline(
+        [sys.executable, "-c", CHECK, str(manifest)], cwd=tmp_path, env=_env(tmp_path, path)
+    )
+    assert run.returncode == 0, run.stderr
+    assert run.external() == [], (manifest.parent.name, run.stdout, run.external())

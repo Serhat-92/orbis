@@ -1,7 +1,7 @@
 # orbis topluluk adaptörü: Subfinder (ProjectDiscovery). Çekirdekten ayrı paket; yalnızca orbis.sdk.
 [project]
 name = "orbis-subfinder"
-version = "0.1.0"
+version = "0.1.1"
 description = "Subfinder adapter for orbis (passive subdomain discovery; results are scope candidates)"
 readme = "README.md"
 requires-python = ">=3.12"

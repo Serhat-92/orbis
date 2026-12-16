@@ -1,6 +1,6 @@
 id: subfinder
 name: Subfinder (ProjectDiscovery)
-version: 0.1.0
+version: 0.1.1
 plugin_api: "1"
 description: "Pasif alt alan adı keşfi; bulunan adlar kapsam adayıdır, tarama girdisi olmaz"
 homepage: https://github.com/projectdiscovery/subfinder
@@ -8,9 +8,13 @@ license_note: "Subfinder MIT lisanslıdır; bu plugin yalnızca kurulu ikili dos
 
 tool:
   executable: subfinder
-  version_command: ["-version"]
+  version_command: ["-version", "-duc"]
   version_regex: "Current Version: v?([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"
   supported_versions: ">=2.6,<3"
+  # subfinder her çağrıda (-version, -h dahil; -duc kapatmaz) başlangıçta
+  # [2001:4860:4860::8888]:53'e UDP connect yapar (ölçüldü). Sağlık denetimi ağ bağlantısı
+  # kurmamalı: sürüm yalnızca ikilinin Go yapı bilgisinden okunur, araç çalıştırılmaz.
+  go_module: github.com/projectdiscovery/subfinder/v2
   install_hints:
     go: "go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest"
     arch: "pacman -S subfinder"

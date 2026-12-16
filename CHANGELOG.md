@@ -20,6 +20,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - **KIRICI:** `orbis --json workflow status` (liste) `workflow` alanını tekil görünümle aynı
   biçimde veriyor: `web-recon-basic@1`. Önceden listede yalnızca kimlik vardı (`web-recon-basic`),
   tekil görünümde `kimlik@sürüm`.
+- **KIRICI:** `orbis --json workflow status <çalışma>` ve `workflow run`/`approve` çıktılarında
+  gerekçe yoksa `reason` artık `null`; önceden boş metindi (`""`). Diğer `--json` çıktılarındaki
+  "yok" değerleriyle (ör. `scan`'deki `rejection`) aynı.
 
 ### Changed
 - Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel

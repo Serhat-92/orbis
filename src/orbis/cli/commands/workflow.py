@@ -347,14 +347,14 @@ def _print_run(run: RunView) -> None:
                 "run": run.short_id,
                 "workflow": f"{run.workflow_id}@{run.workflow_version}",
                 "status": run.status.value,
-                "reason": run.reason,
+                "reason": run.reason or None,
                 "tasks": [
                     {
                         "task": t.label,
                         "status": t.status.value,
                         "attempts": t.attempts,
                         "scan": t.scan_short_id,
-                        "reason": t.reason,
+                        "reason": t.reason or None,
                     }
                     for t in run.tasks
                 ],

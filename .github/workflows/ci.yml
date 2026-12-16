@@ -82,6 +82,8 @@ jobs:
       ORBIS_LAB_URL: http://127.0.0.1:18080/
       ORBIS_LAB_DNS: 127.0.0.1:15353
       ORBIS_LAB_REQUIRED: "1"
+      # Docker Hub jetonu tanımlı mı? (Sırrın kendisi ortama konmaz; yalnızca giriş adımında.)
+      HAS_DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN != '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Araçlar (nmap, gobuster, WhatWeb bağımlılıkları)
@@ -114,6 +116,16 @@ jobs:
           echo "ORBIS_TOOLS_NUCLEI_EXECUTABLE=$(go env GOPATH)/bin/nuclei" >> "$GITHUB_ENV"
           echo "ORBIS_TOOLS_HTTPX_EXECUTABLE=$(go env GOPATH)/bin/httpx" >> "$GITHUB_ENV"
           echo "ORBIS_TOOLS_FFUF_EXECUTABLE=$(go env GOPATH)/bin/ffuf" >> "$GITHUB_ENV"
+      - name: Docker Hub girişi (lab imajları; jeton yoksa atlanır)
+        # Kimliksiz çekmeler koşucu IP'si başına sınırlı ve koşucudaki eski kimlik bilgisi
+        # "incorrect username or password" ile reddedilebiliyor. Sır: DOCKERHUB_TOKEN (Docker Hub
+        # "Public Repo Read-only" erişim jetonu); değişken: DOCKERHUB_USERNAME. Çatallardan gelen
+        # PR'larda sırlar verilmez: adım atlanır, çekme kimliksiz yapılır.
+        if: env.HAS_DOCKERHUB_TOKEN == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
       - name: Laboratuvarı başlat (web, ssh, CoreDNS)
         run: |
           docker compose -f lab/docker-compose.yml up -d --wait

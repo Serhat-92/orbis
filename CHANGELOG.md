@@ -37,6 +37,10 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - `.github/dependabot.yml` (uv ve github-actions, haftalık), `.github/CODEOWNERS`.
 
 ### Docs
+- Faz 7 kararları (2026-12-16) kayda geçti: yerel AI v1.1+ (v1.0'da yalnızca ADR taslağı);
+  ADR-012 ve ADR-013 **Kabul edildi** (Faz 7 dal 2); ADR-010 ve ADR-011 v1.1'e ertelendi, durumları
+  "Önerildi"; `--json` taahhüdü 7 komut; KB "desteklenen parametreler"; PyPI yayını bakımcıda.
+  Plan, yol haritası, risk kaydı ve plugin rehberi buna göre güncellendi.
 - `CODE_OF_CONDUCT.md` (Contributor Covenant 2.1 uyarlaması; bildirim iletişimi bakımcıdan
   bekleniyor).
 - Issue formları: hata bildirimi, özellik isteği; `config.yml` (boş issue kapalı, güvenlik için

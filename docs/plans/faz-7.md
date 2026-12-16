@@ -1,8 +1,9 @@
 # Faz 7 planı — Profesyonel ürün (v1.0.0)
 
-Durum: **plan** (kod yok). Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
+Durum: **plan; kararlar verildi (2026-12-16)**, ilk dal `faz-7/stability-contract`. Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
 5.9 (Replay Mode), 5.13 (AI katmanı), 6.1 (mimari ilkeler), 8.2 (korelasyon seviyeleri),
-18.5 (sürümleme ve yayın); `docs/research/plugin-isolation.md` ve ADR-010…013 (**Önerildi**).
+18.5 (sürümleme ve yayın); `docs/research/plugin-isolation.md`; ADR-012 ve ADR-013 (**Kabul
+edildi**, dal 2), ADR-010 ve ADR-011 (**Önerildi**, v1.1'e ertelendi).
 
 ## Amaç ve sınır
 
@@ -19,10 +20,10 @@ verilebilecek olgunluk."
   - kararlı plugin API ve veri şeması taahhüdü
   - kapsamlı dokümantasyon
   - kararlı sürüm ve yayın süreçleri
-- **Bu planın önerisi:** v1.0.0'ın **zorunlu** parçası kararlılık taahhüdü ve onu koruyan testler.
+- **Karar (2026-12-16):** v1.0.0'ın **zorunlu** parçası kararlılık taahhüdü ve onu koruyan testler.
   - Replay (en küçük işe yarar sürüm), KB, Seviye 3, performans ve yayın süreci v1.0 kapsamında.
-  - **Yerel AI** ve **plugin host'u (ADR-010/011)** v1.0 sonrasına (v1.1+) bırakılır.
-  - Gerekçeler aşağıda; **kararlar bakımcının** (en sondaki liste).
+  - **Yerel AI** ve **plugin host'u (ADR-010/011)** v1.0 sonrasına (v1.1+) bırakıldı.
+  - Gerekçeler aşağıda; kararların tam listesi en sonda.
 
 ## Bugünkü durum (v0.6.0) ve devralınanlar
 
@@ -37,7 +38,7 @@ verilebilecek olgunluk."
 | JSON rapor | `docs/schemas/report-v1.json`, testte doğrulanıyor | Yalnızca ekleme kuralı yazılı değil |
 | KB | 6 araç, 92 parametre girdisi; hepsi Türkçe; spec 5.7'deki alanların bir kısmı | "Tam KB" ve çeviri işi büyük |
 | Korelasyon | Seviye 1–2 var; Seviye 3 yok | Yeni gözlem nitelikleri (sertifika/gövde/favicon özeti) gerekir |
-| Plugin izolasyonu | Araştırma + ADR-010…013 (Önerildi) | v1.0 öncesi hangisi? (aşağıda) |
+| Plugin izolasyonu | Araştırma + ADR-010…013 | ADR-012, ADR-013 kabul (dal 2); ADR-010, ADR-011 v1.1'e ertelendi |
 | Harici katkı (16.3 Faz 6) | **Bekliyor** ([contributor-trial.md](../contributor-trial.md)) | Geri bildirim gelince ayrı bir dal |
 | Bilinen | TUI testinde 1/430 nedeni bulunamamış başarısızlık (#35) | Teşhis mesajları hazır; olursa ele alınır |
 
@@ -67,14 +68,14 @@ Bu liste `docs/stability.md` olarak yayımlanır; README'den bağlanır.
 
 ---
 
-## Plugin izolasyonu: v1.0 öncesi ve sonrası (öneri; kararı bakımcının)
+## Plugin izolasyonu: v1.0 öncesi ve sonrası (karar: 2026-12-16)
 
-| ADR (Önerildi) | Öneri | Gerekçe |
+| ADR (durum) | Karar | Gerekçe |
 |---|---|---|
-| **ADR-013** — çekirdek plugin çıktısını doğrular | **v1.0 öncesi** (dal 2) | Ucuz (≈1 hafta). Kapsam güvencesi (tek kapı) v1.0'ın en önemli vaadi; dürüst plugin hatası kapsam dışına çıkamamalı. Plugin API'sini değiştirmez |
-| **ADR-012** — `verified` dosya özeti + inceleme anında attestation | **v1.0 öncesi** (dal 2) | ≈1 gün. İlk `verified` kaydından önce olmalı; kayıt biçimi v1.0'da sabitlenir |
-| **ADR-010** — plugin host (ayrı süreç, JSON-RPC) | **v1.0 sonrası (v1.1)**. Koşul: v1.0'da sözleşme buna **hazır** olacak (aşağıda) | Büyük iş; bugün community plugin sayısı küçük. Asıl güvenlik kazancı ADR-011 ile gelir |
-| **ADR-011** — izin bildirimi + Linux sandbox | **v1.0 sonrası (v1.1)**, ADR-010 ile birlikte. İzin alanı manifest şemasına **v1.0'da isteğe bağlı** olarak eklenebilir (yalnızca gösterim) | Şema eklemesi geriye uyumlu; uygulama sonra |
+| **ADR-013** — çekirdek plugin çıktısını doğrular (Kabul edildi) | **v1.0 öncesi** (dal 2) | Ucuz (≈1 hafta). Kapsam güvencesi (tek kapı) v1.0'ın en önemli vaadi; dürüst plugin hatası kapsam dışına çıkamamalı. Plugin API'sini değiştirmez |
+| **ADR-012** — `verified` dosya özeti + inceleme anında attestation (Kabul edildi) | **v1.0 öncesi** (dal 2) | ≈1 gün. İlk `verified` kaydından önce olmalı; kayıt biçimi v1.0'da sabitlenir |
+| **ADR-010** — plugin host (ayrı süreç, JSON-RPC) (Önerildi) | **v1.1'e ertelendi**. Koşul: v1.0'da sözleşme buna **hazır** olacak (aşağıda) | Büyük iş; bugün community plugin sayısı küçük. Asıl güvenlik kazancı ADR-011 ile gelir |
+| **ADR-011** — izin bildirimi + Linux sandbox (Önerildi) | **v1.1'e ertelendi**, ADR-010 ile birlikte. İzin alanı manifest şemasına **v1.0'da isteğe bağlı** olarak eklenebilir (yalnızca gösterim) | Şema eklemesi geriye uyumlu; uygulama sonra |
 
 **"Host'a hazır" sözleşme (v1.0'da, dal 2):** `plugin_api` 1'in belgesine şu madde yazılır ve test
 edilir: "plugin kodu ayrı bir süreçte çalıştırılabilir". Pratikte:
@@ -86,7 +87,7 @@ edilir: "plugin kodu ayrı bir süreçte çalıştırılabilir". Pratikte:
 
 Böylece ADR-010 v1.1'de `plugin_api` "1"i kırmadan gelir.
 
-**Bu öneri hangi tehdidi azaltır, hangisini azaltmaz:**
+**Bu karar hangi tehdidi azaltır, hangisini azaltmaz:**
 - ADR-013: dürüst hatayla kapsam dışına çıkmayı azaltır. Süreç içi kötü niyetli plugin'i
   durdurmaz (R13).
 - ADR-012: değiştirilmiş kurulumu yakalar; incelenen kodun kötülüğünü yakalamaz.
@@ -95,11 +96,12 @@ Böylece ADR-010 v1.1'de `plugin_api` "1"i kırmadan gelir.
 
 ---
 
-## Yerel AI: zorunlu mu, sonraya mı? (öneri: **v1.0 sonrası**)
+## Yerel AI: zorunlu mu, sonraya mı? (karar: **v1.1+**, 2026-12-16)
 
 Spec 5.13 AI'ı "isteğe bağlı, çekirdeğin parçası değil" bir modül olarak tanımlıyor ve 16.3
 "isteğe bağlı yerel AI entegrasyonu" diyor. Önerim: **v1.0'ın zorunlu parçası olmasın; v1.1+'da
-ayrı paket (`orbis-ai`, plugin benzeri) olarak gelsin.** Gerekçeler:
+ayrı paket (`orbis-ai`, plugin benzeri) olarak gelsin.** Bakımcı bu öneriyi kabul etti
+(2026-12-16). Gerekçeler:
 
 1. **Kararlılık taahhüdüyle çelişir.** AI arayüzleri (model API'leri, istem biçimleri) hızlı
    değişiyor; v1.0'da taahhüt edilecek bir yüzey olmamalı.
@@ -115,8 +117,8 @@ ayrı paket (`orbis-ai`, plugin benzeri) olarak gelsin.** Gerekçeler:
 - AI modülü için bir ADR taslağı: sınırlar, veri akışı, onay, yerel model.
 - `orbis.ai` diye bir yüzey **açılmaması**.
 
-**Sınır:** AI v1.1'e kalırsa spec'in 16.3 Faz 7 maddesi "kapsam dışı bırakıldı (karar)" olarak
-raporlanır.
+**Sınır:** AI v1.1'e kaldığı için spec'in 16.3 Faz 7 maddesi kapanışta "kapsam dışı bırakıldı
+(karar, 2026-12-16)" olarak raporlanır.
 
 ---
 
@@ -272,7 +274,9 @@ G'nin zamanı geri bildirime bağlı.
 - **Kabul:** bir RC (`1.0.0rc1`) TestPyPI'ye attestation'la yayımlanıyor; attestation
   `pypi-attestations`/`sigstore` ile doğrulanıyor; temiz makinede `pip install` ve `orbis doctor`.
 - **Tahmin:** 1 hafta.
-- **Risk:** PyPI adı (`orbis-recon`) ve hesap ayarı bakımcının işi (dışarıya yayın → açık onay).
+- **Sorumluluk (karar 6):** PyPI'de `orbis-recon` adı, hesap ve trusted publishing kurulumu
+  bakımcının hesabında, bakımcı tarafından yapılır. Bu dalda iş akışı ve belgeler hazırlanır;
+  TestPyPI dahil hiçbir yayımı Claude yapmaz.
 
 ### 8. `faz-7/docs` — kapsamlı dokümantasyon
 
@@ -320,7 +324,7 @@ notları, `v1.0.0` etiketi (bakımcı onayıyla). Tahmin: 0,5 hafta.
 | Performans (büyük workspace'ler) | 6 | Ölçülmüş hedefler |
 | Kararlı sürüm ve yayın süreçleri | 7 | PyPI trusted publishing + attestation |
 | Kapsamlı dokümantasyon | 8 | İngilizce çekirdek belgeler |
-| İsteğe bağlı yerel AI | — | **Öneri: v1.1+** (karar) |
+| İsteğe bağlı yerel AI | — | **v1.1+** (karar, 2026-12-16); v1.0'da yalnızca ADR taslağı (dal 8) |
 | (Faz 6'dan) harici katkıyla doğrulama | G | Geri bildirime bağlı |
 
 ## Test stratejisi
@@ -342,19 +346,25 @@ geri bildirime bağlı. v1.1 işleri bu tahmine dahil değil.
 
 | Risk | Önlem |
 |---|---|
-| Kapsam büyümesi (R1): AI ve plugin host v1.0'a çekilirse | Öneri v1.1; karar kayıt altına alınır |
+| Kapsam büyümesi (R1): AI ve plugin host v1.0'a çekilirse | Karar: v1.1+ (2026-12-16) |
 | Taahhüt erken verilir, sonra kırılır | Dal 1 önce gelir; v1.0 öncesi kırıcı düzeltmeler bu fazda toplanır |
 | Tek geliştirici (R10) | Dallar küçük ve bağımsız; içerik ağırlıklı işler (KB, docs) katkıya açık |
 | Harici doğrulama gelmez | Madde "kısmen" kalır, açıkça raporlanır |
 
-## Bakımcıdan beklenen kararlar
+## Kararlar (2026-12-16)
 
-1. **Yerel AI:** v1.0'ın parçası mı, v1.1+ mı? Öneri: v1.1+.
-2. **ADR-013 ve ADR-012:** kabul edilip v1.0 öncesi uygulanacak mı? Öneri: evet.
-3. **ADR-010 ve ADR-011:** v1.1'e mi? Öneri: evet, ama v1.0'da "host'a hazır" sözleşme
-   (SDK015) ile.
-4. **Kararlılık kapsamı:** `--json` çıktıları taahhüde dahil mi? Hangi komutlar? Öneri:
-   yukarıdaki 7 komut.
-5. **KB kapsamı:** "tüm parametreler" yerine "desteklenen parametreler" tanımı. Öneri: evet.
-6. **PyPI:** `orbis-recon` adıyla yayın ve trusted publishing kurulumu (sizin hesabınız).
+Bakımcı, plandaki önerilerin hepsini kabul etti.
+
+1. **Yerel AI:** v1.0'ın parçası **değil**; v1.1+'da ayrı paket olarak. v1.0'da yalnızca AI ADR
+   taslağı yazılır (dal 8).
+2. **ADR-013 ve ADR-012:** **Kabul edildi**; v1.0 öncesi, dal 2'de (`faz-7/plugin-hardening`)
+   uygulanacak.
+3. **ADR-010 ve ADR-011:** **v1.1'e ertelendi**; durumları "Önerildi" kalır. v1.0'da "host'a hazır"
+   sözleşme (SDK015, dal 2) var.
+4. **Kararlılık kapsamı:** `--json` çıktıları taahhüde dahil. Komutlar: `scan`, `history`,
+   `assets list`, `findings list`, `scope check`, `plugin list`, `workflow status`.
+5. **KB kapsamı:** "tüm parametreler" yerine "desteklenen parametreler" tanımı (dal 4; tanım
+   `docs/stability.md`'de).
+6. **PyPI:** `orbis-recon` adı ve trusted publishing bakımcının hesabında; dal 7'de bakımcı yapar.
+   Claude hiçbir şeyi yayımlamaz.
 7. **İlk dal:** `faz-7/stability-contract`.

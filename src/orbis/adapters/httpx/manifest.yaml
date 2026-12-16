@@ -8,9 +8,12 @@ license_note: "httpx MIT lisanslıdır. Python 'httpx' CLI'ı ile karıştırıl
 
 tool:
   executable: httpx
-  version_command: ["-version"]
+  version_command: ["-version", "-duc"]
   version_regex: "Current Version: v?([0-9]+\\.[0-9]+(?:\\.[0-9]+)?)"
   supported_versions: ">=1.3,<2"
+  # ProjectDiscovery httpx her çağrıda (-version, -h dahil; -duc kapatmaz) başlangıçta
+  # [2001:4860:4860::8888]:53'e UDP connect yapar: sürüm yalnızca ikiliden okunur.
+  go_module: github.com/projectdiscovery/httpx
   install_hints:
     go: "go install github.com/projectdiscovery/httpx/cmd/httpx@latest"
     kali: "apt install httpx-toolkit && orbis config set tools.httpx.executable httpx-toolkit"

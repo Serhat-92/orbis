@@ -67,6 +67,10 @@ v1.1'de). Bu yüzden:
 - `build()`'in girdisi (`ScanRequest`) ve çıktısı (`CommandSpec`), `parse()`'ın gözlemleri JSON'a
   gidip aynen geri gelebilmelidir: tuple yerine liste, `datetime` yerine ISO metin, küme yok
   (SDK015).
+- **Sağlık denetimi ağ bağlantısı kurmaz:** `orbis doctor`'un ve önerilerin çalıştırdığı sürüm
+  sorgusu hiçbir dış adrese bağlantı denemez. Sürüm sorgusunda ağa çıkan araçlar
+  `tool.go_module` (sürüm ikiliden okunur, araç çalıştırılmaz) ya da `tool.version_probe_offline`
+  kullanır ([rehber](plugin-guide/02-manifest.md)).
 - **Parser sürümleri birlikte yaşar** (replay, [replay.md](replay.md)): parser'ın davranışını
   değiştiren bir sürüm yeni bir `version` ile gelir; eski sürüm en az bir küçük plugin sürümü
   boyunca `parsers` listesinde kalır. Böylece saklanan ham çıktı eski ve yeni sürümle

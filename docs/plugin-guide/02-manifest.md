@@ -60,28 +60,36 @@ Aracın kendi adını taşıyan değişkenler (ör. `DISABLE_NUCLEI_…`) ve `LA
 `TERM`, `COLUMNS` beyansız da serbesttir. Yol, yükleyici ve vekil değişkenleri (`PATH`, `LD_*`,
 `PYTHON*`, `*_PROXY` …) beyan edilse de reddedilir.
 
-## Sağlık denetimi ağa çıkmamalı (`tool.go_module`, `tool.version_probe_offline`)
+## Sağlık denetimi ağ bağlantısı kurmamalı (kural)
 
-`orbis doctor` ve her taramadan sonra gösterilen öneriler, aracın sürümünü öğrenmek için
-`version_command`'ı çalıştırır. Bu çağrı **ağa çıkmamalıdır**. Bazı araçlar sürüm sorgusunda bile
-dış bir adrese bağlanmaya çalışır. Örnek: ProjectDiscovery'nin Go araçları (dnsx, nuclei)
-başlangıçta `[2001:4860:4860::8888]:53`'e UDP connect yapar; `-version`, `-h` ve `-duc` ile de.
+`orbis doctor` ve her taramadan sonra gösterilen öneriler, aracın sürümünü öğrenmek için sağlık
+denetimi yapar. **Sağlık denetimi hiçbir koşulda ağ bağlantısı kurmamalıdır**; buna hedefe değil,
+herhangi bir dış adrese bağlantı **denemesi** de dahildir.
+
+Bazı araçlar sürüm sorgusunda bile dışarıya bağlanmaya çalışır. Örnek: ProjectDiscovery'nin Go
+araçları (dnsx, httpx, nuclei, subfinder) başlangıçta, bayraklar okunmadan önce
+`[2001:4860:4860::8888]:53`'e UDP connect yapar. Bu `-version`, `-h` ve `-duc` ile de olur.
 Böyle bir araç için:
 
 ```yaml
 tool:
   executable: mytool
-  version_command: ["-version"]
+  version_command: ["-version", "-duc"]
   version_regex: "Current Version: v?([0-9.]+)"
-  go_module: github.com/example/mytool   # sürüm ikilinin Go yapı bilgisinden okunur; çalıştırılmaz
-  version_probe_offline: true            # okunamazsa yalnızca boş bir ağ ad alanında (unshare -rn)
+  go_module: github.com/example/mytool   # sürüm ikilinin Go yapı bilgisinden okunur
 ```
 
-- `go_module` verilirse orbis sürümü Go ikilisinin gömülü yapı bilgisinden okur ve aracı
-  **çalıştırmaz**. Bu bilgi `go install` ile kurulan dosyalarda vardır.
-- Yapı bilgisi yoksa ve `version_probe_offline: true` ise sürüm komutu yalnızca boş bir ağ ad
-  alanında çalıştırılır.
-- O da mümkün değilse araç çalıştırılmaz; sağlık "sürüm çevrimdışı belirlenemedi" (uyarı) olur.
+- **`go_module` verilirse** orbis sürümü Go ikilisinin gömülü yapı bilgisinden okur ve aracı
+  **hiçbir durumda çalıştırmaz**. Bu bilgi `go install` ile kurulan dosyalarda vardır. Dağıtım
+  paketlerinin `exec /mutlak/yol "$@"` biçimindeki basit sarmalayıcısı bir düzey izlenir.
+  - Dosya Go ikilisi değilse ya da başka bir modülse: "beklenen araç değil" (hata).
+  - Doğru modül ama sürümsüzse (`(devel)`): "sürüm bilinmiyor" (uyarı).
+  - İkiliyi çalıştırmaya geri dönülmez.
+- **Go aracı olmayan** ama sürüm sorgusunda ağa çıkan bir araç için
+  `version_probe_offline: true`. Sürüm komutu yalnızca boş bir ağ ad alanında (`unshare -rn`)
+  çalışır; o da yoksa çalıştırılmaz ("sürüm bilinmiyor").
 
-Aracınızın sürüm sorgusunun ağa çıkıp çıkmadığını `strace -f -e trace=connect <araç> -version`
-ile görebilirsiniz.
+Aracınızın sürüm sorgusunun ağa çıkıp çıkmadığını görmek için:
+`strace -f -e trace=socket,connect <araç> -version`. orbis'in kendi testleri, kayıtlı tüm
+adaptörlerin sağlık denetimini ağsız bir ad alanında sıfırdan çalıştırır ve hiçbir bağlantı
+denemesi olmadığını doğrular (`tests/integration/test_health_offline.py`).

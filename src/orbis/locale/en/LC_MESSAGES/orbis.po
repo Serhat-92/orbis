@@ -2934,7 +2934,7 @@ msgstr "Add to the manifest: plugin_api: \"{api}\""
 msgid "Manifeste yazın: plugin_api: \"{api}\""
 msgstr "Write in the manifest: plugin_api: \"{api}\""
 
-#: orbis/plugins/health.py:146
+#: orbis/plugins/health.py:183
 msgid "hazır"
 msgstr "ready"
 
@@ -2942,68 +2942,94 @@ msgstr "ready"
 msgid "kurulu değil"
 msgstr "not installed"
 
-#: orbis/plugins/health.py:86
+#: orbis/plugins/health.py:91
+msgid "sürüm bilinmiyor"
+msgstr "version unknown"
+
+#: orbis/plugins/health.py:133
 msgid "Sürüm ikilinin Go yapı bilgisinden okundu; araç çalıştırılmadı."
 msgstr "Version read from the binary's Go build info; the tool was not run."
 
-#: orbis/plugins/health.py:110
-msgid "Sürüm komutu boş bir ağ ad alanında çalıştırıldı (unshare -rn)."
-msgstr "The version command ran in an empty network namespace (unshare -rn)."
-
-#: orbis/plugins/health.py:118
+#: orbis/plugins/health.py:155
 msgid "(çıktı yok)"
 msgstr "(no output)"
 
-#: orbis/plugins/health.py:125
+#: orbis/plugins/health.py:162
 msgid ""
 "beklenmeyen sürüm çıktısı — farklı bir program olabilir veya çalışmıyor"
 msgstr ""
 "unexpected version output — it may be a different program or not working"
 
-#: orbis/plugins/health.py:154
+#: orbis/plugins/health.py:191
 msgid "Yapılandırılmış çıktı yok; metin parser kullanılıyor (text-fallback)"
 msgstr "No structured output; a text parser is used (text-fallback)"
 
-#: orbis/plugins/health.py:149
+#: orbis/plugins/health.py:103
+msgid "Go ikilisi değil"
+msgstr "not a Go binary"
+
+#: orbis/plugins/health.py:113
+msgid "beklenen araç değil — farklı bir program olabilir"
+msgstr "not the expected tool — it may be a different program"
+
+#: orbis/plugins/health.py:147
+msgid "Sürüm komutu boş bir ağ ad alanında çalıştırıldı (unshare -rn)."
+msgstr "The version command ran in an empty network namespace (unshare -rn)."
+
+#: orbis/plugins/health.py:186
 msgid "desteklenmeyen sürüm (beklenen {supported_versions})"
 msgstr "unsupported version (expected {supported_versions})"
 
-#: orbis/plugins/health.py:98
-msgid "sürüm çevrimdışı belirlenemedi"
-msgstr "version could not be determined offline"
+#: orbis/plugins/health.py:105
+msgid "başka bir Go modülü: {module}"
+msgstr "a different Go module: {module}"
 
-#: orbis/plugins/health.py:129
+#: orbis/plugins/health.py:127
+msgid ""
+"{name} ikilisinde sürüm yok ({full}; kaynaktan derlenmiş olabilir). Araç ağa çıktığı için orbis onu sürüm için çalıştırmadı; sürüm doğrulanamadı."
+msgstr "The {name} binary has no version ({full}; it may be built from source). Because the tool reaches the network, orbis did not run it for a version; the version could not be verified."
+
+#: orbis/plugins/health.py:135
+msgid "Go sürümü: {full}"
+msgstr "Go version: {full}"
+
+#: orbis/plugins/health.py:166
 msgid ""
 "'{exe}' bulundu ama {name} gibi davranmıyor (ör. Python 'httpx' CLI ≠ ProjectDiscovery httpx)."
 msgstr ""
 "'{exe}' was found but does not behave like {name} (e.g. the Python 'httpx' CLI ≠ ProjectDiscovery httpx)."
 
-#: orbis/plugins/health.py:133
+#: orbis/plugins/health.py:170
 msgid "Çıktı: {v0}"
 msgstr "Output: {v0}"
 
-#: orbis/plugins/health.py:134
+#: orbis/plugins/health.py:171
+#: orbis/plugins/health.py:120
 msgid ""
 "Doğru aracı kurup gerekirse: orbis config set tools.{id}.executable <ad>"
 msgstr ""
 "Install the right tool and, if needed: orbis config set tools.{id}.executable <name>"
 
-#: orbis/plugins/health.py:161
+#: orbis/plugins/health.py:198
 msgid ""
 "Wordlist bulunamadı ({v0}): orbis config set wordlists.web.<profil> <yol> veya SecLists kurun"
 msgstr ""
 "Wordlist not found ({v0}): orbis config set wordlists.web.<profile> <path> or install SecLists"
 
-#: orbis/plugins/health.py:170
+#: orbis/plugins/health.py:207
 msgid ""
 "Ham soket yetkisi yok: {v0} için --sudo veya setcap cap_net_raw,cap_net_admin+eip gerekir (varsayılan profiller etkilenmez)"
 msgstr ""
 "No raw socket privilege: {v0} needs --sudo or setcap cap_net_raw,cap_net_admin+eip (default profiles are not affected)"
 
-#: orbis/plugins/health.py:102
+#: orbis/plugins/health.py:117
+msgid "'{exe}' ({binary}): {seen}; beklenen {module}."
+msgstr "'{exe}' ({binary}): {seen}; expected {module}."
+
+#: orbis/plugins/health.py:141
 msgid ""
-"{name} sürüm sorgusunda bile ağa çıkıyor; orbis onu ağsız çalıştıramadığı (unshare -rn yok) ve ikilide Go yapı bilgisi olmadığı için çalıştırmadı."
-msgstr "{name} reaches the network even for a version query; orbis did not run it because it cannot run it without network access (no unshare -rn) and the binary has no Go build info."
+"{name} sürüm sorgusunda ağa çıkıyor; orbis onu ağsız çalıştıramadığı (unshare -rn yok) için çalıştırmadı."
+msgstr "{name} reaches the network for a version query; orbis did not run it because it cannot run it without network access (no unshare -rn)."
 
 #: orbis/plugins/manager.py:190
 msgid ""

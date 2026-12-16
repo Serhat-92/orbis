@@ -33,6 +33,11 @@ class DnsxAdapter(ManifestAdapter):
     id = "dnsx"
     manifest_file = Path(__file__).with_name("manifest.yaml")
 
+    def core_values(self, request: ScanRequest) -> list[str]:
+        """Çekirdek doğrulamasına (ADR-013) bildirilen, hedef olmayan değerler: wildcard
+        sondaları. Yalnızca platform adaptörlerinden kabul edilir."""
+        return wildcard_probes([t.value for t in self.targets(request)])
+
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
         targets = self.targets(request)
         args, risk = self.profile_args(request)

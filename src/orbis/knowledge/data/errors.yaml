@@ -194,6 +194,20 @@ E2008:
     title: Plugin package not installed
   fix: Önce paketi kurun (uv pip install <dağıtım>), sonra orbis plugin install <dağıtım>.
   title: Plugin paketi kurulu değil
+E2009:
+  details: Çekirdek, plugin'in ürettiği komutu çalıştırmadan önce yeniden doğrular (ADR-013) —
+    argv[0] beklenen araç; hedefler istenen hedeflerin alt kümesi ve yalnızca hedef yerinde;
+    girdi/çıktı dosyası bayrağı yok; risk ve test türü manifestten düşük değil; ortam değişkenleri
+    ve çıktı yolları izinli. Doğrulamadan geçmeyen komut çalıştırılmaz.
+  en:
+    details: The core re-validates the command a plugin produced before running it (ADR-013) —
+      argv[0] is the expected tool; targets are a subset of the requested targets and appear only
+      in target position; no input/output file flags; risk and test type not below the manifest;
+      environment variables and output paths allowed. A command that fails validation is not run.
+    fix: Update the plugin or report it to its author; check it with orbis plugin test.
+    title: Plugin command rejected by core validation
+  fix: Plugin'i güncelleyin ya da yazarına bildirin; orbis plugin test ile denetleyin.
+  title: Plugin komutu çekirdek doğrulamasından geçmedi
 E3000:
   en:
     title: Scope error

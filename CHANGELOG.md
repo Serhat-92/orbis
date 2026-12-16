@@ -4,6 +4,24 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (Faz 7 dal 2: plugin sertleştirmesi)
+- **ADR-013 uygulandı:** çekirdek, plugin'in ürettiği komutu çalıştırmadan önce yeniden
+  doğruluyor (`orbis.core.plugin_guard`). Denetlenenler:
+  - `argv[0]` beklenen araç mı;
+  - hedefler istenen hedeflerin alt kümesi mi ve yalnızca hedef yerinde mi; hedef benzeri bir
+    değer (IP, CIDR, URL, ad) yalnızca hedef yerinde ya da çekirdeğin eklediği bir değer olarak
+    görünebilir;
+  - plugin girdi/çıktı dosyası bayrağı ekliyor mu; kullanıcının ham argümanları çekirdekte
+    yeniden denetleniyor;
+  - risk ve test türü manifestten düşük mü (test türü yalnızca `intrusive`'e yükseltilebilir);
+  - ortam değişkenleri ve çıktı yolları izinli mi.
+
+  Geçmeyen komut çalıştırılmaz: yeni hata kodu `E2009`, tarama `REJECTED`. Parser çıktısı da
+  doğrulanıyor: bilinmeyen tür, eksik zorunlu nitelik, JSON'a gitmeyen ya da sınırı aşan
+  gözlemler kaydedilmez, ayrıştırma `PARTIAL` olur, gözlem sayısı sınırlı (100 000). Mevcut 4
+  örnek plugin ve 6 çekirdek adaptör değişmeden geçiyor.
+- KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/error-codes.json`'a `E2009` eklendi.
+
 ### KIRICI (v1.0 öncesi `--json` düzeltmeleri)
 - **KIRICI:** `orbis --json scope check` artık JSON veriyor: `target`, `test_type`, `allowed`,
   `reason`, `matched_rules`, `resolved_addresses`, `warnings`. Önceden `--json` yok sayılıp insan

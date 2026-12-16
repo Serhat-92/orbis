@@ -17,6 +17,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   `generated_at` öyleydi; veritabanından gelenler (`created_at`, `first_seen`, `last_seen` …)
   saat dilimsiz yazılıyordu. Şema (`report-v1.json`) değişmedi; değerler artık şemadaki
   `date-time` biçimine (RFC 3339) uyuyor. HTML ve Markdown görünümü değişmedi.
+- **KIRICI:** `orbis --json workflow status` (liste) `workflow` alanını tekil görünümle aynı
+  biçimde veriyor: `web-recon-basic@1`. Önceden listede yalnızca kimlik vardı (`web-recon-basic`),
+  tekil görünümde `kimlik@sürüm`.
 
 ### Changed
 - Eklenti şablonunun iş akışı (`templates/plugin/.github/workflows/ci.yml`) deponun güncel

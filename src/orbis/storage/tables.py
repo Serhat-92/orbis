@@ -5,7 +5,8 @@ Faz 2: Endpoint, Technology, Report; Service.tunnel.
 Faz 3: Hostname, HostnameResolution; Service.conflicts, AttributeResolution, EntityAlias;
        Finding, FindingStatusChange.
 Faz 4: WorkflowRun, WorkflowTask.
-Faz 7: Replay; CorrelationSuggestion (yalnızca yeni tablo, göç 0009).
+Faz 7: Replay; CorrelationSuggestion (yalnızca yeni tablo, göç 0009); büyük workspace
+       dizinleri (yalnızca yeni dizinler, göç 0010).
 Şema değişiklikleri yalnızca Alembic göçleriyle yapılır (storage/migrations).
 """
 
@@ -29,7 +30,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from orbis.core.models.ids import new_id, utcnow
 
-SCHEMA_VERSION = 9
+SCHEMA_VERSION = 10
 
 
 class Base(DeclarativeBase):
@@ -73,6 +74,7 @@ class Scan(Base):
 
 class Evidence(Base):
     __tablename__ = "evidence"
+    __table_args__ = (Index("ix_evidence_scan", "scan_id"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     scan_id: Mapped[str] = mapped_column(ForeignKey("scans.id", ondelete="CASCADE"))
@@ -87,6 +89,7 @@ class Evidence(Base):
 
 class Coverage(Base):
     __tablename__ = "coverage"
+    __table_args__ = (Index("ix_coverage_scan", "scan_id"),)
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
     scan_id: Mapped[str] = mapped_column(ForeignKey("scans.id", ondelete="CASCADE"))
@@ -101,6 +104,7 @@ class ObservationRow(Base):
     __table_args__ = (
         Index("ix_obs_subject", "type", "subject_key"),
         Index("ix_obs_replay", "replay_id"),
+        Index("ix_obs_scan", "scan_id", "replay_id"),
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
@@ -269,7 +273,10 @@ class Report(Base):
 
 class EntityObservation(Base):
     __tablename__ = "entity_observations"
-    __table_args__ = (Index("ix_eo_entity", "entity_type", "entity_id"),)
+    __table_args__ = (
+        Index("ix_eo_entity", "entity_type", "entity_id"),
+        Index("ix_eo_observation", "observation_id"),
+    )
 
     entity_type: Mapped[str] = mapped_column(String(32), primary_key=True)
     entity_id: Mapped[str] = mapped_column(String(36), primary_key=True)

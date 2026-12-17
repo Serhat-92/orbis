@@ -254,3 +254,12 @@ async def test_open_or_accepted_suggestion_does_not_widen_scope_or_scans(app: Ap
 
     p = await app.scans.prepare("httpx", ScanRequest(("https://192.0.2.11:18443/",)), dry_run=True)
     assert not p.allowed
+
+
+def test_pair_order_is_by_address_not_by_record_id() -> None:
+    """a/b gösterim sırasında: IP'ler sayısal (192.0.2.9 < 192.0.2.10), kimlikten bağımsız."""
+    eps = [
+        ep("192.0.2.10", tls_fingerprint_sha256=TLS, body_sha256=BODY),
+        ep("192.0.2.9", tls_fingerprint_sha256=TLS, body_sha256=BODY),
+    ]
+    assert pairs(eps) == [("192.0.2.9", "192.0.2.10", 2)]

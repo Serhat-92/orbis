@@ -107,7 +107,7 @@
   },
   "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-assets-suggestions.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "description": "Korelasyon Seviye 3 önerileri. Liste (assets suggestions [--state]) dizi; accept/reject karara bağlanan tek öneriyi verir. a < b (kayıt kimliğine göre sıralı çift); hiçbir zaman kendiliğinden birleştirme yapılmaz.",
+  "description": "Korelasyon Seviye 3 önerileri. Liste (assets suggestions [--state]) dizi; accept/reject karara bağlanan tek öneriyi verir. a ve b gösterim sırasındadır (IP adresleri sayısal, sonra adlar); hiçbir zaman kendiliğinden birleştirme yapılmaz.",
   "oneOf": [
     {
       "items": {

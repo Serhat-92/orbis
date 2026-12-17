@@ -316,7 +316,7 @@ class CorrelationSuggestion(Base):
     "Bu iki kayıt aynı varlık olabilir": hiçbir zaman kendiliğinden birleştirmez. Kabul, aynı
     işlemde ``entity_aliases`` satırını yazar (``assets merge`` yolu); ret kalıcıdır ve aynı çift
     bir daha önerilmez. Öneriler hiçbir taramanın, workflow'un ya da kapsam kararının girdisi
-    değildir. Çift sıralıdır (``a_id < b_id``).
+    değildir. Çift bir kez saklanır (sırasından bağımsız); a/b gösterim sırasındadır.
     """
 
     __tablename__ = "correlation_suggestions"

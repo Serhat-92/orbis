@@ -175,26 +175,24 @@ class CorrelationSuggestionService:
 
         def fn(s: Session) -> list[SuggestionView]:
             existing = {
-                (r.entity_type, r.a_id, r.b_id): r for r in s.scalars(select(CorrelationSuggestion))
+                (r.entity_type, *sorted((r.a_id, r.b_id))): r
+                for r in s.scalars(select(CorrelationSuggestion))
             }
-            seen: set[tuple[str, str, str]] = set()
+            seen: set[tuple[str, ...]] = set()
             now = utcnow()
             for c, aid, bid in self._compute(s):
-                a_id, b_id, a_val, b_val = (aid, bid, c.a, c.b)
-                if b_id < a_id:
-                    a_id, b_id, a_val, b_val = (bid, aid, c.b, c.a)
-                key = (c.entity_type, a_id, b_id)
+                key = (c.entity_type, *sorted((aid, bid)))  # çift, sırasından bağımsız
                 seen.add(key)
                 signals = [x.as_dict() for x in c.signals]
                 row = existing.get(key)
                 if row is None:
-                    row = CorrelationSuggestion(
+                    row = CorrelationSuggestion(  # a/b gösterim sırasında (IP sayısal)
                         short_id=self._next_short_id(s),
                         entity_type=c.entity_type,
-                        a_id=a_id,
-                        b_id=b_id,
-                        a_value=a_val,
-                        b_value=b_val,
+                        a_id=aid,
+                        b_id=bid,
+                        a_value=c.a,
+                        b_value=c.b,
                         signals=signals,
                         state=OPEN,
                         note="",

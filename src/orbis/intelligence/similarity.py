@@ -26,6 +26,7 @@ birleştirilmiş çiftler ve kullanıcının reddettiği çiftler önerilmez (bu
 
 from __future__ import annotations
 
+import ipaddress
 from collections import defaultdict
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
@@ -56,7 +57,7 @@ class Signal:
 @dataclass(frozen=True)
 class Candidate:
     entity_type: str
-    a: str  # kayıt gösterimi (IP ya da ad); a < b
+    a: str  # kayıt gösterimi (IP ya da ad); display_key(a) < display_key(b)
     b: str
     signals: tuple[Signal, ...]
 
@@ -72,6 +73,15 @@ class Candidate:
 @dataclass
 class _Entity:
     values: dict[str, set[str]] = field(default_factory=lambda: defaultdict(set))
+
+
+def display_key(value: str) -> tuple[int, int, int, str]:
+    """Kayıtların gösterim sırası: IP'ler sayısal (önce IPv4), sonra adlar alfabetik."""
+    try:
+        ip = ipaddress.ip_address(value)
+    except ValueError:
+        return (1, 0, 0, value)
+    return (0, ip.version, int(ip), value)
 
 
 def _root(path: Any) -> bool:
@@ -118,7 +128,7 @@ def candidates(
     ``entity_type``: kayıt → ``host`` | ``hostname``; listede olmayan kayıt (envanterde yok)
     önerilmez.
     """
-    hosts = sorted(h for h in signals if h in entity_type)
+    hosts = sorted((h for h in signals if h in entity_type), key=display_key)
     # Değer → onu taşıyan kayıtlar (yaygınlık: MAX_SHARED üstü zayıfa düşer)
     carriers: dict[tuple[str, str], set[str]] = defaultdict(set)
     for h in hosts:
@@ -146,5 +156,5 @@ def candidates(
         if pa and pa == pb:
             found.append(Signal("ports", ",".join(sorted(pa, key=int)), "weak"))
         out.append(Candidate(entity_type[a], a, b, tuple(found)))
-    out.sort(key=lambda c: (-c.strong, -c.weak, c.a, c.b))
+    out.sort(key=lambda c: (-c.strong, -c.weak, display_key(c.a), display_key(c.b)))
     return out

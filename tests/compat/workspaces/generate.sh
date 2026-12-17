@@ -8,6 +8,10 @@
 #   tests/compat/workspaces/generate.sh /tmp/orbis-v060 .venv/bin/python \
 #       tests/compat/workspaces/v0.6.0
 #
+# Dondurulmuş workspace'ler:
+#   v0.6.0          v0.6.0 commit'i (şema 7)
+#   schema8-replay  main c71e77e (şema 8: replays tablosu, replay kimlikli gözlemler; replay'li)
+#
 # Ağ yok: araçlar o kaynak ağacının sahte araçlarıdır (tests/fake_tools), hedefler belgeleme
 # ağı 192.0.2.0/24'tür. Workspace'e yazılan yollar kişisel olmayan sabit bir köke
 # (/tmp/orbis-compat) göredir; üretim sonunda kişisel veri ve yerel yol taranır.
@@ -49,6 +53,11 @@ orbis import nmap "$BASE/in/import.xml"
 orbis findings status F-0002 false_positive --note compat
 orbis workflow run "$BASE/in/web-recon-basic.yaml" \
   -i target=192.0.2.10 --yes --non-interactive || test $? -eq 6   # onay bekliyor
+# Replay (Faz 7 dal 3 ve sonrası; daha eski sürümlerde komut yoktur): bir taramanın ham çıktısı
+# hedefe dokunmadan yeniden ayrıştırılır, replays tablosu ve replay kimlikli gözlemler oluşur.
+if orbis replay --help > /dev/null 2>&1; then
+  orbis replay 0001
+fi
 orbis --json history > /dev/null
 
 rm -rf "$OUT"

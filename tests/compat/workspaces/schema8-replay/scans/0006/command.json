@@ -1,0 +1,35 @@
+{
+  "scan": "0006",
+  "tool": "whatweb",
+  "tool_version": "0.5.5",
+  "profile": "standard",
+  "argv": [
+    "whatweb",
+    "-a",
+    "1",
+    "--log-json=/tmp/orbis-compat/data/workspaces/compat/scans/0006/raw.json",
+    "--color=never",
+    "--no-errors",
+    "--follow-redirect=never",
+    "--",
+    "http://192.0.2.10:18080/"
+  ],
+  "targets": [
+    "http://192.0.2.10:18080/"
+  ],
+  "risk": "active-light",
+  "test_type": "active-web",
+  "scope": [
+    {
+      "target": "http://192.0.2.10:18080/",
+      "allowed": true,
+      "rules": [
+        "r1"
+      ]
+    }
+  ],
+  "state": "COMPLETED",
+  "exit_code": 0,
+  "started_at": "2026-12-17T08:01:44.298107+00:00",
+  "finished_at": "2026-12-17T08:01:44.352573+00:00"
+}

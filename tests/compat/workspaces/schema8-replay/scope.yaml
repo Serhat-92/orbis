@@ -1,0 +1,35 @@
+version: 1
+workspace: compat
+authorization:
+  description: ''
+  reference: ''
+  valid_until: null
+rules:
+- id: r1
+  action: include
+  kind: cidr
+  value: 192.0.2.0/24
+  tests:
+  - active-discovery
+  - active-web
+  valid_from: null
+  valid_until: null
+  note: compat
+- id: r2
+  action: exclude
+  kind: ip
+  value: 192.0.2.99
+  tests:
+  - passive
+  - active-discovery
+  - active-web
+  - intrusive
+  valid_from: null
+  valid_until: null
+  note: compat
+settings:
+  require_resolved_ip_in_scope_for:
+  - active-discovery
+  follow_redirects_out_of_scope: false
+  max_cidr_v4_without_confirmation: 16
+  max_cidr_v6_without_confirmation: 48

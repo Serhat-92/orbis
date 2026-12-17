@@ -5,6 +5,7 @@ Faz 2: Endpoint, Technology, Report; Service.tunnel.
 Faz 3: Hostname, HostnameResolution; Service.conflicts, AttributeResolution, EntityAlias;
        Finding, FindingStatusChange.
 Faz 4: WorkflowRun, WorkflowTask.
+Faz 7: Replay; CorrelationSuggestion (yalnızca yeni tablo, göç 0009).
 Şema değişiklikleri yalnızca Alembic göçleriyle yapılır (storage/migrations).
 """
 
@@ -28,7 +29,7 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from orbis.core.models.ids import new_id, utcnow
 
-SCHEMA_VERSION = 8
+SCHEMA_VERSION = 9
 
 
 class Base(DeclarativeBase):
@@ -307,6 +308,35 @@ class EntityAlias(Base):
     canonical_id: Mapped[str] = mapped_column(String(36), index=True)
     note: Mapped[str] = mapped_column(Text, default="")
     created_at: Mapped[datetime] = _dt()
+
+
+class CorrelationSuggestion(Base):
+    """Korelasyon Seviye 3 önerisi ve kullanıcı kararı (spec 8.2; Faz 7 dal 5).
+
+    "Bu iki kayıt aynı varlık olabilir": hiçbir zaman kendiliğinden birleştirmez. Kabul, aynı
+    işlemde ``entity_aliases`` satırını yazar (``assets merge`` yolu); ret kalıcıdır ve aynı çift
+    bir daha önerilmez. Öneriler hiçbir taramanın, workflow'un ya da kapsam kararının girdisi
+    değildir. Çift sıralıdır (``a_id < b_id``).
+    """
+
+    __tablename__ = "correlation_suggestions"
+    __table_args__ = (UniqueConstraint("entity_type", "a_id", "b_id"),)
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_id)
+    short_id: Mapped[str] = mapped_column(String(16), unique=True)  # S-0001
+    entity_type: Mapped[str] = mapped_column(String(32))  # host | hostname
+    a_id: Mapped[str] = mapped_column(String(36))
+    b_id: Mapped[str] = mapped_column(String(36))
+    a_value: Mapped[str] = mapped_column(String(512))  # IP ya da ad (öneri anındaki gösterim)
+    b_value: Mapped[str] = mapped_column(String(512))
+    signals: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    state: Mapped[str] = mapped_column(String(16), default="open")  # open | accepted | rejected
+    canonical_id: Mapped[str | None] = mapped_column(String(36))  # kabulde kanonik kayıt
+    actor: Mapped[str | None] = mapped_column(String(128))
+    note: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = _dt()
+    updated_at: Mapped[datetime] = _dt()
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Finding(Base):

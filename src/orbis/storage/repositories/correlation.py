@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Collection, Iterator
 from datetime import UTC, datetime
+from typing import TypeVar
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -28,6 +30,7 @@ from orbis.storage.tables import (
     Technology,
 )
 
+_T = TypeVar("_T", Service, Technology)
 SERVICE_ATTRIBUTES = ("service.state", "service.product", "service.version")
 
 
@@ -149,10 +152,26 @@ class CorrelationRepository:
         return views
 
     # ------------------------------------------------------------------ yenileme
-    def refresh(self) -> dict[str, int]:
-        """Tüm servisler: çelişki işaretleri ve gösterilen değerler (güvenilirlik tablosu)."""
+    def _each(self, model: type[_T], ids: Collection[str] | None) -> Iterator[_T]:
+        if ids is None:
+            yield from self.s.scalars(select(model))
+            return
+        items = sorted(ids)
+        for i in range(0, len(items), 500):  # SQLite değişken sınırı
+            yield from self.s.scalars(select(model).where(model.id.in_(items[i : i + 500])))
+
+    def refresh(
+        self,
+        services: Collection[str] | None = None,
+        technologies: Collection[str] | None = None,
+    ) -> dict[str, int]:
+        """Çelişki işaretleri ve gösterilen değerler (güvenilirlik tablosu).
+
+        ``services``/``technologies`` verilmezse hepsi (tam yeniden değerlendirme); verilirse
+        yalnızca o kayıtlar (artımlı: bir taramanın gözlemlerinin dokunduğu kayıtlar). Bir
+        kaydın sonucu yalnızca kendi gözlemlerine ve çözümlerine bağlıdır."""
         stats = {"services_with_conflicts": 0, "technologies_reprioritized": 0}
-        for svc in self.s.scalars(select(Service)):
+        for svc in self._each(Service, services):
             views = self.service_views(svc)
             svc.conflicts = sorted(v.short_name for v in views.values() if v.conflict)
             if svc.conflicts:
@@ -166,7 +185,7 @@ class CorrelationRepository:
                 if primary is not None:
                     setattr(svc, column, primary.value)
         rule = self.rules.get("technology.version")
-        for tech in self.s.scalars(select(Technology)):
+        for tech in self._each(Technology, technologies):
             claims = [
                 self._claim("technology.version", row.attributes["version"], row)
                 for row in self._rows("technology", tech.id)

@@ -5,7 +5,7 @@ from rich.table import Table
 from rich.text import Text
 
 from orbis.cli.render.console import console
-from orbis.cli.state import STATE
+from orbis.cli.state import STATE, emit_json
 from orbis.cli.terms import ensure_terms_accepted
 from orbis.i18n import _
 
@@ -73,3 +73,27 @@ def info_cmd() -> None:
     t.add_row("Host", Text(str(len(hosts))))
     t.add_row(_("Servis"), Text(str(sum(len(h.services) for h in hosts))))
     console.print(t)
+
+
+@app.command("rebuild")
+def rebuild_cmd() -> None:
+    """Türetilmiş her şeyi tüm gözlemlerden yeniden hesapla (envanter, kapsam, çelişki, bulgu).
+
+    Taramalardan sonra türetme artımlıdır; bu komut tam yeniden değerlendirmedir. Kararlar
+    (bulgu durumları, birleştirmeler, çözümler, öneri kararları) korunur. Ağ kullanmaz.
+    """
+    stats = STATE.app.scans.rebuild()
+    if STATE.json:
+        emit_json(stats)
+        return
+    console.print(
+        Text(
+            _(
+                "Yeniden hesaplandı: {hosts} host, {services} servis, {findings} bulgu güncellendi."
+            ).format(
+                hosts=stats.get("hosts_updated", 0) + stats.get("hosts_created", 0),
+                services=stats.get("services_updated", 0) + stats.get("services_created", 0),
+                findings=stats.get("findings_updated", 0) + stats.get("findings_created", 0),
+            )
+        )
+    )

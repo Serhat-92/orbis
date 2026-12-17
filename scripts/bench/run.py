@@ -159,7 +159,7 @@ def main() -> None:
             [*orbis, "workspace", "--help"], env=env, capture_output=True, text=True, check=False
         ).stdout
     ):
-        run("rebuild", [*orbis, "workspace", "rebuild", "--yes"])
+        run("rebuild", [*orbis, "workspace", "rebuild"])
     results["ops"] = ops
     results["db_mb"] = round(db.stat().st_size / 1e6, 1)
     args.out.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

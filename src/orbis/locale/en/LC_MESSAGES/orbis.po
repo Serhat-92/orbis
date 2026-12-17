@@ -122,19 +122,19 @@ msgstr ""
 msgid "Bir birleştirmeyi geri al."
 msgstr "Undo a merge."
 
-#: orbis/cli/commands/assets.py:357
+#: orbis/cli/commands/assets.py:358
 msgid ""
 "Önerileri listele (saklanan gözlemlerden yeniden hesaplanır; ağa dokunmaz)."
 msgstr ""
 "List suggestions (recomputed from stored observations; never touches the network)."
 
-#: orbis/cli/commands/assets.py:391
+#: orbis/cli/commands/assets.py:392
 msgid ""
 "Öneriyi kabul et: iki kaydı birleştirir (assets merge); geri almak: assets unmerge."
 msgstr ""
 "Accept a suggestion: merges the two records (assets merge); to undo: assets unmerge."
 
-#: orbis/cli/commands/assets.py:415
+#: orbis/cli/commands/assets.py:416
 msgid "Öneriyi reddet: karar kaydedilir, aynı çift bir daha önerilmez."
 msgstr ""
 "Reject a suggestion: the decision is recorded and the same pair is never suggested again."
@@ -177,7 +177,7 @@ msgid "Son görülme"
 msgstr "Last seen"
 
 #: orbis/cli/commands/assets.py:305
-#: orbis/cli/commands/assets.py:409
+#: orbis/cli/commands/assets.py:410
 msgid " birleştirildi. Kapsam durumları ayrı kalır. Geri almak için: "
 msgstr " merged. Scope statuses stay separate. To undo: "
 
@@ -191,15 +191,15 @@ msgid ""
 msgstr ""
 "Correlation level 3: 'these two records may be the same asset' suggestions. Never merges on its own; accept = assets merge, reject is permanent."
 
-#: orbis/cli/commands/assets.py:336
+#: orbis/cli/commands/assets.py:337
 msgid "Güçlü işaretler"
 msgstr "Strong signals"
 
-#: orbis/cli/commands/assets.py:336
+#: orbis/cli/commands/assets.py:337
 msgid "Zayıf işaretler"
 msgstr "Weak signals"
 
-#: orbis/cli/commands/assets.py:336
+#: orbis/cli/commands/assets.py:337
 #: orbis/cli/commands/assets.py:49
 #: orbis/cli/commands/assets.py:88
 #: orbis/cli/commands/findings.py:58
@@ -216,11 +216,11 @@ msgstr "Weak signals"
 msgid "Durum"
 msgstr "State"
 
-#: orbis/cli/commands/assets.py:405
+#: orbis/cli/commands/assets.py:406
 msgid " kabul edildi: "
 msgstr " accepted: "
 
-#: orbis/cli/commands/assets.py:425
+#: orbis/cli/commands/assets.py:426
 msgid " reddedildi; bu çift bir daha önerilmez."
 msgstr " rejected; this pair will not be suggested again."
 
@@ -325,32 +325,32 @@ msgstr "Record to link to the canonical record"
 msgid "Ayrılacak takma ad kaydı"
 msgstr "Alias record to detach"
 
-#: orbis/cli/commands/assets.py:360
+#: orbis/cli/commands/assets.py:361
 msgid "open | accepted | rejected | all (varsayılan: open)"
 msgstr "open | accepted | rejected | all (default: open)"
 
-#: orbis/cli/commands/assets.py:367
+#: orbis/cli/commands/assets.py:368
 msgid "--state open, accepted, rejected ya da all olmalı"
 msgstr "--state must be open, accepted, rejected or all"
 
-#: orbis/cli/commands/assets.py:374
+#: orbis/cli/commands/assets.py:375
 msgid ""
 "Öneri yok. Öneriler yalnızca Seviye 3 işaretleri olan (httpx_jsonl@2 ile yeniden taranmış) kayıtlar için ve en az iki bağımsız güçlü işaret eşleşince çıkar."
 msgstr ""
 "No suggestions. Suggestions appear only for records with level 3 signals (rescanned with httpx_jsonl@2) and only when at least two independent strong signals match."
 
-#: orbis/cli/commands/assets.py:383
+#: orbis/cli/commands/assets.py:384
 msgid ""
 "Kendiliğinden birleştirme yapılmaz. Karar: orbis assets suggestions accept <ID> [--canonical <kayıt>] | reject <ID>"
 msgstr ""
 "Nothing is merged automatically. Decide with: orbis assets suggestions accept <ID> [--canonical <record>] | reject <ID>"
 
-#: orbis/cli/commands/assets.py:392
-#: orbis/cli/commands/assets.py:416
+#: orbis/cli/commands/assets.py:393
+#: orbis/cli/commands/assets.py:417
 msgid "Öneri kimliği (S-0001)"
 msgstr "Suggestion ID (S-0001)"
 
-#: orbis/cli/commands/assets.py:394
+#: orbis/cli/commands/assets.py:395
 msgid "Kanonik kayıt (varsayılan: öneride A)"
 msgstr "Canonical record (default: A in the suggestion)"
 
@@ -364,7 +364,7 @@ msgid "  (ayırmak için: orbis assets unmerge {ip})"
 msgstr "  (to detach: orbis assets unmerge {ip})"
 
 #: orbis/cli/commands/assets.py:306
-#: orbis/cli/commands/assets.py:410
+#: orbis/cli/commands/assets.py:411
 msgid "orbis assets unmerge {alias}"
 msgstr "orbis assets unmerge {alias}"
 
@@ -1820,6 +1820,18 @@ msgstr "Select the active workspace."
 msgid "Aktif workspace özeti."
 msgstr "Summary of the active workspace."
 
+#: orbis/cli/commands/workspace.py:79
+msgid ""
+"Türetilmiş her şeyi tüm gözlemlerden yeniden hesapla (envanter, kapsam, çelişki, bulgu).\n"
+"\n"
+"Taramalardan sonra türetme artımlıdır; bu komut tam yeniden değerlendirmedir. Kararlar\n"
+"(bulgu durumları, birleştirmeler, çözümler, öneri kararları) korunur. Ağ kullanmaz."
+msgstr ""
+"Recompute everything derived from all observations (inventory, scope, conflicts, findings).\n"
+"\n"
+"Derivation after scans is incremental; this command is a full re-evaluation. Decisions\n"
+"(finding statuses, merges, resolutions, suggestion decisions) are kept. Uses no network."
+
 #: orbis/cli/commands/workspace.py:12
 msgid "Workspace yönetimi."
 msgstr "Workspace management."
@@ -1878,6 +1890,12 @@ msgstr "  Location: {path}"
 #: orbis/cli/commands/workspace.py:52
 msgid "✔ Aktif workspace: {name}"
 msgstr "✔ Active workspace: {name}"
+
+#: orbis/cli/commands/workspace.py:91
+msgid ""
+"Yeniden hesaplandı: {hosts} host, {services} servis, {findings} bulgu güncellendi."
+msgstr ""
+"Recomputed: {hosts} hosts, {services} services, {findings} findings updated."
 
 #: orbis/cli/main.py:36
 msgid ""
@@ -2220,31 +2238,31 @@ msgstr "{value} is not a candidate waiting for a scope decision."
 msgid "Geçersiz aday: {value!r}"
 msgstr "Invalid candidate: {value!r}"
 
-#: orbis/core/services/correlation_suggestions.py:243
+#: orbis/core/services/correlation_suggestions.py:241
 msgid "Açık öneriler: orbis assets suggestions"
 msgstr "Open suggestions: orbis assets suggestions"
 
-#: orbis/core/services/correlation_suggestions.py:223
+#: orbis/core/services/correlation_suggestions.py:221
 msgid "Bilinmeyen durum: {state}"
 msgstr "Unknown state: {state}"
 
-#: orbis/core/services/correlation_suggestions.py:242
+#: orbis/core/services/correlation_suggestions.py:240
 msgid "Öneri bulunamadı: {id}"
 msgstr "Suggestion not found: {id}"
 
-#: orbis/core/services/correlation_suggestions.py:248
+#: orbis/core/services/correlation_suggestions.py:246
 msgid "{id} için karar zaten verilmiş: {state}"
 msgstr "A decision was already made for {id}: {state}"
 
-#: orbis/core/services/correlation_suggestions.py:270
+#: orbis/core/services/correlation_suggestions.py:268
 msgid "korelasyon önerisi {id}"
 msgstr "correlation suggestion {id}"
 
-#: orbis/core/services/correlation_suggestions.py:224
+#: orbis/core/services/correlation_suggestions.py:222
 msgid "Geçerli durumlar: {states}"
 msgstr "Valid states: {states}"
 
-#: orbis/core/services/correlation_suggestions.py:264
+#: orbis/core/services/correlation_suggestions.py:262
 msgid "Kanonik kayıt önerideki iki kayıttan biri olmalı: {a}, {b}"
 msgstr ""
 "The canonical record must be one of the two records in the suggestion: {a}, {b}"
@@ -2490,134 +2508,134 @@ msgstr "Invalid report name: {base!r}"
 msgid "Çıktı dosyası zaten var: {output}"
 msgstr "Output file already exists: {output}"
 
-#: orbis/core/services/scan.py:346
+#: orbis/core/services/scan.py:356
 msgid "--sudo yok sayıldı: komut root gerektirmiyor."
 msgstr "--sudo ignored: the command does not need root."
 
-#: orbis/core/services/scan.py:349
+#: orbis/core/services/scan.py:359
 msgid ""
 "Bu komut sudo ile root yetkisinde çalışacak; toplu onay (--yes) kullanılamaz."
 msgstr ""
 "This command will run as root with sudo; bulk approval (--yes) cannot be used."
 
-#: orbis/core/services/scan.py:417
+#: orbis/core/services/scan.py:427
 msgid "Dry-run önizlemesi çalıştırılamaz."
 msgstr "A dry-run preview cannot be executed."
 
-#: orbis/core/services/scan.py:425
+#: orbis/core/services/scan.py:435
 msgid "MÜDAHALECİ işlemler toplu onayla (--yes) çalıştırılamaz."
 msgstr "INTRUSIVE operations cannot run with bulk approval (--yes)."
 
-#: orbis/core/services/scan.py:429
+#: orbis/core/services/scan.py:439
 msgid "Root gerektiren parametreler; platform root olarak çalışmaz."
 msgstr "Parameters that need root; the platform does not run as root."
 
-#: orbis/core/services/scan.py:526
+#: orbis/core/services/scan.py:536
 msgid "sudo kimliği önbellekte değil."
 msgstr "The sudo credentials are not cached."
 
-#: orbis/core/services/scan.py:704
+#: orbis/core/services/scan.py:789
 #: orbis/execution/validation.py:88
 msgid "Wordlist dosyası bulunamadı."
 msgstr "Wordlist file not found."
 
-#: orbis/core/services/scan.py:421
+#: orbis/core/services/scan.py:431
 msgid "orbis scope check <hedef> ile kararın nedenini inceleyin."
 msgstr "Run orbis scope check <target> to see the reason for the decision."
 
-#: orbis/core/services/scan.py:426
+#: orbis/core/services/scan.py:436
 msgid "Komutu --yes olmadan çalıştırıp onay metnini yazın."
 msgstr "Run the command without --yes and type the confirmation text."
 
-#: orbis/core/services/scan.py:433
+#: orbis/core/services/scan.py:443
 msgid "sudo ile yükseltilen işlemler toplu onayla (--yes) çalıştırılamaz."
 msgstr "Operations elevated with sudo cannot run with bulk approval (--yes)."
 
-#: orbis/core/services/scan.py:523
+#: orbis/core/services/scan.py:533
 msgid "sudo bulunamadı."
 msgstr "sudo not found."
 
-#: orbis/core/services/scan.py:527
+#: orbis/core/services/scan.py:537
 msgid "Önce terminalde `sudo -v` çalıştırın, sonra komutu tekrarlayın."
 msgstr "Run `sudo -v` in the terminal first, then repeat the command."
 
-#: orbis/core/services/scan.py:562
+#: orbis/core/services/scan.py:572
 msgid ""
 "Kapsam kontrolü ile süreç başlangıcı arasında DNS yanıtı değişti (R13)."
 msgstr ""
 "The DNS answer changed between the scope check and the process start (R13)."
 
-#: orbis/core/services/scan.py:706
+#: orbis/core/services/scan.py:791
 msgid "Yapılandırılmış wordlist yok ve SecLists tespit edilemedi."
 msgstr "No wordlist is configured and SecLists could not be detected."
 
-#: orbis/core/services/scan.py:707
+#: orbis/core/services/scan.py:792
 msgid ""
 "--wordlist <yol> verin veya: orbis config set wordlists.web.standard <yol>"
 msgstr ""
 "Pass --wordlist <path> or: orbis config set wordlists.web.standard <path>"
 
-#: orbis/core/services/scan.py:810
+#: orbis/core/services/scan.py:895
 msgid ""
 "Araç sürümü tespit edilemedi — beklenen araç olmayabilir (orbis doctor)."
 msgstr ""
 "The tool version could not be detected — it may not be the expected tool (orbis doctor)."
 
-#: orbis/core/services/scan.py:339
+#: orbis/core/services/scan.py:349
 msgid "IP sabitleme: {name} → {addrs} (doğrulanan adres taranır)"
 msgstr "IP pinning: {name} → {addrs} (the verified address is scanned)"
 
-#: orbis/core/services/scan.py:353
+#: orbis/core/services/scan.py:363
 msgid "Ham argümanlar (--raw-args) kullanılıyor: {args}"
 msgstr "Raw arguments (--raw-args) are used: {args}"
 
-#: orbis/core/services/scan.py:420
+#: orbis/core/services/scan.py:430
 msgid "Tarama reddedildi: {rejection}"
 msgstr "Scan rejected: {rejection}"
 
-#: orbis/core/services/scan.py:434
+#: orbis/core/services/scan.py:444
 msgid "Ayrıcalık yükseltme açık kullanıcı onayı gerektirir (T11)."
 msgstr "Privilege elevation requires explicit user approval (T11)."
 
-#: orbis/core/services/scan.py:561
+#: orbis/core/services/scan.py:571
 msgid "Tarama başlatılmadı: {target} ({reason})"
 msgstr "Scan not started: {target} ({reason})"
 
-#: orbis/core/services/scan.py:576
+#: orbis/core/services/scan.py:586
 msgid "{tool_id} içe aktarmayı desteklemiyor."
 msgstr "{tool_id} does not support import."
 
-#: orbis/core/services/scan.py:587
+#: orbis/core/services/scan.py:597
 msgid "İçe aktarılacak dosya geçersiz: {src}"
 msgstr "Invalid file to import: {src}"
 
-#: orbis/core/services/scan.py:804
+#: orbis/core/services/scan.py:889
 msgid "{exe} kurulu değil (orbis doctor)."
 msgstr "{exe} is not installed (orbis doctor)."
 
-#: orbis/core/services/scan.py:819
+#: orbis/core/services/scan.py:904
 msgid "{exe} {version} desteklenen aralık dışında ({supported})."
 msgstr "{exe} {version} is outside the supported range ({supported})."
 
-#: orbis/core/services/scan.py:145
+#: orbis/core/services/scan.py:155
 msgid "Adaptör bulunamadı: {tool_id}"
 msgstr "Adapter not found: {tool_id}"
 
-#: orbis/core/services/scan.py:308
+#: orbis/core/services/scan.py:318
 msgid ""
 "Yalnızca bu araç süreci root yetkisiyle çalışır (önbellekteki sudo kimliği; parola sorulmaz)"
 msgstr ""
 "Only this tool process runs as root (cached sudo credentials; no password prompt)"
 
-#: orbis/core/services/scan.py:583
+#: orbis/core/services/scan.py:593
 msgid "Dosya bulunamadı: {source}"
 msgstr "File not found: {source}"
 
-#: orbis/core/services/scan.py:812
+#: orbis/core/services/scan.py:897
 msgid "{exe}: {message} (orbis doctor)."
 msgstr "{exe}: {message} (orbis doctor)."
 
-#: orbis/core/services/scan.py:269
+#: orbis/core/services/scan.py:279
 msgid ""
 "IP sabitlenemedi ({reason}); başlamadan hemen önce kapsam ve DNS yanıtı yeniden kontrol edilecek."
 msgstr ""

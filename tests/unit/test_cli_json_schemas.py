@@ -151,3 +151,13 @@ def test_assets_suggestions(cli: None, fake_web_tools: Path) -> None:
     rejected = check("assets-suggestions", "assets", "suggestions", "reject", "S-0001")
     assert rejected["state"] == "rejected" and rejected["canonical"] is None
     assert check("assets-suggestions", "assets", "suggestions") == []
+
+
+def test_workspace_rebuild_cli(cli: None) -> None:
+    """``orbis workspace rebuild``: tam yeniden hesap; JSON çıktısı sayılardır (şema dışı)."""
+    runner.invoke(app, ["init", "lab", "--accept-terms"], catch_exceptions=False)
+    runner.invoke(app, ["import", "nmap", str(FIXTURES / "synthetic/nmap/7.95/basic_services.xml")])
+    r = runner.invoke(app, ["--json", "workspace", "rebuild"], catch_exceptions=False)
+    assert r.exit_code == 0, r.output
+    stats = json.loads(r.output)
+    assert stats["hosts_updated"] >= 1 and all(isinstance(v, int) for v in stats.values())

@@ -59,7 +59,7 @@ Faz 5'ten `orbis tui` ([docs/tui.md](docs/tui.md)), HTML/JSON rapor
 ([docs/workflows.md](docs/workflows.md)); Faz 3'ten kapsam farkında diff, adaylar, korelasyon,
 bulgular. Ayrıntı: [docs/roadmap.md](docs/roadmap.md); gerçek araçlarla uçtan uca kayıtlar:
 [docs/demo.md](docs/demo.md). v1.0'dan itibaren neyin kırılmayacağı (SDK, workspace şeması,
-çıkış ve hata kodları, 7 komutun `--json` çıktısı, JSON rapor):
+çıkış ve hata kodları, 8 komutun `--json` çıktısı, JSON rapor):
 [docs/stability.md](docs/stability.md).
 
 > **v0.6.0'da kırıcı değişiklik:** harici plugin'ler (`orbis.plugins` entry point'leri) artık
@@ -158,6 +158,7 @@ orbis --json <komut>                           # betikler için JSON çıktı (�
 orbis --quiet <komut> · orbis --no-color <komut>  # yalnızca hata/sonuç · renksiz
 orbis report generate -f html|json [-o kopya] [--diff 0001 0004]
 orbis replay 0004 [--parser nmap_xml@2] · orbis replay diff|apply 0004 P-0001   # ham çıktıyı yeniden ayrıştır (docs/replay.md)
+orbis assets suggestions · accept|reject S-0001   # "aynı varlık olabilir" önerileri; kendiliğinden birleştirmez (docs/correlation-l3.md)
 orbis tui                                      # terminal arayüzü (docs/tui.md)
 ```
 

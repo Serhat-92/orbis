@@ -27,6 +27,9 @@ tarama önizle ve onayla → öneriyi çalıştır → bulguyu işaretle → rap
 
 Assets işaretleri (renk yanında sembol/metin): `●` kapsam içi, `?` kapsam adayı, `⇄` çelişkili
 gözlem, `⚠ n` açık bulgu; son çalışmaya göre `NEW`, `CHANGED`, `REMOVED`, `UNVERIFIED`.
+Ağacın sonunda "Olası aynı varlıklar (öneri)" altında `≈` ile korelasyon Seviye 3 önerileri
+listelenir. Seçilen önerinin işaretleri ayrıntı panelinde görünür. Karar CLI'dadır
+(`orbis assets suggestions accept|reject`); TUI birleştirme yapmaz ([correlation-l3.md](correlation-l3.md)).
 
 ![Assets](images/tui-assets.png)
 

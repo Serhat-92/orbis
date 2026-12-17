@@ -788,7 +788,7 @@ msgstr "Plugin acknowledgement"
 
 #: orbis/cli/commands/plugin.py:397
 #: orbis/cli/commands/replay.py:164
-#: orbis/cli/commands/scan.py:53
+#: orbis/cli/commands/scan.py:54
 msgid "--json ile etkileşimli onay alınamaz."
 msgstr "Interactive approval is not possible with --json."
 
@@ -1004,15 +1004,15 @@ msgstr ""
 msgid "Replay {replay} uygulandı."
 msgstr "Replay {replay} applied."
 
-#: orbis/cli/commands/scan.py:225
+#: orbis/cli/commands/scan.py:228
 msgid "Port + servis keşfi (Nmap)."
 msgstr "Port and service discovery (Nmap)."
 
-#: orbis/cli/commands/scan.py:264
+#: orbis/cli/commands/scan.py:267
 msgid "Web teknolojisi tespiti (WhatWeb veya httpx)."
 msgstr "Web technology detection (WhatWeb or httpx)."
 
-#: orbis/cli/commands/scan.py:292
+#: orbis/cli/commands/scan.py:306
 msgid "Belirli bir adaptörü doğrudan çalıştır."
 msgstr "Run a specific adapter directly."
 
@@ -1025,168 +1025,178 @@ msgstr "yes, intrusive"
 msgid "Tarama başlat (önizleme + kapsam + onay)."
 msgstr "Start a scan (preview + scope + approval)."
 
-#: orbis/cli/commands/scan.py:119
+#: orbis/cli/commands/scan.py:122
 msgid "Bu araç süreci sudo ile root olarak çalıştırılsın mı?"
 msgstr "Run this tool process as root with sudo?"
 
-#: orbis/cli/commands/scan.py:124
+#: orbis/cli/commands/scan.py:127
 msgid "Çalıştırılsın mı?"
 msgstr "Run it?"
 
-#: orbis/cli/commands/scan.py:129
+#: orbis/cli/commands/scan.py:132
 msgid "Çalışıyor…"
 msgstr "Running…"
 
-#: orbis/cli/commands/scan.py:220
+#: orbis/cli/commands/scan.py:223
 msgid "Önerilen sonraki adımlar"
 msgstr "Suggested next steps"
 
-#: orbis/cli/commands/scan.py:226
+#: orbis/cli/commands/scan.py:229
 msgid "IP, CIDR veya alan adı"
 msgstr "IP, CIDR or domain name"
 
-#: orbis/cli/commands/scan.py:228
+#: orbis/cli/commands/scan.py:231
 msgid "fast | standard | deep | custom"
 msgstr "fast | standard | deep | custom"
 
-#: orbis/cli/commands/scan.py:231
+#: orbis/cli/commands/scan.py:234
 msgid "Açık port listesi, ör. 22,80,8000-8100"
 msgstr "Open port list, e.g. 22,80,8000-8100"
 
-#: orbis/cli/commands/scan.py:234
+#: orbis/cli/commands/scan.py:237
 msgid "Advanced Mode: ek nmap argümanları"
 msgstr "Advanced Mode: extra nmap arguments"
 
-#: orbis/cli/commands/scan.py:236
+#: orbis/cli/commands/scan.py:239
 msgid "Bu komut için Advanced Mode"
 msgstr "Advanced Mode for this command"
 
-#: orbis/cli/commands/scan.py:237
+#: orbis/cli/commands/scan.py:240
 msgid "Yalnızca önizle, çalıştırma"
 msgstr "Preview only, do not run"
 
-#: orbis/cli/commands/scan.py:238
+#: orbis/cli/commands/scan.py:241
 msgid "Onayı atla (MÜDAHALECİ ve sudo hariç)"
 msgstr "Skip approval (except INTRUSIVE and sudo)"
 
-#: orbis/cli/commands/scan.py:240
+#: orbis/cli/commands/scan.py:243
 #: orbis/tui/actions/scan.py:115
 msgid "Parametre açıklamaları"
 msgstr "Parameter descriptions"
 
-#: orbis/cli/commands/scan.py:244
+#: orbis/cli/commands/scan.py:247
 msgid "Root gerektiren parametrelerde yalnızca aracı sudo ile çalıştır"
 msgstr "For parameters that need root, run only the tool with sudo"
 
-#: orbis/cli/commands/scan.py:265
+#: orbis/cli/commands/scan.py:268
 msgid "http(s) URL'leri"
 msgstr "http(s) URLs"
 
-#: orbis/cli/commands/scan.py:266
+#: orbis/cli/commands/scan.py:269
 msgid "whatweb | httpx"
 msgstr "whatweb | httpx"
 
-#: orbis/cli/commands/scan.py:277
+#: orbis/cli/commands/scan.py:280
+msgid ""
+"httpx: her URL'nin aynı kökenindeki /favicon.ico'yu ayrı bir hedef olarak da yokla (korelasyon Seviye 3; kendi kapsam kararıyla)"
+msgstr ""
+"httpx: also probe /favicon.ico on each URL's own origin as a separate target (correlation level 3; with its own scope decision)"
+
+#: orbis/cli/commands/scan.py:288
 msgid "--tool whatweb veya httpx olmalı"
 msgstr "--tool must be whatweb or httpx"
 
-#: orbis/cli/commands/scan.py:293
+#: orbis/cli/commands/scan.py:290
+msgid "--favicon yalnızca --tool httpx ile kullanılabilir"
+msgstr "--favicon can only be used with --tool httpx"
+
+#: orbis/cli/commands/scan.py:307
 msgid "Adaptör: nmap, ffuf, gobuster, whatweb, httpx …"
 msgstr "Adapter: nmap, ffuf, gobuster, whatweb, httpx …"
 
-#: orbis/cli/commands/scan.py:294
+#: orbis/cli/commands/scan.py:308
 #: orbis/tui/panes/scans.py:26
 msgid "Hedef(ler)"
 msgstr "Target(s)"
 
-#: orbis/cli/commands/scan.py:297
+#: orbis/cli/commands/scan.py:311
 msgid "Wordlist (ffuf, gobuster)"
 msgstr "Wordlist (ffuf, gobuster)"
 
-#: orbis/cli/commands/scan.py:47
+#: orbis/cli/commands/scan.py:48
 msgid "--raw-args yalnızca Advanced Mode'da kullanılabilir."
 msgstr "--raw-args can only be used in Advanced Mode."
 
-#: orbis/cli/commands/scan.py:53
+#: orbis/cli/commands/scan.py:54
 msgid "--dry-run veya --yes ekleyin."
 msgstr "Add --dry-run or --yes."
 
-#: orbis/cli/commands/scan.py:83
+#: orbis/cli/commands/scan.py:86
 #: orbis/tui/controller.py:116
 msgid "✖ Reddedildi; çalıştırılmadı (denetim kaydına yazıldı)."
 msgstr "✖ Declined; not run (written to the audit log)."
 
-#: orbis/cli/commands/scan.py:48
+#: orbis/cli/commands/scan.py:49
 msgid ""
 "--advanced bayrağını ekleyin veya workspace'i --advanced ile oluşturun."
 msgstr "Add the --advanced flag or create the workspace with --advanced."
 
-#: orbis/cli/commands/scan.py:76
+#: orbis/cli/commands/scan.py:79
 msgid "Dry-run: hiçbir şey çalıştırılmadı."
 msgstr "Dry run: nothing was run."
 
-#: orbis/cli/commands/scan.py:112
+#: orbis/cli/commands/scan.py:115
 #: orbis/cli/commands/workflow.py:507
 msgid "Onaylamak için '{STRONG_CONFIRM}' yazın"
 msgstr "Type '{STRONG_CONFIRM}' to approve"
 
-#: orbis/cli/commands/scan.py:147
+#: orbis/cli/commands/scan.py:150
 #: orbis/tui/actions/scan.py:257
 msgid "✖ İptal edildi; araç ve alt süreçleri sonlandırıldı."
 msgstr "✖ Cancelled; the tool and its child processes were terminated."
 
-#: orbis/cli/commands/scan.py:180
+#: orbis/cli/commands/scan.py:183
 #: orbis/tui/actions/scan.py:267
 #: orbis/tui/widgets.py:59
 msgid "Tarama {id}: {state}"
 msgstr "Scan {id}: {state}"
 
-#: orbis/cli/commands/scan.py:193
+#: orbis/cli/commands/scan.py:196
 msgid "  Ayrıştırma: {value}"
 msgstr "  Parsing: {value}"
 
-#: orbis/cli/commands/scan.py:201
+#: orbis/cli/commands/scan.py:204
 msgid "+{n} host"
 msgstr "+{n} hosts"
 
-#: orbis/cli/commands/scan.py:202
+#: orbis/cli/commands/scan.py:205
 msgid "+{n} servis"
 msgstr "+{n} services"
 
-#: orbis/cli/commands/scan.py:187
+#: orbis/cli/commands/scan.py:190
 msgid "  Süre: {duration_s:.1f} sn"
 msgstr "  Duration: {duration_s:.1f} s"
 
-#: orbis/cli/commands/scan.py:191
+#: orbis/cli/commands/scan.py:194
 msgid "  Çıkış kodu: {exit_code}"
 msgstr "  Exit code: {exit_code}"
 
-#: orbis/cli/commands/scan.py:195
+#: orbis/cli/commands/scan.py:198
 msgid "  Gözlem: {v0}"
 msgstr "  Observations: {v0}"
 
-#: orbis/cli/commands/scan.py:205
+#: orbis/cli/commands/scan.py:208
 msgid "+{v0} endpoint"
 msgstr "+{v0} endpoints"
 
-#: orbis/cli/commands/scan.py:207
+#: orbis/cli/commands/scan.py:210
 msgid "+{v0} teknoloji"
 msgstr "+{v0} technologies"
 
-#: orbis/cli/commands/scan.py:208
+#: orbis/cli/commands/scan.py:211
 msgid "  Envanter: {parts}"
 msgstr "  Inventory: {parts}"
 
-#: orbis/cli/commands/scan.py:212
+#: orbis/cli/commands/scan.py:215
 msgid "  Araç çalıştı ama sonuç ayrıştırılamadı; ham çıktı: {workdir}"
 msgstr ""
 "  The tool ran but its result could not be parsed; raw output: {workdir}"
 
-#: orbis/cli/commands/scan.py:134
+#: orbis/cli/commands/scan.py:137
 msgid "Çalışıyor… %{v0}"
 msgstr "Running… {v0}%"
 
-#: orbis/cli/commands/scan.py:136
+#: orbis/cli/commands/scan.py:139
 msgid "Çalışıyor… {v0}/{v1}"
 msgstr "Running… {v0}/{v1}"
 
@@ -2733,7 +2743,7 @@ msgstr "Invalid resolver: {value!r}"
 msgid "{value} okunamadı."
 msgstr "{value} could not be read."
 
-#: orbis/intelligence/correlation.py:115
+#: orbis/intelligence/correlation.py:116
 msgid "Geçersiz güvenilirlik kuralı: {attr}: {rule!r}"
 msgstr "Invalid reliability rule: {attr}: {rule!r}"
 

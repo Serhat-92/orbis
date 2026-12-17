@@ -165,7 +165,7 @@
           "path": "scans/0003/raw.jsonl",
           "sha256": "<sha256>",
           "locator": "line:1/tech/0",
-          "command": "httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc"
+          "command": "httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc"
         }
       ]
     },
@@ -235,7 +235,7 @@
         "path": "scans/0003/raw.jsonl",
         "sha256": "<sha256>",
         "locator": "line:1",
-        "command": "httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc"
+        "command": "httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc"
       }
     },
     {
@@ -350,7 +350,7 @@
       "short_id": "0003",
       "created_at": "<ts>",
       "tool": "httpx 1.6.9",
-      "command": "httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc",
+      "command": "httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc",
       "state": "COMPLETED",
       "parse_status": "OK"
     },

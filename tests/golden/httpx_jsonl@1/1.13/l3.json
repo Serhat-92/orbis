@@ -1,0 +1,295 @@
+{
+  "status": "OK",
+  "tool_version": null,
+  "warnings": [],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/favicon.ico",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/favicon.ico",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/favicon.ico",
+        "params": [],
+        "status_code": 404,
+        "content_length": 153,
+        "title": "404 Not Found",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.10",
+        "webserver": "nginx/1.27.5"
+      },
+      "locator": "line:1",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:18080/favicon.ico#nginx",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/favicon.ico",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:1/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.11:18444/favicon.ico",
+      "attributes": {
+        "url": "https://192.0.2.11:18444/favicon.ico",
+        "scheme": "https",
+        "host": "192.0.2.11",
+        "port": 18444,
+        "path": "/favicon.ico",
+        "params": [],
+        "status_code": 200,
+        "content_length": 1150,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "image/x-icon",
+        "ip": "192.0.2.11",
+        "webserver": "nginx/1.27.5"
+      },
+      "locator": "line:2",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.11:18444/favicon.ico#nginx",
+      "attributes": {
+        "url": "https://192.0.2.11:18444/favicon.ico",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:2/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.10:18443/favicon.ico",
+      "attributes": {
+        "url": "https://192.0.2.10:18443/favicon.ico",
+        "scheme": "https",
+        "host": "192.0.2.10",
+        "port": 18443,
+        "path": "/favicon.ico",
+        "params": [],
+        "status_code": 200,
+        "content_length": 1150,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "image/x-icon",
+        "ip": "192.0.2.10",
+        "webserver": "nginx/1.27.5"
+      },
+      "locator": "line:3",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.10:18443/favicon.ico#nginx",
+      "attributes": {
+        "url": "https://192.0.2.10:18443/favicon.ico",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:3/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 181,
+        "title": "orbis lab <script>alert(1)</script>",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.10",
+        "webserver": "nginx/1.27.5"
+      },
+      "locator": "line:4",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:18080/#nginx",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:4/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.11:18444/",
+      "attributes": {
+        "url": "https://192.0.2.11:18444/",
+        "scheme": "https",
+        "host": "192.0.2.11",
+        "port": 18444,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 357,
+        "title": "orbis lab — Uygulama B",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.11",
+        "webserver": "nginx/1.27.5"
+      },
+      "locator": "line:5",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.11:18444/#nginx",
+      "attributes": {
+        "url": "https://192.0.2.11:18444/",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:5/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.11:18443/favicon.ico",
+      "attributes": {
+        "url": "https://192.0.2.11:18443/favicon.ico",
+        "scheme": "https",
+        "host": "192.0.2.11",
+        "port": 18443,
+        "path": "/favicon.ico",
+        "params": [],
+        "status_code": 200,
+        "content_length": 1150,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "image/x-icon",
+        "ip": "192.0.2.11",
+        "webserver": "nginx/1.27.5"
+      },
+      "locator": "line:6",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.11:18443/favicon.ico#nginx",
+      "attributes": {
+        "url": "https://192.0.2.11:18443/favicon.ico",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:6/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.11:18443/",
+      "attributes": {
+        "url": "https://192.0.2.11:18443/",
+        "scheme": "https",
+        "host": "192.0.2.11",
+        "port": 18443,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 433,
+        "title": "orbis lab — Uygulama A",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.11",
+        "webserver": "nginx/1.27.5"
+      },
+      "locator": "line:7",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.11:18443/#nginx",
+      "attributes": {
+        "url": "https://192.0.2.11:18443/",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:7/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.10:18443/",
+      "attributes": {
+        "url": "https://192.0.2.10:18443/",
+        "scheme": "https",
+        "host": "192.0.2.10",
+        "port": 18443,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 433,
+        "title": "orbis lab — Uygulama A",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.10",
+        "webserver": "nginx/1.27.5"
+      },
+      "locator": "line:8",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.10:18443/#nginx",
+      "attributes": {
+        "url": "https://192.0.2.10:18443/",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:8/tech/0",
+      "parser_id": "httpx_jsonl@1",
+      "observed_at": null
+    }
+  ]
+}

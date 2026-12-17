@@ -1,0 +1,3 @@
+token: -hash
+summary: "Yanıt gövdesinin özeti (sha256). Aynı yanıttan hesaplanır, ek istek yapmaz; korelasyon Seviye 3 sinyali."
+takes_value: true

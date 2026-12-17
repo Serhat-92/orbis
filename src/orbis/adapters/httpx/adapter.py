@@ -2,11 +2,35 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from orbis.adapters.base import CommandSpec, CoverageClaim, OutputFile, ScanRequest
 from orbis.adapters.common import ManifestAdapter, degrade, read_text_lossy, same_url
 from orbis.intelligence.coverage import FAILED
 from orbis.parsers.base import ParseResult
+
+FAVICON_PATH = "/favicon.ico"
+
+
+def favicon_targets(targets: tuple[str, ...]) -> tuple[str, ...]:
+    """Her http(s) URL hedefinin kökeninde ``/favicon.ico`` (korelasyon Seviye 3).
+
+    httpx ``-favicon`` KULLANILMAZ: o bayrak sayfadaki ``<link rel=icon href>``'i izler ve mutlak
+    bağlantıyı kendi ana bilgisayarından ister (hedefin HTML'i orbis'in hangi hosta bağlanacağını
+    seçerdi). Burada favicon açık bir hedef URL'dir: aynı kökende, kendi kapsam kararıyla
+    (``ScanService`` her ``spec.targets`` için ayrı karar verir) ve ADR-013 doğrulamasıyla.
+    """
+    out: list[str] = []
+    for value in targets:
+        if "://" not in value:
+            continue  # şemasız ad/IP: hangi şemanın konuşulacağı belli değil, türetilmez
+        parts = urlsplit(value)
+        if parts.scheme not in ("http", "https") or not parts.netloc:
+            continue
+        url = f"{parts.scheme}://{parts.netloc}{FAVICON_PATH}"
+        if url not in targets and url not in out:
+            out.append(url)
+    return tuple(out)
 
 
 class HttpxAdapter(ManifestAdapter):
@@ -18,12 +42,15 @@ class HttpxAdapter(ManifestAdapter):
 
     def build(self, request: ScanRequest, workdir: Path) -> CommandSpec:
         targets = self.targets(request)
+        values = tuple(t.value for t in targets)
+        if request.options.get("favicon"):
+            values += favicon_targets(values)
         args, risk = self.profile_args(request)
         raw = self.raw_args(request)
         all_args = [*args, *raw]
         target_args: list[str] = []
-        for t in targets:
-            target_args += ["-u", t.value]  # değer bayrağa bağlı; konumsal değil (T1)
+        for value in values:
+            target_args += ["-u", value]  # değer bayrağa bağlı; konumsal değil (T1)
         argv = (
             self.executable,
             *target_args,
@@ -41,7 +68,7 @@ class HttpxAdapter(ManifestAdapter):
         return CommandSpec(
             tool_id=self.id,
             argv=argv,
-            targets=tuple(t.value for t in targets),
+            targets=values,
             test_type=self.manifest.scope_test_type,
             outputs=(OutputFile("primary", Path("raw.jsonl"), self.primary_parser()),),
             timeout_s=self.timeout(request),

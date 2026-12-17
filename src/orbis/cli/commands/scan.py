@@ -37,6 +37,7 @@ def run_scan(
     timeout: int | None = None,
     sudo: bool = False,
     wordlist: Path | None = None,
+    favicon: bool = False,
 ) -> ScanOutcome | None:
     a = STATE.app
     mode = STATE.mode()
@@ -59,6 +60,8 @@ def run_scan(
         options["timeout"] = timeout
     if wordlist:
         options["wordlist"] = str(wordlist)
+    if favicon:
+        options["favicon"] = True
     request = ScanRequest(targets=tuple(targets), profile=profile, options=options, raw_args=raw)
 
     prepared = asyncio.run(a.scans.prepare(tool, request, dry_run=dry_run, elevate=sudo))
@@ -271,10 +274,20 @@ def web_cmd(
     yes: bool = typer.Option(False, "--yes", "-y"),
     explain: bool | None = typer.Option(None, "--explain/--no-explain"),
     timeout: int | None = typer.Option(None, "--timeout"),
+    favicon: bool = typer.Option(
+        False,
+        "--favicon",
+        help=_(
+            "httpx: her URL'nin aynı kökenindeki /favicon.ico'yu ayrı bir hedef olarak da yokla "
+            "(korelasyon Seviye 3; kendi kapsam kararıyla)"
+        ),
+    ),
 ) -> None:
     """Web teknolojisi tespiti (WhatWeb veya httpx)."""
     if tool not in ("whatweb", "httpx"):
         raise typer.BadParameter(_("--tool whatweb veya httpx olmalı"))
+    if favicon and tool != "httpx":
+        raise typer.BadParameter(_("--favicon yalnızca --tool httpx ile kullanılabilir"))
     run_scan(
         tool,
         urls,
@@ -285,6 +298,7 @@ def web_cmd(
         yes=yes,
         explain=explain,
         timeout=timeout,
+        favicon=favicon,
     )
 
 

@@ -384,3 +384,46 @@ def test_sections_of_an_empty_workspace(app: Application) -> None:
     assert app.reports.summary() == model.summary
     assert app.reports.hosts_section() == model.hosts == []
     assert app.reports.findings_section() == model.findings == []
+
+
+@pytest.mark.parametrize("fmt", ["md", "html", "json"])
+@pytest.mark.parametrize("variant", ["plain", "workflow", "diff"])
+async def test_streamed_report_is_byte_identical_to_the_model(
+    rich: Application, fmt: str, variant: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Akışlı yazım (Faz 7 dal 6) build_model() + render() ile bayt bayt aynıdır."""
+    from datetime import UTC, datetime
+
+    import orbis.core.services.report as report_mod
+
+    fixed = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
+    monkeypatch.setattr(report_mod, "utcnow", lambda: fixed)
+    kw: dict[str, Any] = {}
+    if variant == "workflow":
+        kw["workflow"] = {
+            "run": "R-0001",
+            "workflow": "w",
+            "tasks": [
+                {"task": "t", "status": "COMPLETED", "attempts": 1, "scan": "0001", "reason": ""}
+            ],
+        }
+    if variant == "diff":
+        kw["diff"] = (["0001"], ["0002"])
+    expected = report_mod.render(rich.reports.build_model(**kw), fmt)
+    result = rich.reports.generate(fmt, f"stream-{variant}", **kw)
+    data = result.path.read_text(encoding="utf-8")
+    assert data == expected
+    assert result.sha256 == hashlib.sha256(data.encode()).hexdigest()
+
+
+@pytest.mark.parametrize("fmt", ["md", "html", "json"])
+def test_streamed_empty_report_is_byte_identical(
+    app: Application, fmt: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from datetime import UTC, datetime
+
+    import orbis.core.services.report as report_mod
+
+    monkeypatch.setattr(report_mod, "utcnow", lambda: datetime(2026, 1, 1, tzinfo=UTC))
+    expected = report_mod.render(app.reports.build_model(), fmt)
+    assert app.reports.generate(fmt, "empty").path.read_text(encoding="utf-8") == expected

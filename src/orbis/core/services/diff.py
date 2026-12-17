@@ -39,20 +39,27 @@ class DiffService:
             scans.sort(key=lambda x: x.created_at)
             ids = [x.id for x in scans]
             order = {x.id: i for i, x in enumerate(scans)}
-            rows = s.scalars(
-                select(ObservationRow).where(
-                    ObservationRow.scan_id.in_(ids), ObservationRow.replay_id.is_(None)
-                )
-            ).all()
-            rows = sorted(rows, key=lambda r: (order[r.scan_id], r.created_at))
+            # Yalnızca gereken sütunlar (ORM nesnesi kurulmaz; büyük taramada bellek zirvesi)
+            rows = list(
+                s.execute(
+                    select(
+                        ObservationRow.scan_id,
+                        ObservationRow.created_at,
+                        ObservationRow.type,
+                        ObservationRow.subject_key,
+                        ObservationRow.attributes,
+                        ObservationRow.parser_id,
+                    ).where(ObservationRow.scan_id.in_(ids), ObservationRow.replay_id.is_(None))
+                ).all()
+            )
+            rows.sort(key=lambda r: (order[r[0]], r[1]))
+            records = [ObservationRecord(r[2], r[3], dict(r[4]), r[5]) for r in rows]
+            del rows
             cov = s.scalars(select(Coverage).where(Coverage.scan_id.in_(ids))).all()
             short = tuple(x.short_id for x in scans)
             return Snapshot(
                 label=label or "+".join(short),
-                observations=[
-                    ObservationRecord(r.type, r.subject_key, dict(r.attributes), r.parser_id)
-                    for r in rows
-                ],
+                observations=records,
                 coverage=[CoverageRecord(c.target_key, c.check, c.domain, c.result) for c in cov],
                 scan_ids=short,
             )

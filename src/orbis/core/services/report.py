@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
+import shutil
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -26,8 +28,8 @@ from orbis.intelligence.findings import SEVERITIES
 from orbis.reporting import html as html_report
 from orbis.reporting import markdown as md_report
 from orbis.reporting import model as rm
-from orbis.reporting.markdown import digest, shorten_command
-from orbis.reporting.model import ReportModel
+from orbis.reporting.markdown import shorten_command
+from orbis.reporting.model import ReportModel, stream_json, validated_fields
 from orbis.scope.rules import RuleAction
 from orbis.security.audit import AuditLog
 from orbis.security.redaction import redact_argv
@@ -59,6 +61,15 @@ class ReportResult:
     format: str
     sha256: str
     copy: Path | None = None
+
+
+def stream(fields: Mapping[str, Any], fmt: str) -> Iterator[str]:
+    """``render`` ile aynı çıktı, parça parça; ``fields`` büyük listeler için ``Lazy`` taşır."""
+    if fmt == "md":
+        return md_report.stream(validated_fields(fields))
+    if fmt == "html":
+        return html_report.stream(validated_fields(fields))
+    return stream_json(fields)
 
 
 def render(model: ReportModel, fmt: str) -> str:
@@ -126,19 +137,23 @@ class ReportService:
         self.layout.reports_dir.mkdir(parents=True, exist_ok=True)
         path = safe_join(self.layout.reports_dir, f"{base}.{fmt}")
 
-        model = self.build_model(workflow=workflow, diff=diff)
-        text = render(model, fmt)
-        path.write_text(text, encoding="utf-8")
-        path.chmod(0o600)
-        sha = digest(text)
+        # Akışlı yazım (Faz 7 dal 6): büyük bölümler öğe öğe üretilir; çıktı build_model() +
+        # render() ile bayt bayt aynıdır (tests/unit/test_report_formats.py).
+        hasher = hashlib.sha256()
+        with self.db.session() as s, path.open("w", encoding="utf-8") as fh:
+            path.chmod(0o600)
+            for chunk in stream(self._stream_fields(s, diff, workflow), fmt):
+                fh.write(chunk)
+                hasher.update(chunk.encode("utf-8"))
+        sha = hasher.hexdigest()
         rel = str(path.relative_to(self.layout.root))
         filters: dict[str, Any] = {}
         if diff is not None:
             filters["diff"] = {"old": diff[0], "new": diff[1]}
         if output is not None:
             # "x": yarış durumunda bile var olan dosya ezilmez.
-            with output.open("x", encoding="utf-8") as fh:
-                fh.write(text)
+            with output.open("x", encoding="utf-8") as out, path.open(encoding="utf-8") as src:
+                shutil.copyfileobj(src, out)
             output.chmod(0o600)
             filters["copy"] = str(output)
         self.db.write(lambda s: s.add(Report(format=fmt, path=rel, sha256=sha, filters=filters)))
@@ -230,6 +245,107 @@ class ReportService:
             "evidence_files": evidence_files,
         }
 
+    def _stream_fields(
+        self,
+        s: Session,
+        diff: tuple[list[str], list[str]] | None,
+        workflow: dict[str, Any] | None,
+    ) -> dict[str, Any]:
+        """Rapor alanları; büyük listeler ``Lazy`` (öğe yazılırken kurulur ve doğrulanır).
+        Küçük alanlar ``_context`` ile aynı yoldan; özet sayıları liste kurulmadan bilinir."""
+        sf = self.scope.load()
+        root = str(self.layout.root.resolve())
+        changes = self._changes(diff)
+        stale = changes["stale"] if changes else {}
+        repo = InventoryRepository(s)
+        corr = CorrelationRepository(s)
+        scans, evidence = self._scans_evidence(s)
+        src = self._sources(s)
+        merged_into, aliases = repo.host_aliases()
+        endpoints = self._endpoint_rows(s)
+        by_service = _by_service(endpoints)
+        hosts = repo.hosts()
+        service_ids = {svc.id for h in hosts for svc in h.services}
+        linked = {e.id for e in endpoints if e.service_id in service_ids}
+        orphan_eps = [e for e in endpoints if e.id not in linked]
+        with_source = [e for e in endpoints if src["endpoint"].get(e.id)]
+        severities = [{"severity": x} for x in s.scalars(select(Finding.severity))]
+        n_techs = int(
+            s.scalar(
+                select(func.count())
+                .select_from(Technology)
+                .join(Endpoint, Endpoint.id == Technology.endpoint_id)
+            )
+            or 0
+        )
+        scans_ctx, evidence_files = _scan_items(scans, evidence, root)
+
+        def host_items() -> Iterator[rm.Host]:
+            for h in hosts:
+                yield rm.Host.model_validate(
+                    _host_ctx(h, by_service, stale, scans, src, corr, merged_into, aliases)
+                )
+
+        def orphan_items() -> Iterator[rm.Endpoint]:
+            for e in orphan_eps:
+                yield rm.Endpoint.model_validate(_ep_ctx(e, stale))
+
+        def discovery_items() -> Iterator[rm.Discovery]:
+            for n, e in enumerate(with_source, start=1):
+                row = src["endpoint"][e.id][-1]
+                scan = scans.get(row.scan_id)
+                ev = evidence.get(row.evidence_id) if row.evidence_id else None
+                yield rm.Discovery.model_validate(
+                    {
+                        "id": f"D-{n:04d}",
+                        "url": e.url,
+                        "status_code": e.status_code,
+                        "redirect_to": e.redirect_to,
+                        "parser": row.parser_id,
+                        "evidence": _evidence_ref(scan, ev, row.locator, root),
+                    }
+                )
+
+        def finding_items() -> Iterator[rm.Finding]:
+            for f in self._finding_items(s, root, scans, evidence):
+                yield rm.Finding.model_validate(f)
+
+        auth = sf.authorization
+        return {
+            "workspace": self.layout.name,
+            "generated_at": utcnow(),
+            "platform_version": __version__,
+            "scope_includes": [
+                {"id": r.id, "value": r.value} for r in sf.rules if r.action is RuleAction.INCLUDE
+            ],
+            "scope_excludes": [
+                {"id": r.id, "value": r.value} for r in sf.rules if r.action is RuleAction.EXCLUDE
+            ],
+            "authorization": (
+                {"reference": auth.reference, "valid_until": auth.valid_until}
+                if auth.reference
+                else None
+            ),
+            "summary": {
+                "hosts": len(hosts),
+                "services": len(service_ids),
+                "endpoints": len(endpoints),
+                "technologies": n_techs,
+                "scans": len(scans),
+                "findings": _finding_summary(severities),
+                "findings_by_severity": _severity_counts(severities),
+                "changes": changes["summary"] if changes else None,
+            },
+            "workflow": workflow,
+            "changes": ({k: v for k, v in changes.items() if k != "stale"} if changes else None),
+            "hosts": rm.Lazy(len(hosts), host_items),
+            "orphan_endpoints": rm.Lazy(len(orphan_eps), orphan_items),
+            "discoveries": rm.Lazy(len(with_source), discovery_items),
+            "findings": rm.Lazy(len(severities), finding_items),
+            "scans": scans_ctx,
+            "evidence_files": evidence_files,
+        }
+
     # ---------------------------------------------------- bölümler (TUI ve tam rapor ortak)
     def summary(self) -> rm.Summary:
         """Raporun özet bölümü, tüm modeli kurmadan (sayımlar SQL ile; tam modelle aynı)."""
@@ -293,54 +409,21 @@ class ReportService:
         stale: dict[str, str],
         scans: dict[str, Scan],
         src: dict[str, dict[str, list[_Src]]],
-    ) -> tuple[list[dict[str, Any]], Sequence[Endpoint], set[str], int]:
+    ) -> tuple[list[dict[str, Any]], list[_Ep], set[str], int]:
         repo = InventoryRepository(s)
         corr = CorrelationRepository(s)
         merged_into, aliases = repo.host_aliases()
         hosts_ctx: list[dict[str, Any]] = []
         n_services = 0
         linked: set[str] = set()
-        # Tek sorgu (Faz 7 dal 6): tüm uç noktalar URL sırasıyla; servis başına yol sırası
-        endpoints = repo.endpoints()
-        by_service: dict[str, list[Endpoint]] = defaultdict(list)
-        for e in endpoints:
-            if e.service_id:
-                by_service[e.service_id].append(e)
-        for group in by_service.values():
-            group.sort(key=lambda e: e.path)
+        endpoints = self._endpoint_rows(s)
+        by_service = _by_service(endpoints)
         for h in repo.hosts():
-            services_ctx = []
-            for svc in sorted(h.services, key=lambda x: (x.transport, x.port)):
-                n_services += 1
-                eps = by_service.get(svc.id, [])
-                linked.update(e.id for e in eps)
-                services_ctx.append(
-                    {
-                        "transport": svc.transport,
-                        "port": svc.port,
-                        "name": svc.name or "?",
-                        "product_version": " ".join(x for x in (svc.product, svc.version) if x)
-                        or None,
-                        "sources": _fmt_sources(src["service"].get(svc.id, []), scans),
-                        "first_seen": svc.first_seen,
-                        "stale": stale.get(f"{h.ip}:{svc.transport}/{svc.port}"),
-                        "endpoints": [_ep_ctx(e, stale) for e in eps],
-                        "conflicts": [
-                            describe(v) for v in corr.service_views(svc).values() if v.conflict
-                        ]
-                        if svc.conflicts
-                        else [],
-                    }
-                )
+            n_services += len(h.services)
+            for svc in h.services:
+                linked.update(e.id for e in by_service.get(svc.id, []))
             hosts_ctx.append(
-                {
-                    "ip": h.ip,
-                    "hostnames": h.hostnames or [],
-                    "scope_status": h.scope_status,
-                    "merged_into": merged_into.get(h.ip),
-                    "aliases": aliases.get(h.ip, []),
-                    "services": services_ctx,
-                }
+                _host_ctx(h, by_service, stale, scans, src, corr, merged_into, aliases)
             )
         return hosts_ctx, endpoints, linked, n_services
 
@@ -383,7 +466,15 @@ class ReportService:
         scans: dict[str, Scan],
         evidence_by_id: dict[str, Evidence],
     ) -> list[dict[str, Any]]:
-        out: list[dict[str, Any]] = []
+        return list(self._finding_items(s, root, scans, evidence_by_id))
+
+    def _finding_items(
+        self,
+        s: Session,
+        root: str,
+        scans: dict[str, Scan],
+        evidence_by_id: dict[str, Evidence],
+    ) -> Iterator[dict[str, Any]]:
         rank = {sev: i for i, sev in enumerate(reversed(SEVERITIES))}
         items = sorted(
             s.scalars(select(Finding).options(selectinload(Finding.changes))),
@@ -413,7 +504,7 @@ class ReportService:
                 ev = evidence_by_id.get(row.evidence_id) if row.evidence_id else None
                 evidence.append(_evidence_ref(scan, ev, row.locator, root))
             last = f.changes[-1] if f.changes else None
-            out.append(
+            yield (
                 {
                     "id": f.short_id,
                     "severity": f.severity,
@@ -426,31 +517,83 @@ class ReportService:
                     "evidence": evidence,
                 }
             )
-        return out
 
     def _sources(
         self, s: Session, kinds: tuple[str, ...] = ("service", "endpoint")
     ) -> dict[str, dict[str, list[_Src]]]:
-        """Servis ve uç nokta kaynakları: yalnızca gereken sütunlar (gözlem nitelikleri
-        belleğe alınmaz; büyük workspace'te bellek zirvesinin ana kaynağıydı)."""
+        """Rapor için kaynaklar, SQL'de özetlenmiş (gözlemler belleğe alınmaz):
+
+        - servis: taramalar, ilk görüldükleri sıraya göre (``_fmt_sources`` yalnızca taramayı
+          ve sırasını kullanır);
+        - uç nokta: yalnızca en son gözlem (keşif listesindeki kanıt)."""
         out: dict[str, dict[str, list[_Src]]] = defaultdict(lambda: defaultdict(list))
-        q = (
-            select(
-                EntityObservation.entity_type,
-                EntityObservation.entity_id,
-                ObservationRow.scan_id,
-                ObservationRow.evidence_id,
-                ObservationRow.locator,
-                ObservationRow.parser_id,
-                ObservationRow.created_at,
+        join = (ObservationRow, ObservationRow.id == EntityObservation.observation_id)
+        if "service" in kinds:
+            first = func.min(ObservationRow.created_at)
+            q = (
+                select(EntityObservation.entity_id, ObservationRow.scan_id, first)
+                .join(*join)
+                .where(EntityObservation.entity_type == "service")
+                .group_by(EntityObservation.entity_id, ObservationRow.scan_id)
+                .order_by(first)
             )
-            .join(ObservationRow, ObservationRow.id == EntityObservation.observation_id)
-            .where(EntityObservation.entity_type.in_(kinds))
-            .order_by(ObservationRow.created_at)
-        )
-        for etype, eid, scan_id, ev_id, locator, parser_id, created in s.execute(q):
-            out[etype][eid].append(_Src(scan_id, ev_id, locator, parser_id, created))
+            for eid, scan_id, created in s.execute(q):
+                out["service"][eid].append(_Src(scan_id, None, "", "", created))
+        if "endpoint" in kinds:
+            # SQLite: MAX() ile seçilen satırın diğer sütunları da o satırdandır
+            q2 = (
+                select(
+                    EntityObservation.entity_id,
+                    ObservationRow.scan_id,
+                    ObservationRow.evidence_id,
+                    ObservationRow.locator,
+                    ObservationRow.parser_id,
+                    func.max(ObservationRow.created_at),
+                )
+                .join(*join)
+                .where(EntityObservation.entity_type == "endpoint")
+                .group_by(EntityObservation.entity_id)
+            )
+            for eid, scan_id, ev_id, locator, parser_id, created in s.execute(q2):
+                out["endpoint"][eid].append(_Src(scan_id, ev_id, locator, parser_id, created))
         return out
+
+    @staticmethod
+    def _endpoint_rows(s: Session) -> list[_Ep]:
+        """Uç noktalar URL sırasıyla, hafif demetler olarak (ORM nesnesi kurulmaz)."""
+        techs: dict[str, list[_Tech]] = defaultdict(list)
+        for eid, name, version in s.execute(
+            select(Technology.endpoint_id, Technology.name, Technology.version)
+        ):
+            techs[eid].append(_Tech(name, version))
+        q = select(
+            Endpoint.id,
+            Endpoint.url,
+            Endpoint.path,
+            Endpoint.service_id,
+            Endpoint.status_code,
+            Endpoint.content_length,
+            Endpoint.title,
+            Endpoint.redirect_to,
+        ).order_by(Endpoint.url)
+        return [_Ep(*row, technologies=techs.get(row[0], [])) for row in s.execute(q)]
+
+
+class _Tech(NamedTuple):
+    name: str
+    version: str | None
+
+
+class _Ep(NamedTuple):
+    id: str
+    url: str
+    path: str
+    service_id: str | None
+    status_code: int | None
+    content_length: int | None
+    title: str | None
+    redirect_to: str | None
+    technologies: list[_Tech]
 
 
 class _Src(NamedTuple):
@@ -461,6 +604,55 @@ class _Src(NamedTuple):
     locator: str
     parser_id: str
     created_at: datetime | None
+
+
+def _by_service(endpoints: Sequence[_Ep]) -> dict[str, list[_Ep]]:
+    """Tek sorgu (Faz 7 dal 6): tüm uç noktalar URL sırasıyla; servis başına yol sırası."""
+    out: dict[str, list[_Ep]] = defaultdict(list)
+    for e in endpoints:
+        if e.service_id:
+            out[e.service_id].append(e)
+    for group in out.values():
+        group.sort(key=lambda e: e.path)
+    return out
+
+
+def _host_ctx(
+    h: Host,
+    by_service: dict[str, list[_Ep]],
+    stale: dict[str, str],
+    scans: dict[str, Scan],
+    src: dict[str, dict[str, list[_Src]]],
+    corr: CorrelationRepository,
+    merged_into: dict[str, str],
+    aliases: dict[str, list[str]],
+) -> dict[str, Any]:
+    services_ctx = []
+    for svc in sorted(h.services, key=lambda x: (x.transport, x.port)):
+        eps = by_service.get(svc.id, [])
+        services_ctx.append(
+            {
+                "transport": svc.transport,
+                "port": svc.port,
+                "name": svc.name or "?",
+                "product_version": " ".join(x for x in (svc.product, svc.version) if x) or None,
+                "sources": _fmt_sources(src["service"].get(svc.id, []), scans),
+                "first_seen": svc.first_seen,
+                "stale": stale.get(f"{h.ip}:{svc.transport}/{svc.port}"),
+                "endpoints": [_ep_ctx(e, stale) for e in eps],
+                "conflicts": [describe(v) for v in corr.service_views(svc).values() if v.conflict]
+                if svc.conflicts
+                else [],
+            }
+        )
+    return {
+        "ip": h.ip,
+        "hostnames": h.hostnames or [],
+        "scope_status": h.scope_status,
+        "merged_into": merged_into.get(h.ip),
+        "aliases": aliases.get(h.ip, []),
+        "services": services_ctx,
+    }
 
 
 def _scan_items(

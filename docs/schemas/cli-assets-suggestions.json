@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-assets-suggestions.json",
+  "title": "orbis assets suggestions",
+  "description": "Korelasyon Seviye 3 önerileri. Liste (assets suggestions [--state]) dizi; accept/reject karara bağlanan tek öneriyi verir. a < b (kayıt kimliğine göre sıralı çift); hiçbir zaman kendiliğinden birleştirme yapılmaz.",
+  "$defs": {
+    "suggestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "a",
+        "b",
+        "state",
+        "strong_signals",
+        "signals",
+        "canonical",
+        "note",
+        "actor",
+        "decided_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^S-[0-9]{4,}$"
+        },
+        "type": {
+          "enum": [
+            "host",
+            "hostname"
+          ]
+        },
+        "a": {
+          "type": "string"
+        },
+        "b": {
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "open",
+            "accepted",
+            "rejected"
+          ]
+        },
+        "strong_signals": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "value",
+              "strength"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "tls",
+                  "body",
+                  "favicon",
+                  "title",
+                  "webserver",
+                  "ports"
+                ]
+              },
+              "value": {
+                "type": "string"
+              },
+              "strength": {
+                "enum": [
+                  "strong",
+                  "weak"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "canonical": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string"
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decided_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/suggestion"
+      }
+    },
+    {
+      "$ref": "#/$defs/suggestion"
+    }
+  ]
+}

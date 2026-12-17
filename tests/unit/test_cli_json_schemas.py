@@ -29,6 +29,7 @@ COMMANDS = (
     "scope-check",
     "plugin-list",
     "workflow-status",
+    "assets-suggestions",
 )
 runner = CliRunner()
 
@@ -71,6 +72,8 @@ def test_empty_workspace(cli: None) -> None:
         assert check("assets-list", "assets", "list", "--type", t) == []
     assert check("findings-list", "findings", "list") == []
     assert check("workflow-status", "workflow", "status") == []
+    for state in ("open", "accepted", "rejected", "all"):
+        assert check("assets-suggestions", "assets", "suggestions", "--state", state) == []
     denied = check("scope-check", "scope", "check", "192.0.2.10", code=3)
     assert denied["reason"] == "default-deny"
 
@@ -112,3 +115,39 @@ def test_populated_workspace(cli: None, fake_web_tools: Path, wordlist: Path) ->
     assert run["status"] == "PAUSED" and run["tasks"]
     assert check("workflow-status", "workflow", "status", run["run"])["run"] == run["run"]
     assert check("workflow-status", "workflow", "status")[0]["workflow"] == run["workflow"]
+
+
+L3_URLS = ("https://192.0.2.10:18443/", "https://192.0.2.11:18443/", "https://192.0.2.11:18444/")
+
+
+def test_assets_suggestions(cli: None, fake_web_tools: Path) -> None:
+    """Liste, kabul ve ret çıktıları şemaya uyar (sahte httpx gerçek lab çıktısını döndürür)."""
+
+    def cmd(*args: str) -> None:
+        r = runner.invoke(app, list(args), catch_exceptions=False)
+        assert r.exit_code == 0, r.output
+
+    (fake_web_tools / "fixture-httpx").write_text("httpx/1.13/l3.jsonl")
+    scan = ("scan", "web", *L3_URLS, "--tool", "httpx", "--favicon", "--yes")
+    cmd("init", "lab", "--accept-terms")
+    cmd("scope", "add", "192.0.2.0/24", "--tests", "active-web")
+    cmd(*scan)
+    (sug,) = check("assets-suggestions", "assets", "suggestions")
+    assert (sug["id"], sug["state"], sug["strong_signals"]) == ("S-0001", "open", 3)
+    accepted = check("assets-suggestions", "assets", "suggestions", "accept", "S-0001")
+    assert accepted["state"] == "accepted" and accepted["canonical"] == sug["a"]
+    assert accepted["decided_at"]
+    (again,) = check("assets-suggestions", "assets", "suggestions", "--state", "all")
+    assert again["state"] == "accepted"
+    cmd("assets", "unmerge", sug["b"])
+    # ret çıktısı: ayrı bir workspace'te aynı öneri reddedilir (CLI durumu sıfırlanır)
+    assert STATE._app is not None
+    STATE._app.close()
+    STATE._app = None
+    cmd("init", "lab2", "--accept-terms")
+    cmd("scope", "add", "192.0.2.0/24", "--tests", "active-web")
+    cmd(*scan)
+    check("assets-suggestions", "assets", "suggestions")
+    rejected = check("assets-suggestions", "assets", "suggestions", "reject", "S-0001")
+    assert rejected["state"] == "rejected" and rejected["canonical"] is None
+    assert check("assets-suggestions", "assets", "suggestions") == []

@@ -298,3 +298,32 @@ async def test_t9_rendered_segments_carry_no_injected_style(
             for span in getattr(rendered, "spans", []):
                 style = str(span.style)
                 assert "link" not in style and "blink" not in style and "red" not in style
+
+
+async def test_assets_lists_correlation_suggestions(
+    app: Application, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Korelasyon Seviye 3: açık öneri Varlıklar ağacında listelenir; TUI birleştirme yapmaz."""
+    from orbis.core.models.enums import TestType
+    from orbis.scope.rules import RuleAction
+    from tests.conftest import FIXTURES
+
+    monkeypatch.setattr(app, "health", fake_health())
+    app.scope.add_rule(
+        app.scope.build_rule("192.0.2.0/24", RuleAction.INCLUDE, (TestType.ACTIVE_WEB,))
+    )
+    app.scans.import_file("httpx", FIXTURES / "httpx/1.13/l3.jsonl")
+    tui = OrbisApp(app)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "a")
+        text = screen_text(tui, tmp_path)
+        assert "Olası aynı varlıklar (öneri)" in text
+        assert "≈ S-0001 192.0.2.10 ~ 192.0.2.11" in text
+        tree = tui.query_one("#tree", Tree)
+        tree.focus()
+        leaf = next(n for n in tree.root.children[-1].children if getattr(n.data, "short_id", ""))
+        tree.move_cursor(leaf)
+        await settle(tui, pilot)
+        detail = screen_text(tui, tmp_path)
+        assert "orbis assets suggestions accept S-0001" in detail and "favicon" in detail
+    assert app.correlation_suggestions.list("accepted") == []  # yalnızca listeleme

@@ -2,17 +2,23 @@
 
 İşaretler: ● kapsam içi, ? kapsam adayı, ⇄ çelişkili gözlem, ⚠ n açık bulgu, son diff'te
 NEW / CHANGED / REMOVED / UNVERIFIED. Host seçilince kaynaklar ve zaman çizelgesi gelir.
+
+Ağacın sonunda açık korelasyon Seviye 3 önerileri (≈) listelenir; seçilen önerinin işaretleri
+ayrıntı panelinde görünür. Karar CLI'dadır (orbis assets suggestions accept|reject): TUI
+birleştirme yapmaz.
 """
 
 from __future__ import annotations
 
-from typing import Any
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, cast
 
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Horizontal, VerticalScroll
 from textual.widgets import Static, Tree
 
+from orbis.core.services.correlation_suggestions import SuggestionView
 from orbis.core.services.views import (
     AssetTree,
     EndpointNode,
@@ -25,7 +31,22 @@ from orbis.tui.fmt import diff_mark, scope_mark, scope_text, when
 from orbis.tui.panes.base import Pane
 from orbis.tui.text import plain
 
-Node = HostNode | ServiceNode | EndpointNode | str
+if TYPE_CHECKING:
+    from orbis.tui.app import OrbisApp
+
+Node = HostNode | ServiceNode | EndpointNode | SuggestionView | str
+
+
+@dataclass(frozen=True)
+class AssetsData:
+    tree: AssetTree
+    suggestions: tuple[SuggestionView, ...]
+
+
+def suggestion_label(v: SuggestionView) -> Text:
+    t = Text("≈ ", style="cyan")
+    t.append_text(plain(f"{v.short_id} {v.a} ~ {v.b}"))
+    return t
 
 
 def host_label(h: HostNode) -> Text:
@@ -78,10 +99,12 @@ class AssetsPane(Pane):
             id="legend",
         )
 
-    def fetch(self) -> AssetTree:
-        return self.views.asset_tree()
+    def fetch(self) -> AssetsData:
+        app = cast("OrbisApp", self.app).bridge.application
+        return AssetsData(self.views.asset_tree(), tuple(app.correlation_suggestions.list()))
 
-    def show(self, data: AssetTree) -> None:
+    def show(self, full: AssetsData) -> None:
+        data = full.tree
         tree = self.query_one("#tree", Tree)
         tree.clear()
         if not data.hosts and not data.candidates:
@@ -100,6 +123,14 @@ class AssetsPane(Pane):
         for value in data.candidates:
             if value not in shown:
                 tree.root.add_leaf(plain(value) + Text(" ?", style="yellow"), data=value)
+        if full.suggestions:
+            group = tree.root.add(
+                Text(_("Olası aynı varlıklar (öneri)"), style="bold"),
+                data="",
+                expand=True,
+            )
+            for v in full.suggestions:
+                group.add_leaf(suggestion_label(v), data=v)
         if data.hosts:  # ilk host'un ayrıntısı hemen görünsün
             self.show_node(data.hosts[0])
         if data.diff_label:
@@ -128,6 +159,8 @@ class AssetsPane(Pane):
             detail.update(self._service_detail(node))
         elif isinstance(node, EndpointNode):
             detail.update(self._endpoint_detail(node))
+        elif isinstance(node, SuggestionView):
+            detail.update(self._suggestion_detail(node))
         elif isinstance(node, str) and node:
             detail.update(
                 plain(node, "bold")
@@ -210,4 +243,27 @@ class AssetsPane(Pane):
             self._kv(t, _("Son çalışmada"), e.diff or e.stale)
         if e.findings:
             self._kv(t, _("Açık bulgu"), e.findings)
+        return t
+
+    def _suggestion_detail(self, v: SuggestionView) -> Text:
+        t = plain(f"{v.short_id}: {v.a} ~ {v.b}", "bold") + Text("\n")
+        self._kv(t, _("Tür"), v.entity_type)
+        self._kv(t, _("Güçlü işaret"), v.strong)
+        t.append("\n")
+        for x in v.signals:
+            style = "bold" if x.get("strength") == "strong" else "dim"
+            t.append_text(plain(f"  {x.get('strength', ''):<6} {x.get('kind', ''):<9} ", style))
+            value = str(x.get("value", ""))
+            t.append_text(plain(value if len(value) <= 24 else value[:24] + "…"))
+            if x.get("note"):
+                t.append_text(plain(f"  ({x['note']})", "dim"))
+            t.append("\n")
+        t.append("\n")
+        t.append_text(
+            plain(
+                _("Öneri yalnızca bir öneridir; kendiliğinden birleştirilmez. Karar:")
+                + f"\n  orbis assets suggestions accept {v.short_id}"
+                + f"\n  orbis assets suggestions reject {v.short_id}"
+            )
+        )
         return t

@@ -99,80 +99,109 @@ msgstr "Give a host name or an IP address."
 msgid "Nmap URL hedefi kabul etmez: {value}"
 msgstr "Nmap does not accept a URL target: {value}"
 
-#: orbis/cli/commands/assets.py:18
+#: orbis/cli/commands/assets.py:19
 msgid "Varlıkları listele."
 msgstr "List assets."
 
-#: orbis/cli/commands/assets.py:179
+#: orbis/cli/commands/assets.py:180
 msgid "Varlık ağacı ve kaynakları (kanıt zinciri)."
 msgstr "Asset tree and its sources (evidence chain)."
 
-#: orbis/cli/commands/assets.py:252
+#: orbis/cli/commands/assets.py:253
 msgid "Çelişkili bir niteliğin öncelikli değerini seç (gözlemler silinmez)."
 msgstr ""
 "Choose the preferred value of a conflicting attribute (observations are not deleted)."
 
-#: orbis/cli/commands/assets.py:291
+#: orbis/cli/commands/assets.py:292
 msgid ""
 "İki kaydı aynı varlık olarak bağla. Geri alınabilir; kapsamı genişletmez."
 msgstr ""
 "Link two records as the same asset. Reversible; does not widen the scope."
 
-#: orbis/cli/commands/assets.py:310
+#: orbis/cli/commands/assets.py:311
 msgid "Bir birleştirmeyi geri al."
 msgstr "Undo a merge."
 
-#: orbis/cli/commands/assets.py:14
+#: orbis/cli/commands/assets.py:357
+msgid ""
+"Önerileri listele (saklanan gözlemlerden yeniden hesaplanır; ağa dokunmaz)."
+msgstr ""
+"List suggestions (recomputed from stored observations; never touches the network)."
+
+#: orbis/cli/commands/assets.py:391
+msgid ""
+"Öneriyi kabul et: iki kaydı birleştirir (assets merge); geri almak: assets unmerge."
+msgstr ""
+"Accept a suggestion: merges the two records (assets merge); to undo: assets unmerge."
+
+#: orbis/cli/commands/assets.py:415
+msgid "Öneriyi reddet: karar kaydedilir, aynı çift bir daha önerilmez."
+msgstr ""
+"Reject a suggestion: the decision is recorded and the same pair is never suggested again."
+
+#: orbis/cli/commands/assets.py:15
 msgid "Türetilmiş varlık envanteri."
 msgstr "Derived asset inventory."
 
-#: orbis/cli/commands/assets.py:146
+#: orbis/cli/commands/assets.py:147
 #: orbis/cli/commands/workspace.py:66
 #: orbis/tui/panes/settings.py:44
 #: orbis/tui/panes/workflows.py:35
 msgid "Ad"
 msgstr "Name"
 
-#: orbis/cli/commands/assets.py:146
+#: orbis/cli/commands/assets.py:147
 #: orbis/cli/render/preview.py:52
 #: orbis/tui/actions/scan.py:106
 #: orbis/tui/actions/workflow.py:138
-#: orbis/tui/panes/assets.py:158
+#: orbis/tui/panes/assets.py:191
 msgid "Kapsam"
 msgstr "Scope"
 
-#: orbis/cli/commands/assets.py:146
+#: orbis/cli/commands/assets.py:147
 #: orbis/tui/panes/dashboard.py:80
 msgid "Açık servis"
 msgstr "Open services"
 
-#: orbis/cli/commands/assets.py:146
+#: orbis/cli/commands/assets.py:147
 #: orbis/cli/commands/scope.py:188
-#: orbis/tui/panes/assets.py:188
+#: orbis/tui/panes/assets.py:221
 #: orbis/tui/panes/scope.py:47
 msgid "İlk görülme"
 msgstr "First seen"
 
-#: orbis/cli/commands/assets.py:146
-#: orbis/cli/commands/assets.py:53
+#: orbis/cli/commands/assets.py:147
+#: orbis/cli/commands/assets.py:54
 #: orbis/cli/commands/findings.py:58
 msgid "Son görülme"
 msgstr "Last seen"
 
-#: orbis/cli/commands/assets.py:304
+#: orbis/cli/commands/assets.py:305
+#: orbis/cli/commands/assets.py:409
 msgid " birleştirildi. Kapsam durumları ayrı kalır. Geri almak için: "
 msgstr " merged. Scope statuses stay separate. To undo: "
 
-#: orbis/cli/commands/assets.py:319
+#: orbis/cli/commands/assets.py:320
 msgid " kaydından ayrıldı."
 msgstr " detached."
 
-#: orbis/cli/commands/assets.py:19
-msgid "host | service | endpoint | technology"
-msgstr "host | service | endpoint | technology"
+#: orbis/cli/commands/assets.py:326
+msgid ""
+"Korelasyon Seviye 3: 'bu iki kayıt aynı varlık olabilir' önerileri. Hiçbir zaman kendiliğinden birleştirmez; kabul = assets merge, ret kalıcıdır."
+msgstr ""
+"Correlation level 3: 'these two records may be the same asset' suggestions. Never merges on its own; accept = assets merge, reject is permanent."
 
-#: orbis/cli/commands/assets.py:48
-#: orbis/cli/commands/assets.py:87
+#: orbis/cli/commands/assets.py:336
+msgid "Güçlü işaretler"
+msgstr "Strong signals"
+
+#: orbis/cli/commands/assets.py:336
+msgid "Zayıf işaretler"
+msgstr "Weak signals"
+
+#: orbis/cli/commands/assets.py:336
+#: orbis/cli/commands/assets.py:49
+#: orbis/cli/commands/assets.py:88
 #: orbis/cli/commands/findings.py:58
 #: orbis/cli/commands/misc.py:48
 #: orbis/cli/commands/misc.py:105
@@ -187,130 +216,172 @@ msgstr "host | service | endpoint | technology"
 msgid "Durum"
 msgstr "State"
 
-#: orbis/cli/commands/assets.py:49
+#: orbis/cli/commands/assets.py:405
+msgid " kabul edildi: "
+msgstr " accepted: "
+
+#: orbis/cli/commands/assets.py:425
+msgid " reddedildi; bu çift bir daha önerilmez."
+msgstr " rejected; this pair will not be suggested again."
+
+#: orbis/cli/commands/assets.py:20
+msgid "host | service | endpoint | technology"
+msgstr "host | service | endpoint | technology"
+
+#: orbis/cli/commands/assets.py:50
 #: orbis/cli/commands/suggest.py:59
 #: orbis/cli/commands/workspace.py:74
-#: orbis/tui/panes/assets.py:185
-#: orbis/tui/panes/assets.py:164
+#: orbis/tui/panes/assets.py:218
+#: orbis/tui/panes/assets.py:197
 msgid "Servis"
 msgstr "Service"
 
-#: orbis/cli/commands/assets.py:50
+#: orbis/cli/commands/assets.py:51
 msgid "Ürün"
 msgstr "Product"
 
-#: orbis/cli/commands/assets.py:51
-#: orbis/cli/commands/assets.py:115
+#: orbis/cli/commands/assets.py:52
+#: orbis/cli/commands/assets.py:116
 #: orbis/cli/commands/misc.py:105
 #: orbis/cli/commands/plugin.py:114
 #: orbis/tui/panes/settings.py:51
 msgid "Sürüm"
 msgstr "Version"
 
-#: orbis/cli/commands/assets.py:52
+#: orbis/cli/commands/assets.py:53
 msgid "Çelişki"
 msgstr "Conflict"
 
-#: orbis/cli/commands/assets.py:87
+#: orbis/cli/commands/assets.py:88
 #: orbis/cli/commands/findings.py:58
-#: orbis/tui/panes/assets.py:207
+#: orbis/tui/panes/assets.py:240
 #: orbis/tui/panes/findings.py:27
 msgid "Başlık"
 msgstr "Title"
 
-#: orbis/cli/commands/assets.py:87
+#: orbis/cli/commands/assets.py:88
 msgid "Yönlendirme"
 msgstr "Redirect"
 
-#: orbis/cli/commands/assets.py:122
+#: orbis/cli/commands/assets.py:123
 msgid "--type host, service, endpoint veya technology olmalı"
 msgstr "--type must be host, service, endpoint or technology"
 
-#: orbis/cli/commands/assets.py:143
+#: orbis/cli/commands/assets.py:144
 msgid "Envanter boş. `orbis scan services <hedef>` ile başlayın."
 msgstr "The inventory is empty. Start with `orbis scan services <target>`."
 
-#: orbis/cli/commands/assets.py:197
+#: orbis/cli/commands/assets.py:198
 msgid "birleştirildi → "
 msgstr "merged → "
 
-#: orbis/cli/commands/assets.py:202
+#: orbis/cli/commands/assets.py:203
 msgid "aynı varlık: "
 msgstr "same asset: "
 
-#: orbis/cli/commands/assets.py:204
+#: orbis/cli/commands/assets.py:205
 msgid "  (kapsam durumları ayrı)"
 msgstr "  (scope statuses separate)"
 
-#: orbis/cli/commands/assets.py:253
+#: orbis/cli/commands/assets.py:254
 msgid "Servis: 192.0.2.10:tcp/80 veya 192.0.2.10:80"
 msgstr "Service: 192.0.2.10:tcp/80 or 192.0.2.10:80"
 
-#: orbis/cli/commands/assets.py:254
+#: orbis/cli/commands/assets.py:255
 msgid "state | product | version"
 msgstr "state | product | version"
 
-#: orbis/cli/commands/assets.py:255
+#: orbis/cli/commands/assets.py:256
 #: orbis/tui/actions/misc.py:138
 msgid "Gözlenmiş değerlerden biri"
 msgstr "One of the observed values"
 
-#: orbis/cli/commands/assets.py:256
+#: orbis/cli/commands/assets.py:257
 #: orbis/tui/actions/misc.py:145
 msgid "Neden bu değer (denetim günlüğüne yazılır)"
 msgstr "Why this value (written to the audit log)"
 
-#: orbis/cli/commands/assets.py:258
+#: orbis/cli/commands/assets.py:259
 msgid "Çözümü kaldır; güvenilirlik tablosu geçerli"
 msgstr "Remove the resolution; the reliability table applies"
 
-#: orbis/cli/commands/assets.py:265
+#: orbis/cli/commands/assets.py:266
 msgid "--value veya --clear seçeneklerinden tam olarak biri verilmeli"
 msgstr "Give exactly one of --value or --clear"
 
-#: orbis/cli/commands/assets.py:286
+#: orbis/cli/commands/assets.py:287
 msgid " (kullanıcı çözümü; alternatifler korunur)"
 msgstr " (user resolution; alternatives are kept)"
 
-#: orbis/cli/commands/assets.py:292
+#: orbis/cli/commands/assets.py:293
 msgid "Kanonik kayıt (IP veya ad)"
 msgstr "Canonical record (IP or name)"
 
-#: orbis/cli/commands/assets.py:293
+#: orbis/cli/commands/assets.py:294
 msgid "Kanonik kayda bağlanacak kayıt"
 msgstr "Record to link to the canonical record"
 
-#: orbis/cli/commands/assets.py:310
+#: orbis/cli/commands/assets.py:311
 msgid "Ayrılacak takma ad kaydı"
 msgstr "Alias record to detach"
 
-#: orbis/cli/commands/assets.py:190
+#: orbis/cli/commands/assets.py:360
+msgid "open | accepted | rejected | all (varsayılan: open)"
+msgstr "open | accepted | rejected | all (default: open)"
+
+#: orbis/cli/commands/assets.py:367
+msgid "--state open, accepted, rejected ya da all olmalı"
+msgstr "--state must be open, accepted, rejected or all"
+
+#: orbis/cli/commands/assets.py:374
+msgid ""
+"Öneri yok. Öneriler yalnızca Seviye 3 işaretleri olan (httpx_jsonl@2 ile yeniden taranmış) kayıtlar için ve en az iki bağımsız güçlü işaret eşleşince çıkar."
+msgstr ""
+"No suggestions. Suggestions appear only for records with level 3 signals (rescanned with httpx_jsonl@2) and only when at least two independent strong signals match."
+
+#: orbis/cli/commands/assets.py:383
+msgid ""
+"Kendiliğinden birleştirme yapılmaz. Karar: orbis assets suggestions accept <ID> [--canonical <kayıt>] | reject <ID>"
+msgstr ""
+"Nothing is merged automatically. Decide with: orbis assets suggestions accept <ID> [--canonical <record>] | reject <ID>"
+
+#: orbis/cli/commands/assets.py:392
+#: orbis/cli/commands/assets.py:416
+msgid "Öneri kimliği (S-0001)"
+msgstr "Suggestion ID (S-0001)"
+
+#: orbis/cli/commands/assets.py:394
+msgid "Kanonik kayıt (varsayılan: öneride A)"
+msgstr "Canonical record (default: A in the suggestion)"
+
+#: orbis/cli/commands/assets.py:191
 #: orbis/cli/commands/findings.py:119
 msgid "İlk: {first_seen:%Y-%m-%d %H:%M}  Son: {last_seen:%Y-%m-%d %H:%M}"
 msgstr "First: {first_seen:%Y-%m-%d %H:%M}  Last: {last_seen:%Y-%m-%d %H:%M}"
 
-#: orbis/cli/commands/assets.py:199
+#: orbis/cli/commands/assets.py:200
 msgid "  (ayırmak için: orbis assets unmerge {ip})"
 msgstr "  (to detach: orbis assets unmerge {ip})"
 
-#: orbis/cli/commands/assets.py:305
+#: orbis/cli/commands/assets.py:306
+#: orbis/cli/commands/assets.py:410
 msgid "orbis assets unmerge {alias}"
 msgstr "orbis assets unmerge {alias}"
 
-#: orbis/cli/commands/assets.py:239
+#: orbis/cli/commands/assets.py:240
 msgid "{n} kayıt"
 msgstr "{n} records"
 
-#: orbis/cli/commands/assets.py:278
+#: orbis/cli/commands/assets.py:279
 msgid "{service} {attribute}: çözüm kaldırıldı, güvenilirlik tablosu geçerli."
 msgstr ""
 "{service} {attribute}: resolution removed, the reliability table applies."
 
-#: orbis/cli/commands/assets.py:217
+#: orbis/cli/commands/assets.py:218
 msgid "⚠ çelişki · {v0}"
 msgstr "⚠ conflict · {v0}"
 
-#: orbis/cli/commands/assets.py:242
+#: orbis/cli/commands/assets.py:243
 msgid "kaynak: tarama {scan_id} · {tool} · {parser} · {evidence} ({where})"
 msgstr "source: scan {scan_id} · {tool} · {parser} · {evidence} ({where})"
 
@@ -1244,6 +1315,7 @@ msgstr "Action"
 
 #: orbis/cli/commands/scope.py:100
 #: orbis/cli/commands/scope.py:188
+#: orbis/tui/panes/assets.py:250
 #: orbis/tui/panes/scope.py:43
 #: orbis/tui/panes/scope.py:47
 msgid "Tür"
@@ -3868,80 +3940,93 @@ msgstr "Shortcuts"
 msgid "Esc veya ? ile kapatın."
 msgstr "Close with Esc or ?."
 
-#: orbis/tui/panes/assets.py:157
+#: orbis/tui/panes/assets.py:190
 msgid "Adlar"
 msgstr "Names"
 
-#: orbis/tui/panes/assets.py:186
+#: orbis/tui/panes/assets.py:219
 msgid "Ürün / Sürüm"
 msgstr "Product / Version"
 
-#: orbis/tui/panes/assets.py:187
+#: orbis/tui/panes/assets.py:220
 msgid "Kaynaklar"
 msgstr "Sources"
 
-#: orbis/tui/panes/assets.py:206
+#: orbis/tui/panes/assets.py:239
 msgid "Durum kodu"
 msgstr "Status code"
 
-#: orbis/tui/panes/assets.py:208
+#: orbis/tui/panes/assets.py:241
 msgid "Teknolojiler"
 msgstr "Technologies"
 
-#: orbis/tui/panes/assets.py:160
+#: orbis/tui/panes/assets.py:251
+msgid "Güçlü işaret"
+msgstr "Strong signals"
+
+#: orbis/tui/panes/assets.py:193
 msgid "Birleştirildi"
 msgstr "Merged"
 
-#: orbis/tui/panes/assets.py:162
+#: orbis/tui/panes/assets.py:195
 msgid "Takma adlar"
 msgstr "Aliases"
 
-#: orbis/tui/panes/assets.py:172
+#: orbis/tui/panes/assets.py:205
 msgid "Zaman çizelgesi"
 msgstr "Timeline"
 
-#: orbis/tui/panes/assets.py:190
-#: orbis/tui/panes/assets.py:210
+#: orbis/tui/panes/assets.py:223
+#: orbis/tui/panes/assets.py:243
 msgid "Son çalışmada"
 msgstr "In the last run"
 
-#: orbis/tui/panes/assets.py:192
-#: orbis/tui/panes/assets.py:212
+#: orbis/tui/panes/assets.py:225
+#: orbis/tui/panes/assets.py:245
 msgid "Açık bulgu"
 msgstr "Open findings"
 
-#: orbis/tui/panes/assets.py:71
+#: orbis/tui/panes/assets.py:92
 msgid "Varlıklar"
 msgstr "Assets"
 
-#: orbis/tui/panes/assets.py:77
-#: orbis/tui/panes/assets.py:107
+#: orbis/tui/panes/assets.py:98
+#: orbis/tui/panes/assets.py:138
 msgid "● kapsam içi  ? kapsam adayı  ⇄ çelişkili gözlem  ⚠ açık bulgu"
 msgstr ""
 "● in scope  ? scope candidate  ⇄ conflicting observation  ⚠ open finding"
 
-#: orbis/tui/panes/assets.py:88
+#: orbis/tui/panes/assets.py:111
 msgid "Envanter boş."
 msgstr "The inventory is empty."
 
-#: orbis/tui/panes/assets.py:176
+#: orbis/tui/panes/assets.py:128
+msgid "Olası aynı varlıklar (öneri)"
+msgstr "Possibly the same asset (suggestion)"
+
+#: orbis/tui/panes/assets.py:209
 msgid "ilk görülme"
 msgstr "first seen"
 
-#: orbis/tui/panes/assets.py:176
+#: orbis/tui/panes/assets.py:209
 msgid "görüldü"
 msgstr "seen"
 
-#: orbis/tui/panes/assets.py:198
+#: orbis/tui/panes/assets.py:231
 #: orbis/tui/panes/dashboard.py:81
 msgid "Endpoint"
 msgstr "Endpoints"
 
-#: orbis/tui/panes/assets.py:75
+#: orbis/tui/panes/assets.py:264
+msgid "Öneri yalnızca bir öneridir; kendiliğinden birleştirilmez. Karar:"
+msgstr ""
+"A suggestion is only a suggestion; it is never merged automatically. Decide with:"
+
+#: orbis/tui/panes/assets.py:96
 msgid "Ayrıntı için bir varlık seçin."
 msgstr "Select an asset for details."
 
-#: orbis/tui/panes/assets.py:137
+#: orbis/tui/panes/assets.py:170
 msgid "Kapsam kararı: orbis scope candidates accept|reject <değer>"
 msgstr "Scope decision: orbis scope candidates accept|reject <value>"
 

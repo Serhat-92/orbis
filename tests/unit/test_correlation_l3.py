@@ -217,7 +217,7 @@ ALLOWED = {
     "core/application.py",
     "storage/tables.py",
     "cli/commands/assets.py",
-    "tui/screens/suggestions_l3.py",
+    "tui/panes/assets.py",
 }
 
 

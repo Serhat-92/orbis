@@ -31,7 +31,11 @@ OPEN_STATES = frozenset({"open", "open|filtered"})
 DEFAULT_LENGTH_TOLERANCE = 0.10
 
 # Teknoloji gözlemini üreten parser → onu kapsayan coverage check'i
-TECH_CHECK_BY_PARSER = {"whatweb_json@1": "web_tech", "httpx_jsonl@1": "http_probe"}
+TECH_CHECK_BY_PARSER = {
+    "whatweb_json@1": "web_tech",
+    "httpx_jsonl@1": "http_probe",
+    "httpx_jsonl@2": "http_probe",
+}
 EXACT_URL_CHECKS = frozenset({"web_tech", "http_probe"})
 
 

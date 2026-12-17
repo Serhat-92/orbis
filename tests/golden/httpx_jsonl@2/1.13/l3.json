@@ -1,0 +1,348 @@
+{
+  "status": "OK",
+  "tool_version": null,
+  "warnings": [],
+  "observations": [
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/favicon.ico",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/favicon.ico",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/favicon.ico",
+        "params": [],
+        "status_code": 404,
+        "content_length": 153,
+        "title": "404 Not Found",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.10",
+        "webserver": "nginx/1.27.5",
+        "body_sha256": "cf9be91f18e11cf4bf9caf1181753266a2b7f159327bb3d0081bcc02260d27c2"
+      },
+      "locator": "line:1",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:18080/favicon.ico#nginx",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/favicon.ico",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:1/tech/0",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.11:18444/favicon.ico",
+      "attributes": {
+        "url": "https://192.0.2.11:18444/favicon.ico",
+        "scheme": "https",
+        "host": "192.0.2.11",
+        "port": 18444,
+        "path": "/favicon.ico",
+        "params": [],
+        "status_code": 200,
+        "content_length": 1150,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "image/x-icon",
+        "ip": "192.0.2.11",
+        "webserver": "nginx/1.27.5",
+        "body_sha256": "5be4a2a862152e8b293229901a4ba74678988a753db01f7081597562a5f8b038",
+        "tls_fingerprint_sha256": "1c7d4182f87a672737041d504df1227fd601194c4b83abb44758ca426b23ca53",
+        "tls_subject_cn": "lab.example.com",
+        "tls_subject_an": [
+          "lab.example.com"
+        ],
+        "tls_issuer_cn": "lab.example.com",
+        "tls_self_signed": true,
+        "favicon_sha256": "5be4a2a862152e8b293229901a4ba74678988a753db01f7081597562a5f8b038"
+      },
+      "locator": "line:2",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.11:18444/favicon.ico#nginx",
+      "attributes": {
+        "url": "https://192.0.2.11:18444/favicon.ico",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:2/tech/0",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.10:18443/favicon.ico",
+      "attributes": {
+        "url": "https://192.0.2.10:18443/favicon.ico",
+        "scheme": "https",
+        "host": "192.0.2.10",
+        "port": 18443,
+        "path": "/favicon.ico",
+        "params": [],
+        "status_code": 200,
+        "content_length": 1150,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "image/x-icon",
+        "ip": "192.0.2.10",
+        "webserver": "nginx/1.27.5",
+        "body_sha256": "64cc7746a95487f55f8dbd591e2621374a493590b08647c4cdfeda66b5cc3939",
+        "tls_fingerprint_sha256": "9cb332bb12e9fb120b351a7d6c41e8fb6437c225961670b425af13059bf2bc60",
+        "tls_subject_cn": "lab.example.com",
+        "tls_subject_an": [
+          "lab.example.com"
+        ],
+        "tls_issuer_cn": "lab.example.com",
+        "tls_self_signed": true,
+        "favicon_sha256": "64cc7746a95487f55f8dbd591e2621374a493590b08647c4cdfeda66b5cc3939"
+      },
+      "locator": "line:3",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.10:18443/favicon.ico#nginx",
+      "attributes": {
+        "url": "https://192.0.2.10:18443/favicon.ico",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:3/tech/0",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "http://192.0.2.10:18080/",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "scheme": "http",
+        "host": "192.0.2.10",
+        "port": 18080,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 181,
+        "title": "orbis lab <script>alert(1)</script>",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.10",
+        "webserver": "nginx/1.27.5",
+        "body_sha256": "ff100aaae28c742b9642aceaa41cb01b9d738827082adb65fe68a55ea1236f7a"
+      },
+      "locator": "line:4",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "http://192.0.2.10:18080/#nginx",
+      "attributes": {
+        "url": "http://192.0.2.10:18080/",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:4/tech/0",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.11:18444/",
+      "attributes": {
+        "url": "https://192.0.2.11:18444/",
+        "scheme": "https",
+        "host": "192.0.2.11",
+        "port": 18444,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 357,
+        "title": "orbis lab — Uygulama B",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.11",
+        "webserver": "nginx/1.27.5",
+        "body_sha256": "03724d974842c6dbc584f6fdfa4a3efa3d17fc959f5597e9188765e97f9450a0",
+        "tls_fingerprint_sha256": "1c7d4182f87a672737041d504df1227fd601194c4b83abb44758ca426b23ca53",
+        "tls_subject_cn": "lab.example.com",
+        "tls_subject_an": [
+          "lab.example.com"
+        ],
+        "tls_issuer_cn": "lab.example.com",
+        "tls_self_signed": true
+      },
+      "locator": "line:5",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.11:18444/#nginx",
+      "attributes": {
+        "url": "https://192.0.2.11:18444/",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:5/tech/0",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.11:18443/favicon.ico",
+      "attributes": {
+        "url": "https://192.0.2.11:18443/favicon.ico",
+        "scheme": "https",
+        "host": "192.0.2.11",
+        "port": 18443,
+        "path": "/favicon.ico",
+        "params": [],
+        "status_code": 200,
+        "content_length": 1150,
+        "title": null,
+        "redirect_to": null,
+        "content_type": "image/x-icon",
+        "ip": "192.0.2.11",
+        "webserver": "nginx/1.27.5",
+        "body_sha256": "64cc7746a95487f55f8dbd591e2621374a493590b08647c4cdfeda66b5cc3939",
+        "tls_fingerprint_sha256": "9cb332bb12e9fb120b351a7d6c41e8fb6437c225961670b425af13059bf2bc60",
+        "tls_subject_cn": "lab.example.com",
+        "tls_subject_an": [
+          "lab.example.com"
+        ],
+        "tls_issuer_cn": "lab.example.com",
+        "tls_self_signed": true,
+        "favicon_sha256": "64cc7746a95487f55f8dbd591e2621374a493590b08647c4cdfeda66b5cc3939"
+      },
+      "locator": "line:6",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.11:18443/favicon.ico#nginx",
+      "attributes": {
+        "url": "https://192.0.2.11:18443/favicon.ico",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:6/tech/0",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.11:18443/",
+      "attributes": {
+        "url": "https://192.0.2.11:18443/",
+        "scheme": "https",
+        "host": "192.0.2.11",
+        "port": 18443,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 433,
+        "title": "orbis lab — Uygulama A",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.11",
+        "webserver": "nginx/1.27.5",
+        "body_sha256": "b6a33953df01ddf6b5e7b64cae4253e09f7fd4b10241e32d4db3b16d4f5700a2",
+        "tls_fingerprint_sha256": "9cb332bb12e9fb120b351a7d6c41e8fb6437c225961670b425af13059bf2bc60",
+        "tls_subject_cn": "lab.example.com",
+        "tls_subject_an": [
+          "lab.example.com"
+        ],
+        "tls_issuer_cn": "lab.example.com",
+        "tls_self_signed": true
+      },
+      "locator": "line:7",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.11:18443/#nginx",
+      "attributes": {
+        "url": "https://192.0.2.11:18443/",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:7/tech/0",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "endpoint",
+      "subject_key": "https://192.0.2.10:18443/",
+      "attributes": {
+        "url": "https://192.0.2.10:18443/",
+        "scheme": "https",
+        "host": "192.0.2.10",
+        "port": 18443,
+        "path": "/",
+        "params": [],
+        "status_code": 200,
+        "content_length": 433,
+        "title": "orbis lab — Uygulama A",
+        "redirect_to": null,
+        "content_type": "text/html",
+        "ip": "192.0.2.10",
+        "webserver": "nginx/1.27.5",
+        "body_sha256": "b6a33953df01ddf6b5e7b64cae4253e09f7fd4b10241e32d4db3b16d4f5700a2",
+        "tls_fingerprint_sha256": "9cb332bb12e9fb120b351a7d6c41e8fb6437c225961670b425af13059bf2bc60",
+        "tls_subject_cn": "lab.example.com",
+        "tls_subject_an": [
+          "lab.example.com"
+        ],
+        "tls_issuer_cn": "lab.example.com",
+        "tls_self_signed": true
+      },
+      "locator": "line:8",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    },
+    {
+      "type": "technology",
+      "subject_key": "https://192.0.2.10:18443/#nginx",
+      "attributes": {
+        "url": "https://192.0.2.10:18443/",
+        "name": "nginx",
+        "raw_name": "Nginx",
+        "version": "1.27.5",
+        "category": null
+      },
+      "locator": "line:8/tech/0",
+      "parser_id": "httpx_jsonl@2",
+      "observed_at": null
+    }
+  ]
+}

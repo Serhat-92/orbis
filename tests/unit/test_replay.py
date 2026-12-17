@@ -185,3 +185,44 @@ def test_cli_json(scanned: tuple[Application, str], isolated_home: Path) -> None
         if STATE._app is not None:
             STATE._app.close()
         STATE._app = None
+
+
+HTTPX_L3 = FIXTURES / "httpx/1.13/l3.jsonl"
+HTTPX_OLD = FIXTURES / "httpx/1.13/basic.jsonl"  # -hash/-tls-grab olmadan alınmış eski çıktı
+L3_ATTRS = {
+    "body_sha256",
+    "tls_fingerprint_sha256",
+    "tls_subject_cn",
+    "tls_subject_an",
+    "tls_issuer_cn",
+    "tls_self_signed",
+    "favicon_sha256",
+}
+
+
+def test_httpx_replay_with_v1_and_v2(app: Application) -> None:
+    """httpx_jsonl@1 ve @2 birlikte: aynı ham çıktı iki sürümle de yeniden ayrıştırılır.
+
+    - @2 ile alınmış çıktıyı @2 ile replay: fark yok; @1 ile replay: yalnızca Seviye 3
+      öznitelikleri düşer (ekleme/silme yok, başka öznitelik değişmez).
+    - Eski (sinyal bayrakları olmadan alınmış) çıktıyı @2 ile replay: fark yok; eski taramalar
+      Seviye 3 sinyali kazanmaz (öneriler yalnızca yeniden taranmış varlıklar içindir).
+    """
+    new = app.scans.import_file("httpx", HTTPX_L3).short_id
+    same = app.replays.run(new)
+    assert same.previous_parser_id == same.parser_id == "httpx_jsonl@2"
+    d = app.replays.diff(new, same.short_id)
+    assert (d.added, d.removed, d.changed) == ([], [], []) and d.unchanged > 0
+
+    v1 = app.replays.run(new, "httpx_jsonl@1")
+    d1 = app.replays.diff(new, v1.short_id)
+    assert d1.added == [] and d1.removed == [] and d1.changed
+    for c in d1.changed:
+        assert c.type == "endpoint" and set(c.attributes) <= L3_ATTRS, c
+        assert c.after is not None and not (c.after.keys() & L3_ATTRS)
+
+    old = app.scans.import_file("httpx", HTTPX_OLD).short_id
+    for ref in ("httpx_jsonl@1", "httpx_jsonl@2"):
+        rp = app.replays.run(old, ref)
+        dd = app.replays.diff(old, rp.short_id)
+        assert (dd.added, dd.removed, dd.changed) == ([], [], []), ref

@@ -61,7 +61,7 @@ output:
   primary:
     format: jsonl
     argv_template: ["-json", "-o", "{workdir}/raw.jsonl"]
-    parser: httpx_jsonl@1
+    parser: httpx_jsonl@2
 
 coverage:
   - check: http_probe

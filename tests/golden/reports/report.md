@@ -88,7 +88,7 @@
 
 
 - **Durum kodu:** 200
-- **Kaynak:** httpx (tarama 0003, parser httpx\_jsonl@1)
+- **Kaynak:** httpx (tarama 0003, parser httpx\_jsonl@2)
 - **Kanıt:** `scans/0003/raw.jsonl` (line:1)
 - **Komut:** `httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc`
 

@@ -228,7 +228,7 @@
       "url": "http://192.0.2.10:18080/",
       "status_code": 200,
       "redirect_to": null,
-      "parser": "httpx_jsonl@1",
+      "parser": "httpx_jsonl@2",
       "evidence": {
         "tool": "httpx",
         "scan": "0003",

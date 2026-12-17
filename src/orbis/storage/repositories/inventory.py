@@ -61,6 +61,17 @@ class InventoryRepository:
         """Gözlemlerden envanter. ``fresh``: satırlar bu işlemde yeni eklendi; hiçbirinin
         varlık bağlantısı henüz yok (bağlantı varlığı veritabanında aranmaz)."""
         self._fresh = fresh
+        if not fresh:  # yeniden türetme: bu satırların var olan bağlantıları tek sorguda
+            ids = [r.id for r in rows]
+            for i in range(0, len(ids), 500):
+                for etype, eid, oid in self.s.execute(
+                    select(
+                        EntityObservation.entity_type,
+                        EntityObservation.entity_id,
+                        EntityObservation.observation_id,
+                    ).where(EntityObservation.observation_id.in_(ids[i : i + 500]))
+                ):
+                    self._links.add((etype, eid, oid))
         with self.s.no_autoflush:
             stats = self._derive(rows)
         self.s.flush()
@@ -437,22 +448,23 @@ class InventoryRepository:
 
     def _link(self, entity_type: str, entity_id: str, obs_id: str, role: str = "creates") -> None:
         key = (entity_type, entity_id, obs_id)
-        if key in self._links:
+        if key in self._links:  # bu geçişte eklendi ya da (yeniden türetmede) zaten var
             return
         self._links.add(key)
-        # Yeni gözlemin bağlantısı olamaz; yalnızca yeniden türetmede veritabanına bakılır
-        exists = None if self._fresh else self.s.get(EntityObservation, key)
-        if exists is None:
-            self.s.add(
-                EntityObservation(
-                    entity_type=entity_type, entity_id=entity_id, observation_id=obs_id, role=role
-                )
+        self.s.add(
+            EntityObservation(
+                entity_type=entity_type, entity_id=entity_id, observation_id=obs_id, role=role
             )
+        )
 
     # ------------------------------------------------------------- sorgular
-    def hosts(self) -> Sequence[Host]:
+    def hosts(self, limit: int | None = None, offset: int = 0) -> Sequence[Host]:
         return self.s.scalars(
-            select(Host).options(selectinload(Host.services)).order_by(Host.ip)
+            select(Host)
+            .options(selectinload(Host.services))
+            .order_by(Host.ip)
+            .limit(limit)
+            .offset(offset)
         ).all()
 
     def host_aliases(self) -> tuple[dict[str, str], dict[str, list[str]]]:
@@ -470,13 +482,15 @@ class InventoryRepository:
     def host(self, ip: str) -> Host | None:
         return self.s.scalar(select(Host).options(selectinload(Host.services)).where(Host.ip == ip))
 
-    def services(self) -> Sequence[Service]:
+    def services(self, limit: int | None = None, offset: int = 0) -> Sequence[Service]:
         return self.s.scalars(
             select(Service)
             .join(Service.host)
             .options(selectinload(Service.host))
             # aynı porttaki servisler (farklı host) için belirlenimci sıra
             .order_by(Service.port, Service.transport, Host.ip)
+            .limit(limit)
+            .offset(offset)
         ).all()
 
     def hostnames(self) -> Sequence[Hostname]:
@@ -514,20 +528,24 @@ class InventoryRepository:
             counts[status] += 1
         return counts
 
-    def endpoints(self) -> Sequence[Endpoint]:
+    def endpoints(self, limit: int | None = None, offset: int = 0) -> Sequence[Endpoint]:
         return self.s.scalars(
             select(Endpoint)
             .options(selectinload(Endpoint.technologies), selectinload(Endpoint.service))
             .order_by(Endpoint.url)
+            .limit(limit)
+            .offset(offset)
         ).all()
 
-    def technologies(self) -> Sequence[Technology]:
+    def technologies(self, limit: int | None = None, offset: int = 0) -> Sequence[Technology]:
         return self.s.scalars(
             select(Technology)
             .join(Technology.endpoint)
             .options(selectinload(Technology.endpoint))
             # aynı teknoloji birden çok uç noktada: belirlenimci sıra
             .order_by(Technology.name, Endpoint.url, Technology.version)
+            .limit(limit)
+            .offset(offset)
         ).all()
 
     def endpoints_for_service(self, service_id: str) -> Sequence[Endpoint]:

@@ -722,15 +722,21 @@ class ScanService:
         Taramalardan sonra türetme artımlıdır; bu komut tam yeniden değerlendirmedir (sonuç
         artımlı türetmeyle aynı olmalıdır; bkz. tests/property/test_incremental.py). Kullanıcı
         kararları (bulgu durumları, birleştirmeler, çözümler, öneri kararları) korunur."""
+        from orbis.storage.repositories.findings import batches  # noqa: PLC0415
         from orbis.storage.repositories.inventory import InventoryRepository  # noqa: PLC0415
 
         def derive(s: Session) -> dict[str, int]:
-            rows = s.scalars(
-                select(ObservationRow)
+            ids = s.scalars(
+                select(ObservationRow.id)
                 .where(ObservationRow.replay_id.is_(None))
                 .order_by(ObservationRow.observed_at, ObservationRow.created_at)
             ).all()
-            return InventoryRepository(s).derive_from(rows)
+            repo = InventoryRepository(s)  # önbellekler parçalar arasında korunur
+            stats: dict[str, int] = {}
+            for rows in batches(s, ids, 20_000):
+                for k, v in repo.derive_from(rows).items():
+                    stats[k] = stats.get(k, 0) + v
+            return stats
 
         stats = dict(self.db.write(derive))
         stats.update({f"scope_{k}": v for k, v in self.recompute_scope().items()})

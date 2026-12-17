@@ -9,7 +9,7 @@ değiştiğinde veya eski bir workspace yükseltildiğinde).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from datetime import UTC, datetime
 
 from sqlalchemy import func, select
@@ -48,17 +48,22 @@ class FindingRepository:
         self._fresh = False
 
     # ------------------------------------------------------------------ türetme
-    def refresh(self) -> dict[str, int]:
-        """Tüm etkin gözlemler üzerinden (tam yeniden değerlendirme; idempotent)."""
-        rows = self.s.scalars(
-            select(ObservationRow)
+    def refresh(self, batch: int = 20_000) -> dict[str, int]:
+        """Tüm etkin gözlemler üzerinden (tam yeniden değerlendirme; idempotent). Gözlemler
+        parça parça okunur; bellek gözlem sayısıyla büyümez."""
+        ids = self.s.scalars(
+            select(ObservationRow.id)
             .where(
                 ObservationRow.type.in_((OBS_ENDPOINT, OBS_TECHNOLOGY, OBS_FINDING)),
                 ObservationRow.replay_id.is_(None),
             )
             .order_by(ObservationRow.observed_at, ObservationRow.created_at)
         ).all()
-        return self.derive_from(rows)
+        stats = {"findings_created": 0, "findings_updated": 0}
+        for rows in batches(self.s, ids, batch):
+            for k, v in self.derive_from(rows).items():
+                stats[k] += v
+        return stats
 
     def derive_from(self, rows: Sequence[ObservationRow], *, fresh: bool = False) -> dict[str, int]:
         """Verilen gözlemlerden bulgular. ``fresh``: satırlar yeni eklendi (bağlantıları yok);
@@ -66,6 +71,17 @@ class FindingRepository:
         self._fresh = fresh
         stats = {"findings_created": 0, "findings_updated": 0}
         touched: set[str] = set()
+        if not fresh:  # yeniden değerlendirme: var olan bağlantılar ve oluşturucular tek sorguda
+            ids = [r.id for r in rows]
+            for i in range(0, len(ids), 500):
+                for fid, oid in self.s.execute(
+                    select(EntityObservation.entity_id, EntityObservation.observation_id).where(
+                        EntityObservation.entity_type == "finding",
+                        EntityObservation.observation_id.in_(ids[i : i + 500]),
+                    )
+                ):
+                    self._linked.add(("finding", fid, oid))
+                    self._has_creator[fid] = True
         with self.s.no_autoflush:
             for row in rows:
                 if row.type not in (OBS_ENDPOINT, OBS_TECHNOLOGY, OBS_FINDING):
@@ -75,11 +91,37 @@ class FindingRepository:
                     stats["findings_created" if created else "findings_updated"] += 1
                     touched.add(finding.id)
         self.s.flush()
+        inputs = self._confidence_inputs(sorted(touched))
         for fid in touched:
             f = self.s.get(Finding, fid)
             if f is not None:
-                self._recompute_confidence(f)
+                tools, direct = inputs.get(fid, (set(), False))
+                self._set_confidence(f, tools, direct)
         return stats
+
+    def _confidence_inputs(self, ids: Sequence[str]) -> dict[str, tuple[set[str], bool]]:
+        """Bulgu başına kaynak araçlar ve doğrudan sinyal var mı (tek sorgu, parça parça)."""
+        out: dict[str, tuple[set[str], bool]] = {}
+        signal = func.json_extract(ObservationRow.attributes, "$.signal")
+        for i in range(0, len(ids), 500):
+            q = (
+                select(
+                    EntityObservation.entity_id,
+                    ObservationRow.parser_id,
+                    ObservationRow.type,
+                    signal,
+                )
+                .join(ObservationRow, ObservationRow.id == EntityObservation.observation_id)
+                .where(
+                    EntityObservation.entity_type == "finding",
+                    EntityObservation.entity_id.in_(ids[i : i + 500]),
+                )
+            )
+            for fid, parser_id, typ, sig in self.s.execute(q):
+                tools, direct = out.get(fid, (set(), False))
+                tools.add(tool_of(parser_id))
+                out[fid] = (tools, direct or (typ == OBS_FINDING and sig == "direct"))
+        return out
 
     def _upsert(self, m: Match, row: ObservationRow) -> tuple[Finding, bool]:
         seen = _aware(row.observed_at or row.created_at)
@@ -180,16 +222,33 @@ class FindingRepository:
         )
 
     def _recompute_confidence(self, f: Finding) -> None:
+        tools, direct = self._confidence_inputs([f.id]).get(f.id, (set(), False))
+        self._set_confidence(f, tools, direct)
+
+    def _set_confidence(self, f: Finding, tools: set[str], direct: bool) -> None:
         rule = self._rules_by_id.get(f.source_id)
-        if rule is not None:
-            signal = rule.signal
-        else:  # aracın doğrudan raporladığı bulgu: sinyal gözlemin kendisinde
-            direct = any(
-                r.type == OBS_FINDING and r.attributes.get("signal") == "direct"
-                for r in self.sources(f.id)
-            )
-            signal = "direct" if direct else "indirect"
-        f.confidence = confidence(signal, self.tools(f.id), f.status)
+        # Kuralsız bulgu aracın doğrudan raporudur: sinyal gözlemin kendisinde
+        fallback = "direct" if direct else "indirect"
+        signal = rule.signal if rule is not None else fallback
+        f.confidence = confidence(signal, tools, f.status)
 
     def recompute_confidence(self, f: Finding) -> None:
         self._recompute_confidence(f)
+
+
+def batches(s: Session, ids: Sequence[str], size: int) -> Iterator[list[ObservationRow]]:
+    """Sıralı gözlem kimliklerini parça parça satıra çevirir (sıra korunur); işlenen satırlar
+    oturumdan çıkarılır."""
+    for i in range(0, len(ids), size):
+        chunk = list(ids[i : i + size])
+        rows: dict[str, ObservationRow] = {}
+        for j in range(0, len(chunk), 500):
+            for r in s.scalars(
+                select(ObservationRow).where(ObservationRow.id.in_(chunk[j : j + 500]))
+            ):
+                rows[r.id] = r
+        ordered = [rows[x] for x in chunk if x in rows]
+        yield ordered
+        s.flush()
+        for r in ordered:
+            s.expunge(r)

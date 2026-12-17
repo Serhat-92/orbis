@@ -227,11 +227,12 @@ class ViewService:
     def model(self) -> ReportModel:
         return self._reports().build_model()
 
-    def scans(self, limit: int = 200, model: ReportModel | None = None) -> list[ScanRow]:
-        model = model or self.model()
-        commands = {s.short_id: s.command for s in model.scans}
+    def scans(self, limit: int = 200) -> list[ScanRow]:
+        # Yalnızca tarama ve kanıt bölümü (tüm rapor modeli kurulmaz; Faz 7 dal 6)
+        items, files = self._reports().scans_section()
+        commands = {s.short_id: s.command for s in items}
         evidence: dict[str, list[EvidenceFile]] = defaultdict(list)
-        for ev in model.evidence_files:
+        for ev in files:
             evidence[ev.scan].append(ev)
         out = []
         for sc in self._inventory().history(limit):
@@ -261,15 +262,14 @@ class ViewService:
     def overview(self) -> Overview:
         layout = self._layout()
         info = self.workspaces.info(layout)
-        model = self.model()
-        scans = self.scans(limit=50, model=model)
+        scans = self.scans(limit=50)
         waiting = tuple(
             r.short_id for r in self._runs().list() if r.status.value in ("PAUSED", "RUNNING")
         )
         return Overview(
             workspace=info.name,
             mode=info.mode,
-            summary=model.summary,
+            summary=self._reports().summary(),
             recent=tuple(scans[:8]),
             running=tuple(s for s in scans if s.state in ("RUNNING", "READY")),
             waiting_runs=waiting,
@@ -287,10 +287,12 @@ class ViewService:
 
     # ------------------------------------------------------------------ varlıklar
     def asset_tree(self) -> AssetTree:
-        model = self.model()
         marks, label = self._diff_marks()
         svc_counts, ep_counts = self._finding_counts()
-        hosts = tuple(self._host_node(h, marks, svc_counts, ep_counts) for h in model.hosts)
+        hosts = tuple(
+            self._host_node(h, marks, svc_counts, ep_counts)
+            for h in self._reports().hosts_section()
+        )
         candidates = tuple(c.value for c in self._candidates().list().items)
         return AssetTree(hosts, candidates, label)
 
@@ -413,11 +415,10 @@ class ViewService:
 
     # ------------------------------------------------------------------ bulgular
     def findings(self) -> list[Finding]:
-        return list(self.model().findings)
+        return self._reports().findings_section()
 
     def finding(self, finding_id: str) -> FindingDetail:
-        model = self.model()
-        found = next((f for f in model.findings if f.id == finding_id), None)
+        found = next((f for f in self.findings() if f.id == finding_id), None)
         if found is None:
             raise InputError(_("Bulgu bulunamadı: {sid}").format(sid=finding_id), code="E1010")
         view = self._findings().show(finding_id)

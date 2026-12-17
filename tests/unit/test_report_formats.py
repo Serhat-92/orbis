@@ -368,3 +368,19 @@ def test_report_cli_formats_output_and_diff(isolated_home: Path, fake_nmap_path:
         if STATE._app is not None:
             STATE._app.close()
         STATE._app = None
+
+
+async def test_sections_equal_the_full_model(rich: Application) -> None:
+    """TUI rapor bölümlerini ayrı kurar (Faz 7 dal 6); her bölüm tam modeldekiyle aynıdır."""
+    model = rich.reports.build_model()
+    assert rich.reports.summary() == model.summary
+    assert rich.reports.hosts_section() == model.hosts
+    assert rich.reports.findings_section() == model.findings
+    assert rich.reports.scans_section() == (model.scans, model.evidence_files)
+
+
+def test_sections_of_an_empty_workspace(app: Application) -> None:
+    model = app.reports.build_model()
+    assert app.reports.summary() == model.summary
+    assert app.reports.hosts_section() == model.hosts == []
+    assert app.reports.findings_section() == model.findings == []

@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, NamedTuple
 
 from pydantic import TypeAdapter
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session, selectinload
 
 from orbis import __version__
@@ -347,9 +347,11 @@ class ReportService:
         }
 
     # ---------------------------------------------------- bölümler (TUI ve tam rapor ortak)
-    def summary(self) -> rm.Summary:
-        """Raporun özet bölümü, tüm modeli kurmadan (sayımlar SQL ile; tam modelle aynı)."""
-        changes = self._changes(None)
+    def summary(self, *, changes: bool = True) -> rm.Summary:
+        """Raporun özet bölümü, tüm modeli kurmadan (sayımlar SQL ile; tam modelle aynı).
+        ``changes=False``: son iki çalışmanın farkı hesaplanmaz (``changes`` boş); TUI bu
+        satırı ayrıca yükler (``changes_summary``), pano beklemez."""
+        diff = self._changes(None) if changes else None
         with self.db.session() as s:
 
             def count(q: Any) -> int:
@@ -368,26 +370,56 @@ class ReportService:
                 "scans": count(select(func.count()).select_from(Scan)),
                 "findings": _finding_summary(severities),
                 "findings_by_severity": _severity_counts(severities),
-                "changes": changes["summary"] if changes else None,
+                "changes": diff["summary"] if diff else None,
             }
         return rm.Summary.model_validate(data)
 
-    def hosts_section(self) -> list[rm.Host]:
-        """Host → servis → uç nokta ağacı (raporun ``hosts`` bölümüyle aynı)."""
-        changes = self._changes(None)
-        stale = changes["stale"] if changes else {}
+    def finding_count(self) -> int:
+        with self.db.session() as s:
+            return int(s.scalar(select(func.count()).select_from(Finding)) or 0)
+
+    def changes_summary(self) -> str | None:
+        """Özetteki "önceki çalışmaya göre değişiklik" satırı (son iki çalışma yoksa ``None``)."""
+        diff = self._changes(None)
+        return rm.clean(diff["summary"]) if diff else None
+
+    def hosts_section(
+        self,
+        limit: int | None = None,
+        offset: int = 0,
+        stale: dict[str, str] | None = None,
+    ) -> list[rm.Host]:
+        """Host → servis → uç nokta ağacı (raporun ``hosts`` bölümüyle aynı). ``limit`` /
+        ``offset``: aynı sıradan bir sayfa (TUI); ``stale``: hesaplanmış bayat işaretleri."""
+        if stale is None:
+            changes = self._changes(None)
+            stale = changes["stale"] if changes else {}
         with self.db.session() as s:
             scans, _evidence = self._scans_evidence(s)
-            src = self._sources(s, ("service",))
-            hosts_ctx, *_ = self._hosts(s, stale, scans, src)
-        return _HOSTS.validate_python(hosts_ctx)
+            repo = InventoryRepository(s)
+            hosts = repo.hosts(limit, offset)
+            service_ids = [svc.id for h in hosts for svc in h.services]
+            paged = limit is not None or offset > 0
+            src = self._sources(s, ("service",), service_ids if paged else None)
+            endpoints = self._endpoint_rows(s, service_ids if paged else None)
+            by_service = _by_service(endpoints)
+            corr = CorrelationRepository(s)
+            merged_into, aliases = repo.host_aliases()
+            ctx = [
+                _host_ctx(h, by_service, stale, scans, src, corr, merged_into, aliases)
+                for h in hosts
+            ]
+        return _HOSTS.validate_python(ctx)
 
-    def findings_section(self) -> list[rm.Finding]:
-        """Bulgular ve kanıt başvuruları (raporun ``findings`` bölümüyle aynı)."""
+    def findings_section(
+        self, limit: int | None = None, offset: int = 0, finding_id: str | None = None
+    ) -> list[rm.Finding]:
+        """Bulgular ve kanıt başvuruları (raporun ``findings`` bölümüyle aynı); ``limit`` /
+        ``offset`` aynı sıradan bir sayfa, ``finding_id`` tek bulgu."""
         root = str(self.layout.root.resolve())
         with self.db.session() as s:
             scans, evidence = self._scans_evidence(s)
-            ctx = self._findings(s, root, scans, evidence)
+            ctx = list(self._finding_items(s, root, scans, evidence, limit, offset, finding_id))
         return _FINDINGS.validate_python(ctx)
 
     def scans_section(self) -> tuple[list[rm.ScanItem], list[rm.EvidenceFile]]:
@@ -474,12 +506,21 @@ class ReportService:
         root: str,
         scans: dict[str, Scan],
         evidence_by_id: dict[str, Evidence],
+        limit: int | None = None,
+        offset: int = 0,
+        finding_id: str | None = None,
     ) -> Iterator[dict[str, Any]]:
-        rank = {sev: i for i, sev in enumerate(reversed(SEVERITIES))}
-        items = sorted(
-            s.scalars(select(Finding).options(selectinload(Finding.changes))),
-            key=lambda f: (rank.get(f.severity, 99), f.short_id),
+        # Sıra: önem (yüksekten), sonra kısa kimlik; SQL'de (sayfa alınabilsin)
+        rank = case(
+            {sev: i for i, sev in enumerate(reversed(SEVERITIES))},
+            value=Finding.severity,
+            else_=99,
         )
+        fq = select(Finding).options(selectinload(Finding.changes))
+        if finding_id is not None:
+            fq = fq.where(Finding.short_id == finding_id)
+        items = list(s.scalars(fq.order_by(rank, Finding.short_id).limit(limit).offset(offset)))
+        paged = limit is not None or offset > 0 or finding_id is not None
         # Bulgu kaynakları tek sorguda (FindingRepository.sources ile aynı sıra)
         sources: dict[str, list[_Src]] = defaultdict(list)
         q = (
@@ -495,8 +536,18 @@ class ReportService:
             .where(EntityObservation.entity_type == "finding")
             .order_by(ObservationRow.observed_at, ObservationRow.created_at)
         )
-        for fid, scan_id, ev_id, locator, parser_id, created in s.execute(q):
-            sources[fid].append(_Src(scan_id, ev_id, locator, parser_id, created))
+        ids = [f.id for f in items]
+        queries = (
+            [
+                q.where(EntityObservation.entity_id.in_(ids[i : i + 500]))
+                for i in range(0, len(ids), 500)
+            ]
+            if paged
+            else [q]
+        )
+        for query in queries:
+            for fid, scan_id, ev_id, locator, parser_id, created in s.execute(query):
+                sources[fid].append(_Src(scan_id, ev_id, locator, parser_id, created))
         for f in items:
             evidence = []
             for row in sources.get(f.id, []):
@@ -519,7 +570,10 @@ class ReportService:
             )
 
     def _sources(
-        self, s: Session, kinds: tuple[str, ...] = ("service", "endpoint")
+        self,
+        s: Session,
+        kinds: tuple[str, ...] = ("service", "endpoint"),
+        services: Sequence[str] | None = None,
     ) -> dict[str, dict[str, list[_Src]]]:
         """Rapor için kaynaklar, SQL'de özetlenmiş (gözlemler belleğe alınmaz):
 
@@ -537,8 +591,17 @@ class ReportService:
                 .group_by(EntityObservation.entity_id, ObservationRow.scan_id)
                 .order_by(first)
             )
-            for eid, scan_id, created in s.execute(q):
-                out["service"][eid].append(_Src(scan_id, None, "", "", created))
+            parts = (
+                [
+                    q.where(EntityObservation.entity_id.in_(list(services[i : i + 500])))
+                    for i in range(0, len(services), 500)
+                ]
+                if services is not None
+                else [q]
+            )
+            for part in parts:
+                for eid, scan_id, created in s.execute(part):
+                    out["service"][eid].append(_Src(scan_id, None, "", "", created))
         if "endpoint" in kinds:
             # SQLite: MAX() ile seçilen satırın diğer sütunları da o satırdandır
             q2 = (
@@ -559,12 +622,27 @@ class ReportService:
         return out
 
     @staticmethod
-    def _endpoint_rows(s: Session) -> list[_Ep]:
-        """Uç noktalar URL sırasıyla, hafif demetler olarak (ORM nesnesi kurulmaz)."""
+    def _endpoint_rows(s: Session, services: Sequence[str] | None = None) -> list[_Ep]:
+        """Uç noktalar URL sırasıyla, hafif demetler olarak (ORM nesnesi kurulmaz).
+        ``services``: yalnızca bu servislerin uç noktaları (sayfa)."""
+        if services is not None:
+            out = [
+                ep
+                for i in range(0, len(services), 500)
+                for ep in ReportService._endpoint_rows_where(
+                    s, Endpoint.service_id.in_(list(services[i : i + 500]))
+                )
+            ]
+            return sorted(out, key=lambda e: e.url)
+        return ReportService._endpoint_rows_where(s, None)
+
+    @staticmethod
+    def _endpoint_rows_where(s: Session, cond: Any) -> list[_Ep]:
         techs: dict[str, list[_Tech]] = defaultdict(list)
-        for eid, name, version in s.execute(
-            select(Technology.endpoint_id, Technology.name, Technology.version)
-        ):
+        tq = select(Technology.endpoint_id, Technology.name, Technology.version)
+        if cond is not None:
+            tq = tq.join(Endpoint, Endpoint.id == Technology.endpoint_id).where(cond)
+        for eid, name, version in s.execute(tq):
             techs[eid].append(_Tech(name, version))
         q = select(
             Endpoint.id,
@@ -576,6 +654,8 @@ class ReportService:
             Endpoint.title,
             Endpoint.redirect_to,
         ).order_by(Endpoint.url)
+        if cond is not None:
+            q = q.where(cond)
         return [_Ep(*row, technologies=techs.get(row[0], [])) for row in s.execute(q)]
 
 

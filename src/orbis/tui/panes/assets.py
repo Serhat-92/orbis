@@ -34,7 +34,13 @@ from orbis.tui.text import plain
 if TYPE_CHECKING:
     from orbis.tui.app import OrbisApp
 
-Node = HostNode | ServiceNode | EndpointNode | SuggestionView | str
+
+class More:
+    """Ağacın sonundaki "daha fazla host" satırı (sayfalama)."""
+
+
+Node = HostNode | ServiceNode | EndpointNode | SuggestionView | More | str
+HOST_PAGE = 200  # büyük workspace'te ağaç sayfa sayfa (Faz 7 dal 6)
 
 
 @dataclass(frozen=True)
@@ -99,9 +105,13 @@ class AssetsPane(Pane):
             id="legend",
         )
 
+    page_limit = HOST_PAGE
+
     def fetch(self) -> AssetsData:
         app = cast("OrbisApp", self.app).bridge.application
-        return AssetsData(self.views.asset_tree(), tuple(app.correlation_suggestions.list()))
+        return AssetsData(
+            self.views.asset_tree(self.page_limit), tuple(app.correlation_suggestions.list())
+        )
 
     def show(self, full: AssetsData) -> None:
         data = full.tree
@@ -118,6 +128,17 @@ class AssetsPane(Pane):
                 sn = hn.add(service_label(s), data=s, expand=True)
                 for e in s.endpoints:
                     sn.add_leaf(endpoint_label(e), data=e)
+        rest = data.total_hosts - len(data.hosts)
+        if rest > 0:
+            tree.root.add_leaf(
+                Text(
+                    _("… {n} host daha — Enter: sonraki {page}").format(
+                        n=rest, page=min(rest, HOST_PAGE)
+                    ),
+                    style="dim",
+                ),
+                data=More(),
+            )
         # Bir host'un adı olarak zaten görünen aday tekrar listelenmez
         shown = {h.ip for h in data.hosts} | {n for h in data.hosts for n in h.hostnames}
         for value in data.candidates:
@@ -141,6 +162,10 @@ class AssetsPane(Pane):
 
     def on_tree_node_selected(self, event: Tree.NodeSelected[Node]) -> None:
         node = event.node.data
+        if isinstance(node, More):
+            self.page_limit += HOST_PAGE
+            self.reload()
+            return
         if isinstance(node, ServiceNode) and node.conflicts:
             self.controller.resolve_conflict(node.key)
 
@@ -161,6 +186,8 @@ class AssetsPane(Pane):
             detail.update(self._endpoint_detail(node))
         elif isinstance(node, SuggestionView):
             detail.update(self._suggestion_detail(node))
+        elif isinstance(node, More):
+            detail.update(Text(_("Sonraki host'ları yüklemek için Enter.")))
         elif isinstance(node, str) and node:
             detail.update(
                 plain(node, "bold")

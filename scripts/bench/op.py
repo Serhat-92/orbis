@@ -14,21 +14,28 @@ import sys
 import time
 from pathlib import Path
 
-from orbis.core.application import Application
+START = time.perf_counter()
+
+from orbis.core.application import Application  # noqa: E402
 
 
 async def _tui_open(app: Application) -> None:
+    """TUI ilk açılış: pano içeriği (sayılar, son taramalar) görünene kadar. Değişiklik satırı
+    ve öneriler ayrı yüklenir; ilk açılışa sayılmaz."""
+    from textual.widgets import Static  # noqa: PLC0415
+
     from orbis.tui.app import OrbisApp  # noqa: PLC0415
-    from orbis.tui.panes.base import Pane  # noqa: PLC0415
 
     tui = OrbisApp(app)
     async with tui.run_test(size=(120, 40)) as pilot:
         deadline = time.monotonic() + 600
         while time.monotonic() < deadline:
-            await pilot.pause(0.05)
-            panes = list(tui.query(Pane))
-            dash = [p for p in panes if p.id == "pane-dashboard"]
-            if dash and dash[0].loaded and not any(w.is_running for w in tui.workers):
+            await pilot.pause(0.02)
+            found = list(tui.query("#summary"))
+            if found and isinstance(found[0], Static) and "Host:" in str(found[0].render()):
+                # Süreç başından pano içeriğine (içe aktarmalar dahil); kapanışta arka plan
+                # işçilerinin beklenmesi sayılmaz.
+                print(f"SECONDS {time.perf_counter() - START:.2f}", flush=True)
                 return
         raise SystemExit("TUI açılışı zaman aşımı")
 

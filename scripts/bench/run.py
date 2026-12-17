@@ -21,6 +21,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import tempfile
 import time
 from contextlib import closing
 from pathlib import Path
@@ -37,10 +38,19 @@ NAME = "bench"
 def measure(argv: list[str], env: dict[str, str]) -> dict[str, float]:
     """Bir alt süreç: duvar saati süresi ve o sürecin zirve RSS'i (wait4)."""
     start = time.perf_counter()
-    proc = subprocess.Popen(argv, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-    _pid, status, usage = os.wait4(proc.pid, 0)
-    seconds = time.perf_counter() - start
-    err = proc.stderr.read().decode(errors="replace") if proc.stderr else ""
+    # Çıktılar geçici dosyaya: borunun dolup alt sürecin takılması olmaz
+    with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as errf:
+        proc = subprocess.Popen(argv, env=env, stdout=out, stderr=errf)
+        _pid, status, usage = os.wait4(proc.pid, 0)
+        seconds = time.perf_counter() - start
+        out.seek(0)
+        errf.seek(0)
+        lines = out.read().decode(errors="replace").splitlines()
+        err = errf.read().decode(errors="replace")
+    # İşlem kendi süresini bildirebilir (ör. TUI: pano içeriğine kadar; kapanış sayılmaz)
+    reported = [ln.split()[1] for ln in lines if ln.startswith("SECONDS ")]
+    if reported:
+        seconds = float(reported[-1])
     code = os.waitstatus_to_exitcode(status)
     if code not in (0, 6):  # 6: workflow onay bekliyor (kullanılmaz)
         raise SystemExit(f"başarısız ({code}): {' '.join(argv)}\n{err[-2000:]}")

@@ -121,6 +121,13 @@ class AssetTree:
     hosts: tuple[HostNode, ...]
     candidates: tuple[str, ...]  # kapsam adayı adlar (ağaçta "?" ile)
     diff_label: str | None  # "0001 → 0004"
+    total_hosts: int = 0  # sayfalama: gösterilenden fazlası varsa "daha fazla" satırı
+
+
+@dataclass(frozen=True)
+class FindingsPage:
+    items: list[Finding]
+    total: int
 
 
 @dataclass(frozen=True)
@@ -269,11 +276,15 @@ class ViewService:
         return Overview(
             workspace=info.name,
             mode=info.mode,
-            summary=self._reports().summary(),
+            summary=self._reports().summary(changes=False),
             recent=tuple(scans[:8]),
             running=tuple(s for s in scans if s.state in ("RUNNING", "READY")),
             waiting_runs=waiting,
         )
+
+    def changes_summary(self) -> str | None:
+        """Panodaki değişiklik satırı; ayrı yüklenir (son iki çalışmanın farkı pahalıdır)."""
+        return self._reports().changes_summary()
 
     def suggestions(self) -> list[SuggestionRow]:
         """Öneri motoru kurulu araçları ister; ``health`` araç sürümlerini sorgular (hedefe
@@ -286,15 +297,17 @@ class ViewService:
         ]
 
     # ------------------------------------------------------------------ varlıklar
-    def asset_tree(self) -> AssetTree:
-        marks, label = self._diff_marks()
+    def asset_tree(self, limit: int | None = None) -> AssetTree:
+        """Varlık ağacı; ``limit``: ilk bu kadar host (TUI sayfası, aynı sıra)."""
+        marks, label, stale = self._diff_marks_and_stale()
         svc_counts, ep_counts = self._finding_counts()
         hosts = tuple(
             self._host_node(h, marks, svc_counts, ep_counts)
-            for h in self._reports().hosts_section()
+            for h in self._reports().hosts_section(limit, 0, stale)
         )
         candidates = tuple(c.value for c in self._candidates().list().items)
-        return AssetTree(hosts, candidates, label)
+        total = self._reports().summary(changes=False).hosts
+        return AssetTree(hosts, candidates, label, total)
 
     def _host_node(
         self,
@@ -344,19 +357,29 @@ class ViewService:
         )
 
     def _diff_marks(self) -> tuple[dict[str, str], str | None]:
-        """Son çalışmaya göre NEW / CHANGED / REMOVED / UNVERIFIED (UNCHANGED işaretlenmez)."""
+        marks, label, _stale = self._diff_marks_and_stale()
+        return marks, label
+
+    def _diff_marks_and_stale(self) -> tuple[dict[str, str], str | None, dict[str, str]]:
+        """Son çalışmaya göre NEW / CHANGED / REMOVED / UNVERIFIED (UNCHANGED işaretlenmez) ve
+        raporun bayat işaretleri (REMOVED / UNVERIFIED); fark bir kez hesaplanır."""
         diffs = self._diffs()
         try:
             old, new = diffs.last_runs()
         except InputError:
-            return {}, None
+            return {}, None, {}
         result = diffs.compare(old, new)
         marks = {
             e.key: ("NEW" if e.status is DiffStatus.NEW_FIRST_COVERAGE else e.status.value)
             for e in result.entries
             if e.status is not DiffStatus.UNCHANGED
         }
-        return marks, f"{result.old_label} → {result.new_label}"
+        stale = {
+            e.key: e.status.value
+            for e in result.entries
+            if e.status in (DiffStatus.REMOVED, DiffStatus.UNVERIFIED)
+        }
+        return marks, f"{result.old_label} → {result.new_label}", stale
 
     def _finding_counts(self) -> tuple[dict[str, int], dict[str, int]]:
         """Açık bulgu sayıları: servis anahtarı → n (servis düzeyi), URL → n (endpoint)."""
@@ -417,8 +440,13 @@ class ViewService:
     def findings(self) -> list[Finding]:
         return self._reports().findings_section()
 
+    def findings_page(self, limit: int) -> FindingsPage:
+        """İlk ``limit`` bulgu (TUI sayfası; tam listeyle aynı sıra) ve toplam."""
+        items = self._reports().findings_section(limit)
+        return FindingsPage(items, self._reports().finding_count())
+
     def finding(self, finding_id: str) -> FindingDetail:
-        found = next((f for f in self.findings() if f.id == finding_id), None)
+        found = next(iter(self._reports().findings_section(finding_id=finding_id)), None)
         if found is None:
             raise InputError(_("Bulgu bulunamadı: {sid}").format(sid=finding_id), code="E1010")
         view = self._findings().show(finding_id)

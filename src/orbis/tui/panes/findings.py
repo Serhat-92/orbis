@@ -7,12 +7,14 @@ from textual.app import ComposeResult
 from textual.containers import VerticalScroll
 from textual.widgets import DataTable, Static
 
-from orbis.core.services.views import FindingDetail
+from orbis.core.services.views import FindingDetail, FindingsPage
 from orbis.i18n import _
 from orbis.reporting.model import Finding
 from orbis.tui.fmt import severity, when
 from orbis.tui.panes.base import Pane, refill, row, table
 from orbis.tui.text import plain
+
+FINDINGS_PAGE = 500  # büyük workspace: tablo sayfa sayfa (Faz 7 dal 6)
 
 
 class FindingsPane(Pane):
@@ -29,28 +31,45 @@ class FindingsPane(Pane):
         with VerticalScroll():
             yield Static(Text(_("Ayrıntı için bir bulgu seçin.")), id="finding-detail")
 
-    def fetch(self) -> list[Finding]:
-        return self.views.findings()
+    page_limit = FINDINGS_PAGE
+    more = 0
 
-    def show(self, data: list[Finding]) -> None:
+    def fetch(self) -> FindingsPage:
+        return self.views.findings_page(self.page_limit)
+
+    def show(self, page: FindingsPage) -> None:
+        data = page.items
         self.rows = data
+        self.more = page.total - len(data)
         t = self.query_one("#findings-table", DataTable)
         t_rows: list[list[Text]] = []
         for f in data:
             t_rows.append(
                 row(f.id, severity(f.severity), f.title, f.location, f.confidence, f.status)
             )
+        if self.more > 0:  # büyük workspace: sayfa sayfa (Faz 7 dal 6)
+            label = _("… {n} bulgu daha — Enter: sonraki {page}").format(
+                n=self.more, page=min(self.more, FINDINGS_PAGE)
+            )
+            t_rows.append(row("…", "", label, "", "", ""))
         refill(t, t_rows)
         if not data:
             self.query_one("#finding-detail", Static).update(Text(_("Bulgu yok.")))
 
     def on_data_table_row_selected(self, event: DataTable.RowSelected) -> None:
         rows = getattr(self, "rows", None)
+        more_row = rows is not None and self.more > 0 and event.cursor_row == len(rows)
+        if event.data_table.id == "findings-table" and more_row:
+            self.page_limit += FINDINGS_PAGE
+            self.reload()
+            return
         if event.data_table.id == "findings-table" and rows and event.cursor_row < len(rows):
             self.controller.finding_status(rows[event.cursor_row])
 
     def on_data_table_row_highlighted(self, event: DataTable.RowHighlighted) -> None:
         if event.data_table.id != "findings-table" or not getattr(self, "rows", None):
+            return
+        if event.cursor_row >= len(self.rows):  # "daha fazla" satırı
             return
         fid = self.rows[event.cursor_row].id
         self.run_worker(lambda: self._detail(fid), thread=True, exclusive=True, group="finding")

@@ -155,18 +155,18 @@ msgstr "Name"
 #: orbis/cli/render/preview.py:52
 #: orbis/tui/actions/scan.py:106
 #: orbis/tui/actions/workflow.py:138
-#: orbis/tui/panes/assets.py:191
+#: orbis/tui/panes/assets.py:218
 msgid "Kapsam"
 msgstr "Scope"
 
 #: orbis/cli/commands/assets.py:149
-#: orbis/tui/panes/dashboard.py:80
+#: orbis/tui/panes/dashboard.py:118
 msgid "Açık servis"
 msgstr "Open services"
 
 #: orbis/cli/commands/assets.py:149
 #: orbis/cli/commands/scope.py:188
-#: orbis/tui/panes/assets.py:221
+#: orbis/tui/panes/assets.py:248
 #: orbis/tui/panes/scope.py:47
 msgid "İlk görülme"
 msgstr "First seen"
@@ -208,8 +208,8 @@ msgstr "Weak signals"
 #: orbis/cli/commands/misc.py:108
 #: orbis/cli/commands/plugin.py:114
 #: orbis/tui/panes/dashboard.py:38
-#: orbis/tui/panes/findings.py:27
-#: orbis/tui/panes/findings.py:69
+#: orbis/tui/panes/findings.py:29
+#: orbis/tui/panes/findings.py:88
 #: orbis/tui/panes/scans.py:26
 #: orbis/tui/panes/settings.py:51
 #: orbis/tui/panes/workflows.py:37
@@ -243,8 +243,8 @@ msgstr "Number of records to skip from the start"
 #: orbis/cli/commands/assets.py:52
 #: orbis/cli/commands/suggest.py:59
 #: orbis/cli/commands/workspace.py:74
-#: orbis/tui/panes/assets.py:218
-#: orbis/tui/panes/assets.py:197
+#: orbis/tui/panes/assets.py:245
+#: orbis/tui/panes/assets.py:224
 msgid "Servis"
 msgstr "Service"
 
@@ -266,8 +266,8 @@ msgstr "Conflict"
 
 #: orbis/cli/commands/assets.py:90
 #: orbis/cli/commands/findings.py:60
-#: orbis/tui/panes/assets.py:240
-#: orbis/tui/panes/findings.py:27
+#: orbis/tui/panes/assets.py:267
+#: orbis/tui/panes/findings.py:29
 msgid "Başlık"
 msgstr "Title"
 
@@ -571,14 +571,14 @@ msgid "Bulgular ve durum yaşam döngüsü."
 msgstr "Findings and their status life cycle."
 
 #: orbis/cli/commands/findings.py:60
-#: orbis/tui/panes/findings.py:27
+#: orbis/tui/panes/findings.py:29
 msgid "Önem"
 msgstr "Severity"
 
 #: orbis/cli/commands/findings.py:60
 #: orbis/cli/commands/plugin.py:114
-#: orbis/tui/panes/findings.py:27
-#: orbis/tui/panes/findings.py:68
+#: orbis/tui/panes/findings.py:29
+#: orbis/tui/panes/findings.py:87
 msgid "Güven"
 msgstr "Confidence"
 
@@ -587,7 +587,7 @@ msgid "info | low | … | critical"
 msgstr "info | low | … | critical"
 
 #: orbis/cli/commands/findings.py:57
-#: orbis/tui/panes/findings.py:45
+#: orbis/tui/panes/findings.py:57
 msgid "Bulgu yok."
 msgstr "No findings."
 
@@ -611,7 +611,7 @@ msgid "⚠ resolved işaretlendikten sonra yeniden görüldü"
 msgstr "⚠ seen again after being marked resolved"
 
 #: orbis/cli/commands/findings.py:147
-#: orbis/tui/panes/findings.py:82
+#: orbis/tui/panes/findings.py:101
 msgid "Durum geçmişi"
 msgstr "Status history"
 
@@ -1328,7 +1328,7 @@ msgstr "Action"
 
 #: orbis/cli/commands/scope.py:100
 #: orbis/cli/commands/scope.py:188
-#: orbis/tui/panes/assets.py:250
+#: orbis/tui/panes/assets.py:277
 #: orbis/tui/panes/scope.py:43
 #: orbis/tui/panes/scope.py:47
 msgid "Tür"
@@ -1863,7 +1863,7 @@ msgstr "Scope rules"
 
 #: orbis/cli/commands/workspace.py:72
 #: orbis/cli/render/preview.py:48
-#: orbis/tui/panes/dashboard.py:82
+#: orbis/tui/panes/dashboard.py:120
 #: orbis/tui/panes/dashboard.py:38
 #: orbis/tui/panes/scans.py:26
 #: orbis/tui/panes/workflows.py:43
@@ -1988,7 +1988,7 @@ msgid "sudo ile — yalnızca bu araç süreci ⚠"
 msgstr "with sudo — only this tool process ⚠"
 
 #: orbis/cli/render/preview.py:70
-#: orbis/tui/panes/findings.py:70
+#: orbis/tui/panes/findings.py:89
 #: orbis/tui/panes/settings.py:51
 msgid "Açıklama"
 msgstr "Description"
@@ -2251,31 +2251,31 @@ msgstr "{value} is not a candidate waiting for a scope decision."
 msgid "Geçersiz aday: {value!r}"
 msgstr "Invalid candidate: {value!r}"
 
-#: orbis/core/services/correlation_suggestions.py:241
+#: orbis/core/services/correlation_suggestions.py:258
 msgid "Açık öneriler: orbis assets suggestions"
 msgstr "Open suggestions: orbis assets suggestions"
 
-#: orbis/core/services/correlation_suggestions.py:221
+#: orbis/core/services/correlation_suggestions.py:238
 msgid "Bilinmeyen durum: {state}"
 msgstr "Unknown state: {state}"
 
-#: orbis/core/services/correlation_suggestions.py:240
+#: orbis/core/services/correlation_suggestions.py:257
 msgid "Öneri bulunamadı: {id}"
 msgstr "Suggestion not found: {id}"
 
-#: orbis/core/services/correlation_suggestions.py:246
+#: orbis/core/services/correlation_suggestions.py:263
 msgid "{id} için karar zaten verilmiş: {state}"
 msgstr "A decision was already made for {id}: {state}"
 
-#: orbis/core/services/correlation_suggestions.py:268
+#: orbis/core/services/correlation_suggestions.py:285
 msgid "korelasyon önerisi {id}"
 msgstr "correlation suggestion {id}"
 
-#: orbis/core/services/correlation_suggestions.py:222
+#: orbis/core/services/correlation_suggestions.py:239
 msgid "Geçerli durumlar: {states}"
 msgstr "Valid states: {states}"
 
-#: orbis/core/services/correlation_suggestions.py:262
+#: orbis/core/services/correlation_suggestions.py:279
 msgid "Kanonik kayıt önerideki iki kayıttan biri olmalı: {a}, {b}"
 msgstr ""
 "The canonical record must be one of the two records in the suggestion: {a}, {b}"
@@ -2366,7 +2366,7 @@ msgid ""
 msgstr ""
 "Comparison needs at least two completed scans with the same tool and targets."
 
-#: orbis/core/services/diff.py:113
+#: orbis/core/services/diff.py:117
 msgid "Eski ve yeni taramalar kesişmemeli."
 msgstr "Old and new scans must not overlap."
 
@@ -2414,7 +2414,7 @@ msgstr "A note is required for '{new}'."
 
 #: orbis/core/services/findings.py:150
 #: orbis/core/services/findings.py:191
-#: orbis/core/services/views.py:423
+#: orbis/core/services/views.py:451
 msgid "Bulgu bulunamadı: {sid}"
 msgstr "Finding not found: {sid}"
 
@@ -3971,105 +3971,113 @@ msgstr "Shortcuts"
 msgid "Esc veya ? ile kapatın."
 msgstr "Close with Esc or ?."
 
-#: orbis/tui/panes/assets.py:190
+#: orbis/tui/panes/assets.py:217
 msgid "Adlar"
 msgstr "Names"
 
-#: orbis/tui/panes/assets.py:219
+#: orbis/tui/panes/assets.py:246
 msgid "Ürün / Sürüm"
 msgstr "Product / Version"
 
-#: orbis/tui/panes/assets.py:220
+#: orbis/tui/panes/assets.py:247
 msgid "Kaynaklar"
 msgstr "Sources"
 
-#: orbis/tui/panes/assets.py:239
+#: orbis/tui/panes/assets.py:266
 msgid "Durum kodu"
 msgstr "Status code"
 
-#: orbis/tui/panes/assets.py:241
+#: orbis/tui/panes/assets.py:268
 msgid "Teknolojiler"
 msgstr "Technologies"
 
-#: orbis/tui/panes/assets.py:251
+#: orbis/tui/panes/assets.py:278
 msgid "Güçlü işaret"
 msgstr "Strong signals"
 
-#: orbis/tui/panes/assets.py:193
+#: orbis/tui/panes/assets.py:220
 msgid "Birleştirildi"
 msgstr "Merged"
 
-#: orbis/tui/panes/assets.py:195
+#: orbis/tui/panes/assets.py:222
 msgid "Takma adlar"
 msgstr "Aliases"
 
-#: orbis/tui/panes/assets.py:205
+#: orbis/tui/panes/assets.py:232
 msgid "Zaman çizelgesi"
 msgstr "Timeline"
 
-#: orbis/tui/panes/assets.py:223
-#: orbis/tui/panes/assets.py:243
+#: orbis/tui/panes/assets.py:250
+#: orbis/tui/panes/assets.py:270
 msgid "Son çalışmada"
 msgstr "In the last run"
 
-#: orbis/tui/panes/assets.py:225
-#: orbis/tui/panes/assets.py:245
+#: orbis/tui/panes/assets.py:252
+#: orbis/tui/panes/assets.py:272
 msgid "Açık bulgu"
 msgstr "Open findings"
 
-#: orbis/tui/panes/assets.py:92
+#: orbis/tui/panes/assets.py:98
 msgid "Varlıklar"
 msgstr "Assets"
 
-#: orbis/tui/panes/assets.py:98
-#: orbis/tui/panes/assets.py:138
+#: orbis/tui/panes/assets.py:104
+#: orbis/tui/panes/assets.py:159
 msgid "● kapsam içi  ? kapsam adayı  ⇄ çelişkili gözlem  ⚠ açık bulgu"
 msgstr ""
 "● in scope  ? scope candidate  ⇄ conflicting observation  ⚠ open finding"
 
-#: orbis/tui/panes/assets.py:111
+#: orbis/tui/panes/assets.py:121
 msgid "Envanter boş."
 msgstr "The inventory is empty."
 
-#: orbis/tui/panes/assets.py:128
+#: orbis/tui/panes/assets.py:149
 msgid "Olası aynı varlıklar (öneri)"
 msgstr "Possibly the same asset (suggestion)"
 
-#: orbis/tui/panes/assets.py:209
+#: orbis/tui/panes/assets.py:236
 msgid "ilk görülme"
 msgstr "first seen"
 
-#: orbis/tui/panes/assets.py:209
+#: orbis/tui/panes/assets.py:236
 msgid "görüldü"
 msgstr "seen"
 
-#: orbis/tui/panes/assets.py:231
-#: orbis/tui/panes/dashboard.py:81
+#: orbis/tui/panes/assets.py:258
+#: orbis/tui/panes/dashboard.py:119
 msgid "Endpoint"
 msgstr "Endpoints"
 
-#: orbis/tui/panes/assets.py:264
+#: orbis/tui/panes/assets.py:291
 msgid "Öneri yalnızca bir öneridir; kendiliğinden birleştirilmez. Karar:"
 msgstr ""
 "A suggestion is only a suggestion; it is never merged automatically. Decide with:"
 
-#: orbis/tui/panes/assets.py:96
+#: orbis/tui/panes/assets.py:102
 msgid "Ayrıntı için bir varlık seçin."
 msgstr "Select an asset for details."
 
-#: orbis/tui/panes/assets.py:170
+#: orbis/tui/panes/assets.py:135
+msgid "… {n} host daha — Enter: sonraki {page}"
+msgstr "… {n} more hosts — Enter: next {page}"
+
+#: orbis/tui/panes/assets.py:190
+msgid "Sonraki host'ları yüklemek için Enter."
+msgstr "Press Enter to load the next hosts."
+
+#: orbis/tui/panes/assets.py:197
 msgid "Kapsam kararı: orbis scope candidates accept|reject <değer>"
 msgstr "Scope decision: orbis scope candidates accept|reject <value>"
 
-#: orbis/tui/panes/dashboard.py:79
+#: orbis/tui/panes/dashboard.py:117
 msgid "Host"
 msgstr "Hosts"
 
-#: orbis/tui/panes/dashboard.py:83
+#: orbis/tui/panes/dashboard.py:121
 msgid "Bulgu"
 msgstr "Findings"
 
-#: orbis/tui/panes/dashboard.py:84
+#: orbis/tui/panes/dashboard.py:122
 msgid "Önceki çalışmaya göre değişiklik"
 msgstr "Changes since the previous run"
 
@@ -4081,7 +4089,7 @@ msgstr "Enter: preview the selected suggestion"
 msgid "Olaylar"
 msgstr "Events"
 
-#: orbis/tui/panes/dashboard.py:73
+#: orbis/tui/panes/dashboard.py:91
 msgid "Şu an öneri yok."
 msgstr "No suggestions right now."
 
@@ -4101,20 +4109,24 @@ msgstr "Running work"
 msgid "Son taramalar"
 msgstr "Recent scans"
 
-#: orbis/tui/panes/dashboard.py:99
+#: orbis/tui/panes/dashboard.py:104
 msgid "Workflow {run}: devam ediyor"
 msgstr "Workflow {run}: in progress"
 
-#: orbis/tui/panes/findings.py:27
-#: orbis/tui/panes/findings.py:67
+#: orbis/tui/panes/findings.py:29
+#: orbis/tui/panes/findings.py:86
 msgid "Konum"
 msgstr "Location"
 
-#: orbis/tui/panes/findings.py:75
+#: orbis/tui/panes/findings.py:51
+msgid "… {n} bulgu daha — Enter: sonraki {page}"
+msgstr "… {n} more findings — Enter: next {page}"
+
+#: orbis/tui/panes/findings.py:94
 msgid "Kanıt zinciri"
 msgstr "Evidence chain"
 
-#: orbis/tui/panes/findings.py:30
+#: orbis/tui/panes/findings.py:32
 msgid "Ayrıntı için bir bulgu seçin."
 msgstr "Select a finding for details."
 

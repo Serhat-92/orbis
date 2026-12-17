@@ -427,3 +427,16 @@ def test_streamed_empty_report_is_byte_identical(
     monkeypatch.setattr(report_mod, "utcnow", lambda: datetime(2026, 1, 1, tzinfo=UTC))
     expected = report_mod.render(app.reports.build_model(), fmt)
     assert app.reports.generate(fmt, "empty").path.read_text(encoding="utf-8") == expected
+
+
+async def test_paged_sections_are_slices_of_the_full_model(rich: Application) -> None:
+    """TUI sayfaları (Faz 7 dal 6): her sayfa tam modeldeki aynı dilimdir."""
+    model = rich.reports.build_model()
+    assert len(model.hosts) >= 1 and len(model.findings) >= 2
+    for limit, offset in ((1, 0), (1, 1), (2, 1), (5, 100)):
+        assert rich.reports.hosts_section(limit, offset) == model.hosts[offset : offset + limit]
+        assert (
+            rich.reports.findings_section(limit, offset) == model.findings[offset : offset + limit]
+        )
+    one = model.findings[1]
+    assert rich.reports.findings_section(finding_id=one.id) == [one]

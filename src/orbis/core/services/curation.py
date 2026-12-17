@@ -197,41 +197,43 @@ class CurationService:
                 return "hostname", hn.id, hn.name
         raise InputError(_("Varlık bulunamadı: {value}").format(value=value), code="E1010")
 
-    def merge(self, canonical: str, alias: str, note: str = "") -> Merge:
-        def fn(s: Session) -> Merge:
-            ctype, cid, cname = self._entity(s, canonical)
-            atype, aid, aname = self._entity(s, alias)
-            if ctype != atype:
-                raise InputError(
-                    _("Yalnızca aynı türden kayıtlar birleştirilebilir (IP↔IP, ad↔ad)."),
-                    code="E1014",
-                )
-            if cid == aid:
-                raise InputError(_("Bir kayıt kendisiyle birleştirilemez."), code="E1014")
-            aliases = s.scalars(select(EntityAlias).where(EntityAlias.entity_type == ctype)).all()
-            if any(a.alias_id == aid for a in aliases):
-                raise InputError(
-                    _("{aname} zaten bir kayda birleştirilmiş.").format(aname=aname),
-                    fix=_("Önce ayırın: orbis assets unmerge {aname}").format(aname=aname),
-                    code="E1014",
-                )
-            if any(a.alias_id == cid for a in aliases):
-                raise InputError(
-                    _("{cname} bir takma ad; zincir kurulamaz.").format(cname=cname),
-                    fix=_("Kanonik kaydı hedef olarak verin."),
-                    code="E1014",
-                )
-            if any(a.canonical_id == aid for a in aliases):
-                raise InputError(
-                    _("{aname} başka kayıtların kanonik kaydı; önce onları ayırın.").format(
-                        aname=aname
-                    ),
-                    code="E1014",
-                )
-            s.add(EntityAlias(entity_type=ctype, alias_id=aid, canonical_id=cid, note=note))
-            return Merge(ctype, cname, aname)
+    def merge_in(self, s: Session, canonical: str, alias: str, note: str = "") -> Merge:
+        """Birleştirmeyi verilen oturumda yazar (aynı işlemde başka kayıt yazanlar için: korelasyon
+        önerisinin kabulü). Denetim kaydını çağıran yazar."""
+        ctype, cid, cname = self._entity(s, canonical)
+        atype, aid, aname = self._entity(s, alias)
+        if ctype != atype:
+            raise InputError(
+                _("Yalnızca aynı türden kayıtlar birleştirilebilir (IP↔IP, ad↔ad)."),
+                code="E1014",
+            )
+        if cid == aid:
+            raise InputError(_("Bir kayıt kendisiyle birleştirilemez."), code="E1014")
+        aliases = s.scalars(select(EntityAlias).where(EntityAlias.entity_type == ctype)).all()
+        if any(a.alias_id == aid for a in aliases):
+            raise InputError(
+                _("{aname} zaten bir kayda birleştirilmiş.").format(aname=aname),
+                fix=_("Önce ayırın: orbis assets unmerge {aname}").format(aname=aname),
+                code="E1014",
+            )
+        if any(a.alias_id == cid for a in aliases):
+            raise InputError(
+                _("{cname} bir takma ad; zincir kurulamaz.").format(cname=cname),
+                fix=_("Kanonik kaydı hedef olarak verin."),
+                code="E1014",
+            )
+        if any(a.canonical_id == aid for a in aliases):
+            raise InputError(
+                _("{aname} başka kayıtların kanonik kaydı; önce onları ayırın.").format(
+                    aname=aname
+                ),
+                code="E1014",
+            )
+        s.add(EntityAlias(entity_type=ctype, alias_id=aid, canonical_id=cid, note=note))
+        return Merge(ctype, cname, aname)
 
-        out = self.db.write(fn)
+    def merge(self, canonical: str, alias: str, note: str = "") -> Merge:
+        out = self.db.write(lambda s: self.merge_in(s, canonical, alias, note))
         self.audit.write(
             "asset.merged",
             type=out.entity_type,

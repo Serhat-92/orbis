@@ -2148,9 +2148,46 @@ msgstr "{value} is not a candidate waiting for a scope decision."
 msgid "Geçersiz aday: {value!r}"
 msgstr "Invalid candidate: {value!r}"
 
+#: orbis/core/services/correlation_suggestions.py:243
+msgid "Açık öneriler: orbis assets suggestions"
+msgstr "Open suggestions: orbis assets suggestions"
+
+#: orbis/core/services/correlation_suggestions.py:223
+msgid "Bilinmeyen durum: {state}"
+msgstr "Unknown state: {state}"
+
+#: orbis/core/services/correlation_suggestions.py:242
+msgid "Öneri bulunamadı: {id}"
+msgstr "Suggestion not found: {id}"
+
+#: orbis/core/services/correlation_suggestions.py:248
+msgid "{id} için karar zaten verilmiş: {state}"
+msgstr "A decision was already made for {id}: {state}"
+
+#: orbis/core/services/correlation_suggestions.py:270
+msgid "korelasyon önerisi {id}"
+msgstr "correlation suggestion {id}"
+
+#: orbis/core/services/correlation_suggestions.py:224
+msgid "Geçerli durumlar: {states}"
+msgstr "Valid states: {states}"
+
+#: orbis/core/services/correlation_suggestions.py:264
+msgid "Kanonik kayıt önerideki iki kayıttan biri olmalı: {a}, {b}"
+msgstr ""
+"The canonical record must be one of the two records in the suggestion: {a}, {b}"
+
 #: orbis/core/services/curation.py:58
 msgid "Örnek: 192.0.2.10:tcp/80 veya 192.0.2.10:80"
 msgstr "Example: 192.0.2.10:tcp/80 or 192.0.2.10:80"
+
+#: orbis/core/services/curation.py:207
+msgid "Yalnızca aynı türden kayıtlar birleştirilebilir (IP↔IP, ad↔ad)."
+msgstr "Only records of the same kind can be merged (IP↔IP, name↔name)."
+
+#: orbis/core/services/curation.py:211
+msgid "Bir kayıt kendisiyle birleştirilemez."
+msgstr "A record cannot be merged with itself."
 
 #: orbis/core/services/curation.py:57
 msgid "Servis biçimi tanınmadı: {text}"
@@ -2168,13 +2205,9 @@ msgstr "Invalid port: {port}"
 msgid "Varlık bulunamadı: {value}"
 msgstr "Asset not found: {value}"
 
-#: orbis/core/services/curation.py:206
-msgid "Yalnızca aynı türden kayıtlar birleştirilebilir (IP↔IP, ad↔ad)."
-msgstr "Only records of the same kind can be merged (IP↔IP, name↔name)."
-
-#: orbis/core/services/curation.py:210
-msgid "Bir kayıt kendisiyle birleştirilemez."
-msgstr "A record cannot be merged with itself."
+#: orbis/core/services/curation.py:222
+msgid "Kanonik kaydı hedef olarak verin."
+msgstr "Give the canonical record as the target."
 
 #: orbis/core/services/curation.py:94
 msgid "Servis bulunamadı: {ip}:{transport}/{port}"
@@ -2188,9 +2221,17 @@ msgstr "Resolvable attributes: {v0}"
 msgid "Çözüm yalnızca kaynakların raporladığı değerler arasından seçilir."
 msgstr "A resolution can only be chosen among the values the sources reported."
 
+#: orbis/core/services/curation.py:215
+msgid "{aname} zaten bir kayda birleştirilmiş."
+msgstr "{aname} is already merged into a record."
+
 #: orbis/core/services/curation.py:221
-msgid "Kanonik kaydı hedef olarak verin."
-msgstr "Give the canonical record as the target."
+msgid "{cname} bir takma ad; zincir kurulamaz."
+msgstr "{cname} is an alias; chains cannot be built."
+
+#: orbis/core/services/curation.py:227
+msgid "{aname} başka kayıtların kanonik kaydı; önce onları ayırın."
+msgstr "{aname} is the canonical record of other records; detach them first."
 
 #: orbis/core/services/curation.py:130
 msgid "'{value}' bu servis için gözlenmiş bir {attribute} değeri değil."
@@ -2200,29 +2241,17 @@ msgstr "'{value}' is not an observed {attribute} value for this service."
 msgid "Bu servis için {attribute} çözümü yok."
 msgstr "There is no {attribute} resolution for this service."
 
-#: orbis/core/services/curation.py:214
-msgid "{aname} zaten bir kayda birleştirilmiş."
-msgstr "{aname} is already merged into a record."
+#: orbis/core/services/curation.py:216
+msgid "Önce ayırın: orbis assets unmerge {aname}"
+msgstr "Detach it first: orbis assets unmerge {aname}"
 
-#: orbis/core/services/curation.py:220
-msgid "{cname} bir takma ad; zincir kurulamaz."
-msgstr "{cname} is an alias; chains cannot be built."
-
-#: orbis/core/services/curation.py:226
-msgid "{aname} başka kayıtların kanonik kaydı; önce onları ayırın."
-msgstr "{aname} is the canonical record of other records; detach them first."
-
-#: orbis/core/services/curation.py:254
+#: orbis/core/services/curation.py:256
 msgid "{aname} birleştirilmiş bir kayıt değil."
 msgstr "{aname} is not a merged record."
 
 #: orbis/core/services/curation.py:134
 msgid "Gözlenen değerler: {v0}"
 msgstr "Observed values: {v0}"
-
-#: orbis/core/services/curation.py:215
-msgid "Önce ayırın: orbis assets unmerge {aname}"
-msgstr "Detach it first: orbis assets unmerge {aname}"
 
 #: orbis/core/services/diff.py:29
 msgid "En az bir tarama kimliği gerekli."

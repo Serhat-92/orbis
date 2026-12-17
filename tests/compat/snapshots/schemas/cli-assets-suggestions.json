@@ -1,0 +1,123 @@
+{
+  "$defs": {
+    "suggestion": {
+      "additionalProperties": false,
+      "properties": {
+        "a": {
+          "type": "string"
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "b": {
+          "type": "string"
+        },
+        "canonical": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "decided_at": {
+          "format": "date-time",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "pattern": "^S-[0-9]{4,}$",
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        },
+        "signals": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "tls",
+                  "body",
+                  "favicon",
+                  "title",
+                  "webserver",
+                  "ports"
+                ]
+              },
+              "note": {
+                "type": "string"
+              },
+              "strength": {
+                "enum": [
+                  "strong",
+                  "weak"
+                ]
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "value",
+              "strength"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "state": {
+          "enum": [
+            "open",
+            "accepted",
+            "rejected"
+          ]
+        },
+        "strong_signals": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "type": {
+          "enum": [
+            "host",
+            "hostname"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "a",
+        "b",
+        "state",
+        "strong_signals",
+        "signals",
+        "canonical",
+        "note",
+        "actor",
+        "decided_at"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/Serhat-92/orbis/blob/main/docs/schemas/cli-assets-suggestions.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Korelasyon Seviye 3 önerileri. Liste (assets suggestions [--state]) dizi; accept/reject karara bağlanan tek öneriyi verir. a ve b gösterim sırasındadır (IP adresleri sayısal, sonra adlar); hiçbir zaman kendiliğinden birleştirme yapılmaz.",
+  "oneOf": [
+    {
+      "items": {
+        "$ref": "#/$defs/suggestion"
+      },
+      "type": "array"
+    },
+    {
+      "$ref": "#/$defs/suggestion"
+    }
+  ],
+  "title": "orbis assets suggestions"
+}

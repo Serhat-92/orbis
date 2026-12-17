@@ -129,7 +129,7 @@ footer { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .5rem
 </dl>
 <ul class="evidence">
 <li><strong>Kanıt:</strong> <a href="../scans/0002/raw.json"><code>scans/0002/raw.json</code></a> (/0/plugins/nginx) — whatweb, tarama 0002; <span class="muted">SHA-256 <code><sha256></code></span><br>komut: <code>whatweb -a 1 &#39;--log-json=&lt;workspace&gt;/scans/0002/raw.json&#39; --color=never --no-errors --follow-redirect=never -- http://192.0.2.10:18080/</code></li>
-<li><strong>Kanıt:</strong> <a href="../scans/0003/raw.jsonl"><code>scans/0003/raw.jsonl</code></a> (line:1/tech/0) — httpx, tarama 0003; <span class="muted">SHA-256 <code><sha256></code></span><br>komut: <code>httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o &#39;&lt;workspace&gt;/scans/0003/raw.jsonl&#39; -silent -no-color -duc</code></li>
+<li><strong>Kanıt:</strong> <a href="../scans/0003/raw.jsonl"><code>scans/0003/raw.jsonl</code></a> (line:1/tech/0) — httpx, tarama 0003; <span class="muted">SHA-256 <code><sha256></code></span><br>komut: <code>httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o &#39;&lt;workspace&gt;/scans/0003/raw.jsonl&#39; -silent -no-color -duc</code></li>
 </ul>
 </article>
 <article class="finding">
@@ -174,9 +174,9 @@ footer { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .5rem
 <h3>D-0001 · <span class="mono">http://192.0.2.10:18080/</span></h3>
 <dl class="meta">
 <dt>Durum kodu</dt><dd>200</dd>
-<dt>Kaynak</dt><dd>httpx (tarama 0003, parser httpx_jsonl@1)</dd>
+<dt>Kaynak</dt><dd>httpx (tarama 0003, parser httpx_jsonl@2)</dd>
 <dt>Kanıt</dt><dd><a href="../scans/0003/raw.jsonl"><code>scans/0003/raw.jsonl</code></a> (line:1)</dd>
-<dt>Komut</dt><dd><code>httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o &#39;&lt;workspace&gt;/scans/0003/raw.jsonl&#39; -silent -no-color -duc</code></dd>
+<dt>Komut</dt><dd><code>httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o &#39;&lt;workspace&gt;/scans/0003/raw.jsonl&#39; -silent -no-color -duc</code></dd>
 </dl>
 <h3>D-0002 · <span class="mono">http://192.0.2.10:18080/admin</span></h3>
 <dl class="meta">
@@ -229,7 +229,7 @@ footer { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: .5rem
 <tbody>
 <tr><td>0001</td><td><ts></td><td>nmap 7.95</td><td><code>nmap -sV --top-ports 1000 --max-rate 300 -oX &#39;&lt;workspace&gt;/scans/0001/raw.xml&#39; --stats-every 10s -- 192.0.2.10</code></td><td>COMPLETED / parse OK</td></tr>
 <tr><td>0002</td><td><ts></td><td>whatweb 0.5.5</td><td><code>whatweb -a 1 &#39;--log-json=&lt;workspace&gt;/scans/0002/raw.json&#39; --color=never --no-errors --follow-redirect=never -- http://192.0.2.10:18080/</code></td><td>COMPLETED / parse OK</td></tr>
-<tr><td>0003</td><td><ts></td><td>httpx 1.6.9</td><td><code>httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o &#39;&lt;workspace&gt;/scans/0003/raw.jsonl&#39; -silent -no-color -duc</code></td><td>COMPLETED / parse OK</td></tr>
+<tr><td>0003</td><td><ts></td><td>httpx 1.6.9</td><td><code>httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o &#39;&lt;workspace&gt;/scans/0003/raw.jsonl&#39; -silent -no-color -duc</code></td><td>COMPLETED / parse OK</td></tr>
 <tr><td>0004</td><td><ts></td><td>ffuf 2.1.0</td><td><code>ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H &#39;Authorization: ***REDACTED***</code></td><td>COMPLETED / parse OK</td></tr>
 <tr><td>0005</td><td><ts></td><td>nmap 7.95</td><td><code>nmap -sV --top-ports 1000 --max-rate 300 -oX &#39;&lt;workspace&gt;/scans/0005/raw.xml&#39; --stats-every 10s -- 192.0.2.10</code></td><td>COMPLETED / parse OK</td></tr>
 </tbody>

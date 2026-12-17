@@ -32,6 +32,7 @@ TOOL_BY_PARSER = {
     "nmap_xml@1": "nmap",
     "whatweb_json@1": "whatweb",
     "httpx_jsonl@1": "httpx",
+    "httpx_jsonl@2": "httpx",
     "ffuf_json@1": "ffuf",
     "gobuster_text@1": "gobuster",
     "dnsx_jsonl@1": "dnsx",

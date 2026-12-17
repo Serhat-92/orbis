@@ -15,7 +15,13 @@ from orbis.core.services.workflow_executor import SilentUI
 from orbis.workflow.loader import load_workflow
 from orbis.workflow.state import RunState, TaskState
 from orbis.workflow.templates import templates_dir
-from tests.integration.conftest import LAB_HOST, LAB_PORTS, LAB_WEB_PORT, require_tool
+from tests.integration.conftest import (
+    LAB_HOST,
+    LAB_PORTS,
+    LAB_SSH_PORT,
+    LAB_WEB_PORT,
+    require_tool,
+)
 
 pytestmark = pytest.mark.integration
 WF = templates_dir() / "web-recon-basic.yaml"  # pakette gelen şablon
@@ -26,8 +32,10 @@ def test_web_recon_basic_end_to_end(lab_app: Application, lab_url: str) -> None:
         require_tool(tool)
     wf = load_workflow(WF)
     # Ön doğrulama: workflow yalnızca lab'a gidebilir (hedef ve portlar girdilerden)
-    inputs = {"target": LAB_HOST, "ports": LAB_PORTS}
-    assert inputs["target"] == "127.0.0.1" and set(LAB_PORTS.split(",")) == {"18080", "12222"}
+    # Yalnızca web-static ve ssh (TLS lab portları korelasyon Seviye 3 testleri içindir)
+    ports = f"{LAB_WEB_PORT},{LAB_SSH_PORT}"
+    inputs = {"target": LAB_HOST, "ports": ports}
+    assert inputs["target"] == "127.0.0.1" and set(ports.split(",")) == {"18080", "12222"}
     assert wf.step("services").with_["ports"] == "${inputs.ports}"
 
     ex = lab_app.workflow_executor(SilentUI())

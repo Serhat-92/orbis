@@ -18,7 +18,7 @@ FILES = sorted(p.name for p in SCHEMAS.glob("*.json"))
 
 def test_every_published_schema_is_frozen() -> None:
     assert "report-v1.json" in FILES and "plugin-manifest-v1.json" in FILES
-    assert len([f for f in FILES if f.startswith("cli-")]) == 7
+    assert len([f for f in FILES if f.startswith("cli-")]) == 8
 
 
 @pytest.mark.parametrize("name", FILES)

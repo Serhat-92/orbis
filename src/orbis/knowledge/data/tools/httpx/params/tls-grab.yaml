@@ -1,0 +1,2 @@
+token: -tls-grab
+summary: "Hedefle TLS el sıkışmasındaki sertifika bilgisi (parmak izi, CN/SAN, yayıncı). Yalnızca hedefin kendisine bağlanır; korelasyon Seviye 3 sinyali."

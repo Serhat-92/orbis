@@ -16,7 +16,7 @@ Kaynak: [Faz 7 planı](plans/faz-7.md) (dal 1, `faz-7/stability-contract`), kara
 | **Workspace şeması** | v0.6+ ile oluşturulmuş bir workspace v1.x'te açılır ve otomatik göç edilir; göçten önce yedek alınır. Geri göç (downgrade) desteklenmez. | `tests/compat/test_workspaces.py` (`tests/compat/workspaces/`: her sürümden dondurulmuş küçük workspace) |
 | **CLI çıkış kodları** | 0–6'nın anlamı değişmez; yeni kod yalnızca eklenir. | `tests/compat/test_codes.py`, `tests/unit/test_exit_codes.py` |
 | **Hata kodları** | `E####` kodlarının anlamı değişmez, kod kaldırılmaz; yeni kod eklenir. | `tests/compat/test_codes.py` (bilgi tabanındaki kod listesi) |
-| **CLI `--json` çıktıları** | Aşağıdaki 7 komutun çıktısı yayımlanmış şemaya uyar; alan yalnızca eklenir. | `tests/unit/test_cli_json_schemas.py` (çıktı ↔ şema), `tests/compat/test_schema_snapshots.py` (şema ↔ anlık görüntü) |
+| **CLI `--json` çıktıları** | Aşağıdaki 8 komutun çıktısı yayımlanmış şemaya uyar; alan yalnızca eklenir. | `tests/unit/test_cli_json_schemas.py` (çıktı ↔ şema), `tests/compat/test_schema_snapshots.py` (şema ↔ anlık görüntü) |
 | **JSON rapor şeması** | `report-v1.json`'a yalnızca isteğe bağlı alan eklenir; kırıcı değişiklik `report-v2` demektir. | `tests/unit/test_report_formats.py` (rapor ↔ şema), `tests/compat/test_schema_snapshots.py` |
 
 ### `--json` taahhüdündeki komutlar
@@ -30,10 +30,11 @@ Kaynak: [Faz 7 planı](plans/faz-7.md) (dal 1, `faz-7/stability-contract`), kara
 | `orbis --json scope check <hedef>` | [cli-scope-check.json](schemas/cli-scope-check.json) |
 | `orbis --json plugin list` | [cli-plugin-list.json](schemas/cli-plugin-list.json) |
 | `orbis --json workflow status [çalışma]` | [cli-workflow-status.json](schemas/cli-workflow-status.json) — liste ya da tekil; `workflow run`, `approve`, `resume` da tekil biçimi verir |
+| `orbis --json assets suggestions [--state …]` | [cli-assets-suggestions.json](schemas/cli-assets-suggestions.json) — liste; `accept`, `reject` tekil öneriyi verir |
 
 Diğer komutların `--json` çıktısı var ama taahhüt dışındadır (ileride eklenebilir).
 
-### `--json` kuralları (7 komutun hepsi)
+### `--json` kuralları (8 komutun hepsi)
 
 - **Tek belge, stdout'ta.** Hata durumunda stdout boştur; hata insan okunur biçimde stderr'e
   yazılır ve anlam çıkış kodundadır (`E####` kodu iletide). `--json`'da stdout'a bir hata

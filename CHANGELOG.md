@@ -4,6 +4,48 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### KIRICI (Faz 7 dal 5: korelasyon Seviye 3)
+- **KIRICI (yalnızca geri göç yok):** şema 9, yalnızca yeni tablo, mevcut tablolarda değişiklik
+  yok. Göç `0009_correlation_suggestions` yalnızca `correlation_suggestions` tablosunu ekler; test,
+  0008 ve 0009'daki her mevcut tablonun sütun, dizin ve yabancı anahtarlarını karşılaştırır. v0.6+
+  workspace'leri açılışta yedek alınarak göç eder; göç edilmiş bir workspace eski orbis
+  sürümleriyle açılamaz (geri göç desteklenmez, `docs/stability.md`).
+
+### Added (Faz 7 dal 5: korelasyon Seviye 3, spec 8.2)
+- `orbis assets suggestions [--state open|accepted|rejected|all]`, `accept <ID> [--canonical]`,
+  `reject <ID>`: "bu iki kayıt aynı varlık olabilir" önerileri. Hiçbir zaman kendiliğinden
+  birleştirmez. Ayrıntı ve eşik: `docs/correlation-l3.md`.
+  - **Eşik:** en az iki bağımsız güçlü işaret: TLS sertifika parmak izi, kök sayfa gövde özeti
+    (200, ≥ 256 bayt), favicon özeti. Zayıf işaretler (başlık, `Server`, port kümesi) tek başına
+    öneri üretmez. İkiden fazla kayıtta görülen değer zayıfa düşer.
+  - **Kabul** `assets merge` yoludur; birleştirme ve karar aynı veritabanı işleminde yazılır.
+    **Ret** kalıcıdır.
+  - Öneri hiçbir taramanın, workflow'un ya da kapsam kararının girdisi değildir (testli).
+  - Öneri hesabı ağ kullanmaz (ağsız ad alanı testi).
+  - TUI Varlıklar ağacında açık öneriler listelenir.
+- `httpx_jsonl@2`: `@1`'in gözlemlerine yalnızca `body_sha256`, `tls_fingerprint_sha256`,
+  `tls_subject_cn`, `tls_subject_an`, `tls_issuer_cn`, `tls_self_signed` ve `favicon_sha256`
+  ekler. Alan adları lab'a karşı yakalanmış gerçek httpx v1.13.0 çıktısından. `@1` değişmeden
+  kayıtlı; replay ikisini de doğrular.
+  - `favicon_sha256` yalnızca durum 200 + `image/*` + boyut sınırı içindeki `/favicon.ico`
+    yanıtından; 404/yönlendirme/HTML sayılmaz.
+- httpx profilleri `-hash sha256` (ek istek yok) ve `-tls-grab` (yalnızca hedefle el sıkışma)
+  ile çalışır.
+- `orbis scan web --tool httpx --favicon`: her URL'nin aynı kökenindeki `/favicon.ico` ayrı bir
+  hedef olarak eklenir; kendi kapsam kararından ve ADR-013 doğrulamasından geçer. httpx
+  `-favicon` kullanılmaz (sayfadaki bağlantıyı başka hostlardan isteyebilir).
+- Eski taramaların ham çıktısı Seviye 3 işaretlerini taşımaz: öneriler yalnızca yeniden taranmış
+  kayıtlar içindir.
+- KIRICI değil — yalnızca ekleme: `tests/compat/snapshots/schemas/cli-assets-suggestions.json`
+  (yeni `--json` şeması; mevcut şemalar değişmedi).
+- Lab:
+  - uygulama A `127.0.0.1:18443` ve `127.0.0.2:18443` (aynı sertifika/içerik/favicon),
+    uygulama B `127.0.0.2:18444`;
+  - TLS sertifikaları lab açılırken `lab/gen-certs.sh` ile üretilir, depoya commit edilmez;
+  - lab hedefleri açık bir adres:port listesidir; `127.0.0.0/8`'in tamamı serbest değildir
+    (ağ bekçisi ve entegrasyon kapsamı).
+- `tests/compat/workspaces/schema8-replay`: replay içeren dondurulmuş şema 8 workspace'i.
+
 ### CI (araç kurulumu)
 - Yeni `tools` işi lab araçlarını bir kez hazırlıyor, her birini kendi önbellek anahtarıyla
   (araç + sürüm + Go sürümü + runner OS) yazıyor; `integration` yalnızca önbellekten alıyor,

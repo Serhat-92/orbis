@@ -13,7 +13,8 @@ from orbis.parsers.base import ParseContext, get_parser
 ROOT = Path(__file__).parent
 FIXTURES = ROOT.parent / "fixtures"
 
-# fixture dizini → (parser, dosya uzantıları, target_hint)
+# anahtar → (parser, dosya uzantıları, target_hint). Anahtar fixture dizinidir; bir dizini birden
+# çok parser sürümü okuyorsa ek anahtarlar FIXTURE_DIR ile o dizine bağlanır.
 PARSERS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     "nmap": ("nmap_xml@1", (".xml",), ()),
     "ffuf": ("ffuf_json@1", (".json",), ()),
@@ -21,13 +22,16 @@ PARSERS: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] = {
     "httpx": ("httpx_jsonl@1", (".jsonl",), ()),
     "gobuster": ("gobuster_text@1", (".txt",), ("http://192.0.2.10:18080/",)),
     "dnsx": ("dnsx_jsonl@1", (".jsonl",), ()),
+    # @2 (korelasyon Seviye 3) aynı httpx fixture'larını okur; @1 golden'ları değişmez
+    "httpx@2": ("httpx_jsonl@2", (".jsonl",), ()),
 }
+FIXTURE_DIR = {"httpx@2": "httpx"}
 
 
 def fixtures() -> list[tuple[str, Path]]:
     out: list[tuple[str, Path]] = []
     for tool, (_ref, exts, _hint) in PARSERS.items():
-        for p in sorted((FIXTURES / tool).rglob("*")):
+        for p in sorted((FIXTURES / FIXTURE_DIR.get(tool, tool)).rglob("*")):
             if p.suffix in exts and p.is_file():
                 out.append((tool, p))
     return out
@@ -45,7 +49,7 @@ def render(fixture: Path, tool: str = "nmap") -> dict[str, object]:
 
 
 def golden_path(fixture: Path, tool: str = "nmap") -> Path:
-    rel = fixture.relative_to(FIXTURES / tool)
+    rel = fixture.relative_to(FIXTURES / FIXTURE_DIR.get(tool, tool))
     return ROOT / PARSERS[tool][0] / rel.with_suffix(".json")
 
 

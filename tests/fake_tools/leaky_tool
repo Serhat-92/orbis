@@ -3,7 +3,7 @@
 
 Yalnızca ağsız ad alanında çalıştırılır; belgeleme aralığına (192.0.2.0/24) TCP ve UDP denemesi
 ve cdncheck'in IPv6 yoklamasını taklit eden ama VERİ GÖNDEREN bir UDP denemesi yapar.
-Mod: argv[1] = tcp | udp | probe-send | probe-only | clean
+Mod: argv[1] = tcp | udp | probe-send | probe-only | clean | loopback-other
 """
 import socket
 import sys
@@ -29,4 +29,10 @@ elif mode in ("probe-send", "probe-only"):
     if mode == "probe-send":
         attempt(lambda: s.sendto(b"x", ("2001:4860:4860::8888", 53)))
 elif mode == "clean":
+    # yalnızca bildirilen lab adres:port'ları (tests/netguard.py LAB_ENDPOINTS)
+    attempt(lambda: socket.create_connection(("127.0.0.1", 18080), timeout=1))
+    attempt(lambda: socket.create_connection(("127.0.0.2", 18443), timeout=1))
+elif mode == "loopback-other":
+    # loopback ama lab DEĞİL: bildirilmemiş port ve bildirilmemiş 127/8 adresi
     attempt(lambda: socket.create_connection(("127.0.0.1", 9), timeout=1))
+    attempt(lambda: socket.create_connection(("127.0.0.3", 18080), timeout=1))

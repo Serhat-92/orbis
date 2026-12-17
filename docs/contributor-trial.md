@@ -14,7 +14,7 @@
    - [docs/plugins.md](plugins.md) (plugin komutları ve SDK tablosu)
    - `templates/plugin/` (şablon)
 2. orbis'i kurun (`pip install -e .` ya da `uv sync`) ve laboratuvarı başlatın:
-   `docker compose -f lab/docker-compose.yml up -d web-static` (yalnızca `127.0.0.1:18080`).
+   `lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d web-static` (HTTP `127.0.0.1:18080`).
 3. Aşağıdaki araç için **ayrı bir paket** olarak bir orbis adaptörü yazın: şablonu kopyalayın,
    `python rename.py <ad>` ile adlandırın, manifest/adaptör/parser/KB'yi doldurun.
 4. Aracın **gerçek** çıktısını yalnızca lab hedefine (`http://127.0.0.1:18080/`) karşı yakalayın,

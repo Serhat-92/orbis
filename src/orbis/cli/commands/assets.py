@@ -7,6 +7,7 @@ from rich.tree import Tree
 
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
+from orbis.core.services.correlation_suggestions import SuggestionView
 from orbis.i18n import _
 from orbis.intelligence.correlation import describe
 from orbis.storage.tables import Finding
@@ -317,4 +318,110 @@ def unmerge_cmd(alias: str = typer.Argument(..., help=_("Ayrılacak takma ad kay
     msg.append(" ")
     msg.append_text(safe(out.canonical))
     msg.append(_(" kaydından ayrıldı."))
+    console.print(msg)
+
+
+# ---------------------------------------------------------------- korelasyon Seviye 3 önerileri
+suggestions_app = typer.Typer(
+    help=_(
+        "Korelasyon Seviye 3: 'bu iki kayıt aynı varlık olabilir' önerileri. Hiçbir zaman "
+        "kendiliğinden birleştirmez; kabul = assets merge, ret kalıcıdır."
+    ),
+    invoke_without_command=True,
+)
+app.add_typer(suggestions_app, name="suggestions")
+
+
+def _suggestion_table(rows: list[SuggestionView]) -> Table:
+    t = Table(header_style="bold")
+    for c in ("ID", "A", "B", _("Güçlü işaretler"), _("Zayıf işaretler"), _("Durum")):
+        t.add_column(c)
+    for v in rows:
+        strong = sorted({x["kind"] for x in v.signals if x.get("strength") == "strong"})
+        weak = sorted({x["kind"] for x in v.signals if x.get("strength") == "weak"})
+        state = Text(v.state)
+        if v.canonical:
+            state.append(" → ")
+            state.append_text(safe(v.canonical))
+        t.add_row(
+            safe(v.short_id),
+            safe(v.a),
+            safe(v.b),
+            safe(", ".join(strong)),
+            safe(", ".join(weak) or "—"),
+            state,
+        )
+    return t
+
+
+@suggestions_app.callback()
+def suggestions_cmd(
+    ctx: typer.Context,
+    state: str = typer.Option(
+        "open", "--state", help=_("open | accepted | rejected | all (varsayılan: open)")
+    ),
+) -> None:
+    """Önerileri listele (saklanan gözlemlerden yeniden hesaplanır; ağa dokunmaz)."""
+    if ctx.invoked_subcommand is not None:
+        return
+    if state not in ("open", "accepted", "rejected", "all"):
+        raise typer.BadParameter(_("--state open, accepted, rejected ya da all olmalı"))
+    rows = STATE.app.correlation_suggestions.list(None if state == "all" else state)
+    if STATE.json:
+        emit_json([v.as_dict() for v in rows])
+        return
+    if not rows:
+        console.print(
+            _(
+                "Öneri yok. Öneriler yalnızca Seviye 3 işaretleri olan (httpx_jsonl@2 ile yeniden "
+                "taranmış) kayıtlar için ve en az iki bağımsız güçlü işaret eşleşince çıkar."
+            )
+        )
+        return
+    console.print(_suggestion_table(rows))
+    if any(v.state == "open" for v in rows):
+        console.print(
+            _(
+                "Kendiliğinden birleştirme yapılmaz. Karar: orbis assets suggestions accept <ID> "
+                "[--canonical <kayıt>] | reject <ID>"
+            )
+        )
+
+
+@suggestions_app.command("accept")
+def suggestion_accept_cmd(
+    short_id: str = typer.Argument(..., help=_("Öneri kimliği (S-0001)")),
+    canonical: str | None = typer.Option(
+        None, "--canonical", help=_("Kanonik kayıt (varsayılan: öneride A)")
+    ),
+    note: str = typer.Option("", "--note"),
+) -> None:
+    """Öneriyi kabul et: iki kaydı birleştirir (assets merge); geri almak: assets unmerge."""
+    v = STATE.app.correlation_suggestions.accept(short_id, canonical, note)
+    if STATE.json:
+        emit_json(v.as_dict())
+        return
+    alias = v.b if v.canonical == v.a else v.a
+    msg = safe(v.short_id, "bold")
+    msg.append(_(" kabul edildi: "))
+    msg.append_text(safe(alias))
+    msg.append(" → ")
+    msg.append_text(safe(v.canonical or "", "bold"))
+    msg.append(_(" birleştirildi. Kapsam durumları ayrı kalır. Geri almak için: "))
+    msg.append_text(safe(_("orbis assets unmerge {alias}").format(alias=alias)))
+    console.print(msg)
+
+
+@suggestions_app.command("reject")
+def suggestion_reject_cmd(
+    short_id: str = typer.Argument(..., help=_("Öneri kimliği (S-0001)")),
+    note: str = typer.Option("", "--note"),
+) -> None:
+    """Öneriyi reddet: karar kaydedilir, aynı çift bir daha önerilmez."""
+    v = STATE.app.correlation_suggestions.reject(short_id, note)
+    if STATE.json:
+        emit_json(v.as_dict())
+        return
+    msg = safe(v.short_id, "bold")
+    msg.append(_(" reddedildi; bu çift bir daha önerilmez."))
     console.print(msg)

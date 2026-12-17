@@ -10,6 +10,7 @@ from orbis.core.config import Config
 from orbis.core.events import EventBus
 from orbis.core.services.actions import ActionService
 from orbis.core.services.candidates import CandidateService
+from orbis.core.services.correlation_suggestions import CorrelationSuggestionService
 from orbis.core.services.curation import CurationService
 from orbis.core.services.diff import DiffService
 from orbis.core.services.findings import FindingService
@@ -138,6 +139,11 @@ class Application:
     @cached_property
     def curation(self) -> CurationService:
         return CurationService(self.db, self.audit, self.scans.refresh_correlation)
+
+    @cached_property
+    def correlation_suggestions(self) -> CorrelationSuggestionService:
+        """Korelasyon Seviye 3 önerileri (yalnızca öneri; kabul = assets merge)."""
+        return CorrelationSuggestionService(self.db, self.audit, self.curation)
 
     @cached_property
     def findings(self) -> FindingService:

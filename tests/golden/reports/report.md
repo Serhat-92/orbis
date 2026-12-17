@@ -53,7 +53,7 @@
 - **Güven:** firm
 - **Durum:** open
 - **Kanıt:** `scans/0002/raw.json` (/0/plugins/nginx) — whatweb, tarama 0002; komut: `whatweb -a 1 '--log-json=<workspace>/scans/0002/raw.json' --color=never --no-errors --follow-redirect=never -- http://192.0.2.10:18080/`
-- **Kanıt:** `scans/0003/raw.jsonl` (line:1/tech/0) — httpx, tarama 0003; komut: `httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc`
+- **Kanıt:** `scans/0003/raw.jsonl` (line:1/tech/0) — httpx, tarama 0003; komut: `httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc`
 - **Açıklama:** HTTP yanıtı web sunucusu yazılımının tam sürümünü içeriyor. Tek başına bir zafiyet değildir; bilinen açıklarla eşleştirmeyi kolaylaştırır.
 
 ### F-0002 · info · Yönetim paneli erişilebilir
@@ -88,9 +88,9 @@
 
 
 - **Durum kodu:** 200
-- **Kaynak:** httpx (tarama 0003, parser httpx\_jsonl@1)
+- **Kaynak:** httpx (tarama 0003, parser httpx\_jsonl@2)
 - **Kanıt:** `scans/0003/raw.jsonl` (line:1)
-- **Komut:** `httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc`
+- **Komut:** `httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc`
 
 ### D-0002 · http://192.0.2.10:18080/admin
 
@@ -146,7 +146,7 @@
 |---|---|---|---|---|
 | 0001 | <ts> | nmap 7.95 | `nmap -sV --top-ports 1000 --max-rate 300 -oX '<workspace>/scans/0001/raw.xml' --stats-every 10s -- 192.0.2.10` | COMPLETED / parse OK |
 | 0002 | <ts> | whatweb 0.5.5 | `whatweb -a 1 '--log-json=<workspace>/scans/0002/raw.json' --color=never --no-errors --follow-redirect=never -- http://192.0.2.10:18080/` | COMPLETED / parse OK |
-| 0003 | <ts> | httpx 1.6.9 | `httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc` | COMPLETED / parse OK |
+| 0003 | <ts> | httpx 1.6.9 | `httpx -u http://192.0.2.10:18080/ -title -status-code -content-length -web-server -ip -tech-detect -hash sha256 -tls-grab -rl 50 -json -o '<workspace>/scans/0003/raw.jsonl' -silent -no-color -duc` | COMPLETED / parse OK |
 | 0004 | <ts> | ffuf 2.1.0 | `ffuf -u http://192.0.2.10:18080/FUZZ -w <tmp>/words.txt -t 40 -rate 50 -mc 200,204,301,302,307,401,403,429 -H 'Authorization: ***REDACTED***` | COMPLETED / parse OK |
 | 0005 | <ts> | nmap 7.95 | `nmap -sV --top-ports 1000 --max-rate 300 -oX '<workspace>/scans/0005/raw.xml' --stats-every 10s -- 192.0.2.10` | COMPLETED / parse OK |
 

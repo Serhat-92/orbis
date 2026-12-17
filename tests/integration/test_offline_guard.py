@@ -65,9 +65,15 @@ def test_guard_allowance_never_covers_data() -> None:
     assert len(only_connect.external()) == 1  # istisnasız: o da yakalanır
 
 
-def test_guard_ignores_loopback() -> None:
+def test_guard_ignores_lab_endpoints() -> None:
     run = run_offline([str(LEAKY), "clean"], cwd=REPO)
-    assert run.attempts and run.external() == []
+    assert len(run.attempts) == 2 and run.external() == []
+
+
+def test_guard_does_not_free_all_of_loopback() -> None:
+    """127.0.0.0/8'in tamamı serbest değil: lab dışı port ya da adres dış deneme sayılır."""
+    run = run_offline([str(LEAKY), "loopback-other"], cwd=REPO)
+    assert {(a.host, a.port) for a in run.external()} == {("127.0.0.1", 9), ("127.0.0.3", 18080)}
 
 
 def test_nuclei_runs_offline(tmp_path: Path) -> None:
@@ -101,5 +107,5 @@ def test_nuclei_runs_offline(tmp_path: Path) -> None:
     # Nuclei ad alanındaki yerel sunucuya ulaştı ve şablon eşleşti
     assert '"template-id":"orbis-lab-title"' in (workdir / "raw.jsonl").read_text()
     assert run.external(allow=cdncheck_probe) == [], [a.line for a in run.external()]
-    others = [a for a in run.attempts if not a.loopback]
+    others = [a for a in run.attempts if not a.lab]
     assert all(cdncheck_probe(a) and a.call == "connect" for a in others), others

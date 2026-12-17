@@ -63,6 +63,7 @@ def _load_builtin() -> None:
         ffuf_json,
         gobuster_text,
         httpx_jsonl,
+        httpx_jsonl_v2,
         nmap_xml,
         whatweb_json,
     )

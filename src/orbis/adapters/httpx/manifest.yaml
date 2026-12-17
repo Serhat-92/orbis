@@ -1,6 +1,6 @@
 id: httpx
 name: HTTPX Adapter (ProjectDiscovery)
-version: 1.0.0
+version: 1.1.0
 plugin_api: "1"
 description: "HTTP servis doğrulama, başlık, durum kodu ve teknoloji tespiti"
 homepage: https://github.com/projectdiscovery/httpx
@@ -30,19 +30,25 @@ pin_resolved_ips: true
 risk: active-light
 target_kinds: [url, hostname, ip]
 
+# Korelasyon Seviye 3 sinyalleri (Faz 7 dal 5): -hash sha256 aynı yanıtın gövde özeti (ek istek
+# yok); -tls-grab yalnızca hedefle TLS el sıkışmasının sertifika bilgisi. httpx -favicon
+# KULLANILMAZ (sayfadaki bağlantıyı başka hostlardan isteyebilir); favicon açık bir hedef URL'dir
+# (seçenek "favicon": orbis scan web --favicon).
 profiles:
   fast:
     description: "Durum, başlık, sunucu"
-    args: ["-title", "-status-code", "-content-length", "-web-server", "-ip", "-rl", "50"]
+    args: ["-title", "-status-code", "-content-length", "-web-server", "-ip",
+           "-hash", "sha256", "-tls-grab", "-rl", "50"]
     risk: active-light
   standard:
     description: "Durum, başlık, sunucu ve teknoloji tespiti"
-    args: ["-title", "-status-code", "-content-length", "-web-server", "-ip", "-tech-detect", "-rl", "50"]
+    args: ["-title", "-status-code", "-content-length", "-web-server", "-ip", "-tech-detect",
+           "-hash", "sha256", "-tls-grab", "-rl", "50"]
     risk: active-light
   deep:
     description: "Standart + yaygın web portları"
     args: ["-title", "-status-code", "-content-length", "-web-server", "-ip", "-tech-detect",
-           "-ports", "80,443,8000,8008,8080,8443,8888,9090", "-rl", "30"]
+           "-hash", "sha256", "-tls-grab", "-ports", "80,443,8000,8008,8080,8443,8888,9090", "-rl", "30"]
     risk: active-light
 
 raw_flag_style: exact
@@ -55,7 +61,7 @@ output:
   primary:
     format: jsonl
     argv_template: ["-json", "-o", "{workdir}/raw.jsonl"]
-    parser: httpx_jsonl@1
+    parser: httpx_jsonl@2
 
 coverage:
   - check: http_probe

@@ -34,6 +34,20 @@ LINE = re.compile(r"^(?P<pid>\d+)\s+(?P<call>connect|sendto|sendmsg|write|close)
 FAILED = re.compile(r"= -1 (?!EINPROGRESS)")
 
 
+# Lab hedefleri: açıkça ve yalnızca bu adres:port'lar (lab/docker-compose.yml). 127.0.0.0/8'in
+# tamamı serbest DEĞİL: başka bir loopback adresi ya da port dış deneme sayılır.
+LAB_ENDPOINTS = frozenset(
+    {
+        ("127.0.0.1", 18080),  # web-static (HTTP)
+        ("127.0.0.1", 12222),  # ssh
+        ("127.0.0.1", 15353),  # CoreDNS
+        ("127.0.0.1", 18443),  # uygulama A (TLS)
+        ("127.0.0.2", 18443),  # uygulama A, ikinci host (korelasyon Seviye 3)
+        ("127.0.0.2", 18444),  # uygulama B (TLS, negatif örnek)
+    }
+)
+
+
 @dataclass(frozen=True)
 class Attempt:
     pid: int
@@ -44,10 +58,9 @@ class Attempt:
     line: str
 
     @property
-    def loopback(self) -> bool:
-        ip = ipaddress.ip_address(self.host)
-        mapped = getattr(ip, "ipv4_mapped", None)
-        return bool(ip.is_loopback or (mapped is not None and mapped.is_loopback))
+    def lab(self) -> bool:
+        """Bildirilen lab adres:port'larından biri mi? (yalnızca bunlar iç sayılır)"""
+        return (str(ipaddress.ip_address(self.host)), self.port) in LAB_ENDPOINTS
 
     @property
     def sends_data(self) -> bool:
@@ -66,7 +79,7 @@ class OfflineRun:
         sayılır (izin yalnızca veri göndermeyen ``connect`` içindir)."""
         out = []
         for a in self.attempts:
-            if a.loopback:
+            if a.lab:
                 continue
             if allow(a) and not a.sends_data:
                 continue

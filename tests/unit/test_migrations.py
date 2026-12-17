@@ -17,8 +17,8 @@ from orbis.storage.tables import Scan
 def test_fresh_database_reaches_head(tmp_path: Path) -> None:
     db = Database(tmp_path / "project.db")
     assert db.initialize() is None
-    assert db.current_revision() == db.head_revision() == "0008"
-    assert db.schema_version() == 8
+    assert db.current_revision() == db.head_revision() == "0009"
+    assert db.schema_version() == 9
     with db.engine.connect() as c:
         assert c.execute(text("PRAGMA journal_mode")).scalar() == "wal"
         assert c.execute(text("PRAGMA foreign_keys")).scalar() == 1
@@ -65,7 +65,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "0099"
-down_revision = "0008"
+down_revision = "0009"
 branch_labels = None
 depends_on = None
 
@@ -112,7 +112,7 @@ def test_upgrade_takes_backup_and_keeps_data(
 
     db2 = Database(path)
     backup = db2.initialize()
-    assert backup is not None and backup.name.startswith("project.db.bak-0008-")
+    assert backup is not None and backup.name.startswith("project.db.bak-0009-")
     assert db2.current_revision() == "0099"
     db2.dispose()
 
@@ -121,7 +121,7 @@ def test_upgrade_takes_backup_and_keeps_data(
         assert "note" in cols
         assert c.execute("SELECT short_id FROM scans").fetchall() == [("0001",)]
     with closing(sqlite3.connect(backup)) as c:
-        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0008",)
+        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0009",)
         assert "note" not in [r[1] for r in c.execute("PRAGMA table_info(scans)")]
 
 
@@ -229,3 +229,52 @@ def test_upgrade_from_0006_keeps_workflow_tasks(tmp_path: Path) -> None:
         row = c.execute(text("SELECT step_id, item, pgid FROM workflow_tasks")).one()
         assert tuple(row) == ("a", None, None)
     db.dispose()
+
+
+def _schema(path: Path) -> dict[str, object]:
+    """Her tablonun yapısı: sütunlar, dizinler (sütunlarıyla) ve yabancı anahtarlar.
+
+    CREATE metni karşılaştırılmaz: önceki göçlerin toplu tablo yeniden kurulumu kısıtların sırasını
+    çalıştırmadan çalıştırmaya değiştirebilir (anlam aynı)."""
+    with closing(sqlite3.connect(path)) as c:
+        out: dict[str, object] = {}
+        tables = [
+            r[0]
+            for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'table'")
+            if r[0] != "alembic_version" and not r[0].startswith("sqlite_")
+        ]
+        for t in tables:
+            cols = sorted(c.execute(f'PRAGMA table_info("{t}")').fetchall())
+            idx = sorted(
+                (
+                    unique,
+                    tuple(r[2] for r in c.execute(f'PRAGMA index_info("{name}")')),
+                )
+                for _seq, name, unique, *_ in c.execute(f'PRAGMA index_list("{t}")')
+            )
+            fks = sorted(r[2:] for r in c.execute(f'PRAGMA foreign_key_list("{t}")'))
+            out[t] = (cols, idx, fks)
+        return out
+
+
+def test_0009_only_adds_a_new_table(tmp_path: Path) -> None:
+    """Şema 9 (korelasyon önerileri): yalnızca yeni tablo; mevcut tablolar ve dizinler aynı."""
+    from alembic import command
+
+    old, new = tmp_path / "old.db", tmp_path / "new.db"
+    a = Database(old)
+    a._run(a._alembic_config(), lambda c: command.upgrade(c, "0008"))
+    a.dispose()
+    b = Database(new)
+    b._run(b._alembic_config(), lambda c: command.upgrade(c, "0008"))
+    b._run(b._alembic_config(), lambda c: command.upgrade(c, "0009"))
+    b.dispose()
+    before, after = _schema(old), _schema(new)
+    assert {k: after[k] for k in before} == before  # mevcut her tablo/dizin birebir aynı
+    assert set(after) - set(before) == {"correlation_suggestions"}
+
+    # Geri göç yalnızca yeni tabloyu kaldırır
+    b = Database(new)
+    b._run(b._alembic_config(), lambda c: command.downgrade(c, "0008"))
+    b.dispose()
+    assert _schema(new) == before

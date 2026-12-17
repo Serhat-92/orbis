@@ -1,13 +1,14 @@
 """Parser fixture'larını lab ortamındaki GERÇEK araç çıktılarından üretir (spec 17.2).
 
-    docker compose -f lab/docker-compose.yml up -d --wait
+    lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait
     ORBIS_LAB_URL=http://127.0.0.1:18080/ python scripts/capture_fixtures.py
 
-- Araçlar platformun kendisiyle çalıştırılır: kapsam yalnızca 127.0.0.1 ve lab portları
-  (18080, 12222); lab dışındaki her hedef platform tarafından reddedilir.
+- Araçlar platformun kendisiyle çalıştırılır: kapsam yalnızca lab adres:port'ları (127.0.0.1:
+  18080, 12222, 18443; 127.0.0.2: 18443, 18444); lab dışındaki her hedef platform tarafından
+  reddedilir. Yalnızca bir yakalama: ``python scripts/capture_fixtures.py httpx/l3``.
 - Her fixture'ın yanına ``<ad>.meta.yaml`` yazılır: araç, sürüm, komut satırı, varyant.
-- IP ve adlar belgeleme değerleriyle değiştirilir (127.0.0.1 → 192.0.2.10,
-  localhost → lab.example.com); mutlak yollar kaldırılır.
+- IP ve adlar belgeleme değerleriyle değiştirilir (127.0.0.1 → 192.0.2.10, 127.0.0.2 →
+  192.0.2.11, localhost → lab.example.com); mutlak yollar kaldırılır.
 - Varyantlar: ``normal`` (gerçek), ``empty`` (gerçek; sonuç üretmeyen çalıştırma),
   ``partial`` (normal çıktının deterministik olarak kesilmiş hali).
 """
@@ -37,9 +38,18 @@ ROOT = Path(__file__).resolve().parents[1]
 LAB = ROOT / "lab"
 FIXTURES = ROOT / "tests" / "fixtures"
 LAB_HOST = "127.0.0.1"
+LAB_HOST2 = "127.0.0.2"  # yalnızca korelasyon Seviye 3 ("iki host, aynı uygulama")
 LAB_URL = f"http://{LAB_HOST}:18080/"
 LAB_SSH = f"http://{LAB_HOST}:12222/"
-LAB_PORTS = "18080,12222"
+LAB_PORTS = "18080,12222,18443,18444"
+# Korelasyon Seviye 3: uygulama A iki hostta (aynı sertifika/içerik/favicon), uygulama B farklı;
+# 18080'in favicon'u yok (404: favicon sinyali sayılmamalı)
+LAB_L3 = (
+    LAB_URL,
+    f"https://{LAB_HOST}:18443/",
+    f"https://{LAB_HOST2}:18443/",
+    f"https://{LAB_HOST2}:18444/",
+)
 LAB_DNS = os.environ.get("ORBIS_LAB_DNS", "127.0.0.1:15353")  # lab CoreDNS (sistem çözücüsü değil)
 
 _PRIVATE = re.compile(
@@ -73,6 +83,7 @@ CAPTURES = [
     Capture("whatweb", "empty", LAB_SSH, {}, variant="empty"),  # HTTP olmayan lab portu
     Capture("httpx", "basic", LAB_URL, {}),
     Capture("httpx", "empty", LAB_URL, {}, raw_args=("-mc", "599"), variant="empty"),
+    Capture("httpx", "l3", LAB_L3, {"favicon": True}, derive_partial=False),
     # DNSx: yalnızca lab CoreDNS'e sorar (forward yok). 198.51.100.x yalnızca DNS yanıtında yer alır.
     Capture(
         "dnsx",
@@ -121,7 +132,8 @@ def sanitize(text: str, workspace: Path) -> str:
     text = text.replace(str(workspace.resolve()), "WORKSPACE").replace(str(workspace), "WORKSPACE")
     text = text.replace(str(ROOT), "REPO").replace(str(Path.home()), "HOME")
     text = re.sub(r"/tmp/[^\s\"'<>]*?/raw\.(xml|json|jsonl|txt)", r"raw.\1", text)
-    text = text.replace(LAB_HOST, "192.0.2.10").replace("localhost", "lab.example.com")
+    text = text.replace(LAB_HOST, "192.0.2.10").replace(LAB_HOST2, "192.0.2.11")
+    text = text.replace("localhost", "lab.example.com")
     return _PRIVATE.sub("192.0.2.20", text)
 
 
@@ -164,7 +176,10 @@ async def capture(app: Application, c: Capture) -> None:
             "source": "lab (lab/docker-compose.yml)",
             "argv": argv,
             "captured_at": utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "sanitized": "127.0.0.1→192.0.2.10, localhost→lab.example.com, mutlak yollar kaldırıldı",
+            "sanitized": (
+                "127.0.0.1→192.0.2.10, 127.0.0.2→192.0.2.11, localhost→lab.example.com, "
+                "mutlak yollar kaldırıldı"
+            ),
         }
         if note:
             meta["note"] = note
@@ -196,6 +211,9 @@ async def main() -> None:
                 LAB_HOST, RuleAction.INCLUDE, (TestType.ACTIVE_DISCOVERY, TestType.ACTIVE_WEB)
             )
         )
+        app.scope.add_rule(
+            app.scope.build_rule(LAB_HOST2, RuleAction.INCLUDE, (TestType.ACTIVE_WEB,))
+        )
         app.scope.add_rule(app.scope.build_rule(LAB_PORTS, RuleAction.INCLUDE, kind=RuleKind.PORT))
         # DNSx adları (DNS sorgusu yalnızca lab çözücüsüne gider)
         for name in ("*.lab.example", "*.refused.example"):
@@ -204,7 +222,7 @@ async def main() -> None:
             )
         only = set(sys.argv[1:])
         for c in CAPTURES:
-            if only and c.tool not in only:
+            if only and c.tool not in only and f"{c.tool}/{c.name}" not in only:
                 continue
             print(f"{c.tool}/{c.name}")
             await capture(app, c)

@@ -27,15 +27,21 @@ from orbis.scope.rules import RuleAction, RuleKind
 
 LAB_DIR = Path(__file__).parents[2] / "lab"
 LAB_HOST = "127.0.0.1"
+LAB_HOST2 = "127.0.0.2"  # yalnızca korelasyon Seviye 3 senaryosu ("iki host, aynı uygulama")
 LAB_WEB_PORT = 18080
 LAB_SSH_PORT = 12222
-LAB_PORTS = f"{LAB_WEB_PORT},{LAB_SSH_PORT}"
+LAB_TLS_A_PORT = 18443  # uygulama A: 127.0.0.1 ve 127.0.0.2
+LAB_TLS_B_PORT = 18444  # uygulama B: 127.0.0.2
+LAB_PORTS = f"{LAB_WEB_PORT},{LAB_SSH_PORT},{LAB_TLS_A_PORT},{LAB_TLS_B_PORT}"
 
 
 def _unavailable(reason: str) -> None:
     if os.environ.get("ORBIS_LAB_REQUIRED") == "1":
         pytest.fail(f"Lab gerekli ama kullanılamıyor: {reason}")
-    pytest.skip(f"Lab kullanılamıyor ({reason}): docker compose -f lab/docker-compose.yml up -d")
+    pytest.skip(
+        f"Lab kullanılamıyor ({reason}): "
+        "lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d"
+    )
 
 
 @pytest.fixture(scope="session")
@@ -71,6 +77,15 @@ def lab_app(isolated_home: Path, lab_url: str) -> Iterator[Application]:
             RuleAction.INCLUDE,
             (TestType.ACTIVE_DISCOVERY, TestType.ACTIVE_WEB),
             note="lab: docker compose yayınlanmış portları",
+        )
+    )
+    # 127.0.0.2 açık bir kural (127.0.0.0/8 değil); portlar yalnızca lab'ın yayınladıkları
+    app.scope.add_rule(
+        app.scope.build_rule(
+            LAB_HOST2,
+            RuleAction.INCLUDE,
+            (TestType.ACTIVE_WEB,),
+            note="lab: ikinci host (korelasyon Seviye 3)",
         )
     )
     app.scope.add_rule(app.scope.build_rule(LAB_PORTS, RuleAction.INCLUDE, kind=RuleKind.PORT))

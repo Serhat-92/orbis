@@ -24,7 +24,7 @@ Senaryonun amacı Bölüm 9'daki kuralı gerçek araçlarla göstermek: **bir ş
 ## 0. Laboratuvar
 
 ```bash
-docker compose -p orbis-demo -f lab/docker-compose.yml up -d --wait
+lab/gen-certs.sh && docker compose -p orbis-demo -f lab/docker-compose.yml up -d --wait
 ```
 
 ## 1. Workspace, kapsam ve kapsamın koruması

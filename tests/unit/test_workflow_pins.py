@@ -7,6 +7,7 @@ güncellemez. Bu test, bir sürüm yükseltmesinden sonra şablonun geride kalma
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).parents[2]
@@ -58,3 +59,27 @@ def test_lab_images_are_pinned_by_digest() -> None:
             name,
             image,
         )
+
+
+def test_lab_publishes_only_declared_endpoints() -> None:
+    """Lab yalnızca bildirilen adres:port'ları yayınlar; ağ bekçisinin listesiyle birebir aynı.
+
+    127.0.0.2 açık bir kuraldır; 127.0.0.0/8'in tamamı lab değildir. Sertifikalar depoda yoktur.
+    """
+    import yaml
+
+    from tests.netguard import LAB_ENDPOINTS
+
+    compose = yaml.safe_load((ROOT / "lab" / "docker-compose.yml").read_text(encoding="utf-8"))
+    published: set[tuple[str, int]] = set()
+    for svc in compose["services"].values():
+        for spec in svc.get("ports", []):
+            host, port, _ = str(spec).split("/")[0].split(":")
+            published.add((host, int(port)))
+    assert published == set(LAB_ENDPOINTS)
+    assert {h for h, _ in published} == {"127.0.0.1", "127.0.0.2"}
+    tracked = subprocess.run(
+        ["git", "ls-files", "lab"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
+    assert not [f for f in tracked if f.endswith((".key", ".crt", ".pem"))], tracked
+    assert "lab/certs/" in (ROOT / ".gitignore").read_text(encoding="utf-8").splitlines()

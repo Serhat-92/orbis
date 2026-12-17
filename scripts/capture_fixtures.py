@@ -1,6 +1,6 @@
 """Parser fixture'larını lab ortamındaki GERÇEK araç çıktılarından üretir (spec 17.2).
 
-    docker compose -f lab/docker-compose.yml up -d --wait
+    lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait
     ORBIS_LAB_URL=http://127.0.0.1:18080/ python scripts/capture_fixtures.py
 
 - Araçlar platformun kendisiyle çalıştırılır: kapsam yalnızca 127.0.0.1 ve lab portları

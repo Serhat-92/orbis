@@ -21,7 +21,7 @@ araç sürümünü, tam komut satırını, varyantı ve yakalama zamanını içe
 - Yeniden yakalama:
 
   ```bash
-  docker compose -f lab/docker-compose.yml up -d --wait
+  lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait
   ORBIS_LAB_URL=http://127.0.0.1:18080/ python scripts/capture_fixtures.py
   ```
 

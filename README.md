@@ -87,7 +87,7 @@ wordlist'ler otomatik bulunur; yoksa: `orbis config set wordlists.web.standard <
 Depodaki laboratuvar yalnızca `127.0.0.1` üzerinde iki port açar (nginx `18080`, OpenSSH `12222`):
 
 ```bash
-docker compose -f lab/docker-compose.yml up -d --wait
+lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait
 
 orbis init lab                                         # workspace + tek seferlik kullanım beyanı
 orbis scope add 127.0.0.1 --tests active-discovery,active-web
@@ -214,7 +214,7 @@ Risk durumu: [docs/risks.md](docs/risks.md).
 ruff check . && ruff format --check .
 mypy
 pytest --cov --cov-report=json && python scripts/coverage_gate.py   # birim + özellik + güvenlik + kapsam eşikleri
-docker compose -f lab/docker-compose.yml up -d --wait                # yalnızca 127.0.0.1 portları
+lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait   # yalnızca lab adres:port'ları
 ORBIS_LAB_URL=http://127.0.0.1:18080/ ORBIS_LAB_DNS=127.0.0.1:15353 pytest -m integration
 ```
 

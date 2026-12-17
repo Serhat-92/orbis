@@ -12,3 +12,4 @@ build/
 htmlcov/
 coverage.json
 requirements-audit.txt
+lab/certs/

@@ -31,7 +31,7 @@ jobs:
           scripts/ci/go_tool.sh "$(go env GOPATH)/bin" github.com/projectdiscovery/dnsx/cmd/dnsx@v1.3.1
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
       - name: Laboratuvarı başlat
-        run: docker compose -f lab/docker-compose.yml up -d --wait
+        run: lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait
       - name: Lab DNS'i doğrula
         run: |
           dig +short @127.0.0.1 -p 15353 web.lab.example

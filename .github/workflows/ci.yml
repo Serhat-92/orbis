@@ -198,8 +198,10 @@ jobs:
             # sağlık testleri (tests/integration/test_health_offline.py) araçları PATH'te arar
             echo "$HOME/.cache/orbis-tools/$t" >> "$GITHUB_PATH"
           done
-      - name: Laboratuvarı başlat (web, ssh, CoreDNS)
+      - name: Laboratuvarı başlat (web, TLS, ssh, CoreDNS)
         run: |
+          # TLS sertifikaları her açılışta üretilir; depoda yoktur (lab/gen-certs.sh)
+          lab/gen-certs.sh
           docker compose -f lab/docker-compose.yml up -d --wait
           dig +short @127.0.0.1 -p 15353 web.lab.example
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2

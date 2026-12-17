@@ -34,8 +34,8 @@ Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugi
 | 2 `faz-7/plugin-hardening` — ADR-013, ADR-012 (kabul edildi), SDK015 | ✔ [#56](https://github.com/Serhat-92/orbis/pull/56) |
 | 3 `faz-7/replay` — en küçük işe yarar Replay | ✔ [#57](https://github.com/Serhat-92/orbis/pull/57) |
 | 4 `faz-7/kb-complete` — tam KB ve çeviri | ☐ |
-| 5 `faz-7/correlation-l3` — Seviye 3 önerileri ([correlation-l3.md](correlation-l3.md)) | ⧗ PR açık |
-| 6 `faz-7/performance` — büyük workspace'ler | ☐ |
+| 5 `faz-7/correlation-l3` — Seviye 3 önerileri ([correlation-l3.md](correlation-l3.md)) | ✔ [#65](https://github.com/Serhat-92/orbis/pull/65) |
+| 6 `faz-7/performance` — büyük workspace'ler ([performance.md](performance.md)) | ⧗ PR açık |
 | 7 `faz-7/release-process` — PyPI trusted publishing ve attestation (yayın: bakımcı) | ☐ |
 | 8 `faz-7/docs` — İngilizce çekirdek belgeler | ☐ |
 | G `faz-7/guide-feedback` — harici katkıcı geri bildirimi | bekliyor |

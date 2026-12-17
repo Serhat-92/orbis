@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from datetime import UTC, datetime
+from typing import TypeVar
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -28,6 +30,7 @@ from orbis.storage.tables import (
     Technology,
 )
 
+_T = TypeVar("_T", Service, Technology)
 SERVICE_ATTRIBUTES = ("service.state", "service.product", "service.version")
 
 
@@ -42,10 +45,19 @@ class CorrelationRepository:
         self.s = session
         self.rules = reliability if reliability is not None else load_reliability()
         self._scans: dict[str, str] = {}
+        # Toplu ön yükleme (Faz 7 dal 6): yenilemede servis/teknoloji başına sorgu yerine
+        # parça başına birkaç sorgu. Yüklenmemiş kayıt için tek tek sorguya düşülür.
+        self._row_cache: dict[tuple[str, str], list[ObservationRow]] = {}
+        self._eps: dict[str, list[Endpoint]] = {}
+        self._techs: dict[str, list[Technology]] = {}
+        self._res: dict[tuple[str, str], dict[str, str]] = {}
 
     # ------------------------------------------------------------------ yardımcılar
     def _rows(self, entity_type: str, entity_id: str) -> list[ObservationRow]:
-        return list(
+        cached = self._row_cache.get((entity_type, entity_id))
+        if cached is not None:
+            return cached
+        return _ordered(
             self.s.scalars(
                 select(ObservationRow)
                 .join(EntityObservation, EntityObservation.observation_id == ObservationRow.id)
@@ -55,6 +67,49 @@ class CorrelationRepository:
                 )
             )
         )
+
+    def _prefetch_rows(self, entity_type: str, ids: Sequence[str]) -> None:
+        found: dict[str, list[ObservationRow]] = {i: [] for i in ids}
+        for eid, row in self.s.execute(
+            select(EntityObservation.entity_id, ObservationRow)
+            .join(ObservationRow, ObservationRow.id == EntityObservation.observation_id)
+            .where(
+                EntityObservation.entity_type == entity_type,
+                EntityObservation.entity_id.in_(list(ids)),
+            )
+        ):
+            found[eid].append(row)
+        for eid, rows in found.items():
+            self._row_cache[(entity_type, eid)] = _ordered(rows)
+
+    def _prefetch_services(self, services: Sequence[Service]) -> None:
+        """Bir parça servisin gözlemleri, uç noktaları, teknolojileri ve çözümleri."""
+        sids = [s.id for s in services]
+        self._prefetch_rows("service", sids)
+        eps: dict[str, list[Endpoint]] = {i: [] for i in sids}
+        for ep in self.s.scalars(select(Endpoint).where(Endpoint.service_id.in_(sids))):
+            eps[ep.service_id or ""].append(ep)
+        self._eps.update(eps)
+        ep_ids = [e.id for group in eps.values() for e in group]
+        techs: dict[str, list[Technology]] = {i: [] for i in ep_ids}
+        for j in range(0, len(ep_ids), 500):
+            for t in self.s.scalars(
+                select(Technology).where(Technology.endpoint_id.in_(ep_ids[j : j + 500]))
+            ):
+                techs[t.endpoint_id].append(t)
+        self._techs.update(techs)
+        tech_ids = [t.id for group in techs.values() for t in group]
+        for j in range(0, len(tech_ids), 500):
+            self._prefetch_rows("technology", tech_ids[j : j + 500])
+        res: dict[tuple[str, str], dict[str, str]] = {("service", i): {} for i in sids}
+        for r in self.s.scalars(
+            select(AttributeResolution).where(
+                AttributeResolution.entity_type == "service",
+                AttributeResolution.entity_id.in_(sids),
+            )
+        ):
+            res[("service", r.entity_id)][r.attribute] = r.value
+        self._res.update(res)
 
     def _scan(self, scan_id: str) -> str | None:
         if scan_id not in self._scans:
@@ -74,6 +129,9 @@ class CorrelationRepository:
         )
 
     def resolution(self, entity_type: str, entity_id: str, attribute: str) -> str | None:
+        cached = self._res.get((entity_type, entity_id))
+        if cached is not None:
+            return cached.get(attribute)
         r = self.s.scalar(
             select(AttributeResolution).where(
                 AttributeResolution.entity_type == entity_type,
@@ -106,9 +164,16 @@ class CorrelationRepository:
             elif row.type == OBS_ENDPOINT:
                 # Bir HTTP yanıtı portun açık olduğunun doğrudan kanıtıdır
                 claims["service.state"].append(self._claim("service.state", "open", row))
-        endpoints = self.s.scalars(select(Endpoint).where(Endpoint.service_id == svc.id)).all()
+        endpoints = self._eps.get(svc.id)
+        if endpoints is None:
+            endpoints = list(self.s.scalars(select(Endpoint).where(Endpoint.service_id == svc.id)))
         for ep in endpoints:
-            for tech in self.s.scalars(select(Technology).where(Technology.endpoint_id == ep.id)):
+            techs = self._techs.get(ep.id)
+            if techs is None:
+                techs = list(
+                    self.s.scalars(select(Technology).where(Technology.endpoint_id == ep.id))
+                )
+            for tech in techs:
                 if tech.name not in WEB_SERVER_TECHNOLOGIES and tech.category != "web-server":
                     continue
                 for row in self._rows("technology", tech.id):
@@ -149,10 +214,36 @@ class CorrelationRepository:
         return views
 
     # ------------------------------------------------------------------ yenileme
-    def refresh(self) -> dict[str, int]:
-        """Tüm servisler: çelişki işaretleri ve gösterilen değerler (güvenilirlik tablosu)."""
+    def _each(
+        self,
+        model: type[_T],
+        ids: Collection[str] | None,
+        prefetch: Callable[[list[_T]], None],
+    ) -> Iterator[_T]:
+        """Kayıtlar 500'lük parçalar hâlinde; her parça için ilgili veriler önceden yüklenir,
+        parça bitince önbellek boşaltılır (bellek kayıt sayısıyla büyümez)."""
+        items = list(self.s.scalars(select(model.id))) if ids is None else sorted(ids)
+        for i in range(0, len(items), 500):  # SQLite değişken sınırı
+            chunk = list(self.s.scalars(select(model).where(model.id.in_(items[i : i + 500]))))
+            prefetch(chunk)
+            yield from chunk
+            self._row_cache.clear()
+            self._eps.clear()
+            self._techs.clear()
+            self._res.clear()
+
+    def refresh(
+        self,
+        services: Collection[str] | None = None,
+        technologies: Collection[str] | None = None,
+    ) -> dict[str, int]:
+        """Çelişki işaretleri ve gösterilen değerler (güvenilirlik tablosu).
+
+        ``services``/``technologies`` verilmezse hepsi (tam yeniden değerlendirme); verilirse
+        yalnızca o kayıtlar (artımlı: bir taramanın gözlemlerinin dokunduğu kayıtlar). Bir
+        kaydın sonucu yalnızca kendi gözlemlerine ve çözümlerine bağlıdır."""
         stats = {"services_with_conflicts": 0, "technologies_reprioritized": 0}
-        for svc in self.s.scalars(select(Service)):
+        for svc in self._each(Service, services, self._prefetch_services):
             views = self.service_views(svc)
             svc.conflicts = sorted(v.short_name for v in views.values() if v.conflict)
             if svc.conflicts:
@@ -166,7 +257,11 @@ class CorrelationRepository:
                 if primary is not None:
                     setattr(svc, column, primary.value)
         rule = self.rules.get("technology.version")
-        for tech in self.s.scalars(select(Technology)):
+        for tech in self._each(
+            Technology,
+            technologies,
+            lambda chunk: self._prefetch_rows("technology", [t.id for t in chunk]),
+        ):
             claims = [
                 self._claim("technology.version", row.attributes["version"], row)
                 for row in self._rows("technology", tech.id)
@@ -177,3 +272,15 @@ class CorrelationRepository:
                 tech.version = view.primary.value
                 stats["technologies_reprioritized"] += 1
         return stats
+
+
+def _ordered(rows: Iterable[ObservationRow]) -> list[ObservationRow]:
+    """İddia sırası belirlenimci: gözlem zamanı, kayıt zamanı, kimlik (eşitlikte ilk/son seçimi
+    sorgu planına bağlı kalmasın; artımlı ve tam yenileme aynı sırayı görür)."""
+    return sorted(
+        rows,
+        key=lambda r: (_aware(r.observed_at) or _EPOCH, _aware(r.created_at) or _EPOCH, r.id),
+    )
+
+
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)

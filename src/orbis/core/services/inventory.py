@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import NamedTuple
+
+from sqlalchemy import select
 
 from orbis.core.exceptions import InputError
 from orbis.i18n import _
@@ -37,17 +40,26 @@ class HostView:
     aliases: Sequence[str] = ()  # bu kayda birleştirilmiş IP'ler
 
 
+class EndpointRow(NamedTuple):
+    url: str
+    status_code: int | None
+    content_length: int | None
+    title: str | None
+    redirect_to: str | None
+    technologies: list[str]
+
+
 class InventoryService:
     def __init__(self, db: Database) -> None:
         self.db = db
 
-    def hosts(self) -> Sequence[Host]:
+    def hosts(self, limit: int | None = None, offset: int = 0) -> Sequence[Host]:
         with self.db.session() as s:
-            return InventoryRepository(s).hosts()
+            return InventoryRepository(s).hosts(limit, offset)
 
-    def services(self) -> Sequence[Service]:
+    def services(self, limit: int | None = None, offset: int = 0) -> Sequence[Service]:
         with self.db.session() as s:
-            return InventoryRepository(s).services()
+            return InventoryRepository(s).services(limit, offset)
 
     def host_aliases(self) -> tuple[dict[str, str], dict[str, list[str]]]:
         with self.db.session() as s:
@@ -104,14 +116,43 @@ class InventoryService:
             )
         return out
 
-    def endpoints(self) -> Sequence[Endpoint]:
+    def endpoints(self, limit: int | None = None, offset: int = 0) -> Sequence[Endpoint]:
         with self.db.session() as s:
-            return InventoryRepository(s).endpoints()
+            return InventoryRepository(s).endpoints(limit, offset)
 
-    def technologies(self) -> Sequence[Technology]:
+    def endpoint_rows(self, limit: int | None = None, offset: int = 0) -> list[EndpointRow]:
+        """``endpoints`` ile aynı sıra ve alanlar, hafif demetler (ORM nesnesi kurulmaz;
+        büyük workspace'te ``assets list --type endpoint``). Teknolojiler uç nokta içinde ada
+        göre (ilişkinin okunduğu dizin sırası)."""
         with self.db.session() as s:
-            return InventoryRepository(s).technologies()
+            rows = s.execute(
+                select(
+                    Endpoint.id,
+                    Endpoint.url,
+                    Endpoint.status_code,
+                    Endpoint.content_length,
+                    Endpoint.title,
+                    Endpoint.redirect_to,
+                )
+                .order_by(Endpoint.url)
+                .limit(limit)
+                .offset(offset)
+            ).all()
+            ids = [r[0] for r in rows]
+            techs: dict[str, list[str]] = {}
+            for i in range(0, len(ids), 500):
+                for eid, name in s.execute(
+                    select(Technology.endpoint_id, Technology.name)
+                    .where(Technology.endpoint_id.in_(ids[i : i + 500]))
+                    .order_by(Technology.endpoint_id, Technology.name)
+                ):
+                    techs.setdefault(eid, []).append(name)
+        return [EndpointRow(*r[1:], technologies=techs.get(r[0], [])) for r in rows]
 
-    def history(self, limit: int = 50) -> Sequence[Scan]:
+    def technologies(self, limit: int | None = None, offset: int = 0) -> Sequence[Technology]:
         with self.db.session() as s:
-            return ScanRepository(s).list(limit)
+            return InventoryRepository(s).technologies(limit, offset)
+
+    def history(self, limit: int = 50, offset: int = 0) -> Sequence[Scan]:
+        with self.db.session() as s:
+            return ScanRepository(s).list(limit, offset)

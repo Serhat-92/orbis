@@ -46,9 +46,27 @@ class DashboardPane(Pane):
     def fetch(self) -> Overview:
         return self.views.overview()
 
+    _overview: Overview | None = None
+    _changes: str | None = None  # None: henüz yüklenmedi
+
     def reload(self) -> None:
+        self._changes = None
         super().reload()
         self.run_worker(self._suggest, thread=True, exclusive=True, group="suggestions")
+        self.run_worker(self._load_changes, thread=True, exclusive=True, group="changes")
+
+    def _load_changes(self) -> None:
+        """Son iki çalışmanın farkı (büyük workspace'te saniyeler): pano onu beklemez."""
+        try:
+            value = self.views.changes_summary() or "—"
+        except Exception:  # özet yardımcıdır; ekranı bozmamalı
+            value = "—"
+        self.deliver(self._show_changes, value)
+
+    def _show_changes(self, value: str) -> None:
+        self._changes = value
+        if self._overview is not None:
+            self._render_summary(self._overview)
 
     def _suggest(self) -> None:
         try:
@@ -74,21 +92,8 @@ class DashboardPane(Pane):
         refill(t, t_rows)
 
     def show(self, data: Overview) -> None:
-        s = data.summary
-        rows = (
-            (_("Host"), s.hosts),
-            (_("Açık servis"), s.services),
-            (_("Endpoint"), s.endpoints),
-            (_("Tarama"), s.scans),
-            (_("Bulgu"), s.findings),
-            (_("Önceki çalışmaya göre değişiklik"), s.changes or "—"),
-        )
-        text = Text()
-        for label, value in rows:
-            text.append(f"{label}: ", style="bold")
-            text.append_text(plain(value))
-            text.append("\n")
-        self.query_one("#summary", Static).update(text)
+        self._overview = data
+        self._render_summary(data)
 
         running = Text()
         for sc in data.running:
@@ -105,6 +110,23 @@ class DashboardPane(Pane):
         for sc in data.recent:
             t_rows.append(row(sc.short_id, when(sc.created_at), sc.tool, state(sc.state)))
         refill(t, t_rows)
+
+    def _render_summary(self, data: Overview) -> None:
+        s = data.summary
+        rows = (
+            (_("Host"), s.hosts),
+            (_("Açık servis"), s.services),
+            (_("Endpoint"), s.endpoints),
+            (_("Tarama"), s.scans),
+            (_("Bulgu"), s.findings),
+            (_("Önceki çalışmaya göre değişiklik"), self._changes or "…"),
+        )
+        text = Text()
+        for label, value in rows:
+            text.append(f"{label}: ", style="bold")
+            text.append_text(plain(value))
+            text.append("\n")
+        self.query_one("#summary", Static).update(text)
 
     def log_event(self, line: Text) -> None:
         self.query_one("#events", RichLog).write(line)

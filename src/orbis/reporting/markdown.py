@@ -10,13 +10,15 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from functools import cache
 from importlib import resources
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
-from jinja2 import Environment, StrictUndefined
+from jinja2 import Environment, StrictUndefined, Template
 
 from orbis.security.redaction import redact_argv, redact_text
 from orbis.security.sanitize import sanitize_text
@@ -112,6 +114,17 @@ def code_or_none(text: str | None) -> Code | None:
 def render(model: ReportModel) -> str:
     """Ortak modelden Markdown (Ek E). Model metinleri zaten temizlenmiş ve maskelenmiştir;
     ``md_escape`` yine de uygular (idempotent, derinlemesine savunma)."""
+    return _template().render({name: getattr(model, name) for name in type(model).model_fields})
+
+
+def stream(fields: Mapping[str, Any]) -> Iterator[str]:
+    """Aynı şablon, parça parça (büyük workspace: model belleğe alınmadan; Faz 7 dal 6).
+    ``fields``: model alanları; büyük listeler tek geçişlik tembel dizilerdir."""
+    return _template().generate(dict(fields))
+
+
+@cache
+def _template() -> Template:
     env = Environment(
         # Markdown çıktısı: HTML autoescape yerine her değişken md_escape ile (finalize)
         # kaçışlanır; < > & dahil (T8). Bkz. tests/security/test_report.py
@@ -123,8 +136,7 @@ def render(model: ReportModel) -> str:
         keep_trailing_newline=True,
     )
     env.globals.update(Code=Code, Raw=Raw, Cmd=code_or_none)
-    template = env.from_string(TEMPLATE.read_text(encoding="utf-8"))
-    return template.render({name: getattr(model, name) for name in type(model).model_fields})
+    return env.from_string(TEMPLATE.read_text(encoding="utf-8"))
 
 
 def digest(text: str) -> str:

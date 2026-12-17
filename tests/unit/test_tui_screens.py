@@ -327,3 +327,55 @@ async def test_assets_lists_correlation_suggestions(
         detail = screen_text(tui, tmp_path)
         assert "orbis assets suggestions accept S-0001" in detail and "favicon" in detail
     assert app.correlation_suggestions.list("accepted") == []  # yalnızca listeleme
+
+
+async def test_findings_table_pages(
+    rich: Application, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Büyük workspace (Faz 7 dal 6): bulgu tablosu sayfa sayfa; Enter sonrakini yükler."""
+    from orbis.tui.panes import findings as fp
+
+    total = len(rich.findings.query(None, None))
+    assert total >= 2
+    monkeypatch.setattr(fp, "FINDINGS_PAGE", 1)
+    monkeypatch.setattr(fp.FindingsPane, "page_limit", 1)
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "f")
+        table = tui.query_one("#findings-table", DataTable)
+        assert table.row_count == 2  # 1 bulgu + "daha fazla"
+        assert f"{total - 1} bulgu daha" in screen_text(tui, tmp_path)
+        table.focus()
+        table.move_cursor(row=1)
+        await pilot.press("enter")
+        await settle(tui, pilot)
+        assert table.row_count == min(total, 2) + (1 if total > 2 else 0)
+
+
+async def test_asset_tree_pages(
+    rich: Application, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from orbis.tui.panes import assets as ap
+
+    # İkinci bir host (sahte nmap aynı çıktıyı verir; içe aktarma ile)
+    rich.scans.import_file(
+        "nmap", Path(__file__).parents[1] / "fixtures/synthetic/nmap/7.95/basic_services.xml"
+    )
+    total = len(rich.inventory.hosts())
+    assert total >= 2
+    monkeypatch.setattr(ap, "HOST_PAGE", 1)
+    monkeypatch.setattr(ap.AssetsPane, "page_limit", 1)
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "a")
+        tree = tui.query_one("#tree", Tree)
+        hosts = [n for n in tree.root.children if type(n.data).__name__ == "HostNode"]
+        assert len(hosts) == 1
+        more = next(n for n in tree.root.children if isinstance(n.data, ap.More))
+        assert f"{total - 1} host daha" in screen_text(tui, tmp_path)
+        tree.focus()
+        tree.move_cursor(more)
+        await pilot.press("enter")
+        await settle(tui, pilot)
+        hosts = [n for n in tree.root.children if type(n.data).__name__ == "HostNode"]
+        assert len(hosts) == min(total, 2)

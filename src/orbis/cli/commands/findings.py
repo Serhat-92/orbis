@@ -45,9 +45,11 @@ def _as_dict(f: Finding) -> dict[str, object]:
 def list_cmd(
     status: str | None = typer.Option(None, "--status", help=" | ".join(STATUSES)),
     severity: str | None = typer.Option(None, "--severity", help=_("info | low | … | critical")),
+    limit: int | None = typer.Option(None, "--limit", min=1, help=_("En çok bu kadar kayıt")),
+    offset: int = typer.Option(0, "--offset", min=0, help=_("Baştan atlanacak kayıt sayısı")),
 ) -> None:
-    """Bulguları listele."""
-    items = STATE.app.findings.query(status, severity)
+    """Bulguları listele (--limit/--offset ile sayfa sayfa; sıra değişmez)."""
+    items = STATE.app.findings.query(status, severity, limit, offset)
     if STATE.json:
         emit_json([_as_dict(f) for f in items])
         return

@@ -87,7 +87,13 @@ class FindingService:
         self.db = db
         self.audit = audit
 
-    def query(self, status: str | None = None, severity: str | None = None) -> Sequence[Finding]:
+    def query(
+        self,
+        status: str | None = None,
+        severity: str | None = None,
+        limit: int | None = None,
+        offset: int = 0,
+    ) -> Sequence[Finding]:
         if status is not None and status not in STATUSES:
             raise InputError(
                 _("Durum şunlardan biri olmalı: {v0}").format(v0=", ".join(STATUSES)), code="E1015"
@@ -103,7 +109,7 @@ class FindingService:
                 q = q.where(Finding.status == status)
             if severity:
                 q = q.where(Finding.severity == severity)
-            return s.scalars(q).all()
+            return s.scalars(q.limit(limit).offset(offset)).all()
 
     def for_endpoints(self, endpoint_ids: Sequence[str]) -> dict[str, list[Finding]]:
         out: dict[str, list[Finding]] = {}

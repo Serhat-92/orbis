@@ -14,9 +14,12 @@ from orbis.plugins.health import Health
 kb_app = typer.Typer(help=_("Yerleşik bilgi sistemi."), no_args_is_help=True)
 
 
-def history_command(limit: int = typer.Option(30, "--limit")) -> None:
+def history_command(
+    limit: int = typer.Option(30, "--limit", min=1),
+    offset: int = typer.Option(0, "--offset", min=0, help=_("Baştan atlanacak kayıt sayısı")),
+) -> None:
     """Tarama geçmişi."""
-    scans = STATE.app.inventory.history(limit)
+    scans = STATE.app.inventory.history(limit, offset)
     if STATE.json:
         emit_json(
             [

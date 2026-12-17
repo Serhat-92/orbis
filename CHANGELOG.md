@@ -4,6 +4,39 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### KIRICI (Faz 7 dal 6: büyük workspace'ler)
+- **KIRICI (yalnızca geri göç yok):** şema 10, yalnızca yeni dizinler, mevcut tablo ve
+  sütunlarda değişiklik yok. Göç `0010_large_workspace_indexes` dört dizin ekler
+  (`ix_obs_scan`, `ix_eo_observation`, `ix_coverage_scan`, `ix_evidence_scan`); test, 0009 ve
+  0010'daki her tablonun sütun, yabancı anahtar ve dizinlerini karşılaştırır. v0.6+
+  workspace'leri açılışta yedek alınarak göç eder; göç edilmiş bir workspace eski orbis
+  sürümleriyle açılamaz (geri göç desteklenmez, `docs/stability.md`).
+
+### Changed (Faz 7 dal 6: performans, spec R8)
+- Taramadan sonra türetme **artımlı**: bulgular yalnızca yeni gözlemlerden, çelişki ve
+  gösterilen değerler yalnızca o gözlemlerin dokunduğu servis ve teknolojiler için yeniden
+  değerlendirilir (önceden her taramada tüm workspace). Kapsam durumları her seferinde tümüyle
+  hesaplanır. Eşdeğerlik Hypothesis ile sınanır: parça parça içe aktarma = tek seferde;
+  artımlı = tam yeniden hesap.
+- Rapor (md, html, json) **akışlı** yazılır; çıktı bayt bayt aynıdır (mevcut golden'lar ve
+  `report-v1` şeması değişmedi; yeni test akışlı çıktıyı `build_model()` + `render()` ile
+  karşılaştırır).
+- TUI: pano değişiklik satırını beklemez; varlık ağacı (200 host) ve bulgu tablosu (500 bulgu)
+  sayfa sayfa; ekranlar tüm rapor modelini kurmaz.
+- Çelişki iddialarının sırası belirlenimci (gözlem zamanı, kayıt zamanı, kimlik).
+- Zamanı olmayan gözlemde (ör. httpx) türetme gözlemin kaydedildiği anı kullanır (önceden
+  türetme anı); yeniden türetme aynı zamanları verir.
+
+### Added (Faz 7 dal 6)
+- `orbis workspace rebuild`: türetilmiş her şeyi tüm gözlemlerden yeniden hesaplar (envanter,
+  kapsam, çelişki, bulgu); kullanıcı kararlarını korur.
+- `--limit` / `--offset`: `findings list`, `assets list`, `history` (`--offset`). Varsayılanlar
+  ve `--json` şemaları değişmedi (yalnızca ekleme).
+- `scripts/bench/`: tohumlu sentetik büyük workspace üreteci ve ölçüm koşucusu (süre + zirve
+  bellek, işlem başına ayrı süreç). Büyük veri depoda yok. **Performance trend** iş akışı
+  (haftalık ve elle): kapı değil, eğilim; sonuç artefakt olarak.
+- Hedefler ve ölçümler: `docs/performance.md`.
+
 ### KIRICI (Faz 7 dal 5: korelasyon Seviye 3)
 - **KIRICI (yalnızca geri göç yok):** şema 9, yalnızca yeni tablo, mevcut tablolarda değişiklik
   yok. Göç `0009_correlation_suggestions` yalnızca `correlation_suggestions` tablosunu ekler; test,

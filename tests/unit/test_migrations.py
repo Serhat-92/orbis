@@ -17,8 +17,8 @@ from orbis.storage.tables import Scan
 def test_fresh_database_reaches_head(tmp_path: Path) -> None:
     db = Database(tmp_path / "project.db")
     assert db.initialize() is None
-    assert db.current_revision() == db.head_revision() == "0009"
-    assert db.schema_version() == 9
+    assert db.current_revision() == db.head_revision() == "0010"
+    assert db.schema_version() == 10
     with db.engine.connect() as c:
         assert c.execute(text("PRAGMA journal_mode")).scalar() == "wal"
         assert c.execute(text("PRAGMA foreign_keys")).scalar() == 1
@@ -65,7 +65,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "0099"
-down_revision = "0009"
+down_revision = "0010"
 branch_labels = None
 depends_on = None
 
@@ -112,7 +112,7 @@ def test_upgrade_takes_backup_and_keeps_data(
 
     db2 = Database(path)
     backup = db2.initialize()
-    assert backup is not None and backup.name.startswith("project.db.bak-0009-")
+    assert backup is not None and backup.name.startswith("project.db.bak-0010-")
     assert db2.current_revision() == "0099"
     db2.dispose()
 
@@ -121,7 +121,7 @@ def test_upgrade_takes_backup_and_keeps_data(
         assert "note" in cols
         assert c.execute("SELECT short_id FROM scans").fetchall() == [("0001",)]
     with closing(sqlite3.connect(backup)) as c:
-        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0009",)
+        assert c.execute("SELECT version_num FROM alembic_version").fetchone() == ("0010",)
         assert "note" not in [r[1] for r in c.execute("PRAGMA table_info(scans)")]
 
 
@@ -277,4 +277,35 @@ def test_0009_only_adds_a_new_table(tmp_path: Path) -> None:
     b = Database(new)
     b._run(b._alembic_config(), lambda c: command.downgrade(c, "0008"))
     b.dispose()
+    assert _schema(new) == before
+
+
+def test_0010_only_adds_indexes(tmp_path: Path) -> None:
+    """Şema 10 (büyük workspace dizinleri): yalnızca yeni dizinler; tablo ve sütunlar aynı."""
+    from alembic import command
+
+    old, new = tmp_path / "old.db", tmp_path / "new.db"
+    for path, rev in ((old, "0009"), (new, "0010")):
+        db = Database(path)
+        db._run(db._alembic_config(), lambda c, rev=rev: command.upgrade(c, rev))
+        db.dispose()
+    before, after = _schema(old), _schema(new)
+    assert set(before) == set(after)  # tablo eklenmedi/silinmedi
+    added: dict[str, set[object]] = {}
+    for table in before:
+        cols_b, idx_b, fks_b = before[table]  # type: ignore[misc]
+        cols_a, idx_a, fks_a = after[table]  # type: ignore[misc]
+        assert (cols_a, fks_a) == (cols_b, fks_b), table  # sütunlar ve FK aynı
+        assert set(idx_b) <= set(idx_a), table  # var olan dizin kalktı/değişmedi
+        if set(idx_a) - set(idx_b):
+            added[table] = set(idx_a) - set(idx_b)
+    assert added == {
+        "observations": {(0, ("scan_id", "replay_id"))},
+        "entity_observations": {(0, ("observation_id",))},
+        "coverage": {(0, ("scan_id",))},
+        "evidence": {(0, ("scan_id",))},
+    }
+    db = Database(new)
+    db._run(db._alembic_config(), lambda c: command.downgrade(c, "0009"))
+    db.dispose()
     assert _schema(new) == before

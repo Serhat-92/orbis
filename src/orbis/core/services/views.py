@@ -32,7 +32,7 @@ from orbis.core.services.suggestions import SuggestionService
 from orbis.core.services.workflow_runs import RunView, WorkflowRunStore
 from orbis.core.services.workspace import WorkspaceService
 from orbis.i18n import _
-from orbis.intelligence.diff import DiffStatus
+from orbis.intelligence.diff import DiffStatus, summary_text
 from orbis.intelligence.findings import FALSE_POSITIVE, RESOLVED
 from orbis.plugins.health import HealthReport
 from orbis.reporting.model import (
@@ -41,6 +41,7 @@ from orbis.reporting.model import (
     Host,
     ReportModel,
     Summary,
+    clean,
 )
 from orbis.scope.evaluator import ScopeDecision
 from orbis.scope.rules import ScopeRule
@@ -121,6 +122,24 @@ class AssetTree:
     hosts: tuple[HostNode, ...]
     candidates: tuple[str, ...]  # kapsam adayı adlar (ağaçta "?" ile)
     diff_label: str | None  # "0001 → 0004"
+    total_hosts: int = 0  # sayfalama: gösterilenden fazlası varsa "daha fazla" satırı
+
+
+@dataclass(frozen=True)
+class _RunsDigest:
+    label: str
+    summary: str
+    marks: dict[str, str]
+    stale: dict[str, str]
+
+
+_DIGESTS: dict[tuple[str, tuple[str, ...], tuple[str, ...], int], _RunsDigest] = {}
+
+
+@dataclass(frozen=True)
+class FindingsPage:
+    items: list[Finding]
+    total: int
 
 
 @dataclass(frozen=True)
@@ -227,11 +246,12 @@ class ViewService:
     def model(self) -> ReportModel:
         return self._reports().build_model()
 
-    def scans(self, limit: int = 200, model: ReportModel | None = None) -> list[ScanRow]:
-        model = model or self.model()
-        commands = {s.short_id: s.command for s in model.scans}
+    def scans(self, limit: int = 200) -> list[ScanRow]:
+        # Yalnızca tarama ve kanıt bölümü (tüm rapor modeli kurulmaz; Faz 7 dal 6)
+        items, files = self._reports().scans_section()
+        commands = {s.short_id: s.command for s in items}
         evidence: dict[str, list[EvidenceFile]] = defaultdict(list)
-        for ev in model.evidence_files:
+        for ev in files:
             evidence[ev.scan].append(ev)
         out = []
         for sc in self._inventory().history(limit):
@@ -261,19 +281,24 @@ class ViewService:
     def overview(self) -> Overview:
         layout = self._layout()
         info = self.workspaces.info(layout)
-        model = self.model()
-        scans = self.scans(limit=50, model=model)
+        scans = self.scans(limit=50)
         waiting = tuple(
             r.short_id for r in self._runs().list() if r.status.value in ("PAUSED", "RUNNING")
         )
         return Overview(
             workspace=info.name,
             mode=info.mode,
-            summary=model.summary,
+            summary=self._reports().summary(changes=False),
             recent=tuple(scans[:8]),
             running=tuple(s for s in scans if s.state in ("RUNNING", "READY")),
             waiting_runs=waiting,
         )
+
+    def changes_summary(self) -> str | None:
+        """Panodaki değişiklik satırı; ayrı yüklenir (son iki çalışmanın farkı pahalıdır).
+        Rapordaki özet satırıyla aynı metin (temizlenmiş)."""
+        digest = self._last_runs_digest()
+        return clean(digest.summary) if digest else None
 
     def suggestions(self) -> list[SuggestionRow]:
         """Öneri motoru kurulu araçları ister; ``health`` araç sürümlerini sorgular (hedefe
@@ -286,13 +311,17 @@ class ViewService:
         ]
 
     # ------------------------------------------------------------------ varlıklar
-    def asset_tree(self) -> AssetTree:
-        model = self.model()
-        marks, label = self._diff_marks()
+    def asset_tree(self, limit: int | None = None) -> AssetTree:
+        """Varlık ağacı; ``limit``: ilk bu kadar host (TUI sayfası, aynı sıra)."""
+        marks, label, stale = self._diff_marks_and_stale()
         svc_counts, ep_counts = self._finding_counts()
-        hosts = tuple(self._host_node(h, marks, svc_counts, ep_counts) for h in model.hosts)
+        hosts = tuple(
+            self._host_node(h, marks, svc_counts, ep_counts)
+            for h in self._reports().hosts_section(limit, 0, stale)
+        )
         candidates = tuple(c.value for c in self._candidates().list().items)
-        return AssetTree(hosts, candidates, label)
+        total = self._reports().summary(changes=False).hosts
+        return AssetTree(hosts, candidates, label, total)
 
     def _host_node(
         self,
@@ -342,19 +371,50 @@ class ViewService:
         )
 
     def _diff_marks(self) -> tuple[dict[str, str], str | None]:
-        """Son çalışmaya göre NEW / CHANGED / REMOVED / UNVERIFIED (UNCHANGED işaretlenmez)."""
+        marks, label, _stale = self._diff_marks_and_stale()
+        return marks, label
+
+    def _diff_marks_and_stale(self) -> tuple[dict[str, str], str | None, dict[str, str]]:
+        """Son çalışmaya göre NEW / CHANGED / REMOVED / UNVERIFIED (UNCHANGED işaretlenmez) ve
+        raporun bayat işaretleri (REMOVED / UNVERIFIED)."""
+        digest = self._last_runs_digest()
+        if digest is None:
+            return {}, None, {}
+        return digest.marks, digest.label, digest.stale
+
+    def _last_runs_digest(self) -> _RunsDigest | None:
+        """Son iki çalışmanın farkının TUI'nin kullandığı küçük özeti; süreç içinde önbellek
+        (Faz 7 dal 6): pano, varlık ağacı aynı farkı yeniden hesaplamaz. Tüm fark sonucu değil
+        yalnızca değişen kayıtlar tutulur. Anahtar: workspace, taramalar ve uygulanmış replay
+        sayısı (tamamlanmış taramanın etkin gözlemleri yalnızca replay apply ile değişir)."""
         diffs = self._diffs()
         try:
             old, new = diffs.last_runs()
         except InputError:
-            return {}, None
+            return None
+        key = (str(self._db().path), tuple(old), tuple(new), diffs.applied_replays())
+        hit = _DIGESTS.get(key)
+        if hit is not None:
+            return hit
         result = diffs.compare(old, new)
-        marks = {
-            e.key: ("NEW" if e.status is DiffStatus.NEW_FIRST_COVERAGE else e.status.value)
-            for e in result.entries
-            if e.status is not DiffStatus.UNCHANGED
-        }
-        return marks, f"{result.old_label} → {result.new_label}"
+        hit = _RunsDigest(
+            label=f"{result.old_label} → {result.new_label}",
+            summary=summary_text(result, include_unchanged=False),
+            marks={
+                e.key: ("NEW" if e.status is DiffStatus.NEW_FIRST_COVERAGE else e.status.value)
+                for e in result.entries
+                if e.status is not DiffStatus.UNCHANGED
+            },
+            stale={
+                e.key: e.status.value
+                for e in result.entries
+                if e.status in (DiffStatus.REMOVED, DiffStatus.UNVERIFIED)
+            },
+        )
+        if len(_DIGESTS) >= 4:
+            _DIGESTS.pop(next(iter(_DIGESTS)))
+        _DIGESTS[key] = hit
+        return hit
 
     def _finding_counts(self) -> tuple[dict[str, int], dict[str, int]]:
         """Açık bulgu sayıları: servis anahtarı → n (servis düzeyi), URL → n (endpoint)."""
@@ -413,11 +473,15 @@ class ViewService:
 
     # ------------------------------------------------------------------ bulgular
     def findings(self) -> list[Finding]:
-        return list(self.model().findings)
+        return self._reports().findings_section()
+
+    def findings_page(self, limit: int) -> FindingsPage:
+        """İlk ``limit`` bulgu (TUI sayfası; tam listeyle aynı sıra) ve toplam."""
+        items = self._reports().findings_section(limit)
+        return FindingsPage(items, self._reports().finding_count())
 
     def finding(self, finding_id: str) -> FindingDetail:
-        model = self.model()
-        found = next((f for f in model.findings if f.id == finding_id), None)
+        found = next(iter(self._reports().findings_section(finding_id=finding_id)), None)
         if found is None:
             raise InputError(_("Bulgu bulunamadı: {sid}").format(sid=finding_id), code="E1010")
         view = self._findings().show(finding_id)

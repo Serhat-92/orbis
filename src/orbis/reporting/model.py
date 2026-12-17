@@ -11,10 +11,14 @@ JSON çıktısı bu modelin kendisidir: ``schema_version`` alanı, şema
 
 from __future__ import annotations
 
+import json
+import re
+from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, date, datetime
+from functools import cache
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, field_validator
 
 from orbis.security.redaction import redact_text
 from orbis.security.sanitize import sanitize_text
@@ -206,3 +210,76 @@ def json_schema() -> dict[str, Any]:
         "$id": SCHEMA_ID,
         **schema,
     }
+
+
+class Lazy[T]:
+    """Tek geçişlik tembel liste (akışlı rapor, Faz 7 dal 6): öğeler yazılırken üretilir ve
+    doğrulanır, belleğe toplanmaz. ``bool`` ve ``len`` önceden bilinen sayıdan gelir
+    (şablonlardaki ``{% if liste %}`` için)."""
+
+    def __init__(self, count: int, factory: Callable[[], Iterator[T]]) -> None:
+        self.count = count
+        self._factory = factory
+
+    def __bool__(self) -> bool:
+        return self.count > 0
+
+    def __len__(self) -> int:
+        return self.count
+
+    def __iter__(self) -> Iterator[T]:
+        return self._factory()
+
+
+def stream_json(fields: Mapping[str, Any]) -> Iterator[str]:
+    """``ReportModel(**fields).model_dump_json(indent=2) + "\\n"`` ile bayt bayt aynı çıktı,
+    parça parça. Büyük listeler (``Lazy``) öğe öğe yazılır; diğer alanlar alan türüyle
+    doğrulanıp yazılır (model düzeyindeki temizleme ``_clean_any`` önce uygulanır)."""
+    names = list(ReportModel.model_fields)
+    yield "{\n"
+    for i, name in enumerate(names):
+        info = ReportModel.model_fields[name]
+        sep = "," if i < len(names) - 1 else ""
+        key = json.dumps(name)
+        value = fields[name] if name in fields else info.get_default()
+        if isinstance(value, Lazy):
+            it = iter(value)
+            item = next(it, None)
+            if item is None:
+                yield f"  {key}: []{sep}\n"
+                continue
+            yield f"  {key}: [\n"
+            while item is not None:
+                nxt = next(it, None)
+                body = _ITEM_INDENT.sub("\n    ", item.model_dump_json(indent=2))
+                yield f"    {body}{',' if nxt is not None else ''}\n"
+                item = nxt
+            yield f"  ]{sep}\n"
+            continue
+        adapter = _adapter(name)
+        validated = adapter.validate_python(_clean_any(value))
+        body = _ITEM_INDENT.sub("\n  ", adapter.dump_json(validated, indent=2).decode())
+        yield f"  {key}: {body}{sep}\n"
+    yield "}\n"
+
+
+_ITEM_INDENT = re.compile(r"\n")
+
+
+def validated_fields(fields: Mapping[str, Any]) -> dict[str, Any]:
+    """Şablonlar için alanlar: ``Lazy`` olmayanlar ``ReportModel`` alanı gibi temizlenip
+    doğrulanır (model düzeyindeki temizleme dahil); ``Lazy`` öğeleri zaten doğrulanmış modeldir."""
+    out: dict[str, Any] = {}
+    for name, info in ReportModel.model_fields.items():
+        value = fields[name] if name in fields else info.get_default()
+        out[name] = (
+            value if isinstance(value, Lazy) else _adapter(name).validate_python(_clean_any(value))
+        )
+    return out
+
+
+@cache
+def _adapter(name: str) -> TypeAdapter[Any]:
+    annotation = ReportModel.model_fields[name].annotation
+    assert annotation is not None  # noqa: S101 — tüm alanlar açıklamalı
+    return TypeAdapter(annotation)

@@ -61,4 +61,4 @@ class ServiceBridge:
 
     def summary(self) -> Summary:
         """Özet sayılar ortak rapor modelinden (temizlenmiş, maskelenmiş)."""
-        return self.application.reports.build_model().summary
+        return self.application.reports.summary()

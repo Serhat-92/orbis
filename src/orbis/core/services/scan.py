@@ -7,11 +7,13 @@ import asyncio
 import dataclasses
 import json
 import shutil
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from orbis.adapters.base import (
@@ -67,7 +69,15 @@ from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
 from orbis.storage.repositories.inventory import InventoryRepository
 from orbis.storage.repositories.scans import ScanRepository
-from orbis.storage.tables import Coverage, Evidence, ObservationRow, Scan
+from orbis.storage.tables import (
+    Coverage,
+    Endpoint,
+    EntityObservation,
+    Evidence,
+    ObservationRow,
+    Scan,
+    Technology,
+)
 from orbis.workspace.layout import WorkspaceLayout
 
 
@@ -642,17 +652,98 @@ class ScanService:
         )
         return ScanOutcome(short_id, ScanState.COMPLETED, status, None, pr, stats, workdir)
 
-    def refresh_findings(self) -> dict[str, int]:
-        """Bulgu kurallarını tüm gözlemlere uygular (idempotent; spec 8.5)."""
+    def refresh_findings(self, observations: Sequence[str] | None = None) -> dict[str, int]:
+        """Bulgu kurallarını gözlemlere uygular (idempotent; spec 8.5).
+
+        ``observations`` verilmezse tüm etkin gözlemler (tam yeniden değerlendirme); verilirse
+        yalnızca o yeni gözlemler (artımlı; bir taramadan sonra)."""
         from orbis.storage.repositories.findings import FindingRepository  # noqa: PLC0415
 
-        return self.db.write(lambda s: FindingRepository(s).refresh())
+        if observations is None:
+            return self.db.write(lambda s: FindingRepository(s).refresh())
 
-    def refresh_correlation(self) -> dict[str, int]:
-        """Çelişki işaretleri ve kaynak güvenilirliğine göre gösterilen değerler (spec 8.4)."""
+        def fn(s: Session) -> dict[str, int]:
+            rows = [
+                r
+                for chunk in chunks(observations)
+                for r in s.scalars(select(ObservationRow).where(ObservationRow.id.in_(chunk)))
+            ]
+            rows.sort(key=lambda r: (_utc(r.observed_at), _utc(r.created_at)))
+            return FindingRepository(s).derive_from(rows, fresh=True)
+
+        return self.db.write(fn)
+
+    def refresh_correlation(
+        self,
+        observations: Sequence[str] | None = None,
+        services: Collection[str] = (),
+    ) -> dict[str, int]:
+        """Çelişki işaretleri ve kaynak güvenilirliğine göre gösterilen değerler (spec 8.4).
+
+        ``observations`` verilmezse tüm servis ve teknolojiler; verilirse yalnızca bu gözlemlerin
+        dokunduğu servisler (gözlemin kendisi, uç noktasının ya da teknolojisinin servisi),
+        teknolojiler ve ``services`` (ör. uç noktası başka servise geçen eski servis)."""
         from orbis.storage.repositories.correlation import CorrelationRepository  # noqa: PLC0415
 
-        return self.db.write(lambda s: CorrelationRepository(s).refresh())
+        if observations is None:
+            return self.db.write(lambda s: CorrelationRepository(s).refresh())
+
+        def fn(s: Session) -> dict[str, int]:
+            touched: dict[str, set[str]] = {"service": set(services), "technology": set()}
+            endpoints: set[str] = set()
+            for chunk in chunks(observations):
+                for etype, eid in s.execute(
+                    select(EntityObservation.entity_type, EntityObservation.entity_id).where(
+                        EntityObservation.observation_id.in_(chunk)
+                    )
+                ):
+                    if etype == "endpoint":
+                        endpoints.add(eid)
+                    elif etype in touched:
+                        touched[etype].add(eid)
+            for chunk in chunks(sorted(touched["technology"])):
+                endpoints.update(
+                    s.scalars(select(Technology.endpoint_id).where(Technology.id.in_(chunk)))
+                )
+            for chunk in chunks(sorted(endpoints)):
+                touched["service"].update(
+                    sid
+                    for sid in s.scalars(select(Endpoint.service_id).where(Endpoint.id.in_(chunk)))
+                    if sid
+                )
+            return CorrelationRepository(s).refresh(touched["service"], touched["technology"])
+
+        return self.db.write(fn)
+
+    def rebuild(self) -> dict[str, int]:
+        """Türetilmiş her şeyi tüm etkin gözlemlerden yeniden hesaplar (``orbis workspace
+        rebuild``): envanter, kapsam durumları, çelişkiler ve bulgular.
+
+        Taramalardan sonra türetme artımlıdır; bu komut tam yeniden değerlendirmedir (sonuç
+        artımlı türetmeyle aynı olmalıdır; bkz. tests/property/test_incremental.py). Kullanıcı
+        kararları (bulgu durumları, birleştirmeler, çözümler, öneri kararları) korunur."""
+        from orbis.storage.repositories.findings import batches  # noqa: PLC0415
+        from orbis.storage.repositories.inventory import InventoryRepository  # noqa: PLC0415
+
+        def derive(s: Session) -> dict[str, int]:
+            ids = s.scalars(
+                select(ObservationRow.id)
+                .where(ObservationRow.replay_id.is_(None))
+                .order_by(ObservationRow.observed_at, ObservationRow.created_at)
+            ).all()
+            repo = InventoryRepository(s)  # önbellekler parçalar arasında korunur
+            stats: dict[str, int] = {}
+            for rows in batches(s, ids, 20_000):
+                for k, v in repo.derive_from(rows).items():
+                    stats[k] = stats.get(k, 0) + v
+            return stats
+
+        stats = dict(self.db.write(derive))
+        stats.update({f"scope_{k}": v for k, v in self.recompute_scope().items()})
+        stats.update(self.refresh_correlation())
+        stats.update(self.refresh_findings())
+        self.audit.write("workspace.rebuilt", **stats)
+        return stats
 
     def recompute_scope(self) -> dict[str, int]:
         """Envanterin kapsam durumlarını kurallardan yeniden hesaplar (spec 10.5).
@@ -949,6 +1040,9 @@ class ScanService:
         rel = str(raw.relative_to(self.layout.root))
         media_type = MEDIA_TYPES.get(raw.suffix, "application/octet-stream")
 
+        new_ids: list[str] = []
+        moved: set[str] = set()
+
         def store(s: Session) -> dict[str, int]:
             scan = ScanRepository(s).get(short_id)
             assert scan is not None  # noqa: S101
@@ -990,13 +1084,19 @@ class ScanService:
                         result=worst(result, claim.result),
                     )
                 )
-            return InventoryRepository(s).derive_from(rows)
+            new_ids.extend(r.id for r in rows)
+            repo = InventoryRepository(s)
+            out = repo.derive_from(rows, fresh=True)
+            moved.update(repo.moved_services)
+            return out
 
         stats = self.db.write(store) if pr.status is not ParseStatus.FAILED else {}
         if stats:
+            # Artımlı (Faz 7 dal 6): yalnızca bu taramanın gözlemlerinin dokunduğu kayıtlar.
+            # Kapsam durumları tüm envanter için yeniden hesaplanır (kurallar değişince de).
             self.recompute_scope()
-            self.refresh_correlation()
-            self.refresh_findings()
+            self.refresh_correlation(new_ids, moved)
+            self.refresh_findings(new_ids)
             self._emit_inventory(short_id, len(pr.observations), stats)
         event = PARSE_FAILED if pr.status is ParseStatus.FAILED else PARSE_COMPLETED
         self.bus.emit(
@@ -1030,3 +1130,16 @@ def _guarded(pr: ParseResult) -> ParseResult:
     if pr.status is ParseStatus.OK:
         pr.status = ParseStatus.PARTIAL
     return pr
+
+
+def chunks(values: Sequence[str] | Collection[str], size: int = 500) -> Iterator[list[str]]:
+    """``IN (...)`` sorguları için parçalar (SQLite değişken sınırının altında)."""
+    items = list(values)
+    for i in range(0, len(items), size):
+        yield items[i : i + size]
+
+
+def _utc(dt: datetime | None) -> datetime:
+    if dt is None:
+        return datetime.min.replace(tzinfo=UTC)
+    return dt if dt.tzinfo else dt.replace(tzinfo=UTC)

@@ -144,7 +144,7 @@ orbis scan services <ip> --ports 22,80 --dry-run
 orbis scan web <url> --tool whatweb|httpx
 orbis scan run ffuf|gobuster|dnsx …
 orbis import nmap ./eski-tarama.xml            # platform dışı tarama (origin=import)
-orbis history · orbis assets list [--type service|endpoint|technology]
+orbis history · orbis assets list [--type service|endpoint|technology] [--limit N --offset M]
 orbis diff 0001 0004 [--type service] [--changes-only] · orbis diff --last 2 [--tool nmap]
 orbis scope candidates [accept|reject <değer>] # keşfedilen, kapsam kararı bekleyen ad/IP'ler
 orbis assets resolve <ip:tcp/port> --attr product --value nginx   # çelişkide öncelikli değer
@@ -159,6 +159,7 @@ orbis --quiet <komut> · orbis --no-color <komut>  # yalnızca hata/sonuç · re
 orbis report generate -f html|json [-o kopya] [--diff 0001 0004]
 orbis replay 0004 [--parser nmap_xml@2] · orbis replay diff|apply 0004 P-0001   # ham çıktıyı yeniden ayrıştır (docs/replay.md)
 orbis assets suggestions · accept|reject S-0001   # "aynı varlık olabilir" önerileri; kendiliğinden birleştirmez (docs/correlation-l3.md)
+orbis workspace rebuild                        # türetilmiş her şeyi tüm gözlemlerden yeniden hesapla (docs/performance.md)
 orbis tui                                      # terminal arayüzü (docs/tui.md)
 ```
 

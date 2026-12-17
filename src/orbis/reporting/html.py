@@ -12,9 +12,11 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator, Mapping
 from datetime import date, datetime
 from functools import cache
 from importlib import resources
+from typing import Any
 from urllib.parse import quote
 
 from jinja2 import Environment, StrictUndefined, Template
@@ -83,3 +85,8 @@ def _template() -> Template:
 
 def render(model: ReportModel) -> str:
     return _template().render({name: getattr(model, name) for name in type(model).model_fields})
+
+
+def stream(fields: Mapping[str, Any]) -> Iterator[str]:
+    """Aynı şablon, parça parça (büyük listeler tek geçişlik tembel dizilerdir)."""
+    return _template().generate(dict(fields))

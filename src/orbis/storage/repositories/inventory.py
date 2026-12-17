@@ -11,10 +11,10 @@ import ipaddress
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session, selectinload
 
-from orbis.core.models.ids import utcnow
+from orbis.core.models.ids import new_id, utcnow
 from orbis.core.models.observation import (
     OBS_DNS,
     OBS_ENDPOINT,
@@ -42,9 +42,42 @@ OPEN_STATES = frozenset({"open", "open|filtered"})
 class InventoryRepository:
     def __init__(self, session: Session) -> None:
         self.s = session
+        # Tek türetme geçişinin önbellekleri (Faz 7 dal 6): aynı varlık için tekrar sorgu yok.
+        # Yeni kayıtlar açık kimlikle oluşturulup buraya konur; bu yüzden geçiş boyunca
+        # otomatik flush gerekmez (bekleyen kayıtlar önbellekte bulunur).
+        self._hosts: dict[str, Host] = {}
+        self._services: dict[tuple[str, str, int], Service] = {}
+        self._endpoints: dict[str, Endpoint] = {}
+        self._technologies: dict[tuple[str, str], Technology] = {}
+        self._hostnames: dict[str, Hostname] = {}
+        self._resolutions: dict[tuple[str, str, str], HostnameResolution] = {}
+        self._links: set[tuple[str, str, str]] = set()
+        self._fresh = False
+        # Uç noktası başka bir servise geçen eski servisler (çelişki yenilemesi bunları da ister)
+        self.moved_services: set[str] = set()
 
     # ------------------------------------------------------------- türetme
-    def derive_from(self, rows: Sequence[ObservationRow]) -> dict[str, int]:
+    def derive_from(self, rows: Sequence[ObservationRow], *, fresh: bool = False) -> dict[str, int]:
+        """Gözlemlerden envanter. ``fresh``: satırlar bu işlemde yeni eklendi; hiçbirinin
+        varlık bağlantısı henüz yok (bağlantı varlığı veritabanında aranmaz)."""
+        self._fresh = fresh
+        if not fresh:  # yeniden türetme: bu satırların var olan bağlantıları tek sorguda
+            ids = [r.id for r in rows]
+            for i in range(0, len(ids), 500):
+                for etype, eid, oid in self.s.execute(
+                    select(
+                        EntityObservation.entity_type,
+                        EntityObservation.entity_id,
+                        EntityObservation.observation_id,
+                    ).where(EntityObservation.observation_id.in_(ids[i : i + 500]))
+                ):
+                    self._links.add((etype, eid, oid))
+        with self.s.no_autoflush:
+            stats = self._derive(rows)
+        self.s.flush()
+        return stats
+
+    def _derive(self, rows: Sequence[ObservationRow]) -> dict[str, int]:
         stats = dict.fromkeys(
             (
                 "hosts_created",
@@ -85,9 +118,12 @@ class InventoryRepository:
 
     # ------------------------------------------------- seviye 2 korelasyon (spec 8.2)
     def _hostname(self, name: str, seen: datetime, stats: dict[str, int]) -> Hostname:
-        hn = self.s.scalar(select(Hostname).where(Hostname.name == name))
+        hn = self._hostnames.get(name)
+        if hn is None:
+            hn = self.s.scalar(select(Hostname).where(Hostname.name == name))
         if hn is None:
             hn = Hostname(
+                id=new_id(),
                 name=name,
                 apex=apex_of(name),
                 first_seen=seen,
@@ -96,12 +132,12 @@ class InventoryRepository:
                 wildcard=False,
             )
             self.s.add(hn)
-            self.s.flush()
             stats["hostnames_created"] += 1
         else:
             hn.first_seen = min(_aware(hn.first_seen), seen)
             hn.last_seen = max(_aware(hn.last_seen), seen)
             stats["hostnames_updated"] += 1
+        self._hostnames[name] = hn
         return hn
 
     def resolve_link(
@@ -115,25 +151,29 @@ class InventoryRepository:
         """Hostname → Host bağlantısı. Birleştirme değildir; iki kayıt ayrı kalır."""
         seen = self._seen(row)
         host = self._host(ip, 6 if ":" in ip else 4, seen, stats)
-        link = self.s.scalar(
-            select(HostnameResolution).where(
-                HostnameResolution.hostname_id == hostname.id,
-                HostnameResolution.host_id == host.id,
-                HostnameResolution.record_type == record_type,
-            )
-        )
+        key = (hostname.id, host.id, record_type)
+        link = self._resolutions.get(key)
         if link is None:
-            self.s.add(
-                HostnameResolution(
-                    hostname_id=hostname.id,
-                    host_id=host.id,
-                    record_type=record_type,
-                    first_seen=seen,
-                    last_seen=seen,
+            link = self.s.scalar(
+                select(HostnameResolution).where(
+                    HostnameResolution.hostname_id == hostname.id,
+                    HostnameResolution.host_id == host.id,
+                    HostnameResolution.record_type == record_type,
                 )
             )
+        if link is None:
+            link = HostnameResolution(
+                hostname_id=hostname.id,
+                host_id=host.id,
+                record_type=record_type,
+                first_seen=seen,
+                last_seen=seen,
+            )
+            self.s.add(link)
+            self._resolutions[key] = link
             stats["resolutions_created"] += 1
         else:
+            self._resolutions[key] = link
             link.last_seen = max(_aware(link.last_seen), seen)
         if hostname.name not in (host.hostnames or []):
             host.hostnames = [*(host.hostnames or []), hostname.name]
@@ -170,15 +210,33 @@ class InventoryRepository:
 
     def _seen(self, row: ObservationRow) -> datetime:
         # Veritabanından okunan satırda saat dilimi yoktur (SQLite); replay apply böyle satırları
-        # türetir. Karşılaştırmalar açık UTC ile yapılır.
-        return _aware(row.observed_at) if row.observed_at else utcnow()
+        # türetir. Karşılaştırmalar açık UTC ile yapılır. Zamanı olmayan gözlemde (ör. httpx)
+        # gözlemin kaydedildiği an kullanılır: yeniden türetme (rebuild) aynı sonucu verir.
+        if row.observed_at:
+            return _aware(row.observed_at)
+        return _aware(row.created_at) if row.created_at else utcnow()
+
+    def _host_row(self, ip: str) -> Host | None:
+        host = self._hosts.get(ip)
+        if host is None:
+            host = self.s.scalar(select(Host).where(Host.ip == ip))
+            if host is not None:
+                self._hosts[ip] = host
+        return host
 
     def _host(self, ip: str, version: int, seen: datetime, stats: dict[str, int]) -> Host:
-        host = self.s.scalar(select(Host).where(Host.ip == ip))
+        host = self._host_row(ip)
         if host is None:
-            host = Host(ip=ip, ip_version=version, first_seen=seen, last_seen=seen, hostnames=[])
+            host = Host(
+                id=new_id(),
+                ip=ip,
+                ip_version=version,
+                first_seen=seen,
+                last_seen=seen,
+                hostnames=[],
+            )
             self.s.add(host)
-            self.s.flush()
+            self._hosts[ip] = host
             stats["hosts_created"] += 1
         else:
             host.first_seen = min(_aware(host.first_seen), seen)
@@ -200,15 +258,10 @@ class InventoryRepository:
         a = row.attributes
         seen = self._seen(row)
         host = self._host(a["ip"], 6 if ":" in a["ip"] else 4, seen, stats)
-        svc = self.s.scalar(
-            select(Service).where(
-                Service.host_id == host.id,
-                Service.transport == a["transport"],
-                Service.port == a["port"],
-            )
-        )
+        svc = self._service_row(host.id, a["transport"], a["port"])
         if svc is None:
             svc = Service(
+                id=new_id(),
                 host_id=host.id,
                 transport=a["transport"],
                 port=a["port"],
@@ -216,7 +269,7 @@ class InventoryRepository:
                 last_seen=seen,
             )
             self.s.add(svc)
-            self.s.flush()
+            self._services[(host.id, a["transport"], a["port"])] = svc
             stats["services_created"] += 1
         else:
             svc.first_seen = min(_aware(svc.first_seen), seen)
@@ -232,19 +285,31 @@ class InventoryRepository:
             svc.tunnel = a["tunnel"]
         self._link("service", svc.id, row.id)
 
+    def _service_row(self, host_id: str, transport: str, port: int) -> Service | None:
+        key = (host_id, transport, port)
+        svc = self._services.get(key)
+        if svc is None:
+            svc = self.s.scalar(
+                select(Service).where(
+                    Service.host_id == host_id,
+                    Service.transport == transport,
+                    Service.port == port,
+                )
+            )
+            if svc is not None:
+                self._services[key] = svc
+        return svc
+
     def _closed_service_evidence(self, row: ObservationRow) -> None:
         """Kapalı/filtreli gözlem servis yaratmaz; var olan servise kanıt olarak bağlanır."""
         a = row.attributes
-        host = self.s.scalar(select(Host).where(Host.ip == a.get("ip")))
+        ip, transport, port = a.get("ip"), a.get("transport"), a.get("port")
+        if not isinstance(ip, str) or not isinstance(transport, str) or not isinstance(port, int):
+            return
+        host = self._host_row(ip)
         if host is None:
             return
-        svc = self.s.scalar(
-            select(Service).where(
-                Service.host_id == host.id,
-                Service.transport == a.get("transport"),
-                Service.port == a.get("port"),
-            )
-        )
+        svc = self._service_row(host.id, transport, port)
         if svc is not None:
             self._link("service", svc.id, row.id, role="supports")
 
@@ -268,20 +333,14 @@ class InventoryRepository:
                 self._link("hostname", hn.id, row.id, role="supports")
                 self.resolve_link(hn, addr, "HTTP", row, stats)
         else:
-            host = next(
-                (h for h in self.s.scalars(select(Host)) if host_value in (h.hostnames or [])),
-                None,
-            )
+            host = self._host_named(host_value)
         if host is None:
             return None
-        svc = self.s.scalar(
-            select(Service).where(
-                Service.host_id == host.id, Service.transport == "tcp", Service.port == port
-            )
-        )
+        svc = self._service_row(host.id, "tcp", port)
         seen = self._seen(row)
         if svc is None:
             svc = Service(
+                id=new_id(),
                 host_id=host.id,
                 transport="tcp",
                 port=port,
@@ -292,20 +351,36 @@ class InventoryRepository:
                 last_seen=seen,
             )
             self.s.add(svc)
-            self.s.flush()
+            self._services[(host.id, "tcp", port)] = svc
             stats["services_created"] += 1
         else:
             svc.last_seen = max(_aware(svc.last_seen), seen)
         self._link("service", svc.id, row.id, role="supports")
         return svc
 
+    def _host_named(self, name: str) -> Host | None:
+        """Adı ``hostnames`` listesinde geçen ilk host (ekleme sırasıyla). Seyrek yol: IP'siz
+        bir ad üzerinden gelen HTTP yanıtı. Bekleyen kayıtlar önce yazılır, sonra dizinli
+        olmayan ama tek sorguluk bir JSON araması yapılır (önceden her uç nokta için tüm
+        host'lar Python'da taranıyordu)."""
+        self.s.flush()
+        hid = self.s.execute(
+            text(
+                "SELECT hosts.id FROM hosts, json_each(hosts.hostnames) "
+                "WHERE json_each.value = :name ORDER BY hosts.rowid LIMIT 1"
+            ),
+            {"name": name},
+        ).scalar()
+        return self.s.get(Host, hid) if hid else None
+
     def _endpoint_from(self, row: ObservationRow, stats: dict[str, int]) -> None:
         a = row.attributes
         seen = self._seen(row)
         svc = self._web_service(a["host"], a.get("ip"), int(a["port"]), a["scheme"], row, stats)
-        ep = self.s.scalar(select(Endpoint).where(Endpoint.url == a["url"]))
+        ep = self._endpoint_row(a["url"])
         if ep is None:
             ep = Endpoint(
+                id=new_id(),
                 url=a["url"],
                 vhost=a["host"],
                 scheme=a["scheme"],
@@ -316,13 +391,15 @@ class InventoryRepository:
                 last_seen=seen,
             )
             self.s.add(ep)
-            self.s.flush()
+            self._endpoints[a["url"]] = ep
             stats["endpoints_created"] += 1
         else:
             ep.first_seen = min(_aware(ep.first_seen), seen)
             ep.last_seen = max(_aware(ep.last_seen), seen)
             stats["endpoints_updated"] += 1
         if svc is not None:
+            if ep.service_id and ep.service_id != svc.id:
+                self.moved_services.add(ep.service_id)
             ep.service_id = svc.id
         for field in ("status_code", "content_length", "title", "redirect_to"):
             if a.get(field) is not None:
@@ -331,23 +408,38 @@ class InventoryRepository:
             ep.params = sorted(set(ep.params or []) | set(a["params"]))
         self._link("endpoint", ep.id, row.id)
 
+    def _endpoint_row(self, url: str) -> Endpoint | None:
+        ep = self._endpoints.get(url)
+        if ep is None:
+            ep = self.s.scalar(select(Endpoint).where(Endpoint.url == url))
+            if ep is not None:
+                self._endpoints[url] = ep
+        return ep
+
     def _technology_from(self, row: ObservationRow, stats: dict[str, int]) -> None:
         a = row.attributes
-        ep = self.s.scalar(select(Endpoint).where(Endpoint.url == a["url"]))
+        ep = self._endpoint_row(a["url"])
         if ep is None:
             return
         seen = self._seen(row)
-        tech = self.s.scalar(
-            select(Technology).where(Technology.endpoint_id == ep.id, Technology.name == a["name"])
-        )
+        key = (ep.id, a["name"])
+        tech = self._technologies.get(key)
         if tech is None:
-            tech = Technology(endpoint_id=ep.id, name=a["name"], first_seen=seen, last_seen=seen)
+            tech = self.s.scalar(
+                select(Technology).where(
+                    Technology.endpoint_id == ep.id, Technology.name == a["name"]
+                )
+            )
+        if tech is None:
+            tech = Technology(
+                id=new_id(), endpoint_id=ep.id, name=a["name"], first_seen=seen, last_seen=seen
+            )
             self.s.add(tech)
-            self.s.flush()
             stats["technologies_created"] += 1
         else:
             tech.last_seen = max(_aware(tech.last_seen), seen)
             stats["technologies_updated"] += 1
+        self._technologies[key] = tech
         if a.get("version"):
             tech.version = a["version"]
         if a.get("category"):
@@ -355,18 +447,24 @@ class InventoryRepository:
         self._link("technology", tech.id, row.id)
 
     def _link(self, entity_type: str, entity_id: str, obs_id: str, role: str = "creates") -> None:
-        exists = self.s.get(EntityObservation, (entity_type, entity_id, obs_id))
-        if exists is None:
-            self.s.add(
-                EntityObservation(
-                    entity_type=entity_type, entity_id=entity_id, observation_id=obs_id, role=role
-                )
+        key = (entity_type, entity_id, obs_id)
+        if key in self._links:  # bu geçişte eklendi ya da (yeniden türetmede) zaten var
+            return
+        self._links.add(key)
+        self.s.add(
+            EntityObservation(
+                entity_type=entity_type, entity_id=entity_id, observation_id=obs_id, role=role
             )
+        )
 
     # ------------------------------------------------------------- sorgular
-    def hosts(self) -> Sequence[Host]:
+    def hosts(self, limit: int | None = None, offset: int = 0) -> Sequence[Host]:
         return self.s.scalars(
-            select(Host).options(selectinload(Host.services)).order_by(Host.ip)
+            select(Host)
+            .options(selectinload(Host.services))
+            .order_by(Host.ip)
+            .limit(limit)
+            .offset(offset)
         ).all()
 
     def host_aliases(self) -> tuple[dict[str, str], dict[str, list[str]]]:
@@ -384,13 +482,15 @@ class InventoryRepository:
     def host(self, ip: str) -> Host | None:
         return self.s.scalar(select(Host).options(selectinload(Host.services)).where(Host.ip == ip))
 
-    def services(self) -> Sequence[Service]:
+    def services(self, limit: int | None = None, offset: int = 0) -> Sequence[Service]:
         return self.s.scalars(
             select(Service)
             .join(Service.host)
             .options(selectinload(Service.host))
             # aynı porttaki servisler (farklı host) için belirlenimci sıra
             .order_by(Service.port, Service.transport, Host.ip)
+            .limit(limit)
+            .offset(offset)
         ).all()
 
     def hostnames(self) -> Sequence[Hostname]:
@@ -428,20 +528,24 @@ class InventoryRepository:
             counts[status] += 1
         return counts
 
-    def endpoints(self) -> Sequence[Endpoint]:
+    def endpoints(self, limit: int | None = None, offset: int = 0) -> Sequence[Endpoint]:
         return self.s.scalars(
             select(Endpoint)
             .options(selectinload(Endpoint.technologies), selectinload(Endpoint.service))
             .order_by(Endpoint.url)
+            .limit(limit)
+            .offset(offset)
         ).all()
 
-    def technologies(self) -> Sequence[Technology]:
+    def technologies(self, limit: int | None = None, offset: int = 0) -> Sequence[Technology]:
         return self.s.scalars(
             select(Technology)
             .join(Technology.endpoint)
             .options(selectinload(Technology.endpoint))
             # aynı teknoloji birden çok uç noktada: belirlenimci sıra
             .order_by(Technology.name, Endpoint.url, Technology.version)
+            .limit(limit)
+            .offset(offset)
         ).all()
 
     def endpoints_for_service(self, service_id: str) -> Sequence[Endpoint]:

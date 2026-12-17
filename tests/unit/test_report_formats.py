@@ -368,3 +368,100 @@ def test_report_cli_formats_output_and_diff(isolated_home: Path, fake_nmap_path:
         if STATE._app is not None:
             STATE._app.close()
         STATE._app = None
+
+
+async def test_sections_equal_the_full_model(rich: Application) -> None:
+    """TUI rapor bölümlerini ayrı kurar (Faz 7 dal 6); her bölüm tam modeldekiyle aynıdır."""
+    model = rich.reports.build_model()
+    assert rich.reports.summary() == model.summary
+    assert rich.reports.hosts_section() == model.hosts
+    assert rich.reports.findings_section() == model.findings
+    assert rich.reports.scans_section() == (model.scans, model.evidence_files)
+
+
+def test_sections_of_an_empty_workspace(app: Application) -> None:
+    model = app.reports.build_model()
+    assert app.reports.summary() == model.summary
+    assert app.reports.hosts_section() == model.hosts == []
+    assert app.reports.findings_section() == model.findings == []
+
+
+@pytest.mark.parametrize("fmt", ["md", "html", "json"])
+@pytest.mark.parametrize("variant", ["plain", "workflow", "diff"])
+async def test_streamed_report_is_byte_identical_to_the_model(
+    rich: Application, fmt: str, variant: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Akışlı yazım (Faz 7 dal 6) build_model() + render() ile bayt bayt aynıdır."""
+    from datetime import UTC, datetime
+
+    import orbis.core.services.report as report_mod
+
+    fixed = datetime(2026, 12, 17, 12, 0, tzinfo=UTC)
+    monkeypatch.setattr(report_mod, "utcnow", lambda: fixed)
+    kw: dict[str, Any] = {}
+    if variant == "workflow":
+        kw["workflow"] = {
+            "run": "R-0001",
+            "workflow": "w",
+            "tasks": [
+                {"task": "t", "status": "COMPLETED", "attempts": 1, "scan": "0001", "reason": ""}
+            ],
+        }
+    if variant == "diff":
+        kw["diff"] = (["0001"], ["0002"])
+    expected = report_mod.render(rich.reports.build_model(**kw), fmt)
+    result = rich.reports.generate(fmt, f"stream-{variant}", **kw)
+    data = result.path.read_text(encoding="utf-8")
+    assert data == expected
+    assert result.sha256 == hashlib.sha256(data.encode()).hexdigest()
+
+
+@pytest.mark.parametrize("fmt", ["md", "html", "json"])
+def test_streamed_empty_report_is_byte_identical(
+    app: Application, fmt: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from datetime import UTC, datetime
+
+    import orbis.core.services.report as report_mod
+
+    monkeypatch.setattr(report_mod, "utcnow", lambda: datetime(2026, 1, 1, tzinfo=UTC))
+    expected = report_mod.render(app.reports.build_model(), fmt)
+    assert app.reports.generate(fmt, "empty").path.read_text(encoding="utf-8") == expected
+
+
+async def test_paged_sections_are_slices_of_the_full_model(rich: Application) -> None:
+    """TUI sayfaları (Faz 7 dal 6): her sayfa tam modeldeki aynı dilimdir."""
+    model = rich.reports.build_model()
+    assert len(model.hosts) >= 1 and len(model.findings) >= 2
+    for limit, offset in ((1, 0), (1, 1), (2, 1), (5, 100)):
+        assert rich.reports.hosts_section(limit, offset) == model.hosts[offset : offset + limit]
+        assert (
+            rich.reports.findings_section(limit, offset) == model.findings[offset : offset + limit]
+        )
+    one = model.findings[1]
+    assert rich.reports.findings_section(finding_id=one.id) == [one]
+
+
+async def test_dashboard_change_line_equals_the_report_summary(rich: Application) -> None:
+    """Panonun ayrı yüklenen değişiklik satırı rapor özetindekiyle aynıdır (önbellekli)."""
+    expected = rich.reports.build_model().summary.changes
+    assert rich.views.changes_summary() == expected
+    assert rich.views.changes_summary() == expected  # önbellekten
+
+
+async def test_endpoint_rows_equal_the_orm_endpoints(rich: Application) -> None:
+    """``assets list --type endpoint`` hafif yolu (Faz 7 dal 6) ORM yoluyla aynı alanları ve
+    sırayı verir (sayfa dahil)."""
+    full = [
+        (
+            e.url,
+            e.status_code,
+            e.content_length,
+            e.title,
+            e.redirect_to,
+            [t.name for t in e.technologies],
+        )
+        for e in rich.inventory.endpoints()
+    ]
+    assert [tuple(r) for r in rich.inventory.endpoint_rows()] == [tuple(x) for x in full]
+    assert [tuple(r) for r in rich.inventory.endpoint_rows(2, 1)] == [tuple(x) for x in full[1:3]]

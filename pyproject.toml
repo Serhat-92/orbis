@@ -91,6 +91,8 @@ extend-immutable-calls = ["typer.Option", "typer.Argument", "orbis.i18n._"]
 "scripts/check_plugin_isolation.py" = ["T201", "INP001", "TID251", "S603", "S607"]
 "scripts/check_dco.py" = ["T201", "INP001", "TID251", "S603", "S607"]
 "scripts/check_breaking.py" = ["T201", "INP001", "TID251", "S603", "S607"]
+# Kıyaslama: her ölçüm ayrı bir süreç (zirve bellek o sürecin); ağ yok, sentetik veri.
+"scripts/bench/**" = ["E501", "T201", "INP001", "TID251", "S603", "S607"]
 "scripts/verified_entry.py" = ["T201", "INP001"]
 "plugins/*/tests/**" = ["S101", "INP001"]
 # Tek kullanımlık araştırma denemeleri (docs/research/spikes/README.md): ürün kodu değil, CI'a bağlı değil.

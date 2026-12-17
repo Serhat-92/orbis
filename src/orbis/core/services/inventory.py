@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import NamedTuple
+
+from sqlalchemy import select
 
 from orbis.core.exceptions import InputError
 from orbis.i18n import _
@@ -35,6 +38,15 @@ class HostView:
     conflicts: dict[str, list[AttributeView]] = field(default_factory=dict)
     merged_into: str | None = None  # bu kayıt bir takma ad ise kanonik IP
     aliases: Sequence[str] = ()  # bu kayda birleştirilmiş IP'ler
+
+
+class EndpointRow(NamedTuple):
+    url: str
+    status_code: int | None
+    content_length: int | None
+    title: str | None
+    redirect_to: str | None
+    technologies: list[str]
 
 
 class InventoryService:
@@ -107,6 +119,35 @@ class InventoryService:
     def endpoints(self, limit: int | None = None, offset: int = 0) -> Sequence[Endpoint]:
         with self.db.session() as s:
             return InventoryRepository(s).endpoints(limit, offset)
+
+    def endpoint_rows(self, limit: int | None = None, offset: int = 0) -> list[EndpointRow]:
+        """``endpoints`` ile aynı sıra ve alanlar, hafif demetler (ORM nesnesi kurulmaz;
+        büyük workspace'te ``assets list --type endpoint``). Teknolojiler uç nokta içinde ada
+        göre (ilişkinin okunduğu dizin sırası)."""
+        with self.db.session() as s:
+            rows = s.execute(
+                select(
+                    Endpoint.id,
+                    Endpoint.url,
+                    Endpoint.status_code,
+                    Endpoint.content_length,
+                    Endpoint.title,
+                    Endpoint.redirect_to,
+                )
+                .order_by(Endpoint.url)
+                .limit(limit)
+                .offset(offset)
+            ).all()
+            ids = [r[0] for r in rows]
+            techs: dict[str, list[str]] = {}
+            for i in range(0, len(ids), 500):
+                for eid, name in s.execute(
+                    select(Technology.endpoint_id, Technology.name)
+                    .where(Technology.endpoint_id.in_(ids[i : i + 500]))
+                    .order_by(Technology.endpoint_id, Technology.name)
+                ):
+                    techs.setdefault(eid, []).append(name)
+        return [EndpointRow(*r[1:], technologies=techs.get(r[0], [])) for r in rows]
 
     def technologies(self, limit: int | None = None, offset: int = 0) -> Sequence[Technology]:
         with self.db.session() as s:

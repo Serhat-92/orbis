@@ -440,3 +440,28 @@ async def test_paged_sections_are_slices_of_the_full_model(rich: Application) ->
         )
     one = model.findings[1]
     assert rich.reports.findings_section(finding_id=one.id) == [one]
+
+
+async def test_dashboard_change_line_equals_the_report_summary(rich: Application) -> None:
+    """Panonun ayrı yüklenen değişiklik satırı rapor özetindekiyle aynıdır (önbellekli)."""
+    expected = rich.reports.build_model().summary.changes
+    assert rich.views.changes_summary() == expected
+    assert rich.views.changes_summary() == expected  # önbellekten
+
+
+async def test_endpoint_rows_equal_the_orm_endpoints(rich: Application) -> None:
+    """``assets list --type endpoint`` hafif yolu (Faz 7 dal 6) ORM yoluyla aynı alanları ve
+    sırayı verir (sayfa dahil)."""
+    full = [
+        (
+            e.url,
+            e.status_code,
+            e.content_length,
+            e.title,
+            e.redirect_to,
+            [t.name for t in e.technologies],
+        )
+        for e in rich.inventory.endpoints()
+    ]
+    assert [tuple(r) for r in rich.inventory.endpoint_rows()] == [tuple(x) for x in full]
+    assert [tuple(r) for r in rich.inventory.endpoint_rows(2, 1)] == [tuple(x) for x in full[1:3]]

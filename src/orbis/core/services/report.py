@@ -350,7 +350,7 @@ class ReportService:
     def summary(self, *, changes: bool = True) -> rm.Summary:
         """Raporun özet bölümü, tüm modeli kurmadan (sayımlar SQL ile; tam modelle aynı).
         ``changes=False``: son iki çalışmanın farkı hesaplanmaz (``changes`` boş); TUI bu
-        satırı ayrıca yükler (``changes_summary``), pano beklemez."""
+        satırı ayrıca yükler (``ViewService.changes_summary``), pano beklemez."""
         diff = self._changes(None) if changes else None
         with self.db.session() as s:
 
@@ -377,11 +377,6 @@ class ReportService:
     def finding_count(self) -> int:
         with self.db.session() as s:
             return int(s.scalar(select(func.count()).select_from(Finding)) or 0)
-
-    def changes_summary(self) -> str | None:
-        """Özetteki "önceki çalışmaya göre değişiklik" satırı (son iki çalışma yoksa ``None``)."""
-        diff = self._changes(None)
-        return rm.clean(diff["summary"]) if diff else None
 
     def hosts_section(
         self,
@@ -516,13 +511,12 @@ class ReportService:
             value=Finding.severity,
             else_=99,
         )
-        fq = select(Finding).options(selectinload(Finding.changes))
+        iq = select(Finding.id)
         if finding_id is not None:
-            fq = fq.where(Finding.short_id == finding_id)
-        items = list(s.scalars(fq.order_by(rank, Finding.short_id).limit(limit).offset(offset)))
-        paged = limit is not None or offset > 0 or finding_id is not None
-        # Bulgu kaynakları tek sorguda (FindingRepository.sources ile aynı sıra)
-        sources: dict[str, list[_Src]] = defaultdict(list)
+            iq = iq.where(Finding.short_id == finding_id)
+        ordered = list(s.scalars(iq.order_by(rank, Finding.short_id).limit(limit).offset(offset)))
+        # Bulgular 2000'lik parçalarla (bellek bulgu sayısıyla büyümez); kaynaklar parça başına
+        # tek sorguda (FindingRepository.sources ile aynı sıra)
         q = (
             select(
                 EntityObservation.entity_id,
@@ -536,18 +530,36 @@ class ReportService:
             .where(EntityObservation.entity_type == "finding")
             .order_by(ObservationRow.observed_at, ObservationRow.created_at)
         )
-        ids = [f.id for f in items]
-        queries = (
-            [
-                q.where(EntityObservation.entity_id.in_(ids[i : i + 500]))
-                for i in range(0, len(ids), 500)
-            ]
-            if paged
-            else [q]
-        )
-        for query in queries:
-            for fid, scan_id, ev_id, locator, parser_id, created in s.execute(query):
-                sources[fid].append(_Src(scan_id, ev_id, locator, parser_id, created))
+        for start in range(0, len(ordered), 2000):
+            chunk = ordered[start : start + 2000]
+            by_id: dict[str, Finding] = {}
+            sources: dict[str, list[_Src]] = defaultdict(list)
+            for i in range(0, len(chunk), 500):
+                part = chunk[i : i + 500]
+                for f in s.scalars(
+                    select(Finding)
+                    .options(selectinload(Finding.changes))
+                    .where(Finding.id.in_(part))
+                ):
+                    by_id[f.id] = f
+                for fid, scan_id, ev_id, locator, parser_id, created in s.execute(
+                    q.where(EntityObservation.entity_id.in_(part))
+                ):
+                    sources[fid].append(_Src(scan_id, ev_id, locator, parser_id, created))
+            yield from self._finding_dicts(
+                [by_id[x] for x in chunk if x in by_id], sources, scans, evidence_by_id, root
+            )
+            for f in by_id.values():
+                s.expunge(f)
+
+    @staticmethod
+    def _finding_dicts(
+        items: list[Finding],
+        sources: dict[str, list[_Src]],
+        scans: dict[str, Scan],
+        evidence_by_id: dict[str, Evidence],
+        root: str,
+    ) -> Iterator[dict[str, Any]]:
         for f in items:
             evidence = []
             for row in sources.get(f.id, []):

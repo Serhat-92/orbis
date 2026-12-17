@@ -109,24 +109,15 @@ class DiffService:
         return sorted(old), sorted(new)
 
     def compare(self, old_ids: Sequence[str], new_ids: Sequence[str]) -> DiffResult:
-        """İki tarama kümesinin farkı. Süreç içinde önbelleklenir (Faz 7 dal 6): TUI panosu,
-        varlık ağacı ve rapor son iki çalışmanın farkını ayrı ayrı ister. Tamamlanmış bir
-        taramanın etkin gözlemleri yalnızca ``replay apply`` ile değişir; anahtar bu yüzden
-        taramalar ve uygulanmış replay sayısıdır."""
         if set(old_ids) & set(new_ids):
             raise InputError(_("Eski ve yeni taramalar kesişmemeli."))
+        return diff(self.snapshot(old_ids), self.snapshot(new_ids))
+
+    def applied_replays(self) -> int:
+        """Uygulanmış replay sayısı: tamamlanmış taramaların etkin gözlemleri yalnızca
+        ``replay apply`` ile değişir (fark önbelleklerinin anahtarı)."""
         with self.db.session() as s:
-            applied = s.scalar(
-                select(func.count()).select_from(Replay).where(Replay.state == "applied")
+            return int(
+                s.scalar(select(func.count()).select_from(Replay).where(Replay.state == "applied"))
+                or 0
             )
-        key = (str(self.db.path), tuple(old_ids), tuple(new_ids), int(applied or 0))
-        hit = _CACHE.get(key)
-        if hit is None:
-            hit = diff(self.snapshot(old_ids), self.snapshot(new_ids))
-            if len(_CACHE) >= 8:
-                _CACHE.pop(next(iter(_CACHE)))
-            _CACHE[key] = hit
-        return hit
-
-
-_CACHE: dict[tuple[str, tuple[str, ...], tuple[str, ...], int], DiffResult] = {}

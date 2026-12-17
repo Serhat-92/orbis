@@ -1,0 +1,47 @@
+name: Performance trend
+
+# Büyük workspace ölçümü (Faz 7 dal 6): KAPI DEĞİL, eğilim. Sonuç JSON'u artefakt olarak yüklenir;
+# hiçbir PR'ı engellemez (zorunlu kontrol değildir). Ağ yok: veri tohumlu sentetik üreteçtendir
+# (198.18.0.0/15, bench.example) ve yalnızca içe aktarılır. Hedefler ve ölçüm yöntemi:
+# docs/performance.md. Koşucu donanımı paylaşımlıdır; mutlak değerler yerel ölçümle
+# karşılaştırılmamalı, aynı işin zaman içindeki değişimine bakılmalı.
+on:
+  workflow_dispatch:
+    inputs:
+      size:
+        description: "Boyut (S ~54 bin, M ~270 bin, L ~1,1 milyon gözlem)"
+        required: false
+        default: "M"
+        type: choice
+        options: ["S", "M", "L"]
+  schedule:
+    - cron: "17 3 * * 1" # haftalık (pazartesi 03:17 UTC)
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-trend
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      SIZE: ${{ github.event.inputs.size || 'M' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --python 3.12 --frozen
+      - name: Sentetik veri (tohum 7)
+        run: uv run python scripts/bench/generate.py --size "$SIZE" --seed 7 --out "$RUNNER_TEMP/bench/$SIZE"
+      - name: Ölçüm
+        run: |
+          uv run python scripts/bench/run.py --data "$RUNNER_TEMP/bench/$SIZE" \
+            --work "$RUNNER_TEMP/bench/$SIZE-ws" --out "perf-$SIZE.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: perf-${{ env.SIZE }}-${{ github.sha }}
+          path: perf-${{ env.SIZE }}.json
+          retention-days: 90

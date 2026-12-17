@@ -70,7 +70,7 @@ def list_cmd(
         console.print(t)
         return
     if type_ == "endpoint":
-        eps = inv.endpoints(limit, offset)
+        eps = inv.endpoint_rows(limit, offset)
         if STATE.json:
             emit_json(
                 [
@@ -80,7 +80,7 @@ def list_cmd(
                         "content_length": e.content_length,
                         "title": e.title,
                         "redirect_to": e.redirect_to,
-                        "technologies": [t.name for t in e.technologies],
+                        "technologies": e.technologies,
                     }
                     for e in eps
                 ]

@@ -41,13 +41,13 @@ class InventoryService:
     def __init__(self, db: Database) -> None:
         self.db = db
 
-    def hosts(self) -> Sequence[Host]:
+    def hosts(self, limit: int | None = None, offset: int = 0) -> Sequence[Host]:
         with self.db.session() as s:
-            return InventoryRepository(s).hosts()
+            return InventoryRepository(s).hosts(limit, offset)
 
-    def services(self) -> Sequence[Service]:
+    def services(self, limit: int | None = None, offset: int = 0) -> Sequence[Service]:
         with self.db.session() as s:
-            return InventoryRepository(s).services()
+            return InventoryRepository(s).services(limit, offset)
 
     def host_aliases(self) -> tuple[dict[str, str], dict[str, list[str]]]:
         with self.db.session() as s:
@@ -104,14 +104,14 @@ class InventoryService:
             )
         return out
 
-    def endpoints(self) -> Sequence[Endpoint]:
+    def endpoints(self, limit: int | None = None, offset: int = 0) -> Sequence[Endpoint]:
         with self.db.session() as s:
-            return InventoryRepository(s).endpoints()
+            return InventoryRepository(s).endpoints(limit, offset)
 
-    def technologies(self) -> Sequence[Technology]:
+    def technologies(self, limit: int | None = None, offset: int = 0) -> Sequence[Technology]:
         with self.db.session() as s:
-            return InventoryRepository(s).technologies()
+            return InventoryRepository(s).technologies(limit, offset)
 
-    def history(self, limit: int = 50) -> Sequence[Scan]:
+    def history(self, limit: int = 50, offset: int = 0) -> Sequence[Scan]:
         with self.db.session() as s:
-            return ScanRepository(s).list(limit)
+            return ScanRepository(s).list(limit, offset)

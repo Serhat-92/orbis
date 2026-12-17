@@ -161,3 +161,35 @@ def test_workspace_rebuild_cli(cli: None) -> None:
     assert r.exit_code == 0, r.output
     stats = json.loads(r.output)
     assert stats["hosts_updated"] >= 1 and all(isinstance(v, int) for v in stats.values())
+
+
+def test_paging_returns_slices_of_the_full_list(
+    cli: None, fake_web_tools: Path, wordlist: Path
+) -> None:
+    """--limit/--offset (Faz 7 dal 6): sayfa, tam listenin aynı dilimidir; şema aynı."""
+
+    def cmd(*args: str) -> None:
+        r = runner.invoke(app, list(args), catch_exceptions=False)
+        assert r.exit_code == 0, r.output
+
+    cmd("init", "lab", "--accept-terms")
+    cmd("scope", "add", "192.0.2.0/24", "--tests", "active-discovery,active-web")
+    cmd("config", "set", "wordlists.web.standard", str(wordlist))
+    cmd("scan", "services", "192.0.2.10", "--yes")
+    cmd("scan", "run", "ffuf", "http://192.0.2.10:18080/", "--yes")
+    cmd("scan", "web", "http://192.0.2.10:18080/", "--yes")
+    cmd("import", "nmap", str(FIXTURES / "synthetic/nmap/7.95/basic_services.xml"))
+    cases = [("findings-list", ("findings", "list"))] + [
+        ("assets-list", ("assets", "list", "--type", t))
+        for t in ("host", "service", "endpoint", "technology")
+    ]
+    for name, args in cases:
+        full = check(name, *args)
+        assert full, args
+        assert check(name, *args, "--limit", "1") == full[:1]
+        assert check(name, *args, "--limit", "2", "--offset", "1") == full[1:3]
+        assert check(name, *args, "--offset", str(len(full))) == []
+    hist = check("history", "history")
+    assert check("history", "history", "--limit", "1", "--offset", "1") == hist[1:2]
+    r = runner.invoke(app, ["--json", "findings", "list", "--limit", "0"])
+    assert r.exit_code != 0  # en az 1

@@ -29,9 +29,12 @@ class ScanRepository:
             select(Scan).where((Scan.short_id == short_or_id) | (Scan.id == short_or_id))
         )
 
-    def list(self, limit: int = 50) -> Sequence[Scan]:
+    def list(self, limit: int = 50, offset: int = 0) -> Sequence[Scan]:
         return self.s.scalars(
-            select(Scan).order_by(Scan.created_at.desc(), Scan.short_id.desc()).limit(limit)
+            select(Scan)
+            .order_by(Scan.created_at.desc(), Scan.short_id.desc())
+            .limit(limit)
+            .offset(offset)
         ).all()
 
     def evidence(self, scan_id: str) -> Sequence[Evidence]:

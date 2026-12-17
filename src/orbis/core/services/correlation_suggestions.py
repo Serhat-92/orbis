@@ -20,7 +20,7 @@ import getpass
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from orbis.core.exceptions import InputError, InvalidTargetError
@@ -35,6 +35,8 @@ from orbis.storage.database import Database
 from orbis.storage.tables import CorrelationSuggestion, EntityAlias, Host, Hostname, ObservationRow
 
 OPEN, ACCEPTED, REJECTED = "open", "accepted", "rejected"
+# Güçlü işaretlerin gözlem nitelikleri (intelligence/similarity.py)
+STRONG_ATTRIBUTES = ("tls_fingerprint_sha256", "body_sha256", "favicon_sha256")
 STATES = (OPEN, ACCEPTED, REJECTED)
 
 
@@ -109,15 +111,30 @@ class CorrelationSuggestionService:
     # ------------------------------------------------------------ hesap
     @staticmethod
     def _latest_endpoints(s: Session) -> list[dict[str, Any]]:
-        """Her uç noktanın en son etkin gözlemi (replay'in uygulanmamış gözlemleri hariç)."""
+        """Her uç noktanın en son etkin gözlemi (replay'in uygulanmamış gözlemleri hariç).
+
+        Yalnızca bir güçlü işaret taşıyabilecek host'lar okunur (Faz 7 dal 6): güçlü işaret
+        niteliği hiç görülmemiş bir host eşiği geçemez. Önce bu host'lar tek sorguda bulunur
+        (üst küme), sonra yalnızca onların uç nokta gözlemleri; sonuç tümünü okumakla aynıdır."""
+        attr = ObservationRow.attributes
+        active = (ObservationRow.type == OBS_ENDPOINT, ObservationRow.replay_id.is_(None))
+        host = func.json_extract(attr, "$.host")
+        strong = or_(*(func.json_extract(attr, f"$.{k}").is_not(None) for k in STRONG_ATTRIBUTES))
+        hosts = [h for h in s.scalars(select(host).where(*active, strong).distinct()) if h]
+        if len(hosts) < 2:
+            return []
         latest: dict[str, tuple[Any, dict[str, Any]]] = {}
-        rows = s.execute(
-            select(
-                ObservationRow.subject_key,
-                ObservationRow.attributes,
-                ObservationRow.observed_at,
-                ObservationRow.created_at,
-            ).where(ObservationRow.type == OBS_ENDPOINT, ObservationRow.replay_id.is_(None))
+        rows = (
+            row
+            for i in range(0, len(hosts), 500)
+            for row in s.execute(
+                select(
+                    ObservationRow.subject_key,
+                    ObservationRow.attributes,
+                    ObservationRow.observed_at,
+                    ObservationRow.created_at,
+                ).where(*active, host.in_(hosts[i : i + 500]))
+            )
         )
         for key, attrs, observed, created in rows:
             when = observed or created

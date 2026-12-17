@@ -18,11 +18,13 @@ app = typer.Typer(help=_("Türetilmiş varlık envanteri."), no_args_is_help=Tru
 @app.command("list")
 def list_cmd(
     type_: str = typer.Option("host", "--type", help=_("host | service | endpoint | technology")),
+    limit: int | None = typer.Option(None, "--limit", min=1, help=_("En çok bu kadar kayıt")),
+    offset: int = typer.Option(0, "--offset", min=0, help=_("Baştan atlanacak kayıt sayısı")),
 ) -> None:
-    """Varlıkları listele."""
+    """Varlıkları listele (--limit/--offset ile sayfa sayfa; sıra değişmez)."""
     inv = STATE.app.inventory
     if type_ == "service":
-        services = inv.services()
+        services = inv.services(limit, offset)
         if STATE.json:
             emit_json(
                 [
@@ -68,7 +70,7 @@ def list_cmd(
         console.print(t)
         return
     if type_ == "endpoint":
-        eps = inv.endpoints()
+        eps = inv.endpoints(limit, offset)
         if STATE.json:
             emit_json(
                 [
@@ -98,7 +100,7 @@ def list_cmd(
         console.print(t)
         return
     if type_ == "technology":
-        techs = inv.technologies()
+        techs = inv.technologies(limit, offset)
         if STATE.json:
             emit_json(
                 [
@@ -121,7 +123,7 @@ def list_cmd(
         return
     if type_ != "host":
         raise typer.BadParameter(_("--type host, service, endpoint veya technology olmalı"))
-    hosts = inv.hosts()
+    hosts = inv.hosts(limit, offset)
     merged_into, aliases = inv.host_aliases()
     if STATE.json:
         emit_json(

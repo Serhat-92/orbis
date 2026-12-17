@@ -60,6 +60,14 @@ if orbis replay --help > /dev/null 2>&1; then
 fi
 orbis --json history > /dev/null
 
+# WAL içeriği veritabanı dosyasına aktarılır; -wal/-shm dondurulmaz (WAL kipi korunur)
+"$PY" - "$BASE/data/workspaces/$NAME/project.db" <<'PYEOF'
+import sqlite3, sys
+c = sqlite3.connect(sys.argv[1])
+c.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+c.close()
+PYEOF
+rm -f "$BASE/data/workspaces/$NAME"/project.db-wal "$BASE/data/workspaces/$NAME"/project.db-shm
 rm -rf "$OUT"
 cp -a "$BASE/data/workspaces/$NAME" "$OUT"
 # Çıktının kişisel veri ve yerel yol içermediğini denetle (kaynak dizini, ev dizini, kullanıcı).

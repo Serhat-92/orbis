@@ -232,3 +232,14 @@ def test_ffuf_offscope_and_file_flags_are_forbidden(bad: str) -> None:
         FfufAdapter().build(
             ScanRequest(targets=("http://192.0.2.10/",), options=WL, raw_args=(bad, "x")), WD
         )
+
+
+@pytest.mark.parametrize(
+    "bad", ["--proxy", "--discover-pattern", "--pd", "--extensions-file", "-X", "--ccp12p"]
+)
+def test_gobuster_proxy_and_file_flags_are_forbidden(bad: str) -> None:
+    """Vekil sunucu, dosya okuyan desen/uzantı bayrakları ve p12 parolası ham argümanda yasak."""
+    with pytest.raises(InputError):
+        GobusterAdapter().build(
+            ScanRequest(targets=("http://192.0.2.10/",), options=WL, raw_args=(bad, "x")), WD
+        )

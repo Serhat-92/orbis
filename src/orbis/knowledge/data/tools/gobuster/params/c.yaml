@@ -1,0 +1,11 @@
+token: -c
+aliases:
+- --cookies
+summary: İsteklerde kullanılacak çerezler.
+takes_value: true
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Cookies to use for the requests.

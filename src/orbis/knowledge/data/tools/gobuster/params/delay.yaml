@@ -1,3 +1,13 @@
 token: --delay
-summary: İstekler arası bekleme (ör. 100ms).
+aliases:
+- -d
+summary: Her iş parçacığının istekler arasında beklediği süre (ör. 1500ms).
 takes_value: true
+see_also:
+- -t
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Time each thread waits between requests (e.g. 1500ms).

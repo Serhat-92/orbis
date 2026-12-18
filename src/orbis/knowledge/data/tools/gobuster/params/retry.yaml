@@ -1,0 +1,10 @@
+token: --retry
+summary: Zaman aşımında yeniden dener.
+see_also:
+- --ra
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Retries on request timeout.

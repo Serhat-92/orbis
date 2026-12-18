@@ -4,6 +4,17 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (gobuster ham argümanları)
+- gobuster'da ham argümanda artık yasak: `--proxy` (trafik vekil sunucudan geçer),
+  `--discover-pattern`/`--pd` ve `--extensions-file`/`-X` (dosya okur),
+  `--client-cert-p12-password`/`--ccp12p` (komut satırında sır).
+
+### Added (Faz 7 dal 4: gobuster KB)
+- gobuster için 38 KB girdisi (73 yazım), Türkçe ve İngilizce: `dir` kipi, profillerdeki ve
+  orbis'in eklediği bayraklar, ham argümanda yasak 22 bayrak (her biri nedeniyle), izin verilen
+  21 yaygın seçenek. Kurulu gobuster 3.8.2 `dir --help` çıktısıyla doğrulandı; `-m` için
+  yardımdaki açıklama hatalı (başka bayrağın metni), girdide not düşüldü.
+
 ### Security (ffuf ham argümanları)
 - ffuf'ta ham argümanda artık yasak: `-x` ve `-replay-proxy` (trafik vekil sunucudan geçer),
   `-preflight` ve `-postflight` (dosyadaki ham isteği her istekten önce/sonra ayrıca gönderir;

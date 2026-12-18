@@ -1,3 +1,15 @@
 token: -s
-summary: Pozitif kabul edilecek durum kodları.
+aliases:
+- --status-codes
+summary: Olumlu durum kodları (aralıklar da olur).
+details: -b verilirse bunun yerine -b kullanılır.
 takes_value: true
+see_also:
+- -b
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Positive status codes (ranges allowed).
+  details: If -b is given, -b is used instead.

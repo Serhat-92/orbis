@@ -1,6 +1,6 @@
 id: gobuster
 name: Gobuster Adapter
-version: 1.0.0
+version: 1.1.0
 plugin_api: "1"
 description: "Web dizin keşfi (metin çıktısı; text-fallback parser)"
 homepage: https://github.com/OJ/gobuster
@@ -45,9 +45,13 @@ profiles:
     risk: active
 
 raw_flag_style: exact
+# Hedef, kelime listesi ve çıktı platformda; dosya okuyan (desen, uzantı, sertifika) ve vekil
+# sunucuya giden bayraklar; yönlendirme izleme; komut satırında sır (p12 parolası).
 forbidden_raw_flags:
   ["-u", "--url", "-w", "--wordlist", "--output", "-p", "--pattern", "-r", "--follow-redirect",
-   "--client-cert-pem", "--ccp", "--client-cert-pem-key", "--ccpk", "--client-cert-p12", "--ccp12"]
+   "--client-cert-pem", "--ccp", "--client-cert-pem-key", "--ccpk", "--client-cert-p12", "--ccp12",
+   "--proxy", "--discover-pattern", "--pd", "--extensions-file", "-X",
+   "--client-cert-p12-password", "--ccp12p"]
 
 output:
   primary:

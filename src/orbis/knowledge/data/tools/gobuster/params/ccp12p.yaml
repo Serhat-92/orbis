@@ -1,0 +1,13 @@
+token: --ccp12p
+aliases:
+- --client-cert-p12-password
+summary: p12 dosyasının parolası.
+takes_value: true
+forbidden_reason: Parolayı komut satırına yazar; sırları orbis taşımaz.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: The password for the p12 file.
+  forbidden_reason: It puts the password on the command line; orbis does not carry secrets.

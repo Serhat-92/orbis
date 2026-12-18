@@ -1,2 +1,10 @@
 token: -q
-summary: Banner ve gürültüyü kapatır (platform tarafından eklenir).
+aliases:
+- --quiet
+summary: Başlığı ve diğer gürültüyü yazmaz.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Does not print the banner and other noise.

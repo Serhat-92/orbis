@@ -180,3 +180,32 @@ async def test_scan_preview_does_not_run_a_go_module_tool_for_its_version(
     )
     assert prepared.tool_version == "1.6.9"
     assert not any(Path(a[0]).name == "httpx" for a in calls), calls
+
+
+OFFSCOPE_HTTPX = (
+    # hedef dışı hostlar: TLS/CSP alan adları, tüm IP'ler, favicon bağlantısı, tarayıcı, vekil,
+    # çözücü, bulut yükleme, güncelleme
+    "-tls-probe", "-csp-probe", "-pa", "-probe-all-ips", "-favicon", "-ss", "-screenshot",
+    "-system-chrome", "-proxy", "-http-proxy=http://198.51.100.1:8080", "-r", "-resolvers",
+    "-pd", "-dashboard", "-pdu", "-tid", "-aid", "-aname", "-up", "-update",
+    # dosya okuma/yazma
+    "-oa", "-md", "-rdb", "-rdbc", "-fepp", "-profile-mem", "-cff", "-ptm", "-sf",
+    "-secret-file", "-path", "-allow", "-deny", "-im", "-vhost-input", "-ac",
+)  # fmt: skip
+
+
+@pytest.mark.parametrize("bad", OFFSCOPE_HTTPX)
+def test_httpx_offscope_and_file_flags_are_forbidden(bad: str) -> None:
+    """Hedef dışına istek ya da dosya okuma/yazma yapan httpx bayrakları ham argümanda yasak."""
+    a = HttpxAdapter()
+    with pytest.raises(InputError):
+        a.build(ScanRequest(targets=("http://192.0.2.10/",), raw_args=(bad,)), WD)
+
+
+def test_httpx_safe_raw_flags_still_allowed() -> None:
+    a = HttpxAdapter()
+    spec = a.build(
+        ScanRequest(targets=("http://192.0.2.10/",), raw_args=("-x", "GET", "-http2", "-vhost")),
+        WD,
+    )
+    assert "-http2" in spec.argv

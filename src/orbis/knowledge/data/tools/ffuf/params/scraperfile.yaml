@@ -1,0 +1,11 @@
+token: -scraperfile
+summary: Özel bir kazıyıcı (scraper) dosyası.
+takes_value: true
+forbidden_reason: Dosya okur ya da yazar; dosyaları platform yönetir (T1, T4).
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: A custom scraper file.
+  forbidden_reason: It reads or writes files; the platform manages files (T1, T4).

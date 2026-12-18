@@ -1,0 +1,9 @@
+token: -d
+summary: POST verisi.
+takes_value: true
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: POST data.

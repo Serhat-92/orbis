@@ -1,0 +1,11 @@
+token: -fr
+summary: Düzenli ifadeyle eşleşen yanıtları gizler.
+takes_value: true
+see_also:
+- -mr
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Hides responses that match a regex.

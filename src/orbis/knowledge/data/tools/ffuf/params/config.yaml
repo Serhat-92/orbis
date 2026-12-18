@@ -1,0 +1,11 @@
+token: -config
+summary: Ayarları bir dosyadan yükler.
+takes_value: true
+forbidden_reason: Ayarları bir dosyadan okur; platformun verdiği ayarları değiştirebilir.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Loads settings from a file.
+  forbidden_reason: It reads settings from a file and can change the settings the platform sets.

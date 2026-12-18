@@ -1,0 +1,8 @@
+token: -sa
+summary: Her hata durumunda durur (-sf ve -se'yi açar).
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Stops on all error cases (turns on -sf and -se).

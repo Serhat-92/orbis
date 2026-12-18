@@ -1,0 +1,11 @@
+token: -acc
+summary: Özel otomatik kalibrasyon dizesi; -ac'yi açar.
+takes_value: true
+see_also:
+- -ac
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: A custom auto-calibration string; turns on -ac.

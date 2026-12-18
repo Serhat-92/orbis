@@ -1,0 +1,11 @@
+token: -request-proto
+summary: Ham istekle kullanılacak protokol (varsayılan https).
+takes_value: true
+forbidden_reason: Yalnızca -request ile anlamlıdır; -request yasaktır.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: The protocol to use with the raw request (default https).
+  forbidden_reason: It only matters with -request, which is not allowed.

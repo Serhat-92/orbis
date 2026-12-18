@@ -1,3 +1,11 @@
 token: -recursion-depth
-summary: Azami özyineleme derinliği.
+summary: En çok özyineleme derinliği (varsayılan 0).
 takes_value: true
+see_also:
+- -recursion
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: The maximum recursion depth (default 0).

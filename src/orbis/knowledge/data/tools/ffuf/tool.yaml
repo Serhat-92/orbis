@@ -1,4 +1,9 @@
 name: FFUF
 summary: Hızlı web fuzzer; dizin ve dosya keşfi.
-details: orbis FFUF'u JSON çıktısıyla (-of json) çalıştırır; yönlendirme takibi kapalıdır
-  (kapsam dışına çıkmamak için).
+details: orbis FFUF'u JSON çıktısıyla (-of json) çalıştırır; yönlendirme izleme kapalıdır (kapsam
+  dışına çıkmamak için).
+docs: https://github.com/ffuf/ffuf
+en:
+  summary: A fast web fuzzer for finding directories and files.
+  details: orbis runs FFUF with JSON output (-of json); following redirects is off (so it does not
+    leave the scope).

@@ -1,0 +1,9 @@
+token: -maxtime-job
+summary: İş başına en uzun çalışma süresi, saniye.
+takes_value: true
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: The longest run time per job, in seconds.

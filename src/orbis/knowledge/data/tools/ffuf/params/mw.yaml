@@ -1,0 +1,11 @@
+token: -mw
+summary: Yanıttaki kelime sayısıyla eşleşir.
+takes_value: true
+see_also:
+- -fw
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Matches the number of words in the response.

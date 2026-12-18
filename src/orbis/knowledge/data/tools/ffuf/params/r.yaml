@@ -1,0 +1,11 @@
+token: -r
+summary: Yönlendirmeleri izler.
+forbidden_reason: Yönlendirmeyi izlemek, kapsam kontrolünden geçmemiş bir adrese istek gönderebilir.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Follows redirects.
+  forbidden_reason: Following a redirect can send a request to an address that did not pass the scope
+    check.

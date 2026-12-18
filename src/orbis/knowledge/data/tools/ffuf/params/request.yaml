@@ -1,0 +1,11 @@
+token: -request
+summary: Ham HTTP isteğini dosyadan okur.
+takes_value: true
+forbidden_reason: Dosya okur ve isteğin hedefi kapsam kontrolünden geçmez.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Reads the raw HTTP request from a file.
+  forbidden_reason: It reads a file, and the request's target does not pass the scope check.

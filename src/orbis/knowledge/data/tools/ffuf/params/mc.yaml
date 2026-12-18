@@ -1,3 +1,13 @@
 token: -mc
-summary: Eşleşecek HTTP durum kodları.
+summary: Eşleşecek HTTP durum kodları ya da 'all'.
+details: 'Varsayılan: 200-299,301,302,307,401,403,405,500.'
 takes_value: true
+see_also:
+- -fc
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: HTTP status codes to match, or 'all'.
+  details: 'Default: 200-299,301,302,307,401,403,405,500.'

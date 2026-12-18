@@ -1,0 +1,10 @@
+token: -ach
+summary: Host başına otomatik kalibrasyon.
+see_also:
+- -ac
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Auto-calibration per host.

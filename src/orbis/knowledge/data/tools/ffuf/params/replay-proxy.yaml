@@ -1,0 +1,11 @@
+token: -replay-proxy
+summary: Eşleşen istekleri bu vekil sunucu üzerinden yeniden gönderir.
+takes_value: true
+forbidden_reason: Trafik kapsam dışındaki bir hosttan geçer.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Sends matched requests again through this proxy.
+  forbidden_reason: The traffic goes through a host outside the scope.

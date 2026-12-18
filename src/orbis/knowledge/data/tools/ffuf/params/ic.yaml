@@ -1,0 +1,8 @@
+token: -ic
+summary: Kelime listesindeki yorum satırlarını yok sayar.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Ignores comment lines in the word list.

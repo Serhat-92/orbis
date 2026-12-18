@@ -1,3 +1,15 @@
 token: -recursion
-summary: Bulunan dizinlerde özyinelemeli tarama.
-risk: active
+summary: 'Özyinelemeli tarar: bulunan dizinlerin içine de bakar.'
+details: Yalnızca FUZZ sözcüğüyle çalışır ve hedef URL FUZZ ile bitmelidir.
+performance: İstek sayısını hızla artırır; -recursion-depth ile sınırlayın.
+see_also:
+- -recursion-depth
+- -recursion-strategy
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: 'Scans recursively: also looks inside the directories it finds.'
+  details: It only works with the FUZZ keyword, and the target URL must end with it.
+  performance: It quickly increases the number of requests; limit it with -recursion-depth.

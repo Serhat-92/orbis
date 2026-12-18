@@ -1,0 +1,10 @@
+token: -or
+summary: Sonuç yoksa çıktı dosyasını oluşturmaz.
+forbidden_reason: Platform her taramada çıktı dosyası bekler; boş sonuç da kanıttır.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Does not create the output file if there are no results.
+  forbidden_reason: The platform expects an output file for every scan; an empty result is evidence too.

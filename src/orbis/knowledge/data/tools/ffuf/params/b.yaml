@@ -1,0 +1,9 @@
+token: -b
+summary: Çerez verisi ("AD1=DEĞER1; AD2=DEĞER2").
+takes_value: true
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Cookie data ("NAME1=VALUE1; NAME2=VALUE2").

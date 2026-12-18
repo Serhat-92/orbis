@@ -11,6 +11,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   `-cc`/`-ck` (istemci sertifikası dosyaları), `-search` (ffuf geçmişini okur), `-or` (sonuç
   yoksa çıktı dosyasını yazmaz).
 
+### Added (Faz 7 dal 4: ffuf KB)
+- ffuf için 59 KB girdisi, Türkçe ve İngilizce: profillerdeki ve orbis'in eklediği bayraklar,
+  ham argümanda yasak 24 bayrak (her biri nedeniyle), izin verilen 27 yaygın seçenek (başlık,
+  yöntem, eşleştirici/filtreler, kalibrasyon, durma koşulları). Kurulu ffuf (v2.3.0) `-h`
+  çıktısıyla doğrulandı.
+
 ### Added (Faz 7 dal 4: httpx KB)
 - httpx için 102 KB girdisi (kısa ve uzun biçimler `aliases` ile, 170 yazım), Türkçe ve
   İngilizce:

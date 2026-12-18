@@ -1,2 +1,8 @@
 token: --reason
-summary: Port durumunun nedenini gösterir (syn-ack, conn-refused...).
+summary: Her port ve host durumunun nedenini gösterir (ör. syn-ack).
+docs: https://nmap.org/book/man-output.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Shows why each port and host has its state (e.g. syn-ack).

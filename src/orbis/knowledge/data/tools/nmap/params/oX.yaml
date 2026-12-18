@@ -1,4 +1,15 @@
 token: -oX
-summary: XML çıktısını belirtilen dosyaya yazar (platform tarafından eklenir).
-details: Ayrıştırma için yapılandırılmış çıktı; ham kanıt olarak saklanır.
+summary: XML çıktısını verilen dosyaya yazar.
+details: 'orbis kendisi ekler: bu XML ayrıştırılır ve ham kanıt olarak saklanır.'
 takes_value: true
+forbidden_reason: Çıktıyı platform kendisi yazar (-oX) ve kanıt olarak saklar; başka çıktı dosyasına izin
+  yok.
+docs: https://nmap.org/book/man-output.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Writes XML output to the given file.
+  details: 'orbis adds this itself: the XML is parsed and kept as raw evidence.'
+  forbidden_reason: The platform writes the output itself (-oX) and keeps it as evidence; other output
+    files are not allowed.

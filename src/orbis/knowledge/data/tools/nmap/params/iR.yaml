@@ -1,0 +1,11 @@
+token: -iR
+summary: İnternetten rastgele hedefler seçer.
+takes_value: true
+forbidden_reason: Kapsam dışındaki rastgele adresleri tarar; orbis yalnızca kapsamdaki hedeflere gider.
+docs: https://nmap.org/book/man-target-specification.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Picks random targets on the Internet.
+  forbidden_reason: It scans random addresses outside the scope; orbis only goes to targets in scope.

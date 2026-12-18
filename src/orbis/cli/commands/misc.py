@@ -149,6 +149,8 @@ def kb_tool(tool: str) -> None:
     console.print(Text(e.summary))
     if e.details:
         console.print(Text(e.details, style="dim"))
+    if e.docs:
+        console.print(Text(_("Belge: {url}").format(url=e.docs), style="dim"))
 
 
 @kb_app.command("param")
@@ -163,14 +165,45 @@ def kb_param(tool: str, param: str) -> None:
             Text(_("açıklama yok: {tool} {param}").format(tool=tool, param=param), style="yellow")
         )
         raise typer.Exit(1)
-    console.print(Text(f"{e.tool} {e.token}", style="bold cyan"))
+    head = Text(f"{e.tool} {e.token}", style="bold cyan")
+    if e.aliases:
+        head.append(f"  ({', '.join(e.aliases)})", style="cyan")
+    console.print(head)
     console.print(Text(e.summary))
     if e.details:
         console.print(Text(e.details, style="dim"))
+    for label, value in (
+        (_("Ne zaman"), e.when_to_use),
+        (_("Performans"), e.performance),
+    ):
+        if value:
+            line = Text(f"{label}: ", style="bold")
+            line.append(value)
+            console.print(line)
+    if e.forbidden_reason:
+        console.print(
+            Text(_("Ham argüman olarak yasak: {why}").format(why=e.forbidden_reason), style="red")
+        )
     if e.risk:
         console.print(Text(_("Risk: {risk}").format(risk=e.risk), style="yellow"))
     if e.requires_root:
         console.print(Text(_("Root (ham soket) gerektirir."), style="yellow"))
+    if e.since or e.until:
+        rng = " ".join(
+            x
+            for x in (
+                _("{v} ve sonrası").format(v=e.since) if e.since else "",
+                _("{v} öncesi").format(v=e.until) if e.until else "",
+            )
+            if x
+        )
+        console.print(Text(_("Sürüm: {range}").format(range=rng), style="dim"))
+    if e.see_also:
+        console.print(Text(_("Ayrıca bakın: {items}").format(items=", ".join(e.see_also))))
+    if e.docs:
+        console.print(Text(_("Belge: {url}").format(url=e.docs), style="dim"))
+    if e.verified:
+        console.print(Text(_("Doğrulama: {how}").format(how=e.verified), style="dim"))
 
 
 @kb_app.command("error")

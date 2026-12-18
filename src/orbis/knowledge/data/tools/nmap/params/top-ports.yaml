@@ -1,5 +1,15 @@
 token: --top-ports
-summary: En yaygın N portu tarar (nmap-services frekans tablosuna göre).
-details: Örn. 100, yaygın servislerin büyük kısmını kapsar; kapsanmayan portlar diff'te
-  UNVERIFIED kalır.
+summary: En yaygın N portu tarar (nmap-services dosyasındaki sıklığa göre).
+details: Kapsanmayan portlar fark (diff) görünümünde doğrulanmamış (UNVERIFIED) kalır.
 takes_value: true
+see_also:
+- -p
+- -F
+- --exclude-ports
+docs: https://nmap.org/book/man-port-specification.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Scans the N most common ports (by frequency in the nmap-services file).
+  details: Ports that are not covered stay UNVERIFIED in the diff view.

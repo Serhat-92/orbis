@@ -1,0 +1,13 @@
+token: --datadir
+summary: nmap veri dosyalarının (ör. nmap-services) dizinini değiştirir.
+takes_value: true
+forbidden_reason: Dosya okur ya da yazar; dosyaları platform yönetir (T1, T4). Sonuçlar da beklenen veri
+  dosyalarına göre yorumlanır.
+docs: https://nmap.org/book/man-misc-options.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Changes the directory of nmap's data files (e.g. nmap-services).
+  forbidden_reason: It reads or writes files; the platform manages files (T1, T4). Results are also read
+    against the expected data files.

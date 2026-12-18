@@ -1,0 +1,12 @@
+token: -PE
+summary: Host keşfi için ICMP echo isteği (ping) gönderir.
+details: Birçok host ve güvenlik duvarı bu paketleri engeller.
+see_also:
+- -PS
+docs: https://nmap.org/book/man-host-discovery.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Sends ICMP echo requests (ping) for host discovery.
+  details: Many hosts and firewalls block these packets.

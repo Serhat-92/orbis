@@ -1,3 +1,14 @@
 token: -p
-summary: Taranacak portları açıkça belirtir (ör. 22,80,8000-8100).
+summary: Taranacak portları belirtir (ör. 22,80,8000-8100).
 takes_value: true
+see_also:
+- -p-
+- --top-ports
+- --exclude-ports
+- -F
+docs: https://nmap.org/book/man-port-specification.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Sets the ports to scan (e.g. 22,80,8000-8100).

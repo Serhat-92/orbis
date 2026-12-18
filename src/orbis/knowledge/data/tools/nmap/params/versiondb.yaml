@@ -1,0 +1,13 @@
+token: --versiondb
+summary: nmap-service-probes yerine başka bir sonda dosyası kullanır.
+takes_value: true
+forbidden_reason: Dosya okur ya da yazar; dosyaları platform yönetir (T1, T4). Sonuçlar da beklenen veri
+  dosyalarına göre yorumlanır.
+docs: https://nmap.org/book/man-misc-options.html
+verified:
+  source: man
+  version: '7.993'
+en:
+  summary: Uses another probes file instead of nmap-service-probes.
+  forbidden_reason: It reads or writes files; the platform manages files (T1, T4). Results are also read
+    against the expected data files.

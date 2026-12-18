@@ -58,6 +58,16 @@ msgstr "{id} accepts at most {max_targets} targets."
 msgid "Bilinmeyen profil: {profile!r}"
 msgstr "Unknown profile: {profile!r}"
 
+#: orbis/adapters/common.py:222
+#: orbis/adapters/nmap/adapter.py:149
+msgid "Hedef (kapsam kontrolünden geçti)"
+msgstr "Target (passed the scope check)"
+
+#: orbis/adapters/common.py:228
+#: orbis/adapters/nmap/adapter.py:155
+msgid "Seçenek sonu: sonraki değerler yalnızca hedeftir"
+msgstr "End of options: the values after it are only targets"
+
 #: orbis/adapters/common.py:128
 msgid "{id} bu hedef türünü kabul etmez: {value} ({value2})"
 msgstr "{id} does not accept this target type: {value} ({value2})"
@@ -639,11 +649,11 @@ msgstr "Health check of tools and adapters."
 msgid "Araç açıklaması."
 msgstr "Tool description."
 
-#: orbis/cli/commands/misc.py:155
+#: orbis/cli/commands/misc.py:157
 msgid "Parametre açıklaması (ör. orbis kb param nmap -- -sV)."
 msgstr "Parameter description (e.g. orbis kb param nmap -- -sV)."
 
-#: orbis/cli/commands/misc.py:177
+#: orbis/cli/commands/misc.py:210
 msgid "Hata kodu açıklaması."
 msgstr "Error code description."
 
@@ -695,7 +705,15 @@ msgstr "Time"
 msgid "Henüz tarama yok."
 msgstr "No scans yet."
 
-#: orbis/cli/commands/misc.py:173
+#: orbis/cli/commands/misc.py:176
+msgid "Ne zaman"
+msgstr "When to use"
+
+#: orbis/cli/commands/misc.py:177
+msgid "Performans"
+msgstr "Performance"
+
+#: orbis/cli/commands/misc.py:190
 msgid "Root (ham soket) gerektirir."
 msgstr "Requires root (raw sockets)."
 
@@ -707,19 +725,40 @@ msgstr " (import)"
 msgid "Bilgi yok: {tool}"
 msgstr "No information: {tool}"
 
-#: orbis/cli/commands/misc.py:181
+#: orbis/cli/commands/misc.py:214
 msgid "Bilinmeyen hata kodu: {code}"
 msgstr "Unknown error code: {code}"
 
-#: orbis/cli/commands/misc.py:163
+#: orbis/cli/commands/misc.py:153
+#: orbis/cli/commands/misc.py:204
+msgid "Belge: {url}"
+msgstr "Docs: {url}"
+
+#: orbis/cli/commands/misc.py:165
 msgid "açıklama yok: {tool} {param}"
 msgstr "no description: {tool} {param}"
 
-#: orbis/cli/commands/misc.py:171
+#: orbis/cli/commands/misc.py:185
+msgid "Ham argüman olarak yasak: {why}"
+msgstr "Not allowed as a raw argument: {why}"
+
+#: orbis/cli/commands/misc.py:188
 msgid "Risk: {risk}"
 msgstr "Risk: {risk}"
 
-#: orbis/cli/commands/misc.py:187
+#: orbis/cli/commands/misc.py:200
+msgid "Sürüm: {range}"
+msgstr "Version: {range}"
+
+#: orbis/cli/commands/misc.py:202
+msgid "Ayrıca bakın: {items}"
+msgstr "See also: {items}"
+
+#: orbis/cli/commands/misc.py:206
+msgid "Doğrulama: {how}"
+msgstr "Verified against: {how}"
+
+#: orbis/cli/commands/misc.py:220
 msgid "Çözüm: {fix}"
 msgstr "Fix: {fix}"
 
@@ -730,6 +769,14 @@ msgstr "✖ Plugin rejected: {id} — {error}"
 #: orbis/cli/commands/misc.py:135
 msgid "⏸ Plugin onay bekliyor: {id} → {fix}"
 msgstr "⏸ Plugin waiting for acknowledgement: {id} → {fix}"
+
+#: orbis/cli/commands/misc.py:195
+msgid "{v} ve sonrası"
+msgstr "{v} and later"
+
+#: orbis/cli/commands/misc.py:196
+msgid "{v} öncesi"
+msgstr "before {v}"
 
 #: orbis/cli/commands/plugin.py:99
 msgid "Plugin'ler: kimlik, sürüm, kaynak, güven, plugin_api, sağlık ve durum."

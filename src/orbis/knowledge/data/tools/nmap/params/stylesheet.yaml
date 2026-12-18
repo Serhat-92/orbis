@@ -1,0 +1,11 @@
+token: --stylesheet
+summary: XML çıktısına bir XSL stil sayfası yolu ya da adresi yazar.
+takes_value: true
+forbidden_reason: Kanıt olarak saklanan XML'i değiştirir ve dış bir dosyaya ya da adrese işaret eder.
+docs: https://nmap.org/book/man-output.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Sets an XSL stylesheet path or URL in the XML output.
+  forbidden_reason: It changes the XML kept as evidence and points to an outside file or URL.

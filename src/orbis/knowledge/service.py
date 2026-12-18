@@ -9,11 +9,15 @@ from pathlib import Path
 
 import yaml
 
+from orbis.knowledge.schema import ParamDoc, ToolDoc
+
 DATA_DIR = Path(str(resources.files("orbis.knowledge") / "data"))
 
 
 @dataclass(frozen=True)
 class ParamEntry:
+    """Bir parametrenin açıklaması, istenen dilde (alan alan Türkçeye düşer)."""
+
     tool: str
     token: str
     summary: str
@@ -21,6 +25,16 @@ class ParamEntry:
     takes_value: bool = False
     risk: str | None = None
     requires_root: bool = False
+    when_to_use: str = ""
+    performance: str = ""
+    see_also: tuple[str, ...] = ()
+    docs: str = ""
+    aliases: tuple[str, ...] = ()
+    forbidden_reason: str = ""
+    since: str | None = None
+    until: str | None = None
+    verified: str | None = None  # "help 7.993" | "doğrulanmadı" | None (işaretlenmemiş)
+    lang: str = "tr"  # metinlerin geldiği dil (İngilizcesi yoksa "tr")
 
 
 @dataclass(frozen=True)
@@ -37,6 +51,7 @@ class ToolEntry:
     name: str
     summary: str
     details: str = ""
+    docs: str = ""
 
 
 class KnowledgeService:
@@ -54,19 +69,34 @@ class KnowledgeService:
     def tool_dir(self, tool: str) -> Path:
         return self._tool_dirs.get(tool, self.data_dir / "tools" / tool)
 
-    def param(self, tool: str, token: str) -> ParamEntry | None:
-        return _load_params(self.tool_dir(tool), tool).get(token)
+    def param(self, tool: str, token: str, lang: str | None = None) -> ParamEntry | None:
+        """Parametre açıklaması (``token`` ya da bir ``aliases`` yazımı), etkin arayüz dilinde."""
+        docs = _load_params(self.tool_dir(tool))
+        doc = docs.get(token) or _aliases(self.tool_dir(tool)).get(token)
+        return _entry(tool, doc, _lang(lang)) if doc is not None else None
 
-    def params(self, tool: str) -> dict[str, ParamEntry]:
-        return dict(_load_params(self.tool_dir(tool), tool))
+    def params(self, tool: str, lang: str | None = None) -> dict[str, ParamEntry]:
+        code = _lang(lang)
+        return {
+            tok: _entry(tool, doc, code) for tok, doc in _load_params(self.tool_dir(tool)).items()
+        }
 
-    def tool(self, tool: str) -> ToolEntry | None:
+    def param_docs(self, tool: str) -> dict[str, ParamDoc]:
+        """Ham dosya kayıtları (her iki dil; lint ve kapsam raporu için)."""
+        return dict(_load_params(self.tool_dir(tool)))
+
+    def tool(self, tool: str, lang: str | None = None) -> ToolEntry | None:
         path = self.tool_dir(tool) / "tool.yaml"
         if not path.is_file():
             return None
-        d = yaml.safe_load(path.read_text(encoding="utf-8"))
+        doc = ToolDoc.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+        en = doc.en if _lang(lang) == "en" else None
         return ToolEntry(
-            id=tool, name=d["name"], summary=d["summary"], details=d.get("details", "")
+            id=tool,
+            name=doc.name,
+            summary=(en.summary if en and en.summary else doc.summary),
+            details=(en.details if en and en.details else doc.details),
+            docs=doc.docs,
         )
 
     def error(self, code: str, lang: str | None = None) -> ErrorEntry | None:
@@ -77,25 +107,63 @@ class KnowledgeService:
         return _load_errors(self.data_dir, lang).get(code.upper())
 
 
+def _lang(lang: str | None) -> str:
+    if lang:
+        return lang
+    from orbis.i18n import language  # noqa: PLC0415
+
+    return language()
+
+
+def _entry(tool: str, doc: ParamDoc, lang: str) -> ParamEntry:
+    en = doc.en if lang == "en" else None
+
+    def text(field: str) -> str:
+        local = getattr(en, field, "") if en is not None else ""
+        return str(local or getattr(doc, field))
+
+    if doc.verified is False:
+        verified: str | None = "doğrulanmadı" if lang != "en" else "not verified"
+    elif doc.verified is None:
+        verified = None
+    else:
+        verified = f"{doc.verified.source} {doc.verified.version}"
+    return ParamEntry(
+        tool=tool,
+        token=doc.token,
+        summary=text("summary"),
+        details=text("details"),
+        takes_value=doc.takes_value,
+        risk=doc.risk,
+        requires_root=doc.requires_root,
+        when_to_use=text("when_to_use"),
+        performance=text("performance"),
+        see_also=tuple(doc.see_also),
+        docs=doc.docs,
+        aliases=tuple(doc.aliases),
+        forbidden_reason=text("forbidden_reason"),
+        since=doc.since,
+        until=doc.until,
+        verified=verified,
+        lang="en" if en is not None and en.summary else "tr",
+    )
+
+
 @cache
-def _load_params(tool_dir: Path, tool: str) -> dict[str, ParamEntry]:
-    out: dict[str, ParamEntry] = {}
+def _load_params(tool_dir: Path) -> dict[str, ParamDoc]:
+    out: dict[str, ParamDoc] = {}
     pdir = tool_dir / "params"
     if not pdir.is_dir():
         return out
     for f in sorted(pdir.glob("*.yaml")):
-        d = yaml.safe_load(f.read_text(encoding="utf-8"))
-        entry = ParamEntry(
-            tool=tool,
-            token=d["token"],
-            summary=d["summary"],
-            details=d.get("details", ""),
-            takes_value=bool(d.get("takes_value", False)),
-            risk=d.get("risk"),
-            requires_root=bool(d.get("requires_root", False)),
-        )
-        out[entry.token] = entry
+        doc = ParamDoc.model_validate(yaml.safe_load(f.read_text(encoding="utf-8")))
+        out[doc.token] = doc
     return out
+
+
+@cache
+def _aliases(tool_dir: Path) -> dict[str, ParamDoc]:
+    return {a: doc for doc in _load_params(tool_dir).values() for a in doc.aliases}
 
 
 @cache

@@ -1,0 +1,13 @@
+token: -PA
+summary: Host keşfi için TCP ACK sondası gönderir.
+details: 'Portlar boşluksuz yazılır: -PA80,443.'
+takes_value: true
+see_also:
+- -PS
+docs: https://nmap.org/book/man-host-discovery.html
+verified:
+  source: man
+  version: '7.993'
+en:
+  summary: Sends TCP ACK probes for host discovery.
+  details: 'Ports are written without a space: -PA80,443.'

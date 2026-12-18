@@ -1,4 +1,13 @@
 token: -O
-summary: İşletim sistemi tespiti.
+summary: İşletim sistemini tahmin eder.
 details: Ham soket gerektirir.
 requires_root: true
+see_also:
+- -A
+docs: https://nmap.org/book/man-os-detection.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Guesses the operating system.
+  details: It needs raw sockets.

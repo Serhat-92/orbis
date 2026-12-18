@@ -1,2 +1,8 @@
 token: --open
-summary: Yalnızca açık (veya muhtemelen açık) portları gösterir.
+summary: Yalnızca açık (ya da açık olabilecek) portları gösterir.
+docs: https://nmap.org/book/man-output.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Shows only open (or possibly open) ports.

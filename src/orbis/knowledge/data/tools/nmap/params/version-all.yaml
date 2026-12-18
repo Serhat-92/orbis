@@ -1,0 +1,13 @@
+token: --version-all
+summary: 'Her sondayı dener: --version-intensity 9 ile aynı.'
+performance: Sürüm taramasının en yavaş biçimi.
+see_also:
+- -sV
+- --version-intensity
+docs: https://nmap.org/book/man-version-detection.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: 'Tries every probe: same as --version-intensity 9.'
+  performance: The slowest form of version scanning.

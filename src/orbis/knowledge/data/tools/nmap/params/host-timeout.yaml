@@ -1,0 +1,9 @@
+token: --host-timeout
+summary: Bu süreden uzun süren hostu bırakır (ör. 15m).
+takes_value: true
+docs: https://nmap.org/book/man-performance.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Gives up on a host that takes longer than this (e.g. 15m).

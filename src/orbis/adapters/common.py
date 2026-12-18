@@ -219,12 +219,14 @@ class ManifestAdapter:
         while i < len(argv):
             tok = argv[i]
             if after_sep or tok in targets:
-                out.append(ParamExplanation(tok, "Hedef (kapsam kontrolünden geçti)", None))
+                out.append(ParamExplanation(tok, _("Hedef (kapsam kontrolünden geçti)"), None))
                 i += 1
                 continue
             if tok == "--":
                 out.append(
-                    ParamExplanation(tok, "Seçenek sonu: sonraki değerler yalnızca hedeftir", None)
+                    ParamExplanation(
+                        tok, _("Seçenek sonu: sonraki değerler yalnızca hedeftir"), None
+                    )
                 )
                 after_sep = True
                 i += 1

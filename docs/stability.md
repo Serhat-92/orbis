@@ -67,14 +67,24 @@ Diğer komutların `--json` çıktısı var ama taahhüt dışındadır (ileride
 
 ## Bilgi tabanı: "desteklenen parametreler"
 
-KB, bir aracın **tüm** parametrelerini değil, **desteklenen** parametrelerini kapsar (Faz 7 kararı 5):
+KB, bir aracın **tüm** parametrelerini değil, **desteklenen** parametrelerini kapsar (Faz 7 kararı 5).
+Çekirdek araçlar (nmap, httpx, dnsx, ffuf, gobuster, whatweb) için desteklenen parametreler:
 
-- profillerde kullanılanlar,
-- ham argüman olarak izin verilen yaygın seçenekler,
-- yasak bayraklar ("neden yasak" açıklamasıyla).
+- **profillerde kullanılanlar** ve orbis'in komuta kendisi eklediği bayraklar (çıktı dosyası,
+  hedef, sessiz kip …): önizlemede görünürler;
+- **ham argümanda yasak bayraklar**, "neden yasak" açıklamasıyla (`forbidden_reason`);
+- **ham argüman olarak izin verilen yaygın seçenekler**: araç başına seçilmiş bir liste. Ölçüt:
+  aracın kendi yardımında var, yasak değil, dosya okumuyor ya da yazmıyor, keşif işine uygun.
+  KB'de girdisi olan ama yukarıdakilerden olmayan her bayrak bu listededir.
 
-Bu tanımın kapsam ölçütü ve İngilizce çevirisi Faz 7 dal 4'te (`faz-7/kb-complete`) gelir. KB
-metinleri taahhüt dışıdır; bir parametre girdisinin varlığı değil, metni değişebilir.
+**Kapsam ölçütü** (`scripts/kb_coverage.py`, `tests/unit/test_kb_lint.py`): yukarıdaki her bayrak
+için bir girdi; her girdide Türkçe ve İngilizce metin (Türkçe alan hangileriyse İngilizcesi de);
+yasak bayraklarda neden; her girdide doğrulama işareti (`verified`: aracın yardımı, kılavuz sayfası
+ya da resmi belgesi ve aracın sürümü; doğrulanamayan girdi `verified: false`). Ayrıntı:
+[knowledge-base.md](knowledge-base.md).
+
+Topluluk plugin'leri (nuclei, subfinder) KB'lerini kendileri taşır; bu ölçüt onlara uygulanmaz.
+KB metinleri taahhüt dışıdır; bir parametre girdisinin varlığı değil, metni değişebilir.
 
 ## Kırıcı değişiklik süreci
 

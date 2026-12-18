@@ -1,0 +1,13 @@
+token: --scan-delay
+summary: Aynı hosta giden sondalar arasında en az bu kadar bekler (ör. 1s).
+when_to_use: Hız sınırı olan hostlarda.
+takes_value: true
+see_also:
+- --max-scan-delay
+docs: https://nmap.org/book/man-performance.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Waits at least this long between probes to the same host (e.g. 1s).
+  when_to_use: On hosts with rate limiting.

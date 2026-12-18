@@ -1,4 +1,13 @@
 token: -sU
-summary: UDP taraması.
-details: Ham soket gerektirir; yavaştır.
+summary: UDP taraması (ör. DNS, SNMP, DHCP).
+details: Ham soket gerektirir.
+performance: TCP taramasından genellikle çok daha yavaştır.
 requires_root: true
+docs: https://nmap.org/book/man-port-scanning-techniques.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: UDP scan (e.g. DNS, SNMP, DHCP).
+  details: It needs raw sockets.
+  performance: Usually much slower than a TCP scan.

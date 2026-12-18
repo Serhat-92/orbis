@@ -1,0 +1,11 @@
+token: --exclude-ports
+summary: Verilen portları taramadan çıkarır.
+takes_value: true
+see_also:
+- -p
+docs: https://nmap.org/book/man-port-specification.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Leaves the given ports out of the scan.

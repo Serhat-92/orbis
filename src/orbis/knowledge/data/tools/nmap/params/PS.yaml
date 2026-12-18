@@ -1,0 +1,15 @@
+token: -PS
+summary: Host keşfi için TCP SYN sondası gönderir (varsayılan port 80).
+details: 'Portlar boşluksuz yazılır: -PS22,80.'
+takes_value: true
+see_also:
+- -PA
+- -PU
+- -PE
+docs: https://nmap.org/book/man-host-discovery.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Sends TCP SYN probes for host discovery (default port 80).
+  details: 'Ports are written without a space: -PS22,80.'

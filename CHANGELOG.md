@@ -4,6 +4,28 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 4: nmap KB)
+- nmap için 56 KB girdisi, Türkçe ve İngilizce:
+  - profillerdeki ve orbis'in eklediği bayraklar;
+  - ham argümanda yasak 17 bayrak, her biri nedeniyle (ör. `-iR` kapsam dışı rastgele hedefler
+    seçer; `-iL` hedefleri kapsam kontrolünü atlayarak dosyadan okur);
+  - izin verilen 32 yaygın seçenek (tarama türleri, host keşfi, port seçimi, zamanlama, NSE).
+- Her girdi kurulu nmap 7.993'ün `--help` çıktısı ya da kılavuz sayfasıyla doğrulandı
+  (`verified`); belge bağlantıları nmap.org'daki ilgili bölümlere.
+
+### Added (Faz 7 dal 4: KB şeması ve kapsam ölçütü)
+- KB parametre ve araç dosyalarına isteğe bağlı alanlar (yalnızca ekleme; eski ve plugin KB'leri
+  geçerli): `when_to_use`, `performance`, `see_also`, `docs` (spec 5.7), `aliases`,
+  `forbidden_reason`, `since`/`until`, `verified` ve İngilizce katman `en:` (alan alan Türkçeye
+  düşer; `errors.yaml` ile aynı düzen).
+- Önizleme ve `orbis kb param` açıklamaları arayüz dilinde; `orbis kb param` yeni alanları
+  gösterir. Önizlemedeki iki sabit metin (hedef, seçenek sonu) artık çevrilir.
+- "Desteklenen parametre" tanımı ve kapsam ölçütü `docs/stability.md`'de; girdi yazma rehberi
+  `docs/knowledge-base.md`. `scripts/kb_coverage.py` araç başına kapsam raporu yazar.
+- `tests/unit/test_kb_lint.py`: çekirdek KB sıkı şemaya uyar, takma adlar tekil, `see_also`
+  çözülür, `docs` resmi alan adında https; hiçbir çekirdek profilde "açıklama yok" çıkmaz (tr ve
+  en); tamamlanan araçlar eksiksizdir (araç PR'larıyla dolar).
+
 ### Security (httpx ham argümanları)
 - httpx'te hedef dışına istek gönderen ya da dosya okuyup yazan bayraklar artık ham argüman
   olarak reddediliyor (kısa ve uzun biçimler; httpx 1.13.0 yardımında doğrulandı):

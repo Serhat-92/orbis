@@ -1,5 +1,14 @@
 token: -sC
-summary: Varsayılan NSE betiklerini çalıştırır (--script=default).
-details: Varsayılan kategori 'güvenli' kabul edilse de bazı betikler kimlik doğrulama
-  denemesi veya yoğun istek yapabilir.
+summary: 'Varsayılan NSE betiklerini çalıştırır: --script=default ile aynı.'
+details: Bu kategorideki bazı betikler müdahaleci sayılır; yalnızca izinli hedeflerde kullanın.
 risk: active
+see_also:
+- --script
+- --script-args
+docs: https://nmap.org/book/man-nse.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: 'Runs the default NSE scripts: same as --script=default.'
+  details: Some scripts in this category are considered intrusive; use it only on authorised targets.

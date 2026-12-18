@@ -4,6 +4,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (ffuf ham argümanları)
+- ffuf'ta ham argümanda artık yasak: `-x` ve `-replay-proxy` (trafik vekil sunucudan geçer),
+  `-preflight` ve `-postflight` (dosyadaki ham isteği her istekten önce/sonra ayrıca gönderir;
+  hedef kapsam kontrolünden geçmez), `-audit-log` (tüm istek ve yanıtları dosyaya yazar),
+  `-cc`/`-ck` (istemci sertifikası dosyaları), `-search` (ffuf geçmişini okur), `-or` (sonuç
+  yoksa çıktı dosyasını yazmaz).
+
 ### Added (Faz 7 dal 4: httpx KB)
 - httpx için 102 KB girdisi (kısa ve uzun biçimler `aliases` ile, 170 yazım), Türkçe ve
   İngilizce:

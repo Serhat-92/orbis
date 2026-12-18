@@ -1,3 +1,11 @@
 token: -ports
-summary: Yoklanacak portlar.
+aliases:
+- -p
+summary: Yoklanacak portlar (nmap biçimi, ör. http:80,https:443).
 takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Ports to probe (nmap syntax, e.g. http:80,https:443).

@@ -1,0 +1,12 @@
+token: -up
+aliases:
+- -update
+summary: httpx'i en son sürüme günceller.
+forbidden_reason: İnternetten ikili indirir ve kurulu aracı değiştirir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Updates httpx to the latest version.
+  forbidden_reason: It downloads a binary from the Internet and replaces the installed tool.

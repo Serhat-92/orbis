@@ -1,0 +1,13 @@
+token: -aname
+aliases:
+- -asset-name
+summary: Yüklenen varlık grubunun adı.
+takes_value: true
+forbidden_reason: Sonuçları ProjectDiscovery bulutuna gönderir; veri bu makineden çıkar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: The name of the uploaded asset group.
+  forbidden_reason: It sends results to the ProjectDiscovery cloud; data leaves this machine.

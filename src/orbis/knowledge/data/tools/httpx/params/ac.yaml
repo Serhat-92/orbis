@@ -1,0 +1,13 @@
+token: -ac
+aliases:
+- -auth-config
+summary: PDCP API anahtarı kimlik dosyasını yapılandırır.
+takes_value: true
+forbidden_reason: Sonuçları ProjectDiscovery bulutuna gönderir; veri bu makineden çıkar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Configures the PDCP API key credential file.
+  forbidden_reason: It sends results to the ProjectDiscovery cloud; data leaves this machine.

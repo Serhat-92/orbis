@@ -1,3 +1,15 @@
 token: -o
-summary: Çıktı dosyası (platform tarafından eklenir).
+aliases:
+- -output
+summary: Çıktının yazılacağı dosya.
+details: 'orbis kendisi ekler: tarama dizinindeki ham kanıt dosyası.'
 takes_value: true
+forbidden_reason: Çıktıyı platform kendisi yazar ve kanıt olarak saklar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: The file to write output to.
+  details: 'orbis adds this itself: the raw evidence file in the scan directory.'
+  forbidden_reason: The platform writes the output itself and keeps it as evidence.

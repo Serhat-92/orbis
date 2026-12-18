@@ -1,0 +1,12 @@
+token: -efqdn
+aliases:
+- -extract-fqdn
+summary: Yanıt gövdesinden ve başlıklarından alan adlarını çıkarır (JSONL/CSV çıktısında).
+details: Yalnızca çıkarır; bu adlara istek göndermez.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Extracts domains and subdomains from the response body and headers (in JSONL/CSV output).
+  details: It only extracts them; it sends no requests to these names.

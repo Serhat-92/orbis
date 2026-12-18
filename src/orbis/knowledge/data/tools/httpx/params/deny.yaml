@@ -1,0 +1,11 @@
+token: -deny
+summary: İşlenmeyecek IP/CIDR listesi (dosya ya da virgüllü liste).
+takes_value: true
+forbidden_reason: Dosya okuyabilir; hariç tutmak için kapsam kuralı kullanın.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: A deny list of IP/CIDRs not to process (a file or comma list).
+  forbidden_reason: It can read a file; use a scope rule to exclude.

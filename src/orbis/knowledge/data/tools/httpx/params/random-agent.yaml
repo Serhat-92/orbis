@@ -1,0 +1,8 @@
+token: -random-agent
+summary: Rastgele bir User-Agent kullanır (varsayılan açık).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Uses a random User-Agent (on by default).

@@ -1,0 +1,13 @@
+token: -fhr
+aliases:
+- -follow-host-redirects
+summary: Aynı hosttaki yönlendirmeleri izler.
+forbidden_reason: Yönlendirmeyi izlemek, kapsam kontrolünden geçmemiş bir adrese istek gönderebilir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Follows redirects on the same host.
+  forbidden_reason: Following a redirect can send a request to an address that did not pass the scope
+    check.

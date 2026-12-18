@@ -1,0 +1,10 @@
+token: -resume
+summary: Taramayı resume.cfg dosyasından sürdürür.
+forbidden_reason: Dosya okur ya da yazar; dosyaları platform yönetir (T1, T4).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Resumes a scan from resume.cfg.
+  forbidden_reason: It reads or writes files; the platform manages files (T1, T4).

@@ -16,6 +16,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   izleme kapsam dışı sunuculara gider, kaba kuvvet kapsam dışı adlar üretir …), izin verilen 11
   yaygın seçenek (diğer kayıt türleri, süzme). Kurulu dnsx 1.3.1'in `-h` çıktısıyla doğrulandı.
 
+### Added (Faz 7 dal 4: httpx KB)
+- httpx için 102 KB girdisi (kısa ve uzun biçimler `aliases` ile, 170 yazım), Türkçe ve
+  İngilizce:
+  - profillerdeki ve orbis'in eklediği bayraklar (`-H`/`-sni` IP sabitleme dahil);
+  - ham argümanda yasak 84 bayrak, her biri nedeniyle (hedef dışı istek, bulut yükleme, dosya);
+  - izin verilen 39 yaygın seçenek (yoklamalar, eşleştirici/filtreler, hız, zaman aşımı).
+- Her girdi kurulu httpx 1.13.0'ın `-h` çıktısıyla (ağsız ad alanında) doğrulandı; yasak
+  nedenleri kaynak koduyla (ör. `-asn` → asn.projectdiscovery.io, `-hc` → scanme.sh).
+
 ### Added (Faz 7 dal 4: nmap KB)
 - nmap için 56 KB girdisi, Türkçe ve İngilizce:
   - profillerdeki ve orbis'in eklediği bayraklar;
@@ -47,7 +56,7 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
     (özel çözücüler), ProjectDiscovery bulutuna yükleme (`-pd`, `-pdu`, `-tid`, `-aid`,
     `-aname`, `-ac`), `-up` (güncelleme), `-asn` (hedef IP'leri ProjectDiscovery'nin ASN
     servisine gider), `-kb`, `-fpt`, `-fep` (sayfa sınıflandırma modelini huggingface.co'dan
-    indirir);
+    indirir), `-hc` (tanılama `scanme.sh`'e bağlanır), `-hae` (HTTP API sunucusu açar);
   - dosya okuma/yazma: `-oa`, `-md`, `-rdb`, `-rdbc`, `-fepp`, `-profile-mem`,
     `-store-chain`, `-svrc`, `-cff`, `-ptm`, `-sf`, `-path`, `-allow`, `-deny`, `-im`,
     `-vhost-input`.

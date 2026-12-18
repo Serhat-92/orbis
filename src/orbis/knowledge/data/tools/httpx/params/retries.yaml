@@ -1,0 +1,9 @@
+token: -retries
+summary: Yeniden deneme sayısı.
+takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: The number of retries.

@@ -1,3 +1,12 @@
 token: -duc
-summary: Otomatik güncelleme kontrolünü kapatır (platform tarafından eklenir; dışarıya
-  ağ bağlantısı açılmaz).
+aliases:
+- -disable-update-check
+summary: Otomatik güncelleme denetimini kapatır.
+details: 'orbis kendisi ekler: denetim GitHub''a bağlanır ve kapsam dışı trafiktir.'
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Turns off the automatic update check.
+  details: 'orbis adds this itself: the check connects to GitHub, which is traffic outside the scope.'

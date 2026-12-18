@@ -1,0 +1,13 @@
+token: -rlm
+aliases:
+- -rate-limit-minute
+summary: Dakikada gönderilecek en çok istek sayısı.
+takes_value: true
+see_also:
+- -rl
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: The maximum number of requests per minute.

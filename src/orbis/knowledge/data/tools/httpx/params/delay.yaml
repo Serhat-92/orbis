@@ -1,0 +1,11 @@
+token: -delay
+summary: İstekler arasında bekleme (ör. 200ms, 1s).
+takes_value: true
+see_also:
+- -rl
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Wait between requests (e.g. 200ms, 1s).

@@ -1,2 +1,8 @@
 token: -ip
-summary: Hedefin IP adresini gösterir.
+summary: Hostun IP adresini gösterir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the host IP address.

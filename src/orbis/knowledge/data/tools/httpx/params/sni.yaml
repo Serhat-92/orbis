@@ -1,0 +1,15 @@
+token: -sni
+aliases:
+- -sni-name
+summary: TLS SNI adını belirler.
+details: Bir adı doğrulanmış IP'ye sabitlerken orbis HTTPS için ekler (R13).
+takes_value: true
+see_also:
+- -H
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Sets the TLS SNI name.
+  details: When orbis pins a name to its checked IP, it adds this for HTTPS (R13).

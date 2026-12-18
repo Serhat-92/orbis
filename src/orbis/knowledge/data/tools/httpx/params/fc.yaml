@@ -1,0 +1,13 @@
+token: -fc
+aliases:
+- -filter-code
+summary: Verilen durum kodlarındaki yanıtları gizler (ör. 403,401).
+takes_value: true
+see_also:
+- -mc
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Hides responses with the given status codes (e.g. 403,401).

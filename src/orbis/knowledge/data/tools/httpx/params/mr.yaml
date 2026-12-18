@@ -1,0 +1,13 @@
+token: -mr
+aliases:
+- -match-regex
+summary: Yalnızca verilen düzenli ifadeyle eşleşen yanıtları gösterir.
+takes_value: true
+see_also:
+- -fe
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows only responses that match the given regex.

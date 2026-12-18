@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (gobuster ham argümanları)
+- gobuster'da ham argümanda artık yasak: `--proxy` (trafik vekil sunucudan geçer),
+  `--discover-pattern`/`--pd` ve `--extensions-file`/`-X` (dosya okur),
+  `--client-cert-p12-password`/`--ccp12p` (komut satırında sır).
+
 ### Added (Faz 7 dal 4: httpx KB)
 - httpx için 102 KB girdisi (kısa ve uzun biçimler `aliases` ile, 170 yazım), Türkçe ve
   İngilizce:

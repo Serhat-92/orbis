@@ -1,0 +1,11 @@
+token: -fl
+summary: Verilen satır sayısındaki yanıtları gizler.
+takes_value: true
+see_also:
+- -ml
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Hides responses with the given line count.

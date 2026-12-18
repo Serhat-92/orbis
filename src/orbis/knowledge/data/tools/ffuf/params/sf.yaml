@@ -1,0 +1,8 @@
+token: -sf
+summary: Yanıtların %95'inden fazlası 403 ise durur.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Stops when more than 95% of responses are 403.

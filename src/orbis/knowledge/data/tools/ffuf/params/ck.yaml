@@ -1,0 +1,11 @@
+token: -ck
+summary: Kimlik doğrulama için istemci anahtarı dosyası.
+takes_value: true
+forbidden_reason: Gizli anahtar dosyası okur; sırları orbis taşımaz.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: A client key file for authentication.
+  forbidden_reason: It reads a private key file; orbis does not carry secrets.

@@ -1,0 +1,11 @@
+token: -mr
+summary: Düzenli ifadeyle eşleşir.
+takes_value: true
+see_also:
+- -fr
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Matches a regex.

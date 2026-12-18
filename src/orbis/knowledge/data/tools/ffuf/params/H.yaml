@@ -1,3 +1,9 @@
 token: -H
-summary: Ek HTTP başlığı (hassas başlıklar loglarda ve raporda maskelenir).
+summary: 'İsteğe başlık ekler ("Ad: Değer"); birden çok kez verilebilir.'
 takes_value: true
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: 'Adds a header ("Name: Value"); can be given more than once.'

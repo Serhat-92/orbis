@@ -1,6 +1,6 @@
 id: ffuf
 name: FFUF Adapter
-version: 1.0.0
+version: 1.1.0
 plugin_api: "1"
 description: "Web içerik (dizin/dosya) keşfi"
 homepage: https://github.com/ffuf/ffuf
@@ -46,11 +46,16 @@ profiles:
            "-recursion", "-recursion-depth", "2", "-e", ".php,.txt,.bak"]
     risk: active
 
-# Dosya okuyan/yazan, komut çalıştıran veya yönlendirme takibi açan bayraklar.
+# Dosya okuyan/yazan, komut çalıştıran veya yönlendirme takibi açan bayraklar; vekil sunucuya
+# giden (-x, -replay-proxy) ve dosyadaki ham isteği ayrıca gönderen (-preflight, -postflight)
+# bayraklar; denetim günlüğü, istemci sertifikası ve geçmiş dosyaları; -or çıktı dosyasını
+# yazmayabilir.
 raw_flag_style: exact
 forbidden_raw_flags:
   ["-u", "-w", "-of", "-od", "-request", "-request-proto", "-input-cmd", "-input-num",
-   "-input-shell", "-config", "-debug-log", "-scraperfile", "-scrapers", "-r", "-json"]
+   "-input-shell", "-config", "-debug-log", "-scraperfile", "-scrapers", "-r", "-json",
+   "-x", "-replay-proxy", "-preflight", "-postflight", "-audit-log", "-cc", "-ck", "-search",
+   "-or"]
 
 output:
   primary:

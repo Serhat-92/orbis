@@ -1,0 +1,11 @@
+token: -p
+summary: İstekler arasında bekleme, saniye ya da aralık (ör. 0.1 ya da 0.1-2.0).
+takes_value: true
+see_also:
+- -rate
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Delay between requests, in seconds or a range (e.g. 0.1 or 0.1-2.0).

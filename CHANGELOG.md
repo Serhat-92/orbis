@@ -4,6 +4,19 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (ffuf ham argümanları)
+- ffuf'ta ham argümanda artık yasak: `-x` ve `-replay-proxy` (trafik vekil sunucudan geçer),
+  `-preflight` ve `-postflight` (dosyadaki ham isteği her istekten önce/sonra ayrıca gönderir;
+  hedef kapsam kontrolünden geçmez), `-audit-log` (tüm istek ve yanıtları dosyaya yazar),
+  `-cc`/`-ck` (istemci sertifikası dosyaları), `-search` (ffuf geçmişini okur), `-or` (sonuç
+  yoksa çıktı dosyasını yazmaz).
+
+### Added (Faz 7 dal 4: ffuf KB)
+- ffuf için 59 KB girdisi, Türkçe ve İngilizce: profillerdeki ve orbis'in eklediği bayraklar,
+  ham argümanda yasak 24 bayrak (her biri nedeniyle), izin verilen 27 yaygın seçenek (başlık,
+  yöntem, eşleştirici/filtreler, kalibrasyon, durma koşulları). Kurulu ffuf (v2.3.0) `-h`
+  çıktısıyla doğrulandı.
+
 ### Security (dnsx ham argümanları)
 - `-all`/`-recon` ham argümanda yasak: AXFR'yi açar ve AXFR alan adının NS sunucularına
   doğrudan bağlanır (kapsam kontrolünden geçmemiş hostlar; `-axfr` zaten yasaktı).

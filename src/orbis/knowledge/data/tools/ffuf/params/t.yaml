@@ -1,3 +1,11 @@
 token: -t
-summary: Eşzamanlı iş parçacığı sayısı.
+summary: Eşzamanlı iş parçacığı sayısı (varsayılan 40).
 takes_value: true
+see_also:
+- -rate
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: The number of concurrent threads (default 40).

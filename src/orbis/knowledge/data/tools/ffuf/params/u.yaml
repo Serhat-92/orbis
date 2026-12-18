@@ -1,3 +1,13 @@
 token: -u
-summary: Hedef URL; FUZZ anahtar kelimesi wordlist girdisiyle değiştirilir.
+summary: Hedef URL.
+details: orbis hedefin sonuna FUZZ ekleyip kapsam kontrolünden geçirir.
 takes_value: true
+forbidden_reason: 'Girdiyi platform verir: hedef URL ve kelime listesi kapsam kontrolünden geçer.'
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: The target URL.
+  details: orbis appends FUZZ to the target and checks it against the scope.
+  forbidden_reason: 'The platform gives the input: the target URL and word list pass the scope check.'

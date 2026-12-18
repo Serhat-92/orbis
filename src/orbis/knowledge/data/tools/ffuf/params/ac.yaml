@@ -1,2 +1,13 @@
 token: -ac
-summary: 'Otomatik kalibrasyon: wildcard yanıtları filtreler.'
+summary: Süzme ayarlarını otomatik kalibre eder.
+details: Hedefin hata yanıtlarını öğrenmek için birkaç ek istek gönderir.
+see_also:
+- -acc
+- -ach
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Calibrates the filtering options automatically.
+  details: It sends a few extra requests to learn the target's error responses.

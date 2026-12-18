@@ -1,0 +1,11 @@
+token: -od
+summary: Eşleşen sonuçların kaydedileceği dizin.
+takes_value: true
+forbidden_reason: Çıktıyı platform kendisi yazar ve kanıt olarak saklar.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: The directory to store matched results in.
+  forbidden_reason: The platform writes the output itself and keeps it as evidence.

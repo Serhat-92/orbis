@@ -1,0 +1,11 @@
+token: -recursion-strategy
+summary: 'Özyineleme stratejisi: ''default'' yönlendirmeye göre, ''greedy'' her eşleşmede.'
+takes_value: true
+see_also:
+- -recursion
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: 'Recursion strategy: ''default'' follows redirects, ''greedy'' recurses on every match.'

@@ -1,0 +1,13 @@
+token: -mc
+aliases:
+- -match-code
+summary: Yalnızca verilen durum kodlarıyla eşleşen yanıtları gösterir (ör. 200,302).
+takes_value: true
+see_also:
+- -fc
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows only responses with the given status codes (e.g. 200,302).

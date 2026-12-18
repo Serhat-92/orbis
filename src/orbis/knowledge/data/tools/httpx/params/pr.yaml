@@ -1,0 +1,11 @@
+token: -pr
+aliases:
+- -protocol
+summary: Kullanılacak protokol (http11; http2 ve http3 deneysel).
+takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: The protocol to use (http11; http2 and http3 are experimental).

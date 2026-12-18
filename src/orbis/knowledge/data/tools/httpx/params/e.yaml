@@ -1,0 +1,13 @@
+token: -e
+aliases:
+- -exclude
+summary: Verilen filtreye uyan hostları hariç tutar (cdn, private-ips, cidr, ip, regex).
+details: Kapsam kuralları yine de önce uygulanır; bu yalnızca ayrıca daraltır.
+takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Excludes hosts that match the filter (cdn, private-ips, cidr, ip, regex).
+  details: Scope rules still apply first; this only narrows further.

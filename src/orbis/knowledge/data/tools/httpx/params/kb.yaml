@@ -1,0 +1,12 @@
+token: -kb
+aliases:
+- -knowledge-base
+summary: Bilgi tabanı sınıflandırmasını açar.
+forbidden_reason: Sınıflandırma modeli yoksa huggingface.co'dan indirir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Turns on knowledge base classification.
+  forbidden_reason: If the classification model is missing, it downloads it from huggingface.co.

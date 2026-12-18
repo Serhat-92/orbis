@@ -1,0 +1,12 @@
+token: -rdb
+aliases:
+- -result-db
+summary: Sonuçları bir veritabanına yazar.
+forbidden_reason: Sonuçları dış bir veritabanına yazar; sonuçları platform saklar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Stores results in a database.
+  forbidden_reason: It writes results to an outside database; the platform stores results.

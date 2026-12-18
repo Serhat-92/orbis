@@ -1,0 +1,13 @@
+token: -t
+aliases:
+- -threads
+summary: Kullanılacak iş parçacığı sayısı (varsayılan 50).
+takes_value: true
+see_also:
+- -rl
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: The number of threads (default 50).

@@ -1,0 +1,12 @@
+token: -pd
+aliases:
+- -dashboard
+summary: Çıktıyı ProjectDiscovery bulut panosuna yükler.
+forbidden_reason: Sonuçları ProjectDiscovery bulutuna gönderir; veri bu makineden çıkar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Uploads output to the ProjectDiscovery cloud dashboard.
+  forbidden_reason: It sends results to the ProjectDiscovery cloud; data leaves this machine.

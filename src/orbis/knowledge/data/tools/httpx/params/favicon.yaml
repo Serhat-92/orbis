@@ -1,0 +1,12 @@
+token: -favicon
+summary: /favicon.ico dosyasının mmh3 özetini gösterir.
+forbidden_reason: Sayfadaki ikon bağlantısını izler ve başka bir hosttan isteyebilir. orbis favicon'u
+  aynı kökenden ayrı bir hedef olarak yoklar (orbis scan web --favicon).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the mmh3 hash of '/favicon.ico'.
+  forbidden_reason: It follows the icon link on the page and can request it from another host. orbis probes
+    the favicon as a separate target on the same origin (orbis scan web --favicon).

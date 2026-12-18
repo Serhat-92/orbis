@@ -1,0 +1,11 @@
+token: -config
+summary: Ayarları httpx yapılandırma dosyasından okur.
+takes_value: true
+forbidden_reason: Ayarları bir dosyadan okur; platformun verdiği ayarları değiştirebilir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Reads settings from an httpx config file.
+  forbidden_reason: It reads settings from a file and can change the settings the platform sets.

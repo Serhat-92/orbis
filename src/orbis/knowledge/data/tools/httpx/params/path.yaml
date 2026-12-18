@@ -1,0 +1,11 @@
+token: -path
+summary: Yoklanacak yolları verir (virgüllü liste ya da dosya).
+takes_value: true
+forbidden_reason: Dosya okuyabilir. Yolu hedef URL'ye yazın; her URL kapsam kontrolünden geçer.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Gives the paths to probe (a comma list or a file).
+  forbidden_reason: It can read a file. Put the path in the target URL; every URL passes the scope check.

@@ -1,0 +1,8 @@
+token: -cdn
+summary: Kullanılan CDN/WAF'ı gösterir (varsayılan açık).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the CDN/WAF in use (on by default).

@@ -1,2 +1,10 @@
 token: -web-server
-summary: Server başlığını gösterir.
+aliases:
+- -server
+summary: Sunucu adını gösterir (Server başlığı).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the server name (Server header).

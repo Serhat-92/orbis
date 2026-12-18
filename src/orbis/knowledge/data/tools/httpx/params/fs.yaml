@@ -1,0 +1,13 @@
+token: -fs
+aliases:
+- -filter-string
+summary: Verilen metni içeren yanıtları gizler.
+takes_value: true
+see_also:
+- -ms
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Hides responses that contain the given string.

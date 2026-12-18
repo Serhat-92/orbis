@@ -1,0 +1,9 @@
+token: -timeout
+summary: İstek zaman aşımı, saniye (varsayılan 10).
+takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Request timeout in seconds (default 10).

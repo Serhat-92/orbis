@@ -1,2 +1,14 @@
 token: -json
-summary: JSONL çıktı (platform tarafından eklenir).
+aliases:
+- -j
+summary: Çıktıyı JSONL biçiminde yazar.
+details: orbis kendisi ekler; bu çıktı ayrıştırılır.
+forbidden_reason: Çıktıyı platform kendisi yazar ve kanıt olarak saklar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Writes output in JSONL format.
+  details: orbis adds this itself; this output is parsed.
+  forbidden_reason: The platform writes the output itself and keeps it as evidence.

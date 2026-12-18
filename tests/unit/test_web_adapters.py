@@ -188,7 +188,7 @@ OFFSCOPE_HTTPX = (
     "-tls-probe", "-csp-probe", "-pa", "-probe-all-ips", "-favicon", "-ss", "-screenshot",
     "-system-chrome", "-proxy", "-http-proxy=http://198.51.100.1:8080", "-r", "-resolvers",
     "-pd", "-dashboard", "-pdu", "-tid", "-aid", "-aname", "-up", "-update",
-    "-asn", "-kb", "-knowledge-base", "-fpt", "-fep",
+    "-asn", "-kb", "-knowledge-base", "-fpt", "-fep", "-hc", "-health-check", "-hae",
     # dosya okuma/yazma
     "-oa", "-md", "-rdb", "-rdbc", "-fepp", "-profile-mem", "-cff", "-ptm", "-sf",
     "-secret-file", "-path", "-allow", "-deny", "-im", "-vhost-input", "-ac",

@@ -1,0 +1,13 @@
+token: -ms
+aliases:
+- -match-string
+summary: Yalnızca verilen metni içeren yanıtları gösterir.
+takes_value: true
+see_also:
+- -fs
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows only responses that contain the given string.

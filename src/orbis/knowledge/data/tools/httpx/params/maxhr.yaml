@@ -1,0 +1,11 @@
+token: -maxhr
+aliases:
+- -max-host-error
+summary: Kalan yollar atlanmadan önce host başına en çok hata sayısı (varsayılan 30).
+takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: The maximum errors per host before the remaining paths are skipped (default 30).

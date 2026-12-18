@@ -1,2 +1,10 @@
 token: -tls-grab
-summary: "Hedefle TLS el sıkışmasındaki sertifika bilgisi (parmak izi, CN/SAN, yayıncı). Yalnızca hedefin kendisine bağlanır; korelasyon Seviye 3 sinyali."
+summary: 'TLS (SSL) bilgisini toplar: sertifika ve el sıkışma.'
+details: Yalnızca hedefin kendisiyle el sıkışır.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: 'Collects TLS (SSL) data: certificate and handshake.'
+  details: It only does a handshake with the target itself.

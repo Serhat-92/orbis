@@ -1,0 +1,13 @@
+token: -http-proxy
+aliases:
+- -proxy
+summary: İstekleri bir vekil sunucudan (http ya da socks) geçirir.
+takes_value: true
+forbidden_reason: Trafik kapsam dışındaki bir hosttan geçer.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Sends requests through a proxy (http or socks).
+  forbidden_reason: The traffic goes through a host outside the scope.

@@ -1,0 +1,8 @@
+token: -pipeline
+summary: HTTP/1.1 pipeline destekleyen sunucuyu yoklar ve gösterir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Probes for and shows servers that support HTTP/1.1 pipelining.

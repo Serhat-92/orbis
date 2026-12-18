@@ -1,0 +1,12 @@
+token: -fep
+aliases:
+- -filter-error-page
+summary: 'Hata sayfalarını makine öğrenmesiyle eler (eskimiş: -fpt).'
+forbidden_reason: Sınıflandırma modeli yoksa huggingface.co'dan indirir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: 'Filters error pages with machine learning (deprecated: -fpt).'
+  forbidden_reason: If the classification model is missing, it downloads it from huggingface.co.

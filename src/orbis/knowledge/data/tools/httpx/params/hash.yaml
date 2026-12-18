@@ -1,3 +1,12 @@
 token: -hash
-summary: "Yanıt gövdesinin özeti (sha256). Aynı yanıttan hesaplanır, ek istek yapmaz; korelasyon Seviye 3 sinyali."
+summary: Yanıt gövdesinin özetini gösterir (md5, mmh3, simhash, sha1, sha256, sha512).
+details: Aynı yanıttan hesaplanır, ek istek yapmaz. orbis sha256 kullanır (korelasyon Seviye 3).
 takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows a hash of the response body (md5, mmh3, simhash, sha1, sha256, sha512).
+  details: It is computed from the same response; no extra request. orbis uses sha256 (correlation level
+    3).

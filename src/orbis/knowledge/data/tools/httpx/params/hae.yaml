@@ -1,0 +1,13 @@
+token: -hae
+aliases:
+- -http-api-endpoint
+summary: Deneysel bir HTTP API uç noktası açar.
+takes_value: true
+forbidden_reason: Dinleyen bir sunucu açar; orbis aracı tek seferlik bir süreç olarak çalıştırır.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Opens an experimental HTTP API endpoint.
+  forbidden_reason: It opens a listening server; orbis runs the tool as a one-off process.

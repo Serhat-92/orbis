@@ -1,0 +1,10 @@
+token: -fd
+aliases:
+- -filter-duplicates
+summary: Birbirine çok benzeyen yanıtlardan yalnızca ilkini tutar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Keeps only the first of near-duplicate responses.

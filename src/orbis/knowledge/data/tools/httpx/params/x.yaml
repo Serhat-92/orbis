@@ -1,0 +1,11 @@
+token: -x
+summary: Denenecek HTTP yöntemleri ('all' tümü).
+performance: '''all'' her yöntem için ayrı istek gönderir.'
+takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: HTTP methods to probe ('all' for every method).
+  performance: '''all'' sends a separate request for each method.'

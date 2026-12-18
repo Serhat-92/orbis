@@ -1,0 +1,8 @@
+token: -http2
+summary: HTTP/2 destekleyen sunucuyu yoklar ve gösterir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Probes for and shows servers that support HTTP/2.

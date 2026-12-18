@@ -1,0 +1,13 @@
+token: -sf
+aliases:
+- -secret-file
+summary: Kimlik doğrulama için gizli dosyanın yolu.
+takes_value: true
+forbidden_reason: Sır içeren bir dosya okur; sırları orbis taşımaz.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Path to the secret file for authentication.
+  forbidden_reason: It reads a file with secrets; orbis does not carry secrets.

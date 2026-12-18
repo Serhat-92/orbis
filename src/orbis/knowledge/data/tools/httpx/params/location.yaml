@@ -1,0 +1,10 @@
+token: -location
+summary: Yönlendirme adresini gösterir (Location başlığı).
+details: Yönlendirmeyi izlemez; yalnızca gösterir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the redirect location (Location header).
+  details: It does not follow the redirect; it only shows it.

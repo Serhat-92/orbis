@@ -1,0 +1,12 @@
+token: -md
+aliases:
+- -markdown
+summary: Çıktıyı Markdown tablosu olarak yazar.
+forbidden_reason: Çıktıyı platform kendisi yazar ve kanıt olarak saklar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Writes output as a Markdown table.
+  forbidden_reason: The platform writes the output itself and keeps it as evidence.

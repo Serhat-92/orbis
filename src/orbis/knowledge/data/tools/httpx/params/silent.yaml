@@ -1,2 +1,8 @@
 token: -silent
-summary: Yalnızca sonuçları yazdırır (platform tarafından eklenir).
+summary: Yalnızca sonuçları yazar (sessiz kip).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Prints only the results (silent mode).

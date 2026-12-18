@@ -11,7 +11,9 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
     `-pa` (adın tüm IP'leri), `-favicon` (sayfadaki bağlantıyı izler), `-ss` ve
     `-system-chrome` (başsız tarayıcı üçüncü taraf kaynakları yükler), `-proxy`, `-r`
     (özel çözücüler), ProjectDiscovery bulutuna yükleme (`-pd`, `-pdu`, `-tid`, `-aid`,
-    `-aname`, `-ac`), `-up` (güncelleme);
+    `-aname`, `-ac`), `-up` (güncelleme), `-asn` (hedef IP'leri ProjectDiscovery'nin ASN
+    servisine gider), `-kb`, `-fpt`, `-fep` (sayfa sınıflandırma modelini huggingface.co'dan
+    indirir);
   - dosya okuma/yazma: `-oa`, `-md`, `-rdb`, `-rdbc`, `-fepp`, `-profile-mem`,
     `-store-chain`, `-svrc`, `-cff`, `-ptm`, `-sf`, `-path`, `-allow`, `-deny`, `-im`,
     `-vhost-input`.

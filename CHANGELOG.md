@@ -4,6 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (dnsx ham argümanları)
+- `-all`/`-recon` ham argümanda yasak: AXFR'yi açar ve AXFR alan adının NS sunucularına
+  doğrudan bağlanır (kapsam kontrolünden geçmemiş hostlar; `-axfr` zaten yasaktı).
+- `-hc`/`-health-check` ham argümanda yasak: tanılama `scanme.sh`'e bağlanır (dnsx 1.3.1
+  kaynağında doğrulandı).
+
 ### Added (Faz 7 dal 4: nmap KB)
 - nmap için 56 KB girdisi, Türkçe ve İngilizce:
   - profillerdeki ve orbis'in eklediği bayraklar;

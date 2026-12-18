@@ -1,0 +1,13 @@
+token: --max-redirects
+summary: En çok yönlendirme sayısı (varsayılan 10).
+details: orbis yönlendirme izlemeyi kapattığı için etkisi yoktur.
+takes_value: true
+see_also:
+- --follow-redirect
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: The maximum number of redirects (default 10).
+  details: It has no effect, because orbis turns off following redirects.

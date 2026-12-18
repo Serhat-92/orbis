@@ -1,0 +1,11 @@
+token: --dorks
+summary: Seçilen eklenti için Google arama sorgularını (dork) listeler.
+takes_value: true
+forbidden_reason: Tarama yapmaz; arama motoru sorguları yazar ve çıktısı ayrıştırılmaz.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Lists Google dorks for the selected plugin.
+  forbidden_reason: It does not scan; it prints search engine queries and the output is not parsed.

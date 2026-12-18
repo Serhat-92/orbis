@@ -1,0 +1,11 @@
+token: --cookie-jar
+summary: Çerezleri bir dosyadan okur ve aynı dosyaya kaydeder.
+takes_value: true
+forbidden_reason: Dosya okur ya da yazar; dosyaları platform yönetir (T1, T4).
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Reads cookies from a file and saves cookies to the same file.
+  forbidden_reason: It reads or writes files; the platform manages files (T1, T4).

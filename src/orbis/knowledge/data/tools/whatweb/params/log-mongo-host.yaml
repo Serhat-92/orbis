@@ -1,0 +1,11 @@
+token: --log-mongo-host
+summary: MongoDB sunucusunun adı ya da IP adresi.
+takes_value: true
+forbidden_reason: Sonuçları dış bir veritabanına gönderir; sonuçları platform saklar.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: The MongoDB hostname or IP address.
+  forbidden_reason: It sends results to an outside database; the platform stores results.

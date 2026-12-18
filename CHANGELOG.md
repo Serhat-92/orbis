@@ -9,6 +9,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   geçer; parola komut satırında), `--cookie-jar` (dosya okur ve yazar), `--log-mongo-username`
   ve `--log-mongo-password` (MongoDB günlüğü zaten yasaktı; kimlik bilgileri).
 
+### Added (Faz 7 dal 4: whatweb KB)
+- whatweb için 43 KB girdisi (54 yazım), Türkçe ve İngilizce: profildeki ve orbis'in eklediği
+  bayraklar, ham argümanda yasak 30 bayrak (her biri nedeniyle: hedef değiştirme, eklenti
+  yükleme, günlük ve veritabanı çıktıları, vekil sunucu, çerez dosyası), izin verilen 12 yaygın
+  seçenek. Kurulu WhatWeb 0.6.4 `--help` çıktısıyla doğrulandı; `-a 1` artık "gizli" (stealthy)
+  diye anlatılıyor (yardımda "pasif" değil).
+
 ### Added (Faz 7 dal 4: httpx KB)
 - httpx için 102 KB girdisi (kısa ve uzun biçimler `aliases` ile, 170 yazım), Türkçe ve
   İngilizce:

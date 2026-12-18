@@ -1,0 +1,11 @@
+token: --proxy
+summary: Vekil sunucu adresi ve portu (varsayılan 8080).
+takes_value: true
+forbidden_reason: Trafik kapsam dışındaki bir hosttan geçer.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Sets the proxy host and port (default 8080).
+  forbidden_reason: The traffic goes through a host outside the scope.

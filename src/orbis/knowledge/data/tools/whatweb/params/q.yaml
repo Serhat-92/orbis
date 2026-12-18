@@ -1,0 +1,10 @@
+token: -q
+aliases:
+- --quiet
+summary: Kısa günlüğü standart çıktıya yazmaz.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Does not print brief logging to standard output.

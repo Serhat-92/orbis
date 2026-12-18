@@ -1,0 +1,11 @@
+token: --log-elastic-index
+summary: Sonuçların yazılacağı Elasticsearch dizini (varsayılan whatweb).
+takes_value: true
+forbidden_reason: Sonuçları dış bir veritabanına gönderir; sonuçları platform saklar.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: The Elasticsearch index to store results in (default whatweb).
+  forbidden_reason: It sends results to an outside database; the platform stores results.

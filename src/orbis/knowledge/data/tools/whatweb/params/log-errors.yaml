@@ -1,0 +1,13 @@
+token: --log-errors
+summary: Hataları dosyaya yazar.
+takes_value: true
+forbidden_reason: Tarama çıktısını platform kendisi yazar (--log-json) ve kanıt olarak saklar; başka günlüğe
+  izin yok.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Logs errors to a file.
+  forbidden_reason: The platform writes the scan output itself (--log-json) and keeps it as evidence;
+    other logs are not allowed.

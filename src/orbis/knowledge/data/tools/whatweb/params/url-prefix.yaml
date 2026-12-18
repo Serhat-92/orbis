@@ -1,0 +1,13 @@
+token: --url-prefix
+summary: Hedef URL'lerin başına bir önek ekler.
+takes_value: true
+forbidden_reason: 'Hedefleri platform verir: her hedef kapsam kontrolünden geçer. Hedefi değiştiren bayraklar
+  bu kontrolü atlatır.'
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Adds a prefix to target URLs.
+  forbidden_reason: 'The platform gives the targets: each target passes the scope check. Flags that change
+    the target would skip it.'

@@ -1,0 +1,10 @@
+token: -v
+aliases:
+- --verbose
+summary: 'Ayrıntılı çıktı: eklenti açıklamalarını da yazar.'
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: 'Verbose output: also prints plugin descriptions.'

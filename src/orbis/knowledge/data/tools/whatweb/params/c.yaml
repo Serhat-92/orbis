@@ -1,0 +1,13 @@
+token: -c
+aliases:
+- --cookie
+summary: Çerezleri kullanır (ör. 'ad=değer; ad2=değer2').
+takes_value: true
+see_also:
+- --no-cookies
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Uses cookies (e.g. 'name=value; name2=value2').

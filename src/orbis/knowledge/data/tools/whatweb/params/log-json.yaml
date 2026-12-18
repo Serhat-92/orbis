@@ -1,2 +1,15 @@
 token: --log-json
-summary: JSON çıktı dosyası (platform tarafından eklenir).
+summary: Sonuçları JSON biçiminde dosyaya yazar.
+details: orbis kendisi ekler; bu çıktı ayrıştırılır.
+takes_value: true
+forbidden_reason: Tarama çıktısını platform kendisi yazar (--log-json) ve kanıt olarak saklar; başka günlüğe
+  izin yok.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Logs results in JSON format to a file.
+  details: orbis adds this itself; this output is parsed.
+  forbidden_reason: The platform writes the scan output itself (--log-json) and keeps it as evidence;
+    other logs are not allowed.

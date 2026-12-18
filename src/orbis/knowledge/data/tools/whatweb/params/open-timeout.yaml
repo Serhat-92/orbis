@@ -1,0 +1,9 @@
+token: --open-timeout
+summary: Bağlantı açma zaman aşımı, saniye (varsayılan 15).
+takes_value: true
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Connection open timeout in seconds (default 15).

@@ -1,2 +1,13 @@
 token: --color
-summary: Renk modu (platform 'never' kullanır).
+aliases:
+- --colour
+summary: 'Renk kullanımı: never, always ya da auto.'
+details: orbis kendisi 'never' ile ekler.
+takes_value: true
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: 'Colour use: never, always or auto.'
+  details: orbis adds this itself with 'never'.

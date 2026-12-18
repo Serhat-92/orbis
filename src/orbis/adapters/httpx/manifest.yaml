@@ -1,6 +1,6 @@
 id: httpx
 name: HTTPX Adapter (ProjectDiscovery)
-version: 1.1.0
+version: 1.2.0
 plugin_api: "1"
 description: "HTTP servis doğrulama, başlık, durum kodu ve teknoloji tespiti"
 homepage: https://github.com/projectdiscovery/httpx
@@ -52,10 +52,28 @@ profiles:
     risk: active-light
 
 raw_flag_style: exact
+# Ham argümanda yasak (kısa ve uzun biçimler):
+# - platformun yönettiği girdi/çıktı (hedef, çıktı dosyası, biçim);
+# - hedeften BAŞKA hostlara giden istekler: TLS/CSP'den çıkarılan alan adları, aynı adın tüm
+#   IP'leri, sayfadaki bağlantıyı izleyen favicon, başsız tarayıcı (üçüncü taraf kaynaklar),
+#   yönlendirme izleme, vekil sunucu, özel çözücüler, ProjectDiscovery bulutuna yükleme,
+#   kendini güncelleme;
+# - dosya okuyan/yazan bayraklar (yapılandırma, sır, parmak izi, model, yol/izin listesi
+#   dosyaları, ek çıktı biçimleri, sonuç veritabanı, bellek profili).
 forbidden_raw_flags:
   ["-u", "-target", "-l", "-list", "-output", "-config", "-sr", "-store-response",
    "-srd", "-store-response-dir", "-rr", "-request", "-resume", "-fr", "-follow-redirects",
-   "-fhr", "-follow-host-redirects", "-json", "-j", "-csv", "-auth"]
+   "-fhr", "-follow-host-redirects", "-json", "-j", "-csv", "-auth",
+   "-tls-probe", "-csp-probe", "-pa", "-probe-all-ips", "-favicon",
+   "-ss", "-screenshot", "-system-chrome", "-svrc", "-store-vision-recon-cluster",
+   "-http-proxy", "-proxy", "-r", "-resolvers",
+   "-pd", "-dashboard", "-pdu", "-dashboard-upload", "-tid", "-team-id",
+   "-aid", "-asset-id", "-aname", "-asset-name", "-ac", "-auth-config",
+   "-up", "-update",
+   "-oa", "-output-all", "-md", "-markdown", "-rdb", "-result-db", "-rdbc", "-result-db-config",
+   "-fepp", "-filter-error-page-path", "-profile-mem", "-store-chain",
+   "-cff", "-custom-fingerprint-file", "-ptm", "-page-type-model", "-sf", "-secret-file",
+   "-path", "-allow", "-deny", "-im", "-input-mode", "-vhost-input"]
 
 output:
   primary:

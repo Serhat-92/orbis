@@ -2595,7 +2595,7 @@ msgid "sudo kimliği önbellekte değil."
 msgstr "The sudo credentials are not cached."
 
 #: orbis/core/services/scan.py:795
-#: orbis/execution/validation.py:88
+#: orbis/execution/validation.py:93
 msgid "Wordlist dosyası bulunamadı."
 msgstr "Wordlist file not found."
 
@@ -2869,7 +2869,7 @@ msgstr "Empty target."
 msgid "Shell meta karakterleri bir hedefte geçerli değildir (T2)."
 msgstr "Shell metacharacters are not valid in a target (T2)."
 
-#: orbis/execution/validation.py:57
+#: orbis/execution/validation.py:58
 msgid "Ham argümanda NUL baytı."
 msgstr "NUL byte in a raw argument."
 
@@ -2881,44 +2881,50 @@ msgstr "The target contains a character that is not allowed: {value!r}"
 msgid "URL izin verilmeyen karakter içeriyor: {value!r}"
 msgstr "The URL contains a character that is not allowed: {value!r}"
 
-#: orbis/execution/validation.py:61
-msgid "Girdi/çıktı dosyası bayrakları platform tarafından yönetilir (T1, T4)."
-msgstr "Input/output file flags are managed by the platform (T1, T4)."
+#: orbis/execution/validation.py:62
+msgid ""
+"Bu bayrak dosya okur ya da yazar, hedef dışındaki hostlara istek gönderir veya platformun yönettiği bir ayarı değiştirir (T1, T4, kapsam)."
+msgstr ""
+"This flag reads or writes files, sends requests to hosts other than the target, or changes a setting the platform manages (T1, T4, scope)."
 
-#: orbis/execution/validation.py:91
+#: orbis/execution/validation.py:66
+msgid "Bayrağın açıklaması: orbis kb param <araç> <bayrak>"
+msgstr "Flag description: orbis kb param <tool> <flag>"
+
+#: orbis/execution/validation.py:96
 msgid "SecLists'i kurun veya: orbis config set wordlists.web.standard <yol>"
 msgstr "Install SecLists or: orbis config set wordlists.web.standard <path>"
 
-#: orbis/execution/validation.py:95
+#: orbis/execution/validation.py:100
 msgid "Wordlist normal bir dosya olmalı: {path}"
 msgstr "The wordlist must be a regular file: {path}"
 
-#: orbis/execution/validation.py:98
+#: orbis/execution/validation.py:103
 msgid "Wordlist okunamıyor: {path}"
 msgstr "The wordlist cannot be read: {path}"
 
-#: orbis/execution/validation.py:100
+#: orbis/execution/validation.py:105
 msgid "Wordlist çok büyük (>1 GiB): {path}"
 msgstr "The wordlist is too large (>1 GiB): {path}"
 
-#: orbis/execution/validation.py:123
+#: orbis/execution/validation.py:128
 msgid "Örnek: 127.0.0.1:15353 veya [::1]:53"
 msgstr "Example: 127.0.0.1:15353 or [::1]:53"
 
-#: orbis/execution/validation.py:126
+#: orbis/execution/validation.py:131
 msgid "Geçersiz çözücü portu: {value!r}"
 msgstr "Invalid resolver port: {value!r}"
 
-#: orbis/execution/validation.py:60
+#: orbis/execution/validation.py:61
 msgid "Bu bayrak ham argüman olarak kullanılamaz: {token!r}"
 msgstr "This flag cannot be used as a raw argument: {token!r}"
 
-#: orbis/execution/validation.py:122
-#: orbis/execution/validation.py:114
+#: orbis/execution/validation.py:127
+#: orbis/execution/validation.py:119
 msgid "Geçersiz çözücü: {value!r}"
 msgstr "Invalid resolver: {value!r}"
 
-#: orbis/execution/validation.py:90
+#: orbis/execution/validation.py:95
 msgid "{value} okunamadı."
 msgstr "{value} could not be read."
 

@@ -57,7 +57,8 @@ raw_flag_style: exact
 # - hedeften BAŞKA hostlara giden istekler: TLS/CSP'den çıkarılan alan adları, aynı adın tüm
 #   IP'leri, sayfadaki bağlantıyı izleyen favicon, başsız tarayıcı (üçüncü taraf kaynaklar),
 #   yönlendirme izleme, vekil sunucu, özel çözücüler, ProjectDiscovery bulutuna yükleme,
-#   kendini güncelleme;
+#   kendini güncelleme, ASN sorgusu (hedef IP'leri asn.projectdiscovery.io'ya gider), sayfa
+#   sınıflandırma (-kb, -fpt, -fep: modeli huggingface.co'dan indirir);
 # - dosya okuyan/yazan bayraklar (yapılandırma, sır, parmak izi, model, yol/izin listesi
 #   dosyaları, ek çıktı biçimleri, sonuç veritabanı, bellek profili).
 forbidden_raw_flags:
@@ -69,7 +70,8 @@ forbidden_raw_flags:
    "-http-proxy", "-proxy", "-r", "-resolvers",
    "-pd", "-dashboard", "-pdu", "-dashboard-upload", "-tid", "-team-id",
    "-aid", "-asset-id", "-aname", "-asset-name", "-ac", "-auth-config",
-   "-up", "-update",
+   "-up", "-update", "-asn", "-kb", "-knowledge-base", "-fpt", "-filter-page-type",
+   "-fep", "-filter-error-page",
    "-oa", "-output-all", "-md", "-markdown", "-rdb", "-result-db", "-rdbc", "-result-db-config",
    "-fepp", "-filter-error-page-path", "-profile-mem", "-store-chain",
    "-cff", "-custom-fingerprint-file", "-ptm", "-page-type-model", "-sf", "-secret-file",

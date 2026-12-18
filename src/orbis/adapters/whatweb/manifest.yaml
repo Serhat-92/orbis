@@ -1,6 +1,6 @@
 id: whatweb
 name: WhatWeb Adapter
-version: 1.0.0
+version: 1.1.0
 plugin_api: "1"
 description: "Web teknolojisi tespiti"
 homepage: https://github.com/urbanadventurer/WhatWeb
@@ -41,12 +41,15 @@ profiles:
     args: ["-a", "3"]
     risk: active
 
+# Hedef girdisi ve değiştirme, eklenti seçimi/özel eklenti, yönlendirme izleme, tüm günlük
+# çıktıları (dosya, MongoDB, Elasticsearch), vekil sunucu, çerez dosyası ve kimlik bilgileri.
 forbidden_raw_flags:
   ["-i", "--input-file", "--url-prefix", "--url-suffix", "--url-pattern", "-p", "--plugins",
    "--custom-plugin", "--dorks", "--follow-redirect", "--log-brief", "--log-verbose",
    "--log-errors", "--log-xml", "--log-json", "--log-json-verbose", "--log-magictree",
    "--log-object", "--log-mongo-database", "--log-mongo-collection", "--log-mongo-host",
-   "--log-sql", "--log-sql-create", "--log-elastic-index", "--log-elastic-host"]
+   "--log-sql", "--log-sql-create", "--log-elastic-index", "--log-elastic-host",
+   "--log-mongo-username", "--log-mongo-password", "--proxy", "--proxy-user", "--cookie-jar"]
 
 output:
   primary:

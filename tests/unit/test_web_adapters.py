@@ -210,3 +210,19 @@ def test_httpx_safe_raw_flags_still_allowed() -> None:
         WD,
     )
     assert "-http2" in spec.argv
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "--proxy",
+        "--proxy-user",
+        "--cookie-jar=/tmp/x",
+        "--log-mongo-username",
+        "--log-mongo-password",
+    ],
+)
+def test_whatweb_proxy_cookie_and_mongo_flags_are_forbidden(bad: str) -> None:
+    """Vekil sunucu, çerez dosyası ve MongoDB kimlik bilgileri ham argümanda yasak."""
+    with pytest.raises(InputError):
+        WhatWebAdapter().build(ScanRequest(targets=("http://192.0.2.10/",), raw_args=(bad,)), WD)

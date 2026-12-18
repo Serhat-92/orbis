@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (whatweb ham argümanları)
+- whatweb'de ham argümanda artık yasak: `--proxy` ve `--proxy-user` (trafik vekil sunucudan
+  geçer; parola komut satırında), `--cookie-jar` (dosya okur ve yazar), `--log-mongo-username`
+  ve `--log-mongo-password` (MongoDB günlüğü zaten yasaktı; kimlik bilgileri).
+
 ### Added (Faz 7 dal 4: httpx KB)
 - httpx için 102 KB girdisi (kısa ve uzun biçimler `aliases` ile, 170 yazım), Türkçe ve
   İngilizce:

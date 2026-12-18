@@ -1,2 +1,10 @@
 token: -aaaa
-summary: AAAA kaydı sorgular (IPv6).
+summary: AAAA (IPv6) kaydını sorgular.
+see_also:
+- -a
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Queries the AAAA (IPv6) record.

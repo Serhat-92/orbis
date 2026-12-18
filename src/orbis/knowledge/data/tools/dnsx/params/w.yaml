@@ -1,0 +1,13 @@
+token: -w
+aliases:
+- -wordlist
+summary: Kaba kuvvet için kelime listesi (dosya, virgüllü liste ya da stdin).
+takes_value: true
+forbidden_reason: Kelime listesinden yeni adlar üretir; bu adlar kapsam kontrolünden geçmez.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: A word list for brute-forcing (a file, comma list or stdin).
+  forbidden_reason: It makes new names from a word list; these names do not pass the scope check.

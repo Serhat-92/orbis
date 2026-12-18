@@ -287,3 +287,17 @@ def test_simple_exec_wrapper_is_followed_without_running_it(tmp_path: Path) -> N
     other = tmp_path / "bin" / "x"
     other.write_text(f'#!/bin/sh\nexec {real} --flag "$@"\n')
     assert go_build_version(other, "github.com/projectdiscovery/dnsx").kind == "not-go"
+
+
+@pytest.mark.parametrize("bad", ["-all", "-recon", "-hc", "-health-check", "-axfr"])
+def test_offscope_dnsx_flags_are_forbidden(bad: str) -> None:
+    """AXFR (doğrudan NS sunucularına; -all/-recon da açar) ve -hc (scanme.sh) ham argümanda yasak."""
+    with pytest.raises(InputError):
+        DnsxAdapter().build(
+            ScanRequest(
+                targets=("web.lab.example",),
+                options={"resolver": "127.0.0.1:15353"},
+                raw_args=(bad,),
+            ),
+            WD,
+        )

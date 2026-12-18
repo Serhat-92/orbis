@@ -1,0 +1,10 @@
+token: -raw
+aliases:
+- -debug
+summary: Ham DNS yanıtını gösterir.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Shows the raw DNS response.

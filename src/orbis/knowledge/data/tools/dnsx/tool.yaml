@@ -1,7 +1,14 @@
 name: dnsx (ProjectDiscovery)
 summary: Hızlı DNS çözümleme ve doğrulama aracı.
-details: 'orbis dnsx''i JSONL çıktısıyla, açık bir çözücüyle (-r) ve güncelleme kontrolü
-  kapalı çalıştırır. DNS sorguları yalnızca çözücüye gider; çözümlenen adreslere paket
-  gönderilmez. Not: dnsx açık kayıt türü bayraklarıyla (-a, -aaaa, -cname) NXDOMAIN
-  kayıtlarını raporlamaz; bu yüzden standart profil bayraksız A sorgusu kullanır,
-  AAAA yalnızca deep profilde sorgulanır.'
+details: >-
+  orbis dnsx'i JSONL çıktısıyla, açık bir çözücüyle (-r) ve güncelleme denetimi kapalı
+  çalıştırır. DNS sorguları yalnızca çözücüye gider; çözümlenen adreslere paket gönderilmez.
+  Not: dnsx açık kayıt türü bayraklarıyla (-a, -aaaa, -cname) NXDOMAIN kayıtlarını raporlamaz; bu
+  yüzden standart profil bayraksız A sorgusu kullanır, AAAA yalnızca deep profilde sorgulanır.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/overview
+en:
+  summary: A fast DNS resolution and checking tool.
+  details: orbis runs dnsx with JSONL output, an explicit resolver (-r) and the update check off. DNS
+    queries go only to the resolver; no packets are sent to the resolved addresses. Note that with
+    explicit record type flags (-a, -aaaa, -cname) dnsx does not report NXDOMAIN records, so the
+    standard profile makes an A query without flags and AAAA is only queried in the deep profile.

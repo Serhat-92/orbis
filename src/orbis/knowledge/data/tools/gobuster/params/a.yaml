@@ -1,0 +1,13 @@
+token: -a
+aliases:
+- --useragent
+summary: User-Agent dizesi.
+takes_value: true
+see_also:
+- --rua
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: The User-Agent string.

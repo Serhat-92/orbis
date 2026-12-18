@@ -1,0 +1,10 @@
+token: --hl
+aliases:
+- --hide-length
+summary: Çıktıda gövde uzunluğunu gizler.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Hides the body length in the output.

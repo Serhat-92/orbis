@@ -1,0 +1,12 @@
+token: --rua
+aliases:
+- --random-agent
+summary: Rastgele bir User-Agent kullanır.
+see_also:
+- -a
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Uses a random User-Agent.

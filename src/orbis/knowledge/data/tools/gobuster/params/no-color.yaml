@@ -1,2 +1,10 @@
 token: --no-color
-summary: Renkli çıktıyı kapatır (platform tarafından eklenir).
+aliases:
+- --nc
+summary: Renkli çıktıyı kapatır.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Turns off coloured output.

@@ -1,0 +1,15 @@
+token: -X
+aliases:
+- --extensions-file
+summary: Aranacak uzantıları bir dosyadan okur.
+takes_value: true
+see_also:
+- -x
+forbidden_reason: Dosya okur; uzantıları -x ile verin.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Reads the extensions to search for from a file.
+  forbidden_reason: It reads a file; give the extensions with -x.

@@ -1,0 +1,10 @@
+token: -n
+aliases:
+- --no-status
+summary: Durum kodlarını yazmaz.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Does not print status codes.

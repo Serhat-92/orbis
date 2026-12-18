@@ -1,3 +1,13 @@
 token: -x
-summary: Denenecek dosya uzantıları (ör. php,txt).
+aliases:
+- --extensions
+summary: Aranacak dosya uzantıları (ör. php,txt).
+performance: Her uzantı istek sayısını katlar.
 takes_value: true
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: File extensions to search for (e.g. php,txt).
+  performance: Each extension multiplies the number of requests.

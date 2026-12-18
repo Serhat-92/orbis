@@ -1,0 +1,13 @@
+token: -p
+aliases:
+- --pattern
+summary: Yer değiştirme desenlerini içeren dosya.
+takes_value: true
+forbidden_reason: Dosya okur ya da yazar; dosyaları platform yönetir (T1, T4).
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: A file with replacement patterns.
+  forbidden_reason: It reads or writes files; the platform manages files (T1, T4).

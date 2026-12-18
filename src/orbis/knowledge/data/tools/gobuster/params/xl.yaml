@@ -1,0 +1,11 @@
+token: --xl
+aliases:
+- --exclude-length
+summary: Verilen içerik uzunluklarını hariç tutar (virgülle).
+takes_value: true
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Excludes the given content lengths (comma-separated).

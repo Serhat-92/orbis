@@ -1,0 +1,13 @@
+token: --ccpk
+aliases:
+- --client-cert-pem-key
+summary: İsteğe bağlı TLS istemci sertifikası için PEM gizli anahtar.
+takes_value: true
+forbidden_reason: Gizli anahtar dosyası okur; sırları orbis taşımaz.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: A PEM private key for an optional TLS client certificate.
+  forbidden_reason: It reads a private key file; orbis does not carry secrets.

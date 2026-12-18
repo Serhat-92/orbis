@@ -1,0 +1,12 @@
+token: --db
+aliases:
+- --discover-backup
+summary: Bulunan dosyalar için yedek uzantılarını da arar.
+performance: Bulunan her dosya için ek istekler gönderir.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: For files it finds, also searches for backup files by adding backup extensions.
+  performance: It sends extra requests for each file found.

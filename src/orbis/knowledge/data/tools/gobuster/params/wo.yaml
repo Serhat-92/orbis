@@ -1,0 +1,11 @@
+token: --wo
+aliases:
+- --wordlist-offset
+summary: Kelime listesinde verilen konumdan devam eder.
+takes_value: true
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Resumes from a given position in the word list.

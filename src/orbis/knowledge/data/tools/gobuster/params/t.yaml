@@ -1,3 +1,13 @@
 token: -t
-summary: Eşzamanlı iş parçacığı sayısı.
+aliases:
+- --threads
+summary: Eşzamanlı iş parçacığı sayısı (varsayılan 10).
 takes_value: true
+see_also:
+- --delay
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: The number of concurrent threads (default 10).

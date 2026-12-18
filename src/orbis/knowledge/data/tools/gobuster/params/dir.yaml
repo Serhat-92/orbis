@@ -1,2 +1,10 @@
 token: dir
-summary: Dizin/dosya keşif modu.
+summary: Dizin ve dosya keşif kipi.
+details: orbis gobuster'ı her zaman bu kipte çalıştırır.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Directory and file enumeration mode.
+  details: orbis always runs gobuster in this mode.

@@ -9,6 +9,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   `--discover-pattern`/`--pd` ve `--extensions-file`/`-X` (dosya okur),
   `--client-cert-p12-password`/`--ccp12p` (komut satırında sır).
 
+### Added (Faz 7 dal 4: gobuster KB)
+- gobuster için 38 KB girdisi (73 yazım), Türkçe ve İngilizce: `dir` kipi, profillerdeki ve
+  orbis'in eklediği bayraklar, ham argümanda yasak 22 bayrak (her biri nedeniyle), izin verilen
+  21 yaygın seçenek. Kurulu gobuster 3.8.2 `dir --help` çıktısıyla doğrulandı; `-m` için
+  yardımdaki açıklama hatalı (başka bayrağın metni), girdide not düşüldü.
+
 ### Added (Faz 7 dal 4: httpx KB)
 - httpx için 102 KB girdisi (kısa ve uzun biçimler `aliases` ile, 170 yazım), Türkçe ve
   İngilizce:

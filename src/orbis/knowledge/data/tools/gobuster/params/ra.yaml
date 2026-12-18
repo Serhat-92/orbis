@@ -1,0 +1,13 @@
+token: --ra
+aliases:
+- --retry-attempts
+summary: Zaman aşımında yeniden deneme sayısı (varsayılan 3).
+takes_value: true
+see_also:
+- --retry
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Times to retry on request timeout (default 3).

@@ -1,2 +1,12 @@
 token: -duc
-summary: Otomatik güncelleme kontrolünü kapatır (dışarıya bağlantı açılmaz).
+aliases:
+- -disable-update-check
+summary: Otomatik güncelleme denetimini kapatır.
+details: 'orbis kendisi ekler: denetim kapsam dışı ağ trafiğidir.'
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Turns off the automatic update check.
+  details: 'orbis adds this itself: the check is network traffic outside the scope.'

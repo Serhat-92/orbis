@@ -1,3 +1,15 @@
 token: -r
-summary: Kullanılacak DNS çözücüsü (ip:port).
+aliases:
+- -resolver
+summary: Kullanılacak çözücüler (dosya ya da virgüllü liste).
 takes_value: true
+forbidden_reason: Çözücüyü platform verir (lab çözücüsü ya da dns.resolver ayarı); sorgular yalnızca ona
+  gider.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: The resolvers to use (a file or comma list).
+  forbidden_reason: The platform sets the resolver (the lab resolver or the dns.resolver setting); queries
+    go only there.

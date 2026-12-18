@@ -1,0 +1,11 @@
+token: -axfr
+summary: AXFR (bölge aktarımı) sorgusu yapar.
+forbidden_reason: Alan adının NS sunucularına doğrudan bağlanır; bu sunucular kapsam kontrolünden geçmez.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Makes an AXFR (zone transfer) query.
+  forbidden_reason: It connects directly to the domain's NS servers; these servers do not pass the scope
+    check.

@@ -17,6 +17,18 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   yöntem, eşleştirici/filtreler, kalibrasyon, durma koşulları). Kurulu ffuf (v2.3.0) `-h`
   çıktısıyla doğrulandı.
 
+### Security (dnsx ham argümanları)
+- `-all`/`-recon` ham argümanda yasak: AXFR'yi açar ve AXFR alan adının NS sunucularına
+  doğrudan bağlanır (kapsam kontrolünden geçmemiş hostlar; `-axfr` zaten yasaktı).
+- `-hc`/`-health-check` ham argümanda yasak: tanılama `scanme.sh`'e bağlanır (dnsx 1.3.1
+  kaynağında doğrulandı).
+
+### Added (Faz 7 dal 4: dnsx KB)
+- dnsx için 45 KB girdisi (67 yazım), Türkçe ve İngilizce: profillerdeki ve orbis'in eklediği
+  bayraklar, ham argümanda yasak 34 bayrak (her biri nedeniyle: çözücü platformda, AXFR ve
+  izleme kapsam dışı sunuculara gider, kaba kuvvet kapsam dışı adlar üretir …), izin verilen 11
+  yaygın seçenek (diğer kayıt türleri, süzme). Kurulu dnsx 1.3.1'in `-h` çıktısıyla doğrulandı.
+
 ### Added (Faz 7 dal 4: httpx KB)
 - httpx için 102 KB girdisi (kısa ve uzun biçimler `aliases` ile, 170 yazım), Türkçe ve
   İngilizce:

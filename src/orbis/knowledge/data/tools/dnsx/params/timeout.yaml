@@ -1,3 +1,9 @@
 token: -timeout
-summary: Sorgu başına zaman aşımı (ör. 5s).
+summary: Bir DNS sorgusu için en uzun bekleme (varsayılan 3s).
 takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: The longest wait for one DNS query (default 3s).

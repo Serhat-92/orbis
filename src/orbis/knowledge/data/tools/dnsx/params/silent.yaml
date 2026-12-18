@@ -1,2 +1,8 @@
 token: -silent
-summary: Yalnızca sonuçları yazdırır.
+summary: Yalnızca sonuçları yazar.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Prints only the results.

@@ -1,0 +1,12 @@
+token: -hc
+aliases:
+- -health-check
+summary: Tanılama denetimi yapar.
+forbidden_reason: Denetim scanme.sh adresine bağlanır.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Runs a diagnostic check.
+  forbidden_reason: The check connects to scanme.sh.

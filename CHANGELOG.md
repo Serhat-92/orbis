@@ -4,6 +4,20 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (httpx ham argümanları)
+- httpx'te hedef dışına istek gönderen ya da dosya okuyup yazan bayraklar artık ham argüman
+  olarak reddediliyor (kısa ve uzun biçimler; httpx 1.13.0 yardımında doğrulandı):
+  - başka hostlara istek: `-tls-probe`, `-csp-probe` (sertifika/CSP'den çıkarılan alan adları),
+    `-pa` (adın tüm IP'leri), `-favicon` (sayfadaki bağlantıyı izler), `-ss` ve
+    `-system-chrome` (başsız tarayıcı üçüncü taraf kaynakları yükler), `-proxy`, `-r`
+    (özel çözücüler), ProjectDiscovery bulutuna yükleme (`-pd`, `-pdu`, `-tid`, `-aid`,
+    `-aname`, `-ac`), `-up` (güncelleme);
+  - dosya okuma/yazma: `-oa`, `-md`, `-rdb`, `-rdbc`, `-fepp`, `-profile-mem`,
+    `-store-chain`, `-svrc`, `-cff`, `-ptm`, `-sf`, `-path`, `-allow`, `-deny`, `-im`,
+    `-vhost-input`.
+- Ret iletisi artık bayrağın neden yasak olabileceğini doğru söylüyor (yalnızca dosya değil) ve
+  `orbis kb param` komutunu gösteriyor.
+
 ### KIRICI (Faz 7 dal 6: büyük workspace'ler)
 - **KIRICI (yalnızca geri göç yok):** şema 10, yalnızca yeni dizinler, mevcut tablo ve
   sütunlarda değişiklik yok. Göç `0010_large_workspace_indexes` dört dizin ekler

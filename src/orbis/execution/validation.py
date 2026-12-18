@@ -49,7 +49,8 @@ def validate_targets(values: Iterable[str]) -> tuple[Target, ...]:
 def validate_raw_args(
     raw: Iterable[str], forbidden: Iterable[str], *, attached_short: bool = True
 ) -> tuple[str, ...]:
-    """Advanced Mode ham argümanları: girdi/çıktı dosyası bayrakları yasak."""
+    """Advanced Mode ham argümanları: platformun yönettiği, dosya okuyup yazan ya da hedef
+    dışına istek gönderen bayraklar yasak (araç manifestindeki liste)."""
     forbidden_set = set(forbidden)
     out: list[str] = []
     for token in raw:
@@ -58,7 +59,11 @@ def validate_raw_args(
         if any(_matches_flag(token, f, attached_short) for f in forbidden_set):
             raise InputError(
                 _("Bu bayrak ham argüman olarak kullanılamaz: {token!r}").format(token=token),
-                why=_("Girdi/çıktı dosyası bayrakları platform tarafından yönetilir (T1, T4)."),
+                why=_(
+                    "Bu bayrak dosya okur ya da yazar, hedef dışındaki hostlara istek gönderir "
+                    "veya platformun yönettiği bir ayarı değiştirir (T1, T4, kapsam)."
+                ),
+                fix=_("Bayrağın açıklaması: orbis kb param <araç> <bayrak>"),
             )
         out.append(token)
     return tuple(out)

@@ -1,0 +1,13 @@
+token: -fe
+aliases:
+- -filter-regex
+summary: Verilen düzenli ifadeyle eşleşen yanıtları gizler.
+takes_value: true
+see_also:
+- -mr
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Hides responses that match the given regex.

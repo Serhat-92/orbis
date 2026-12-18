@@ -1,0 +1,13 @@
+token: -pa
+aliases:
+- -probe-all-ips
+summary: Aynı adın tüm IP adreslerini yoklar.
+forbidden_reason: Kapsam kararı adın doğrulanmış tek IP'sine sabitlenir; diğer IP'ler denetlenmemiştir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Probes all IP addresses of the same name.
+  forbidden_reason: The scope decision is pinned to the name's one checked IP; the other IPs were not
+    checked.

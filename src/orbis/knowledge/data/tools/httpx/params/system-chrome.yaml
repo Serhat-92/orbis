@@ -1,0 +1,10 @@
+token: -system-chrome
+summary: Ekran görüntüsü için kurulu Chrome'u kullanır.
+forbidden_reason: Başsız tarayıcı ister (-ss); tarayıcı üçüncü taraf kaynaklara istek gönderir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Uses the installed Chrome for screenshots.
+  forbidden_reason: It needs the headless browser (-ss), which requests third-party resources.

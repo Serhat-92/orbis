@@ -1,0 +1,10 @@
+token: -lc
+aliases:
+- -line-count
+summary: Yanıt gövdesinin satır sayısını gösterir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the line count of the response body.

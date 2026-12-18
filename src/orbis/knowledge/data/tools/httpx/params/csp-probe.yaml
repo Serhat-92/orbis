@@ -1,0 +1,10 @@
+token: -csp-probe
+summary: CSP başlığındaki alan adlarına da HTTP isteği gönderir.
+forbidden_reason: CSP'den çıkarılan alan adları kapsam kontrolünden geçmez.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Also sends HTTP probes to the domain names in the CSP header.
+  forbidden_reason: Domain names taken from the CSP do not pass the scope check.

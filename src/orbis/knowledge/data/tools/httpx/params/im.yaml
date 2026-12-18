@@ -1,0 +1,13 @@
+token: -im
+aliases:
+- -input-mode
+summary: Girdi dosyasının biçimi (ör. burp).
+takes_value: true
+forbidden_reason: Dosya okur ya da yazar; dosyaları platform yönetir (T1, T4).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: The input file format (e.g. burp).
+  forbidden_reason: It reads or writes files; the platform manages files (T1, T4).

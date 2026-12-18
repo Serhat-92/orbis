@@ -1,0 +1,12 @@
+token: -sr
+aliases:
+- -store-response
+summary: HTTP yanıtlarını bir dizine kaydeder.
+forbidden_reason: Çıktıyı platform kendisi yazar ve kanıt olarak saklar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Stores HTTP responses in a directory.
+  forbidden_reason: The platform writes the output itself and keeps it as evidence.

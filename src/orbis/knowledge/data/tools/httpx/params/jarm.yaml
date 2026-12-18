@@ -1,0 +1,10 @@
+token: -jarm
+summary: JARM TLS parmak izini gösterir.
+details: Hedefle birkaç TLS el sıkışması yapar.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the JARM TLS fingerprint.
+  details: It does several TLS handshakes with the target.

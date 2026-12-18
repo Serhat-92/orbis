@@ -1,2 +1,10 @@
 token: -tech-detect
-summary: Wappalyzer tabanlı teknoloji tespiti.
+aliases:
+- -td
+summary: Kullanılan teknolojileri gösterir (Wappalyzer veri kümesine göre).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the technologies in use (based on the Wappalyzer dataset).

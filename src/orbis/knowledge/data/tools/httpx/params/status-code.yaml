@@ -1,2 +1,10 @@
 token: -status-code
-summary: HTTP durum kodunu gösterir.
+aliases:
+- -sc
+summary: Yanıtın durum kodunu gösterir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the response status code.

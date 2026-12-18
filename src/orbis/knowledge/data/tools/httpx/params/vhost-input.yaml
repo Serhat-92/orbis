@@ -1,0 +1,10 @@
+token: -vhost-input
+summary: Sanal host listesini girdi olarak alır.
+forbidden_reason: 'Hedefleri platform verir: her hedef kapsam kontrolünden geçer.'
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Takes a list of virtual hosts as input.
+  forbidden_reason: 'The platform gives the targets: each target passes the scope check.'

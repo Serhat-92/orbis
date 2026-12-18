@@ -1,0 +1,12 @@
+token: -ss
+aliases:
+- -screenshot
+summary: Başsız tarayıcıyla sayfanın ekran görüntüsünü alır.
+forbidden_reason: Tarayıcı sayfanın yüklediği üçüncü taraf kaynaklara da istek gönderir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Takes a screenshot of the page with a headless browser.
+  forbidden_reason: The browser also requests the third-party resources the page loads.

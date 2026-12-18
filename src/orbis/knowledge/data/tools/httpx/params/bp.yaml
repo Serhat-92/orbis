@@ -1,0 +1,10 @@
+token: -bp
+aliases:
+- -body-preview
+summary: Yanıt gövdesinin ilk N karakterini gösterir (varsayılan 100).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the first N characters of the response body (default 100).

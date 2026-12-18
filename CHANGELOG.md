@@ -4,6 +4,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 4: httpx KB)
+- httpx için 102 KB girdisi (kısa ve uzun biçimler `aliases` ile, 170 yazım), Türkçe ve
+  İngilizce:
+  - profillerdeki ve orbis'in eklediği bayraklar (`-H`/`-sni` IP sabitleme dahil);
+  - ham argümanda yasak 84 bayrak, her biri nedeniyle (hedef dışı istek, bulut yükleme, dosya);
+  - izin verilen 39 yaygın seçenek (yoklamalar, eşleştirici/filtreler, hız, zaman aşımı).
+- Her girdi kurulu httpx 1.13.0'ın `-h` çıktısıyla (ağsız ad alanında) doğrulandı; yasak
+  nedenleri kaynak koduyla (ör. `-asn` → asn.projectdiscovery.io, `-hc` → scanme.sh).
+
 ### Added (Faz 7 dal 4: nmap KB)
 - nmap için 56 KB girdisi, Türkçe ve İngilizce:
   - profillerdeki ve orbis'in eklediği bayraklar;

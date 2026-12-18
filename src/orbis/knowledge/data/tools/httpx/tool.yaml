@@ -1,4 +1,10 @@
 name: httpx (ProjectDiscovery)
-summary: Çok amaçlı HTTP yoklama aracı.
-details: Python 'httpx' CLI'ı ile karıştırılmamalıdır; orbis doctor farkı tespit
-  eder.
+summary: Çok amaçlı HTTP yoklama aracı; durum kodu, başlık, sunucu, teknoloji ve TLS bilgisi verir.
+details: Python 'httpx' komut satırı aracıyla karıştırılmamalıdır; orbis doctor farkı tespit eder.
+  orbis httpx'i JSONL çıktısıyla çalıştırır ve sürümünü ikiliden okur (çalıştırmadan).
+docs: https://docs.projectdiscovery.io/opensource/httpx/overview
+en:
+  summary: A multi-purpose HTTP probing tool; it shows status code, title, server, technologies and
+    TLS data.
+  details: Do not confuse it with the Python 'httpx' command-line tool; orbis doctor tells them apart.
+    orbis runs httpx with JSONL output and reads its version from the binary (without running it).

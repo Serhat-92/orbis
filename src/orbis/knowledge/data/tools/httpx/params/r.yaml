@@ -1,0 +1,13 @@
+token: -r
+aliases:
+- -resolvers
+summary: Özel DNS çözücüleri kullanır (dosya ya da virgüllü liste).
+takes_value: true
+forbidden_reason: DNS sorguları kapsam dışı sunuculara gider ve dosya okuyabilir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Uses custom DNS resolvers (a file or comma list).
+  forbidden_reason: DNS queries go to servers outside the scope, and it can read a file.

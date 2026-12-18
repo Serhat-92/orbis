@@ -1,0 +1,10 @@
+token: -wc
+aliases:
+- -word-count
+summary: Yanıt gövdesinin kelime sayısını gösterir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the word count of the response body.

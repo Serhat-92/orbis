@@ -1,0 +1,10 @@
+token: -v
+aliases:
+- -verbose
+summary: Ayrıntılı kip.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Verbose mode.

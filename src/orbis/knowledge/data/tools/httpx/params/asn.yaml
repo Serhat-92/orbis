@@ -1,0 +1,10 @@
+token: -asn
+summary: Hostun ASN bilgisini gösterir.
+forbidden_reason: Hedef IP'lerini ProjectDiscovery'nin ASN servisine (asn.projectdiscovery.io) gönderir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the host's ASN information.
+  forbidden_reason: It sends the target IPs to ProjectDiscovery's ASN service (asn.projectdiscovery.io).

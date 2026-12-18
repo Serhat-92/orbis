@@ -1,0 +1,10 @@
+token: -nf
+aliases:
+- -no-fallback
+summary: Hem HTTPS hem HTTP yoklamasını gösterir (geri düşme yok).
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows both the HTTPS and the HTTP probe (no fallback).

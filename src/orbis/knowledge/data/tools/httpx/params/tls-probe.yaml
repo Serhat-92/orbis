@@ -1,0 +1,10 @@
+token: -tls-probe
+summary: Sertifikadaki alan adlarına da HTTP isteği gönderir.
+forbidden_reason: Sertifikadan çıkarılan alan adları kapsam kontrolünden geçmez.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Also sends HTTP probes to the domain names in the certificate.
+  forbidden_reason: Domain names taken from the certificate do not pass the scope check.

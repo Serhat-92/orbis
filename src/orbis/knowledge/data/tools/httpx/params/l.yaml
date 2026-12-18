@@ -1,0 +1,13 @@
+token: -l
+aliases:
+- -list
+summary: Hostları bir dosyadan okur.
+takes_value: true
+forbidden_reason: 'Hedefleri platform verir: her hedef kapsam kontrolünden geçer.'
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Reads hosts from a file.
+  forbidden_reason: 'The platform gives the targets: each target passes the scope check.'

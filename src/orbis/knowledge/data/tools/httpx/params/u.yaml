@@ -1,3 +1,15 @@
 token: -u
-summary: Hedef (URL, host veya IP).
+aliases:
+- -target
+summary: Yoklanacak hedef host ya da URL.
+details: orbis her hedefi kapsam kontrolünden geçirip kendisi ekler.
 takes_value: true
+forbidden_reason: 'Hedefleri platform verir: her hedef kapsam kontrolünden geçer.'
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Target host or URL to probe.
+  details: orbis checks each target against the scope and adds it itself.
+  forbidden_reason: 'The platform gives the targets: each target passes the scope check.'

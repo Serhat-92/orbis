@@ -1,0 +1,8 @@
+token: -method
+summary: HTTP istek yöntemini gösterir.
+docs: https://docs.projectdiscovery.io/opensource/httpx/usage
+verified:
+  source: help
+  version: 1.13.0
+en:
+  summary: Shows the HTTP request method.

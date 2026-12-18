@@ -1,0 +1,13 @@
+token: -sL
+summary: Hedefleri yalnızca listeler; hedeflere paket göndermez.
+details: Varsayılan olarak ters DNS çözümlemesi yapar; -n ile kapatılır.
+see_also:
+- -sn
+- -n
+docs: https://nmap.org/book/man-host-discovery.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Only lists the targets; sends no packets to them.
+  details: By default it does reverse DNS lookups; -n turns them off.

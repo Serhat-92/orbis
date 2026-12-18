@@ -62,7 +62,7 @@ def test_raw_args_require_advanced(fake_nmap_path: Path) -> None:
 
 def test_kb() -> None:
     run("init", "lab", "--accept-terms")
-    assert "Servis" in run("kb", "param", "nmap", "--", "-sV").output
+    assert "sürümünü" in run("kb", "param", "nmap", "--", "-sV").output
     assert "Kapsam" in run("kb", "error", "E3002").output
 
 

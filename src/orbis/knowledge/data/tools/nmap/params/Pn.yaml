@@ -1,3 +1,14 @@
 token: -Pn
-summary: Host keşfini atlar; tüm hedefleri açık kabul eder.
-details: Ping'e yanıt vermeyen hostlar için kullanılır; kapalı hostlarda süre uzar.
+summary: Host keşfini atlar; her hedefi açık kabul eder.
+when_to_use: Ping'e yanıt vermeyen hostlar için.
+performance: Kapalı hostlarda da tarama yapıldığı için süre uzar.
+see_also:
+- -sn
+docs: https://nmap.org/book/man-host-discovery.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Skips host discovery and treats every target as up.
+  when_to_use: For hosts that do not answer ping.
+  performance: Takes longer, because hosts that are down are scanned too.

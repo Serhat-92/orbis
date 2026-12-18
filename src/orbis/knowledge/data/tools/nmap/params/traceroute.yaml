@@ -1,0 +1,12 @@
+token: --traceroute
+summary: Taramadan sonra hostlara giden yolu izler.
+details: Connect taramasıyla (-sT) çalışmaz.
+see_also:
+- -A
+docs: https://nmap.org/book/man-host-discovery.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Traces the path to each host after the scan.
+  details: It does not work with a connect scan (-sT).

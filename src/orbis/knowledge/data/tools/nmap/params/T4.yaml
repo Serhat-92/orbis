@@ -1,3 +1,17 @@
 token: -T4
-summary: 'Zamanlama şablonu 4 (agresif): daha kısa zaman aşımları ve paralellik.'
-details: Kararlı ağlarda hızlıdır; zayıf hedeflerde paket kaybına yol açabilir.
+summary: 'Zamanlama şablonu 4 (aggressive): daha kısa bekleme ve daha çok paralellik.'
+details: Altı şablon vardır (0-5); 3 varsayılandır.
+when_to_use: Hızlı ve güvenilir bir ağda.
+performance: Ağın hızlı ve güvenilir olduğunu varsayar.
+see_also:
+- -T3
+- --max-rate
+docs: https://nmap.org/book/man-performance.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: 'Timing template 4 (aggressive): shorter waits and more parallel probes.'
+  details: There are six templates (0-5); 3 is the default.
+  when_to_use: On a fast and reliable network.
+  performance: It assumes the network is fast and reliable.

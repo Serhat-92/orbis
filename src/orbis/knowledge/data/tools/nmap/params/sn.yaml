@@ -1,2 +1,13 @@
 token: -sn
-summary: Yalnızca host keşfi; port taraması yapmaz.
+summary: Yalnızca host keşfi yapar; port taraması yapmaz.
+when_to_use: Bir ağda hangi hostların açık olduğunu hızlıca görmek için.
+see_also:
+- -sL
+- -Pn
+docs: https://nmap.org/book/man-host-discovery.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Only discovers hosts; does not scan ports.
+  when_to_use: To quickly see which hosts on a network are up.

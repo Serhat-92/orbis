@@ -1,3 +1,13 @@
 token: --stats-every
-summary: Belirtilen aralıkla ilerleme durumu yazdırır (platform tarafından eklenir).
+summary: Belirtilen aralıkla ilerleme durumu yazar (ör. 10s).
+details: orbis kendisi ekler; ilerleme çubuğu bundan beslenir.
 takes_value: true
+forbidden_reason: Aralığı platform ayarlar; ilerleme göstergesi buna bağlıdır.
+docs: https://nmap.org/book/man-output.html
+verified:
+  source: man
+  version: '7.993'
+en:
+  summary: Prints progress at the given interval (e.g. 10s).
+  details: orbis adds this itself; the progress bar reads it.
+  forbidden_reason: The platform sets the interval; the progress display depends on it.

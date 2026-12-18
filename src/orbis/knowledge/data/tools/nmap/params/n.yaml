@@ -1,2 +1,10 @@
 token: -n
-summary: DNS çözümlemesi yapmaz.
+summary: Ters DNS çözümlemesi yapmaz.
+performance: DNS yavaşsa taramayı belirgin şekilde kısaltır.
+docs: https://nmap.org/book/man-host-discovery.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Does not do reverse DNS lookups.
+  performance: If DNS is slow, it makes the scan much shorter.

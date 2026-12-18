@@ -1,0 +1,11 @@
+token: --max-retries
+summary: Yanıtsız bir sondanın en çok kaç kez yeniden gönderileceği.
+performance: Düşük değer taramayı kısaltır ama bazı port ve hostlar kaçabilir.
+takes_value: true
+docs: https://nmap.org/book/man-performance.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: How many times an unanswered probe is sent again at most.
+  performance: A low value makes the scan shorter, but some ports and hosts may be missed.

@@ -1,0 +1,10 @@
+token: --iflist
+summary: Arayüzleri ve yönlendirme tablosunu yazar ve çıkar; tarama yapmaz.
+forbidden_reason: Tarama yapmaz; bu makinenin ağ ayrıntılarını yazar ve çıktısı ayrıştırılmaz.
+docs: https://nmap.org/book/man-output.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Prints interfaces and routes and exits; it does not scan.
+  forbidden_reason: It does not scan; it prints this machine's network details and the output is not parsed.

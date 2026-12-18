@@ -1,0 +1,8 @@
+token: -v
+summary: 'Ayrıntı düzeyini artırır: tarama sırasında daha çok bilgi yazar.'
+docs: https://nmap.org/book/man-output.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: 'Increases verbosity: prints more about the scan while it runs.'

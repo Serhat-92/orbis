@@ -1,0 +1,10 @@
+token: -T3
+summary: 'Zamanlama şablonu 3 (normal): nmap''in varsayılanı.'
+see_also:
+- -T4
+docs: https://nmap.org/book/man-performance.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: 'Timing template 3 (normal): nmap''s default.'

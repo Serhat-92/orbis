@@ -27,7 +27,7 @@ from orbis.knowledge.service import DATA_DIR, KnowledgeService
 from orbis.plugins.manager import BUILTIN
 
 ROOT = Path(__file__).parents[2]
-COMPLETE: set[str] = set()  # dal 4 araç PR'ları: "nmap", "httpx", …
+COMPLETE: set[str] = {"nmap"}  # dal 4 araç PR'ları ekler
 DOC_HOSTS = {
     "nmap": {"nmap.org"},
     "httpx": {"docs.projectdiscovery.io", "github.com"},
@@ -130,7 +130,7 @@ def test_complete_tools_preview_in_english() -> None:
     fallback = [
         (t, p, tok)
         for t, p, tok, _s, is_en in rows
-        if t in COMPLETE and tok.startswith("-") and not is_en
+        if t in COMPLETE and tok.startswith("-") and tok != "--" and not is_en
     ]
     assert fallback == []
 

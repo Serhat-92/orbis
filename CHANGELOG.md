@@ -10,6 +10,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 - `-hc`/`-health-check` ham argümanda yasak: tanılama `scanme.sh`'e bağlanır (dnsx 1.3.1
   kaynağında doğrulandı).
 
+### Added (Faz 7 dal 4: dnsx KB)
+- dnsx için 45 KB girdisi (67 yazım), Türkçe ve İngilizce: profillerdeki ve orbis'in eklediği
+  bayraklar, ham argümanda yasak 34 bayrak (her biri nedeniyle: çözücü platformda, AXFR ve
+  izleme kapsam dışı sunuculara gider, kaba kuvvet kapsam dışı adlar üretir …), izin verilen 11
+  yaygın seçenek (diğer kayıt türleri, süzme). Kurulu dnsx 1.3.1'in `-h` çıktısıyla doğrulandı.
+
 ### Added (Faz 7 dal 4: nmap KB)
 - nmap için 56 KB girdisi, Türkçe ve İngilizce:
   - profillerdeki ve orbis'in eklediği bayraklar;

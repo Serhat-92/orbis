@@ -1,0 +1,12 @@
+token: -ro
+aliases:
+- -resp-only
+summary: Yalnızca DNS yanıtını yazar.
+forbidden_reason: Çıktı biçimini değiştirir; orbis JSONL çıktısını ayrıştırır.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Prints only the DNS response.
+  forbidden_reason: It changes the output format; orbis parses the JSONL output.

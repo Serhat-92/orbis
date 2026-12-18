@@ -1,2 +1,8 @@
 token: -ns
-summary: NS kaydı sorgular.
+summary: NS (ad sunucusu) kaydını sorgular.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Queries the NS (name server) record.

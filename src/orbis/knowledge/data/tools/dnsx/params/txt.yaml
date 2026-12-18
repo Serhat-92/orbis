@@ -1,0 +1,8 @@
+token: -txt
+summary: TXT kaydını sorgular.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Queries the TXT record.

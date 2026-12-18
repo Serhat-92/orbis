@@ -1,3 +1,16 @@
 token: -l
-summary: Sorgulanacak adlar (platform tarafından eklenir; hedefler ve wildcard sondaları).
+aliases:
+- -list
+summary: Çözülecek ad listesi (dosya, virgüllü liste ya da stdin).
+details: orbis adları (ve joker DNS sondalarını) kapsam kontrolünden geçirip virgüllü liste olarak verir.
 takes_value: true
+forbidden_reason: 'Hedefleri platform verir: her hedef kapsam kontrolünden geçer.'
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: A list of names to resolve (a file, comma list or stdin).
+  details: orbis checks the names (and wildcard DNS probes) against the scope and passes them as a comma
+    list.
+  forbidden_reason: 'The platform gives the targets: each target passes the scope check.'

@@ -1,6 +1,6 @@
 id: dnsx
 name: DNSx Adapter (ProjectDiscovery)
-version: 1.0.0
+version: 1.1.0
 plugin_api: "1"
 description: "DNS çözümleme ve doğrulama (A, AAAA, CNAME); wildcard DNS tespiti"
 homepage: https://github.com/projectdiscovery/dnsx
@@ -47,12 +47,15 @@ profiles:
 
 raw_flag_style: exact
 # Dosya okuyan/yazan, kaba kuvvet, kendini güncelleyen, harici API kullanan veya kök sunuculara
-# giden bayraklar; çözücü ve çıktı biçimi platform tarafından yönetilir.
+# giden bayraklar; çözücü ve çıktı biçimi platform tarafından yönetilir. AXFR alan adının NS
+# sunucularına doğrudan bağlanır (-all/-recon da AXFR'yi açar); -hc tanılaması scanme.sh'e
+# bağlanır.
 forbidden_raw_flags:
   ["-l", "-list", "-d", "-domain", "-w", "-wordlist", "-o", "-output", "-j", "-json",
    "-r", "-resolver", "-ro", "-resp-only", "-ot", "-output-template", "-up", "-update",
    "-auth", "-resume", "-trace", "-trace-max-recursion", "-asn", "-axfr", "-proxy",
-   "-auto-wildcard", "-wd", "-wildcard-domain", "-rc", "-rcode"]
+   "-auto-wildcard", "-wd", "-wildcard-domain", "-rc", "-rcode", "-all", "-recon",
+   "-hc", "-health-check"]
 
 output:
   primary:

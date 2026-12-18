@@ -1,4 +1,9 @@
 name: Nmap
 summary: Ağ keşfi ve port tarama aracı; host, port, servis ve sürüm bilgisi üretir.
-details: orbis, Nmap'i XML çıktısıyla (-oX) çalıştırır ve sonucu değişmez gözlemlere
-  dönüştürür. Varsayılan profiller root gerektirmez (TCP connect taraması).
+details: orbis, Nmap'i XML çıktısıyla (-oX) çalıştırır ve sonucu değişmez gözlemlere dönüştürür.
+  Varsayılan profiller root gerektirmez (TCP connect taraması).
+docs: https://nmap.org/book/man.html
+en:
+  summary: A network discovery and port scanning tool; it finds hosts, ports, services and versions.
+  details: orbis runs Nmap with XML output (-oX) and turns the result into observations that do not
+    change. The default profiles do not need root (TCP connect scan).

@@ -1,4 +1,17 @@
 token: -A
-summary: 'Agresif: -O -sV -sC --traceroute birlikte.'
+summary: 'Kapsamlı tarama: -O, -sV, -sC ve --traceroute birlikte.'
+details: Varsayılan betikler müdahaleci sayılabilir; yalnızca izinli hedeflerde kullanın.
 risk: active
 requires_root: true
+see_also:
+- -O
+- -sV
+- -sC
+- --traceroute
+docs: https://nmap.org/book/man-misc-options.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: 'Comprehensive scan: -O, -sV, -sC and --traceroute together.'
+  details: The default scripts can be intrusive; use it only on authorised targets.

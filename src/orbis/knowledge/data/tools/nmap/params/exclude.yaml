@@ -1,0 +1,11 @@
+token: --exclude
+summary: Verilen hostları ya da ağları taramadan çıkarır.
+details: Kapsam kuralları yine de önce uygulanır; bu yalnızca ayrıca daraltır.
+takes_value: true
+docs: https://nmap.org/book/man-target-specification.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Leaves the given hosts or networks out of the scan.
+  details: Scope rules still apply first; this only narrows the scan further.

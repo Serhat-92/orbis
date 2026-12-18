@@ -1,0 +1,8 @@
+token: '-6'
+summary: IPv6 taramasını açar.
+docs: https://nmap.org/book/man-misc-options.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Turns on IPv6 scanning.

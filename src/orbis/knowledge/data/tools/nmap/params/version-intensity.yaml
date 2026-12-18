@@ -1,3 +1,17 @@
 token: --version-intensity
-summary: Sürüm tespiti yoğunluğu (0-9).
+summary: Sürüm tespitinde hangi sondaların deneneceğini seçer (0-9).
+details: Sayı büyüdükçe daha çok sonda denenir; servis daha büyük olasılıkla tanınır.
+performance: Yüksek değer taramayı yavaşlatır.
 takes_value: true
+see_also:
+- -sV
+- --version-light
+- --version-all
+docs: https://nmap.org/book/man-version-detection.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Sets which probes version detection tries (0-9).
+  details: A higher number tries more probes, so the service is more likely to be identified.
+  performance: A high value makes the scan slower.

@@ -1,4 +1,15 @@
 token: -sS
-summary: TCP SYN (yarı açık) taraması.
-details: Ham soket gerektirir (root veya cap_net_raw).
+summary: 'TCP SYN taraması: bağlantıyı tamamlamadan portları dener.'
+details: Ham soket gerektirir (root ya da cap_net_raw). Root ile varsayılan tarama budur.
+performance: Hızlıdır; binlerce porta saniyeler içinde bakabilir.
 requires_root: true
+see_also:
+- -sT
+docs: https://nmap.org/book/man-port-scanning-techniques.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: 'TCP SYN scan: probes ports without completing the connection.'
+  details: It needs raw sockets (root or cap_net_raw). It is the default scan as root.
+  performance: Fast; it can check thousands of ports in seconds.

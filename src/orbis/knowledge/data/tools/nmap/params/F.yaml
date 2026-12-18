@@ -1,2 +1,10 @@
 token: -F
-summary: 'Hızlı mod: en yaygın 100 port.'
+summary: 'Hızlı kip: varsayılan 1000 yerine en yaygın 100 port.'
+see_also:
+- --top-ports
+docs: https://nmap.org/book/man-port-specification.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: 'Fast mode: the 100 most common ports instead of the default 1000.'

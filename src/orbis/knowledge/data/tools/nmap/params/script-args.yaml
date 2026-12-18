@@ -1,0 +1,12 @@
+token: --script-args
+summary: NSE betiklerine argüman verir (ad=değer listesi).
+takes_value: true
+see_also:
+- --script
+- -sC
+docs: https://nmap.org/book/man-nse.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Passes arguments to NSE scripts (a list of name=value).

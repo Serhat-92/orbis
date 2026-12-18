@@ -1,0 +1,13 @@
+token: -oS
+summary: '"Script kiddie" biçiminde (şaka) çıktı yazar.'
+takes_value: true
+forbidden_reason: Çıktıyı platform kendisi yazar (-oX) ve kanıt olarak saklar; başka çıktı dosyasına izin
+  yok.
+docs: https://nmap.org/book/man-output.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Writes output in "script kiddie" style (a joke format).
+  forbidden_reason: The platform writes the output itself (-oX) and keeps it as evidence; other output
+    files are not allowed.

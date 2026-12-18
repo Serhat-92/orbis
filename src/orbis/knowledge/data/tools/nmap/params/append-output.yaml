@@ -1,0 +1,12 @@
+token: --append-output
+summary: Çıktı dosyalarının üzerine yazmak yerine sonuna ekler.
+forbidden_reason: Çıktıyı platform kendisi yazar (-oX) ve kanıt olarak saklar; başka çıktı dosyasına izin
+  yok.
+docs: https://nmap.org/book/man-output.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Appends to output files instead of overwriting them.
+  forbidden_reason: The platform writes the output itself (-oX) and keeps it as evidence; other output
+    files are not allowed.

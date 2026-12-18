@@ -1,6 +1,15 @@
 token: --script
-summary: Belirtilen NSE betiklerini çalıştırır.
-details: Varsayılan dışı betikler hedef durumunu değiştirebilir; MÜDAHALECİ kabul
-  edilir.
+summary: Verilen NSE betiklerini, kategorilerini ya da ifadesini çalıştırır.
+details: Varsayılan dışındaki betikler hedefin durumunu değiştirebilir; müdahaleci kabul edilir.
 takes_value: true
 risk: intrusive
+see_also:
+- -sC
+- --script-args
+docs: https://nmap.org/book/man-nse.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Runs the given NSE scripts, categories or expression.
+  details: Scripts outside the default set can change the target; this counts as intrusive.

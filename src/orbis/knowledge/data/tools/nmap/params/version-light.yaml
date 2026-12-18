@@ -1,3 +1,16 @@
 token: --version-light
-summary: 'Hafif sürüm tespiti (yoğunluk 2): daha hızlı, daha az kesin.'
-details: Yalnızca en olası sondaları dener; -sV ile birlikte kullanılır.
+summary: 'Hafif sürüm tespiti: --version-intensity 2 ile aynı.'
+details: Daha hızlıdır ama servisi tanıma olasılığı biraz düşer. -sV ile birlikte kullanılır.
+performance: Sürüm taramasını belirgin şekilde hızlandırır.
+see_also:
+- -sV
+- --version-intensity
+- --version-all
+docs: https://nmap.org/book/man-version-detection.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: 'Light version detection: same as --version-intensity 2.'
+  details: It is faster but slightly less likely to identify the service. Use it with -sV.
+  performance: Makes version scanning much faster.

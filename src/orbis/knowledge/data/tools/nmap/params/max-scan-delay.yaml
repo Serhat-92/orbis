@@ -1,0 +1,11 @@
+token: --max-scan-delay
+summary: Sondalar arasındaki beklemenin en çok ne kadar uzayabileceği.
+takes_value: true
+see_also:
+- --scan-delay
+docs: https://nmap.org/book/man-performance.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: The longest the wait between probes may grow to.

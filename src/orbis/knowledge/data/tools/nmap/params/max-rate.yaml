@@ -1,4 +1,14 @@
 token: --max-rate
-summary: Saniyede gönderilecek azami paket sayısı.
+summary: Saniyede gönderilecek en çok paket sayısı.
 details: Hedefi ve ağı korumak için hız sınırı (T13).
 takes_value: true
+see_also:
+- --min-rate
+- -T4
+docs: https://nmap.org/book/man-performance.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: The maximum number of packets to send per second.
+  details: A rate limit that protects the target and the network (T13).

@@ -1,0 +1,13 @@
+token: -iL
+summary: Hedefleri bir dosyadan okur.
+takes_value: true
+forbidden_reason: 'Hedefleri platform verir: her hedef kapsam kontrolünden geçer. Dosyadan okunan hedef
+  bu kontrolü atlar.'
+docs: https://nmap.org/book/man-target-specification.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Reads targets from a file.
+  forbidden_reason: 'The platform gives the targets: each target passes the scope check. Targets read
+    from a file would skip it.'

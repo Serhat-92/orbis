@@ -1,4 +1,16 @@
 token: -p-
 summary: Tüm TCP portlarını (1-65535) tarar.
-details: Çok daha uzun sürer ve yoğun trafik üretir; risk düzeyi AKTİF'e yükselir.
+details: -p ile aralığın başı ve sonu boş bırakılınca 1 ve 65535 kullanılır.
+performance: Çok daha uzun sürer ve yoğun trafik üretir.
 risk: active
+see_also:
+- -p
+- --top-ports
+docs: https://nmap.org/book/man-port-specification.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Scans all TCP ports (1-65535).
+  details: When -p is given a range without start and end, 1 and 65535 are used.
+  performance: Takes much longer and produces heavy traffic.

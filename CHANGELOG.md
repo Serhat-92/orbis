@@ -4,6 +4,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 4: nmap KB)
+- nmap için 56 KB girdisi, Türkçe ve İngilizce:
+  - profillerdeki ve orbis'in eklediği bayraklar;
+  - ham argümanda yasak 17 bayrak, her biri nedeniyle (ör. `-iR` kapsam dışı rastgele hedefler
+    seçer; `-iL` hedefleri kapsam kontrolünü atlayarak dosyadan okur);
+  - izin verilen 32 yaygın seçenek (tarama türleri, host keşfi, port seçimi, zamanlama, NSE).
+- Her girdi kurulu nmap 7.993'ün `--help` çıktısı ya da kılavuz sayfasıyla doğrulandı
+  (`verified`); belge bağlantıları nmap.org'daki ilgili bölümlere.
+
 ### Added (Faz 7 dal 4: KB şeması ve kapsam ölçütü)
 - KB parametre ve araç dosyalarına isteğe bağlı alanlar (yalnızca ekleme; eski ve plugin KB'leri
   geçerli): `when_to_use`, `performance`, `see_also`, `docs` (spec 5.7), `aliases`,

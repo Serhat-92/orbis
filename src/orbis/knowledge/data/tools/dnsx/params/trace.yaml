@@ -1,0 +1,10 @@
+token: -trace
+summary: DNS izleme yapar (kök sunuculardan başlayarak).
+forbidden_reason: Sorgular kök ve yetkili sunuculara gider, yalnızca platformun çözücüsüne değil.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Traces DNS (starting from the root servers).
+  forbidden_reason: Queries go to the root and authoritative servers, not only to the platform's resolver.

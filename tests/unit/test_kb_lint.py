@@ -27,7 +27,7 @@ from orbis.knowledge.service import DATA_DIR, KnowledgeService
 from orbis.plugins.manager import BUILTIN
 
 ROOT = Path(__file__).parents[2]
-COMPLETE: set[str] = {"nmap", "httpx", "whatweb"}  # dal 4 araç PR'ları ekler
+COMPLETE: set[str] = {"nmap", "httpx", "dnsx", "whatweb"}  # dal 4 araç PR'ları ekler
 DOC_HOSTS = {
     "nmap": {"nmap.org"},
     "httpx": {"docs.projectdiscovery.io", "github.com"},

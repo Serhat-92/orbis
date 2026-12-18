@@ -1,0 +1,12 @@
+token: -up
+aliases:
+- -update
+summary: dnsx'i en son sürüme günceller.
+forbidden_reason: İnternetten ikili indirir ve kurulu aracı değiştirir.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Updates dnsx to the latest version.
+  forbidden_reason: It downloads a binary from the Internet and replaces the installed tool.

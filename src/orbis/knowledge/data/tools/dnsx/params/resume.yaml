@@ -1,0 +1,10 @@
+token: -resume
+summary: Var olan bir taramayı sürdürür.
+forbidden_reason: Dosya okur ya da yazar; dosyaları platform yönetir (T1, T4).
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Resumes an existing scan.
+  forbidden_reason: It reads or writes files; the platform manages files (T1, T4).

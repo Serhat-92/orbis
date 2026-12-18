@@ -1,0 +1,10 @@
+token: -auth
+summary: ProjectDiscovery bulut (PDCP) API anahtarını yapılandırır.
+forbidden_reason: Sonuçları ProjectDiscovery bulutuna gönderir; veri bu makineden çıkar.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Configures the ProjectDiscovery cloud (PDCP) API key.
+  forbidden_reason: It sends results to the ProjectDiscovery cloud; data leaves this machine.

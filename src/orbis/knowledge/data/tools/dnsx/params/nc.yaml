@@ -1,2 +1,10 @@
 token: -nc
-summary: Renkli çıktıyı kapatır.
+aliases:
+- -no-color
+summary: Çıktıda renk kullanmaz.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Turns off colours in the output.

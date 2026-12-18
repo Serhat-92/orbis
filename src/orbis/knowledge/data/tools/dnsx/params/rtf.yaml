@@ -1,0 +1,11 @@
+token: -rtf
+aliases:
+- -response-type-filter
+summary: Verilen türlerde kaydı olmayan girdileri döndürür (ör. a, cname).
+takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Returns entries with no records for the given types (e.g. a, cname).

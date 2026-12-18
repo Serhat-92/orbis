@@ -1,0 +1,13 @@
+token: -ot
+aliases:
+- -output-template
+summary: Özel çıktı şablonu (ör. '{{host}} {{a}}').
+takes_value: true
+forbidden_reason: Çıktı biçimini değiştirir; orbis JSONL çıktısını ayrıştırır.
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: A custom output template (e.g. '{{host}} {{a}}').
+  forbidden_reason: It changes the output format; orbis parses the JSONL output.

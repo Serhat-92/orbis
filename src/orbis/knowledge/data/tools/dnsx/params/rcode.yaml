@@ -1,3 +1,13 @@
 token: -rcode
-summary: Yanıt koduna göre filtre; platform NOERROR ve NXDOMAIN kayıtlarını ister.
+aliases:
+- -rc
+summary: Sonuçları DNS yanıt koduna göre süzer (ör. noerror,nxdomain).
 takes_value: true
+forbidden_reason: Hangi yanıt kodlarının raporlanacağını platform belirler (NXDOMAIN de görünsün diye).
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: Filters results by DNS response code (e.g. noerror,nxdomain).
+  forbidden_reason: The platform decides which response codes are reported (so NXDOMAIN is seen too).

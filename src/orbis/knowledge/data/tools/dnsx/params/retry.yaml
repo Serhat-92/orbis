@@ -1,3 +1,9 @@
 token: -retry
-summary: Sorgu başına deneme sayısı.
+summary: Bir sorgunun en çok deneme sayısı (en az 1, varsayılan 2).
 takes_value: true
+docs: https://docs.projectdiscovery.io/opensource/dnsx/usage
+verified:
+  source: help
+  version: 1.3.1
+en:
+  summary: The maximum attempts for a query (at least 1, default 2).

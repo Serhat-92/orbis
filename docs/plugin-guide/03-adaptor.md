@@ -1,5 +1,7 @@
 # 03 — Adaptör
 
+English: [03-adapter](../en/plugin-guide/03-adapter.md)
+
 ```python
 from orbis.sdk import BaseAdapter, ScanRequest, Target
 

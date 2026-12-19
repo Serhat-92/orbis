@@ -1,5 +1,7 @@
 # Plugin rehberi: orbis'e yeni bir araç eklemek
 
+English: [README](../en/plugin-guide/README.md)
+
 Bu rehber, orbis'in kaynak koduna dokunmadan yeni bir araç adaptörünü ayrı bir paket olarak
 yazmayı anlatır. Plugin çekirdeğe yalnızca [`orbis.sdk`](../plugins.md#plugin-yazmak-orbissdk)
 üzerinden bağlanır; sözleşmeyi `orbis plugin test` denetler.

@@ -1,5 +1,7 @@
 # 04 — Parser
 
+English: [04-parser](../en/plugin-guide/04-parser.md)
+
 Parser aracın ham çıktı dosyasını **değişmez gözlemlere** çevirir. Ağ, süreç ve yazma yoktur;
 aynı dosya her zaman aynı gözlemleri üretir (golden testleri bunun üzerine kuruludur).
 

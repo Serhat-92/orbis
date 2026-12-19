@@ -36,12 +36,12 @@ python -m pytest -q
 
 `orbis plugin test` does not run the tool; it checks 15 rules (SDK001–SDK015). With
 `--verified`, warnings count as failures too (for example, fixtures from only one tool version).
-Details: [07 — Tests](../../plugin-guide/07-test.md) (in Turkish).
+Details: [07 — Tests](07-tests.md).
 
 ## 3. Approve it and try it end to end
 
 orbis does not load an installed plugin until you approve it (trust model:
-[09](../../plugin-guide/09-guven.md), in Turkish). The end-to-end try uses the template's
+[09](09-trust.md)). The end-to-end try uses the template's
 **fake tool**: it does not use the network; it copies a fixture to the output file.
 
 <!-- guide-walk -->
@@ -64,7 +64,7 @@ reported (nginx, PHP), each with its chain of evidence. To try the real tool, un
 1. [Manifest](02-manifest.md): executable name, version query, profiles, forbidden flags.
 2. [Adapter](03-adapter.md): `tool_args()` and, if needed, `target_flag`.
 3. [Parser](04-parser.md): the tool's output format.
-4. [KB](../../plugin-guide/06-kb.md) (in Turkish): a description for every option in the argv.
-5. [Fixtures and goldens](../../plugin-guide/07-test.md) (in Turkish): real output from at least
+4. [KB](06-kb.md): a description for every option in the argv.
+5. [Fixtures and goldens](07-tests.md): real output from at least
    two tool versions.
 6. Repeat until `orbis plugin test . --verified` passes.

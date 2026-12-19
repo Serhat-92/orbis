@@ -1,5 +1,7 @@
 # 09 — Güven seviyeleri ve T5
 
+English: [09-trust](../en/plugin-guide/09-trust.md)
+
 | Seviye | Kaynak |
 |---|---|
 | `core` | orbis'le gelen adaptörler |
@@ -36,5 +38,5 @@ README'de ve bu rehberde (`orbis plugin install` ekranı aynı uyarıyı kısaca
 > müşteri verisi içeren workspace'lerde community plugin kullanmayın.
 
 Yalıtım seçenekleri ve önerilen yol: [araştırma raporu](../research/plugin-isolation.md)
-(ADR-012 ve ADR-013 kabul edildi, Faz 7'de uygulanacak; ADR-010 ve ADR-011 Önerildi, v1.1'e
-ertelendi).
+(ADR-012 ve ADR-013 kabul edildi ve Faz 7 dal 2'de uygulandı; ADR-010 ve ADR-011 Önerildi,
+v1.1'e ertelendi).

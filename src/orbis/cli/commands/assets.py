@@ -179,7 +179,7 @@ def _finding_label(f: Finding) -> Text:
 
 
 @app.command("show")
-def show_cmd(ip: str) -> None:
+def show_cmd(ip: str = typer.Argument(..., help=_("IP adresi"))) -> None:
     """Varlık ağacı ve kaynakları (kanıt zinciri)."""
     view = STATE.app.inventory.show(ip)
     h = view.host
@@ -294,7 +294,7 @@ def resolve_cmd(
 def merge_cmd(
     canonical: str = typer.Argument(..., help=_("Kanonik kayıt (IP veya ad)")),
     alias: str = typer.Argument(..., help=_("Kanonik kayda bağlanacak kayıt")),
-    note: str = typer.Option("", "--note"),
+    note: str = typer.Option("", "--note", help=_("Karara eklenecek not")),
 ) -> None:
     """İki kaydı aynı varlık olarak bağla. Geri alınabilir; kapsamı genişletmez."""
     out = STATE.app.curation.merge(canonical, alias, note)
@@ -396,7 +396,7 @@ def suggestion_accept_cmd(
     canonical: str | None = typer.Option(
         None, "--canonical", help=_("Kanonik kayıt (varsayılan: öneride A)")
     ),
-    note: str = typer.Option("", "--note"),
+    note: str = typer.Option("", "--note", help=_("Karara eklenecek not")),
 ) -> None:
     """Öneriyi kabul et: iki kaydı birleştirir (assets merge); geri almak: assets unmerge."""
     v = STATE.app.correlation_suggestions.accept(short_id, canonical, note)
@@ -417,7 +417,7 @@ def suggestion_accept_cmd(
 @suggestions_app.command("reject")
 def suggestion_reject_cmd(
     short_id: str = typer.Argument(..., help=_("Öneri kimliği (S-0001)")),
-    note: str = typer.Option("", "--note"),
+    note: str = typer.Option("", "--note", help=_("Karara eklenecek not")),
 ) -> None:
     """Öneriyi reddet: karar kaydedilir, aynı çift bir daha önerilmez."""
     v = STATE.app.correlation_suggestions.reject(short_id, note)

@@ -56,7 +56,9 @@ def main(
     i_know: bool = typer.Option(
         False, "--i-know-what-i-am-doing", help=_("Root olarak çalışmaya izin ver (önerilmez)")
     ),
-    version: bool = typer.Option(False, "--version", callback=_version, is_eager=True),
+    version: bool = typer.Option(
+        False, "--version", callback=_version, is_eager=True, help=_("Sürümü yaz ve çık")
+    ),
     json_out: bool = typer.Option(False, "--json", help=_("Makine tarafından okunur JSON çıktısı")),
     quiet: bool = typer.Option(
         False, "--quiet", "-q", help=_("Yalnızca hata ve sonuç (çıkış kodu, --json çıktısı)")

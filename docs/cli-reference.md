@@ -16,7 +16,7 @@ orbis [OPTIONS] COMMAND [ARGS]...
 |---|---|
 | `-w, --workspace <str>` | Bu komut için workspace |
 | `--i-know-what-i-am-doing` | Root olarak çalışmaya izin ver (önerilmez) |
-| `--version` |  |
+| `--version` | Sürümü yaz ve çık |
 | `--json` | Makine tarafından okunur JSON çıktısı |
 | `-q, --quiet` | Yalnızca hata ve sonuç (çıkış kodu, --json çıktısı) |
 | `--no-color` | Renksiz çıktı (NO_COLOR ile aynı) |
@@ -141,7 +141,7 @@ orbis workspace use [OPTIONS] {name}
 
 | Argümanlar | |
 |---|---|
-| `name <str>` | [required] |
+| `name <str>` | Workspace adı [required] |
 
 #### `orbis workspace info`
 
@@ -194,7 +194,7 @@ orbis scope add [OPTIONS] {target}
 |---|---|
 | `--tests <str>` | ör. active-discovery,active-web |
 | `--kind <domain\|wildcard\|ip\|cidr\|url\|port>` | Kural türünü açıkça belirt |
-| `--note <str>` |  |
+| `--note <str>` | Kurala eklenecek not |
 | `-y, --yes` | Geniş CIDR onayını atla |
 
 #### `orbis scope exclude`
@@ -207,12 +207,12 @@ orbis scope exclude [OPTIONS] {target}
 
 | Argümanlar | |
 |---|---|
-| `target <str>` | [required] |
+| `target <str>` | IP, CIDR, alan adı, *.wildcard, URL veya port listesi [required] |
 
 | Seçenekler | |
 |---|---|
 | `--kind <domain\|wildcard\|ip\|cidr\|url\|port>` |  |
-| `--note <str>` |  |
+| `--note <str>` | Kurala eklenecek not |
 
 #### `orbis scope remove`
 
@@ -224,7 +224,7 @@ orbis scope remove [OPTIONS] {rule_id}
 
 | Argümanlar | |
 |---|---|
-| `rule_id <str>` | [required] |
+| `rule_id <str>` | Kural kimliği, ör. r1 (scope list) [required] |
 
 #### `orbis scope list`
 
@@ -244,12 +244,12 @@ orbis scope check [OPTIONS] {target}
 
 | Argümanlar | |
 |---|---|
-| `target <str>` | [required] |
+| `target <str>` | Hedef: IP, alan adı veya URL [required] |
 
 | Seçenekler | |
 |---|---|
-| `--test <passive\|active-discovery\|active-web\|intrusive>` | [default: active-discovery] |
-| `--ports <str>` |  |
+| `--test <passive\|active-discovery\|active-web\|intrusive>` | Test türü [default: active-discovery] |
+| `--ports <str>` | Port listesi, ör. 22,80 (port kurallarıyla da denetlenir) |
 
 #### `orbis scope candidates`
 
@@ -274,12 +274,12 @@ orbis scope candidates accept [OPTIONS] {value}
 
 | Argümanlar | |
 |---|---|
-| `value <str>` | [required] |
+| `value <str>` | Aday ad ya da IP (scope candidates listesinden) [required] |
 
 | Seçenekler | |
 |---|---|
 | `--tests <str>` | ör. active-discovery,active-web |
-| `--note <str>` |  |
+| `--note <str>` | Kurala eklenecek not |
 
 #### `orbis scope candidates reject`
 
@@ -291,11 +291,11 @@ orbis scope candidates reject [OPTIONS] {value}
 
 | Argümanlar | |
 |---|---|
-| `value <str>` | [required] |
+| `value <str>` | Aday ad ya da IP (scope candidates listesinden) [required] |
 
 | Seçenekler | |
 |---|---|
-| `--note <str>` |  |
+| `--note <str>` | Kurala eklenecek not |
 
 ### `orbis scan`
 
@@ -331,8 +331,8 @@ orbis scan services [OPTIONS] {targets}...
 | `--advanced` | Bu komut için Advanced Mode |
 | `--dry-run` | Yalnızca önizle, çalıştırma |
 | `-y, --yes` | Onayı atla (MÜDAHALECİ ve sudo hariç) |
-| `--explain / --no-explain` | Parametre açıklamaları |
-| `--timeout <int>` | Saniye |
+| `--explain / --no-explain` | Parametre açıklamalarını göster (varsayılan: Advanced Mode dışında açık) |
+| `--timeout <int>` | Zaman aşımı, saniye (verilmezse profilin değeri) |
 | `--sudo` | Root gerektiren parametrelerde yalnızca aracı sudo ile çalıştır |
 
 #### `orbis scan web`
@@ -351,12 +351,12 @@ orbis scan web [OPTIONS] {urls}...
 |---|---|
 | `-t, --tool <str>` | whatweb \| httpx [default: whatweb] |
 | `-p, --profile <str>` | [default: standard] |
-| `--raw-args <str>` |  |
-| `--advanced` |  |
-| `--dry-run` |  |
-| `-y, --yes` |  |
-| `--explain / --no-explain` |  |
-| `--timeout <int>` |  |
+| `--raw-args <str>` | Advanced Mode: araca ek ham argümanlar; yasak bayraklar reddedilir |
+| `--advanced` | Bu komut için Advanced Mode |
+| `--dry-run` | Yalnızca önizle, çalıştırma |
+| `-y, --yes` | Onayı atla (MÜDAHALECİ ve sudo hariç) |
+| `--explain / --no-explain` | Parametre açıklamalarını göster (varsayılan: Advanced Mode dışında açık) |
+| `--timeout <int>` | Zaman aşımı, saniye (verilmezse profilin değeri) |
 | `--favicon` | httpx: her URL'nin aynı kökenindeki /favicon.ico'yu ayrı bir hedef olarak da yokla (korelasyon Seviye 3; kendi kapsam kararıyla) |
 
 #### `orbis scan run`
@@ -376,14 +376,14 @@ orbis scan run [OPTIONS] {adapter} {targets}...
 |---|---|
 | `-p, --profile <str>` | [default: standard] |
 | `-w, --wordlist <path>` | Wordlist (ffuf, gobuster) |
-| `--ports <str>` |  |
-| `--raw-args <str>` |  |
-| `--advanced` |  |
-| `--dry-run` |  |
-| `-y, --yes` |  |
-| `--explain / --no-explain` |  |
-| `--timeout <int>` |  |
-| `--sudo` |  |
+| `--ports <str>` | Port listesi, ör. 22,80,8000-8100 (yalnızca nmap) |
+| `--raw-args <str>` | Advanced Mode: araca ek ham argümanlar; yasak bayraklar reddedilir |
+| `--advanced` | Bu komut için Advanced Mode |
+| `--dry-run` | Yalnızca önizle, çalıştırma |
+| `-y, --yes` | Onayı atla (MÜDAHALECİ ve sudo hariç) |
+| `--explain / --no-explain` | Parametre açıklamalarını göster (varsayılan: Advanced Mode dışında açık) |
+| `--timeout <int>` | Zaman aşımı, saniye (verilmezse profilin değeri) |
+| `--sudo` | Root gerektiren parametrelerde yalnızca aracı sudo ile çalıştır |
 
 ### `orbis assets`
 
@@ -426,7 +426,7 @@ orbis assets show [OPTIONS] {ip}
 
 | Argümanlar | |
 |---|---|
-| `ip <str>` | [required] |
+| `ip <str>` | IP adresi [required] |
 
 #### `orbis assets resolve`
 
@@ -462,7 +462,7 @@ orbis assets merge [OPTIONS] {canonical} {alias}
 
 | Seçenekler | |
 |---|---|
-| `--note <str>` |  |
+| `--note <str>` | Karara eklenecek not |
 
 #### `orbis assets unmerge`
 
@@ -508,7 +508,7 @@ orbis assets suggestions accept [OPTIONS] {short_id}
 | Seçenekler | |
 |---|---|
 | `--canonical <str>` | Kanonik kayıt (varsayılan: öneride A) |
-| `--note <str>` |  |
+| `--note <str>` | Karara eklenecek not |
 
 #### `orbis assets suggestions reject`
 
@@ -524,7 +524,7 @@ orbis assets suggestions reject [OPTIONS] {short_id}
 
 | Seçenekler | |
 |---|---|
-| `--note <str>` |  |
+| `--note <str>` | Karara eklenecek not |
 
 ### `orbis findings`
 
@@ -672,7 +672,7 @@ orbis workflow resume [OPTIONS] {run_id}
 
 | Seçenekler | |
 |---|---|
-| `--non-interactive` |  |
+| `--non-interactive` | Onay gereken adımda dur (workflow approve ile sür) |
 
 #### `orbis workflow approve`
 
@@ -691,7 +691,7 @@ orbis workflow approve [OPTIONS] {run_id} {task}
 |---|---|
 | `--all` | Adımın onay bekleyen tüm öğeleri |
 | `--no-continue` | Yalnızca onayla, sürdürme |
-| `--non-interactive` |  |
+| `--non-interactive` | Onay gereken adımda dur (workflow approve ile sür) |
 
 #### `orbis workflow decline`
 
@@ -703,13 +703,13 @@ orbis workflow decline [OPTIONS] {run_id} {task}
 
 | Argümanlar | |
 |---|---|
-| `run_id <str>` | [required] |
+| `run_id <str>` | Çalışma kimliği [required] |
 | `task <str>` | Görev etiketi veya adım kimliği [required] |
 
 | Seçenekler | |
 |---|---|
-| `--all` |  |
-| `--no-continue` |  |
+| `--all` | Adımın onay bekleyen tüm öğeleri |
+| `--no-continue` | Yalnızca reddet, sürdürme |
 
 #### `orbis workflow status`
 
@@ -733,7 +733,7 @@ orbis workflow cancel [OPTIONS] {run_id}
 
 | Argümanlar | |
 |---|---|
-| `run_id <str>` | [required] |
+| `run_id <str>` | Çalışma kimliği [required] |
 
 #### `orbis workflow list`
 
@@ -779,7 +779,7 @@ orbis kb tool [OPTIONS] {tool}
 
 | Argümanlar | |
 |---|---|
-| `tool <str>` | [required] |
+| `tool <str>` | Araç, ör. nmap [required] |
 
 #### `orbis kb param`
 
@@ -791,8 +791,8 @@ orbis kb param [OPTIONS] {tool} {param}
 
 | Argümanlar | |
 |---|---|
-| `tool <str>` | [required] |
-| `param <str>` | [required] |
+| `tool <str>` | Araç, ör. nmap [required] |
+| `param <str>` | Parametre, ör. -sV (tireyle başlıyorsa önce --) [required] |
 
 #### `orbis kb error`
 
@@ -804,7 +804,7 @@ orbis kb error [OPTIONS] {code}
 
 | Argümanlar | |
 |---|---|
-| `code <str>` | [required] |
+| `code <str>` | Hata kodu, ör. E1001 [required] |
 
 ### `orbis suggest`
 
@@ -832,8 +832,8 @@ orbis suggest run [OPTIONS] {number}
 
 | Seçenekler | |
 |---|---|
-| `--dry-run` |  |
-| `-y, --yes` |  |
+| `--dry-run` | Yalnızca önizle, çalıştırma |
+| `-y, --yes` | Onayı atla (MÜDAHALECİ ve sudo hariç) |
 
 ### `orbis report`
 
@@ -896,11 +896,13 @@ orbis config [OPTIONS] COMMAND [ARGS]...
 
 | Komutlar | |
 |---|---|
-| `get` |  |
-| `set` |  |
-| `list` |  |
+| `get` | Bir ayarın değerini göster. |
+| `set` | Bir ayarı config.toml'a yaz. |
+| `list` | Tüm ayarları listele. |
 
 #### `orbis config get`
+
+Bir ayarın değerini göster.
 
 ```text
 orbis config get [OPTIONS] {key}
@@ -908,9 +910,11 @@ orbis config get [OPTIONS] {key}
 
 | Argümanlar | |
 |---|---|
-| `key <str>` | [required] |
+| `key <str>` | Anahtar, ör. ui.language [required] |
 
 #### `orbis config set`
+
+Bir ayarı config.toml'a yaz.
 
 ```text
 orbis config set [OPTIONS] {key} {value}
@@ -918,10 +922,12 @@ orbis config set [OPTIONS] {key} {value}
 
 | Argümanlar | |
 |---|---|
-| `key <str>` | [required] |
-| `value <str>` | [required] |
+| `key <str>` | Anahtar, ör. ui.language [required] |
+| `value <str>` | Değer [required] |
 
 #### `orbis config list`
+
+Tüm ayarları listele.
 
 ```text
 orbis config list [OPTIONS]

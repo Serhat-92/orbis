@@ -68,8 +68,8 @@ def list_cmd(ctx: typer.Context) -> None:
 @app.command("run")
 def run_cmd(
     number: int = typer.Argument(..., help=_("Öneri numarası")),
-    dry_run: bool = typer.Option(False, "--dry-run"),
-    yes: bool = typer.Option(False, "--yes", "-y"),
+    dry_run: bool = typer.Option(False, "--dry-run", help=_("Yalnızca önizle, çalıştırma")),
+    yes: bool = typer.Option(False, "--yes", "-y", help=_("Onayı atla (MÜDAHALECİ ve sudo hariç)")),
 ) -> None:
     """Bir öneriyi önizle; onay verilirse çalıştır."""
     from orbis.cli.commands.scan import run_scan  # noqa: PLC0415

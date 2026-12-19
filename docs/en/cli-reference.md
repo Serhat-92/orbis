@@ -16,7 +16,7 @@ orbis [OPTIONS] COMMAND [ARGS]...
 |---|---|
 | `-w, --workspace <str>` | Workspace for this command |
 | `--i-know-what-i-am-doing` | Allow running as root (not recommended) |
-| `--version` |  |
+| `--version` | Print the version and exit |
 | `--json` | Machine-readable JSON output |
 | `-q, --quiet` | Only errors and the result (exit code, --json output) |
 | `--no-color` | Output without colour (same as NO_COLOR) |
@@ -141,7 +141,7 @@ orbis workspace use [OPTIONS] {name}
 
 | Arguments | |
 |---|---|
-| `name <str>` | [required] |
+| `name <str>` | Workspace name [required] |
 
 #### `orbis workspace info`
 
@@ -194,7 +194,7 @@ orbis scope add [OPTIONS] {target}
 |---|---|
 | `--tests <str>` | e.g. active-discovery,active-web |
 | `--kind <domain\|wildcard\|ip\|cidr\|url\|port>` | Set the rule kind explicitly |
-| `--note <str>` |  |
+| `--note <str>` | Note to store with the rule |
 | `-y, --yes` | Skip the wide-CIDR confirmation |
 
 #### `orbis scope exclude`
@@ -207,12 +207,12 @@ orbis scope exclude [OPTIONS] {target}
 
 | Arguments | |
 |---|---|
-| `target <str>` | [required] |
+| `target <str>` | IP, CIDR, domain name, *.wildcard, URL or port list [required] |
 
 | Options | |
 |---|---|
 | `--kind <domain\|wildcard\|ip\|cidr\|url\|port>` |  |
-| `--note <str>` |  |
+| `--note <str>` | Note to store with the rule |
 
 #### `orbis scope remove`
 
@@ -224,7 +224,7 @@ orbis scope remove [OPTIONS] {rule_id}
 
 | Arguments | |
 |---|---|
-| `rule_id <str>` | [required] |
+| `rule_id <str>` | Rule ID, e.g. r1 (scope list) [required] |
 
 #### `orbis scope list`
 
@@ -244,12 +244,12 @@ orbis scope check [OPTIONS] {target}
 
 | Arguments | |
 |---|---|
-| `target <str>` | [required] |
+| `target <str>` | Target: IP, domain name or URL [required] |
 
 | Options | |
 |---|---|
-| `--test <passive\|active-discovery\|active-web\|intrusive>` | [default: active-discovery] |
-| `--ports <str>` |  |
+| `--test <passive\|active-discovery\|active-web\|intrusive>` | Test type [default: active-discovery] |
+| `--ports <str>` | Port list, e.g. 22,80 (also checked against port rules) |
 
 #### `orbis scope candidates`
 
@@ -274,12 +274,12 @@ orbis scope candidates accept [OPTIONS] {value}
 
 | Arguments | |
 |---|---|
-| `value <str>` | [required] |
+| `value <str>` | Candidate name or IP (from scope candidates) [required] |
 
 | Options | |
 |---|---|
 | `--tests <str>` | e.g. active-discovery,active-web |
-| `--note <str>` |  |
+| `--note <str>` | Note to store with the rule |
 
 #### `orbis scope candidates reject`
 
@@ -291,11 +291,11 @@ orbis scope candidates reject [OPTIONS] {value}
 
 | Arguments | |
 |---|---|
-| `value <str>` | [required] |
+| `value <str>` | Candidate name or IP (from scope candidates) [required] |
 
 | Options | |
 |---|---|
-| `--note <str>` |  |
+| `--note <str>` | Note to store with the rule |
 
 ### `orbis scan`
 
@@ -331,8 +331,8 @@ orbis scan services [OPTIONS] {targets}...
 | `--advanced` | Advanced Mode for this command |
 | `--dry-run` | Preview only, do not run |
 | `-y, --yes` | Skip approval (except INTRUSIVE and sudo) |
-| `--explain / --no-explain` | Parameter descriptions |
-| `--timeout <int>` | Saniye |
+| `--explain / --no-explain` | Show parameter explanations (default: on, except in Advanced Mode) |
+| `--timeout <int>` | Timeout in seconds (if not given, the profile's value) |
 | `--sudo` | For parameters that need root, run only the tool with sudo |
 
 #### `orbis scan web`
@@ -351,12 +351,12 @@ orbis scan web [OPTIONS] {urls}...
 |---|---|
 | `-t, --tool <str>` | whatweb \| httpx [default: whatweb] |
 | `-p, --profile <str>` | [default: standard] |
-| `--raw-args <str>` |  |
-| `--advanced` |  |
-| `--dry-run` |  |
-| `-y, --yes` |  |
-| `--explain / --no-explain` |  |
-| `--timeout <int>` |  |
+| `--raw-args <str>` | Advanced Mode: extra raw arguments for the tool; forbidden flags are refused |
+| `--advanced` | Advanced Mode for this command |
+| `--dry-run` | Preview only, do not run |
+| `-y, --yes` | Skip approval (except INTRUSIVE and sudo) |
+| `--explain / --no-explain` | Show parameter explanations (default: on, except in Advanced Mode) |
+| `--timeout <int>` | Timeout in seconds (if not given, the profile's value) |
 | `--favicon` | httpx: also probe /favicon.ico on each URL's own origin as a separate target (correlation level 3; with its own scope decision) |
 
 #### `orbis scan run`
@@ -376,14 +376,14 @@ orbis scan run [OPTIONS] {adapter} {targets}...
 |---|---|
 | `-p, --profile <str>` | [default: standard] |
 | `-w, --wordlist <path>` | Wordlist (ffuf, gobuster) |
-| `--ports <str>` |  |
-| `--raw-args <str>` |  |
-| `--advanced` |  |
-| `--dry-run` |  |
-| `-y, --yes` |  |
-| `--explain / --no-explain` |  |
-| `--timeout <int>` |  |
-| `--sudo` |  |
+| `--ports <str>` | Port list, e.g. 22,80,8000-8100 (nmap only) |
+| `--raw-args <str>` | Advanced Mode: extra raw arguments for the tool; forbidden flags are refused |
+| `--advanced` | Advanced Mode for this command |
+| `--dry-run` | Preview only, do not run |
+| `-y, --yes` | Skip approval (except INTRUSIVE and sudo) |
+| `--explain / --no-explain` | Show parameter explanations (default: on, except in Advanced Mode) |
+| `--timeout <int>` | Timeout in seconds (if not given, the profile's value) |
+| `--sudo` | For parameters that need root, run only the tool with sudo |
 
 ### `orbis assets`
 
@@ -426,7 +426,7 @@ orbis assets show [OPTIONS] {ip}
 
 | Arguments | |
 |---|---|
-| `ip <str>` | [required] |
+| `ip <str>` | IP address [required] |
 
 #### `orbis assets resolve`
 
@@ -462,7 +462,7 @@ orbis assets merge [OPTIONS] {canonical} {alias}
 
 | Options | |
 |---|---|
-| `--note <str>` |  |
+| `--note <str>` | Note to store with the decision |
 
 #### `orbis assets unmerge`
 
@@ -508,7 +508,7 @@ orbis assets suggestions accept [OPTIONS] {short_id}
 | Options | |
 |---|---|
 | `--canonical <str>` | Canonical record (default: A in the suggestion) |
-| `--note <str>` |  |
+| `--note <str>` | Note to store with the decision |
 
 #### `orbis assets suggestions reject`
 
@@ -524,7 +524,7 @@ orbis assets suggestions reject [OPTIONS] {short_id}
 
 | Options | |
 |---|---|
-| `--note <str>` |  |
+| `--note <str>` | Note to store with the decision |
 
 ### `orbis findings`
 
@@ -672,7 +672,7 @@ orbis workflow resume [OPTIONS] {run_id}
 
 | Options | |
 |---|---|
-| `--non-interactive` |  |
+| `--non-interactive` | Stop at a step that needs approval (continue with workflow approve) |
 
 #### `orbis workflow approve`
 
@@ -691,7 +691,7 @@ orbis workflow approve [OPTIONS] {run_id} {task}
 |---|---|
 | `--all` | All items of the step waiting for approval |
 | `--no-continue` | Approve only, do not resume |
-| `--non-interactive` |  |
+| `--non-interactive` | Stop at a step that needs approval (continue with workflow approve) |
 
 #### `orbis workflow decline`
 
@@ -703,13 +703,13 @@ orbis workflow decline [OPTIONS] {run_id} {task}
 
 | Arguments | |
 |---|---|
-| `run_id <str>` | [required] |
+| `run_id <str>` | Run ID [required] |
 | `task <str>` | Task label or step ID [required] |
 
 | Options | |
 |---|---|
-| `--all` |  |
-| `--no-continue` |  |
+| `--all` | All items of the step waiting for approval |
+| `--no-continue` | Only decline, do not resume |
 
 #### `orbis workflow status`
 
@@ -733,7 +733,7 @@ orbis workflow cancel [OPTIONS] {run_id}
 
 | Arguments | |
 |---|---|
-| `run_id <str>` | [required] |
+| `run_id <str>` | Run ID [required] |
 
 #### `orbis workflow list`
 
@@ -779,7 +779,7 @@ orbis kb tool [OPTIONS] {tool}
 
 | Arguments | |
 |---|---|
-| `tool <str>` | [required] |
+| `tool <str>` | Tool, e.g. nmap [required] |
 
 #### `orbis kb param`
 
@@ -791,8 +791,8 @@ orbis kb param [OPTIONS] {tool} {param}
 
 | Arguments | |
 |---|---|
-| `tool <str>` | [required] |
-| `param <str>` | [required] |
+| `tool <str>` | Tool, e.g. nmap [required] |
+| `param <str>` | Parameter, e.g. -sV (if it starts with a dash, put -- before it) [required] |
 
 #### `orbis kb error`
 
@@ -804,7 +804,7 @@ orbis kb error [OPTIONS] {code}
 
 | Arguments | |
 |---|---|
-| `code <str>` | [required] |
+| `code <str>` | Error code, e.g. E1001 [required] |
 
 ### `orbis suggest`
 
@@ -832,8 +832,8 @@ orbis suggest run [OPTIONS] {number}
 
 | Options | |
 |---|---|
-| `--dry-run` |  |
-| `-y, --yes` |  |
+| `--dry-run` | Preview only, do not run |
+| `-y, --yes` | Skip approval (except INTRUSIVE and sudo) |
 
 ### `orbis report`
 
@@ -896,11 +896,13 @@ orbis config [OPTIONS] COMMAND [ARGS]...
 
 | Commands | |
 |---|---|
-| `get` |  |
-| `set` |  |
-| `list` |  |
+| `get` | Show the value of a setting. |
+| `set` | Write a setting to config.toml. |
+| `list` | List all settings. |
 
 #### `orbis config get`
+
+Show the value of a setting.
 
 ```text
 orbis config get [OPTIONS] {key}
@@ -908,9 +910,11 @@ orbis config get [OPTIONS] {key}
 
 | Arguments | |
 |---|---|
-| `key <str>` | [required] |
+| `key <str>` | Key, e.g. ui.language [required] |
 
 #### `orbis config set`
+
+Write a setting to config.toml.
 
 ```text
 orbis config set [OPTIONS] {key} {value}
@@ -918,10 +922,12 @@ orbis config set [OPTIONS] {key} {value}
 
 | Arguments | |
 |---|---|
-| `key <str>` | [required] |
-| `value <str>` | [required] |
+| `key <str>` | Key, e.g. ui.language [required] |
+| `value <str>` | Value [required] |
 
 #### `orbis config list`
+
+List all settings.
 
 ```text
 orbis config list [OPTIONS]

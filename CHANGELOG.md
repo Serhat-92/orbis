@@ -4,6 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Changed (Faz 7 dal 8: CLI yardım metinleri)
+- `--help`'te açıklaması boş olan 32 seçenek ve alt komut ile yalnızca "[zorunlu]" gösteren 19
+  argüman artık açıklamalı, Türkçe ve İngilizce (`scan run/web`, `suggest run`, `scope`,
+  `assets`, `workflow`, `kb`, `config`, `workspace use`, `--version`). `--timeout`'un yardımı
+  çevrilmiyordu ("Saniye"); düzeltildi. CLI başvurusu yeniden üretildi.
+
 ### Added (Faz 7 dal 8: CLI başvurusu)
 - `docs/cli-reference.md` ve `docs/en/cli-reference.md`: tüm komutlar, argümanlar ve seçenekler,
   `--help` ile aynı metinlerden üretilir (`scripts/cli_reference.py`). Bir komut ya da yardım

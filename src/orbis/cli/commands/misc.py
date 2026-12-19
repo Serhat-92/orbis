@@ -139,7 +139,7 @@ def doctor_command() -> None:
 
 
 @kb_app.command("tool")
-def kb_tool(tool: str) -> None:
+def kb_tool(tool: str = typer.Argument(..., help=_("Araç, ör. nmap"))) -> None:
     """Araç açıklaması."""
     e = STATE.app.knowledge.tool(tool)
     if e is None:
@@ -154,7 +154,10 @@ def kb_tool(tool: str) -> None:
 
 
 @kb_app.command("param")
-def kb_param(tool: str, param: str) -> None:
+def kb_param(
+    tool: str = typer.Argument(..., help=_("Araç, ör. nmap")),
+    param: str = typer.Argument(..., help=_("Parametre, ör. -sV (tireyle başlıyorsa önce --)")),
+) -> None:
     """Parametre açıklaması (ör. orbis kb param nmap -- -sV)."""
     kb = STATE.app.knowledge
     e = kb.param(tool, param) or kb.param(
@@ -207,7 +210,7 @@ def kb_param(tool: str, param: str) -> None:
 
 
 @kb_app.command("error")
-def kb_error(code: str) -> None:
+def kb_error(code: str = typer.Argument(..., help=_("Hata kodu, ör. E1001"))) -> None:
     """Hata kodu açıklaması."""
     e = STATE.app.knowledge.error(code)
     if e is None:

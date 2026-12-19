@@ -31,7 +31,7 @@ def add_cmd(
     ),
     tests: str | None = typer.Option(None, "--tests", help=_("ör. active-discovery,active-web")),
     kind: RuleKind | None = typer.Option(None, "--kind", help=_("Kural türünü açıkça belirt")),
-    note: str = typer.Option("", "--note"),
+    note: str = typer.Option("", "--note", help=_("Kurala eklenecek not")),
     yes: bool = typer.Option(False, "--yes", "-y", help=_("Geniş CIDR onayını atla")),
 ) -> None:
     """Kapsama bir include kuralı ekle."""
@@ -61,9 +61,11 @@ def add_cmd(
 
 @app.command("exclude")
 def exclude_cmd(
-    target: str,
+    target: str = typer.Argument(
+        ..., help=_("IP, CIDR, alan adı, *.wildcard, URL veya port listesi")
+    ),
     kind: RuleKind | None = typer.Option(None, "--kind"),
-    note: str = typer.Option("", "--note"),
+    note: str = typer.Option("", "--note", help=_("Kurala eklenecek not")),
 ) -> None:
     """Bir hedefi hariç tut (exclude her zaman kazanır)."""
     svc = STATE.app.scope
@@ -80,7 +82,9 @@ def exclude_cmd(
 
 
 @app.command("remove")
-def remove_cmd(rule_id: str) -> None:
+def remove_cmd(
+    rule_id: str = typer.Argument(..., help=_("Kural kimliği, ör. r1 (scope list)")),
+) -> None:
     """Bir kuralı kaldır."""
     r = STATE.app.scope.remove_rule(rule_id)
     console.print(
@@ -113,9 +117,11 @@ def list_cmd() -> None:
 
 @app.command("check")
 def check_cmd(
-    target: str,
-    test: TestType = typer.Option(TestType.ACTIVE_DISCOVERY, "--test"),
-    ports: str | None = typer.Option(None, "--ports"),
+    target: str = typer.Argument(..., help=_("Hedef: IP, alan adı veya URL")),
+    test: TestType = typer.Option(TestType.ACTIVE_DISCOVERY, "--test", help=_("Test türü")),
+    ports: str | None = typer.Option(
+        None, "--ports", help=_("Port listesi, ör. 22,80 (port kurallarıyla da denetlenir)")
+    ),
 ) -> None:
     """Bir hedefin kapsam kararını göster (hiçbir şey çalıştırmaz)."""
     d = STATE.app.scope.check(target, test, ports=ports)
@@ -217,9 +223,9 @@ def candidates_list(ctx: typer.Context) -> None:
 
 @candidates_app.command("accept")
 def candidates_accept(
-    value: str,
+    value: str = typer.Argument(..., help=_("Aday ad ya da IP (scope candidates listesinden)")),
     tests: str | None = typer.Option(None, "--tests", help=_("ör. active-discovery,active-web")),
-    note: str = typer.Option("", "--note"),
+    note: str = typer.Option("", "--note", help=_("Kurala eklenecek not")),
 ) -> None:
     """Adayı kapsama ekle (yeni include kuralı)."""
     rule = STATE.app.candidates.accept(value, _parse_tests(tests), note)
@@ -234,7 +240,10 @@ def candidates_accept(
 
 
 @candidates_app.command("reject")
-def candidates_reject(value: str, note: str = typer.Option("", "--note")) -> None:
+def candidates_reject(
+    value: str = typer.Argument(..., help=_("Aday ad ya da IP (scope candidates listesinden)")),
+    note: str = typer.Option("", "--note", help=_("Kurala eklenecek not")),
+) -> None:
     """Adayı hariç tut (yeni exclude kuralı)."""
     rule = STATE.app.candidates.reject(value, note)
     console.print(

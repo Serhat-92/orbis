@@ -1,5 +1,7 @@
 # 01 — Başlangıç
 
+English: [01-getting-started](../en/plugin-guide/01-getting-started.md)
+
 Bu sayfadaki komut blokları CI'da **sırayla çalıştırılır** (`scripts/guide_walk.py`): temiz bir
 sanal ortama yalnızca orbis wheel'i kurulur, orbis kaynak ağacı yoktur. Rehber bozulursa CI
 kırılır. Örnek araç adı `acmescan`; kendi aracınızın adını kullanın.

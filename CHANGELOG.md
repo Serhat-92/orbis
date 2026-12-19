@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 8: İngilizce plugin rehberi, 1/2)
+- `docs/en/plugin-guide/`: giriş ve 01–05 bölümleri (başlangıç, manifest, adaptör, parser,
+  coverage). 06–10 şimdilik Türkçe sayfalara bağlanır. 01'in komutları CI'ın `guide-walk`
+  işinde İngilizce arayüzle de yürünür; iki dilin komutları aynı olmak zorunda (`PAIRS`).
+
 ### Added (Faz 7 dal 8: İngilizce kararlılık taahhüdü)
 - `docs/en/stability.md`: `docs/stability.md`'nin İngilizcesi (taahhüt edilen 7 yüzey, 8 komutun
   `--json` kuralları, taahhüt dışı olanlar, KB "desteklenen parametreler", kırıcı değişiklik

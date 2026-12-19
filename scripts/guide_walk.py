@@ -43,7 +43,10 @@ IPV4 = re.compile(r"(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?![\w.])")
 ORBIS_LINE = re.compile(r"^\s*(?:\w+=\S*\s+)*orbis\s", re.M)
 COMMENT = re.compile(r"(?:^|\s)#.*$")
 # Aynı komutları taşıması gereken (Türkçe, İngilizce) belge eşleri; dal 8 PR'ları ekler.
-PAIRS: list[tuple[str, str]] = [("docs/quickstart.md", "docs/en/quickstart.md")]
+PAIRS: list[tuple[str, str]] = [
+    ("docs/quickstart.md", "docs/en/quickstart.md"),
+    ("docs/plugin-guide/01-baslangic.md", "docs/en/plugin-guide/01-getting-started.md"),
+]
 # Ağ/kimlik bilgisi için gerekenler dışında ortam taşınmaz.
 PASS_ENV = ("http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY")
 # Araç yolları (ör. CI'daki ORBIS_TOOLS_FFUF_EXECUTABLE); sır değil, yalnızca yol.

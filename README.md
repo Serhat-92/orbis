@@ -37,7 +37,7 @@ schema, exit and error codes, the `--json` output of 8 commands, the JSON report
 [docs/en/stability.md](docs/en/stability.md).
 
 - New tool adapters are separate packages; they do not touch the core
-  ([plugin guide](docs/plugin-guide/README.md), template `templates/plugin/`, `orbis.sdk`,
+  ([plugin guide](docs/en/plugin-guide/README.md), template `templates/plugin/`, `orbis.sdk`,
   15 contract rules checked by `orbis plugin test`). Example community adapters:
   [Subfinder](plugins/orbis-subfinder/README.md) and [Nuclei](plugins/orbis-nuclei/README.md).
 - Terminal interface `orbis tui` ([docs/tui.md](docs/tui.md)), HTML and JSON reports
@@ -59,6 +59,7 @@ schema, exit and error codes, the `--json` output of 8 commands, the JSON report
 - [Quickstart](docs/en/quickstart.md): your first scan in the local lab
 - [CLI reference](docs/en/cli-reference.md): every command and option
 - [Stability promise](docs/en/stability.md): what will not break from v1.0 on
+- [Plugin guide](docs/en/plugin-guide/README.md): add a new tool as a separate package
 
 ## Installation
 

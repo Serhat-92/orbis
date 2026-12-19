@@ -1,5 +1,7 @@
 # 02 — Manifest
 
+English: [02-manifest](../en/plugin-guide/02-manifest.md)
+
 `src/<paket>/manifest.yaml`, adaptörün yanında durur ve plugin'in beyanıdır. orbis onu kod
 çalıştırmadan doğrular (`orbis plugin validate .`); şema:
 [plugin-manifest-v1.json](../schemas/plugin-manifest-v1.json).

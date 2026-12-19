@@ -1,5 +1,7 @@
 # 05 — Coverage
 
+English: [05-coverage](../en/plugin-guide/05-coverage.md)
+
 Coverage, "ne kontrol edildi" sorusunun cevabıdır: bulgu çıkmaması ile kontrol yapılmamış
 olması aynı şey değildir. Manifestte beyan edin:
 

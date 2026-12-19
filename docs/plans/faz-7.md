@@ -225,6 +225,11 @@ G'nin zamanı geri bildirime bağlı.
 
 ### 4. `faz-7/kb-complete` — tam Knowledge Base ve çeviri
 
+**Durum: ✔ tamamlandı.** 6 çekirdek araç için 343 girdi, hepsi Türkçe ve İngilizce, kurulu
+araçların yardım çıktısıyla doğrulanmış; kapsam raporu (`scripts/kb_coverage.py`) altı aracı da
+tam sayıyor; önizlemede "açıklama yok" çıkmıyor (KB lint testi). PR'lar: [#68](https://github.com/Serhat-92/orbis/pull/68), [#71](https://github.com/Serhat-92/orbis/pull/71)–[#75](https://github.com/Serhat-92/orbis/pull/75);
+yasak bayrak düzeltmeleri [#67](https://github.com/Serhat-92/orbis/pull/67), [#70](https://github.com/Serhat-92/orbis/pull/70) ve her araç PR'ının içinde.
+
 - **Kapsam:**
   - Çekirdek 6 aracın **desteklenen** parametreleri: profillerde kullanılanlar, ham argüman
     olarak izin verilen yaygın seçenekler, yasak bayrakların "neden yasak" açıklaması.

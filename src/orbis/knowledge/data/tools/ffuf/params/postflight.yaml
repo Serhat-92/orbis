@@ -1,0 +1,11 @@
+token: -postflight
+summary: Her istekten sonra dosyadaki ham HTTP isteğini gönderir.
+takes_value: true
+forbidden_reason: Dosya okur ve dosyadaki isteğin hedefi kapsam kontrolünden geçmez.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Sends the raw HTTP request from a file after each request.
+  forbidden_reason: It reads a file, and the target of the request in it does not pass the scope check.

@@ -215,6 +215,39 @@ def test_httpx_safe_raw_flags_still_allowed() -> None:
 @pytest.mark.parametrize(
     "bad",
     [
+        "-x",
+        "-replay-proxy",
+        "-preflight",
+        "-postflight",
+        "-audit-log",
+        "-cc",
+        "-ck",
+        "-search",
+        "-or",
+    ],
+)
+def test_ffuf_offscope_and_file_flags_are_forbidden(bad: str) -> None:
+    """Vekil sunucu, ek ham istek, denetim günlüğü, sertifika ve geçmiş dosyaları ham argümanda yasak."""
+    with pytest.raises(InputError):
+        FfufAdapter().build(
+            ScanRequest(targets=("http://192.0.2.10/",), options=WL, raw_args=(bad, "x")), WD
+        )
+
+
+@pytest.mark.parametrize(
+    "bad", ["--proxy", "--discover-pattern", "--pd", "--extensions-file", "-X", "--ccp12p"]
+)
+def test_gobuster_proxy_and_file_flags_are_forbidden(bad: str) -> None:
+    """Vekil sunucu, dosya okuyan desen/uzantı bayrakları ve p12 parolası ham argümanda yasak."""
+    with pytest.raises(InputError):
+        GobusterAdapter().build(
+            ScanRequest(targets=("http://192.0.2.10/",), options=WL, raw_args=(bad, "x")), WD
+        )
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
         "--proxy",
         "--proxy-user",
         "--cookie-jar=/tmp/x",

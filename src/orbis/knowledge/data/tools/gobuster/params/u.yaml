@@ -1,3 +1,13 @@
 token: -u
-summary: Temel URL.
+aliases:
+- --url
+summary: Hedef URL.
 takes_value: true
+forbidden_reason: 'Girdiyi platform verir: hedef URL ve kelime listesi kapsam kontrolünden geçer.'
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: The target URL.
+  forbidden_reason: 'The platform gives the input: the target URL and word list pass the scope check.'

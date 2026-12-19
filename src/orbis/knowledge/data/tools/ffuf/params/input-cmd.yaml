@@ -1,0 +1,11 @@
+token: -input-cmd
+summary: Girdiyi bir komut üretir (-w yerine).
+takes_value: true
+forbidden_reason: Komut çalıştırır; orbis yalnızca aracın kendisini çalıştırır.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: A command produces the input (instead of -w).
+  forbidden_reason: It runs a command; orbis only runs the tool itself.

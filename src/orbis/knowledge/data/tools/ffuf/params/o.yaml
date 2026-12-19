@@ -1,3 +1,13 @@
 token: -o
-summary: Çıktı dosyası (platform tarafından eklenir).
+summary: Çıktıyı dosyaya yazar.
+details: 'orbis kendisi ekler: tarama dizinindeki ham kanıt dosyası.'
 takes_value: true
+forbidden_reason: Çıktıyı platform kendisi yazar ve kanıt olarak saklar.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Writes output to a file.
+  details: 'orbis adds this itself: the raw evidence file in the scan directory.'
+  forbidden_reason: The platform writes the output itself and keeps it as evidence.

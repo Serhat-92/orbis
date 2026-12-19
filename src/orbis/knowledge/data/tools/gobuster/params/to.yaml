@@ -1,0 +1,11 @@
+token: --to
+aliases:
+- --timeout
+summary: HTTP zaman aşımı (varsayılan 10s).
+takes_value: true
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: HTTP timeout (default 10s).

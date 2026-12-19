@@ -1,2 +1,10 @@
 token: -noninteractive
-summary: Etkileşimli konsolu kapatır (platform tarafından eklenir).
+summary: Etkileşimli konsolu kapatır.
+details: 'orbis kendisi ekler: araç arka planda çalışır.'
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Turns off the interactive console.
+  details: 'orbis adds this itself: the tool runs in the background.'

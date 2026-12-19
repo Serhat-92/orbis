@@ -1,0 +1,11 @@
+token: -fw
+summary: Verilen kelime sayısındaki yanıtları gizler.
+takes_value: true
+see_also:
+- -mw
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Hides responses with the given word count.

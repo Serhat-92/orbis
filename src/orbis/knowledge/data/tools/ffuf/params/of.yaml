@@ -1,3 +1,13 @@
 token: -of
-summary: Çıktı biçimi (platform tarafından eklenir).
+summary: 'Çıktı biçimi: json, ejson, html, md, csv, ecsv ya da all (varsayılan json).'
+details: orbis json kullanır; bu çıktı ayrıştırılır.
 takes_value: true
+forbidden_reason: Çıktıyı platform kendisi yazar ve kanıt olarak saklar.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: 'Output format: json, ejson, html, md, csv, ecsv or all (default json).'
+  details: orbis uses json; this output is parsed.
+  forbidden_reason: The platform writes the output itself and keeps it as evidence.

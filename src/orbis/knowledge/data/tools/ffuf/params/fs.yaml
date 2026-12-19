@@ -1,3 +1,11 @@
 token: -fs
-summary: Filtrelenecek yanıt boyutları (yanlış pozitifleri ayıklamak için).
+summary: Verilen boyuttaki yanıtları gizler.
 takes_value: true
+see_also:
+- -ms
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Hides responses with the given size.

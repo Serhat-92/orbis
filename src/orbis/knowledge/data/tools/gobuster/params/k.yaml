@@ -1,2 +1,12 @@
 token: -k
+aliases:
+- --no-tls-validation
 summary: TLS sertifika doğrulamasını atlar.
+when_to_use: Kendinden imzalı sertifikalı hedeflerde.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Skips TLS certificate verification.
+  when_to_use: On targets with self-signed certificates.

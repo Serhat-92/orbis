@@ -1,0 +1,13 @@
+token: -m
+aliases:
+- --method
+summary: Kullanılacak HTTP yöntemi (varsayılan GET).
+takes_value: true
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+  note: Yardımdaki açıklama başka bir bayrağınki (p12 parolası); anlam bayrak adından ve varsayılan değerden
+    ("GET").
+en:
+  summary: The HTTP method to use (default GET).

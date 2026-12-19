@@ -1,0 +1,11 @@
+token: -ml
+summary: Yanıttaki satır sayısıyla eşleşir.
+takes_value: true
+see_also:
+- -fl
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Matches the number of lines in the response.

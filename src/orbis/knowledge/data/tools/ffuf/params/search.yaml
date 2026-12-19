@@ -1,0 +1,11 @@
+token: -search
+summary: ffuf geçmişinde bir FFUFHASH değeri arar.
+takes_value: true
+forbidden_reason: Tarama yapmaz; ffuf'un geçmiş dosyalarını okur.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Searches ffuf history for an FFUFHASH payload.
+  forbidden_reason: It does not scan; it reads ffuf's history files.

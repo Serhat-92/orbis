@@ -1,0 +1,12 @@
+token: -scrapers
+summary: Etkin kazıyıcı grupları (varsayılan all).
+takes_value: true
+forbidden_reason: Kazıyıcılar yanıttan veri çıkarır ve çıktıyı değiştirir; ayrıştırıcı bunu beklemez.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Active scraper groups (default all).
+  forbidden_reason: Scrapers extract data from responses and change the output; the parser does not expect
+    it.

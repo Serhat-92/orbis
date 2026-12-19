@@ -1,3 +1,13 @@
 token: -b
-summary: Negatif kabul edilecek durum kodları (varsayılan 404).
+aliases:
+- --status-codes-blacklist
+summary: Olumsuz durum kodları; -s'yi geçersiz kılar (aralıklar da olur).
 takes_value: true
+see_also:
+- -s
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Negative status codes; they override -s (ranges allowed).

@@ -7,7 +7,7 @@
 - Önizleme: çekirdek araçların hiçbir profilinde "açıklama yok" çıkmaz (tr ve en).
 - ``COMPLETE`` içindeki araçlar eksiksizdir: gerekli her bayrak için girdi, her girdide İngilizce,
   yasak bayraklarda neden, doğrulama işareti; önizlemedeki İngilizce açıklamalar Türkçeye düşmez.
-  Her araç PR'ı kendi aracını buraya ekler.
+  Dal 4 sonunda tüm çekirdek araçlar buradadır; yeni çekirdek araç eklenince KB'si de gelmelidir.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from orbis.knowledge.service import DATA_DIR, KnowledgeService
 from orbis.plugins.manager import BUILTIN
 
 ROOT = Path(__file__).parents[2]
-COMPLETE: set[str] = {"nmap", "httpx", "dnsx", "whatweb"}  # dal 4 araç PR'ları ekler
+COMPLETE: set[str] = {"nmap", "httpx", "dnsx", "ffuf", "gobuster", "whatweb"}
 DOC_HOSTS = {
     "nmap": {"nmap.org"},
     "httpx": {"docs.projectdiscovery.io", "github.com"},
@@ -123,6 +123,12 @@ def test_preview_has_no_missing_explanations(lang: str) -> None:
     assert rows
     missing = [(t, p, tok) for t, p, tok, summary, _en in rows if summary == NO_EXPLANATION]
     assert missing == []
+
+
+def test_every_core_tool_is_complete() -> None:
+    """Dal 4 kabulü: tüm çekirdek araçlar tam; bir araç listeden düşerse ya da yeni çekirdek araç
+    KB'siz eklenirse test kırılır."""
+    assert set(CORE_TOOLS) == COMPLETE
 
 
 def test_complete_tools_preview_in_english() -> None:

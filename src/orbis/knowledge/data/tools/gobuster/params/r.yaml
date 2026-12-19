@@ -1,0 +1,13 @@
+token: -r
+aliases:
+- --follow-redirect
+summary: Yönlendirmeleri izler.
+forbidden_reason: Yönlendirmeyi izlemek, kapsam kontrolünden geçmemiş bir adrese istek gönderebilir.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: Follows redirects.
+  forbidden_reason: Following a redirect can send a request to an address that did not pass the scope
+    check.

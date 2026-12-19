@@ -16,6 +16,30 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   seçenek. Kurulu WhatWeb 0.6.4 `--help` çıktısıyla doğrulandı; `-a 1` artık "gizli" (stealthy)
   diye anlatılıyor (yardımda "pasif" değil).
 
+### Security (gobuster ham argümanları)
+- gobuster'da ham argümanda artık yasak: `--proxy` (trafik vekil sunucudan geçer),
+  `--discover-pattern`/`--pd` ve `--extensions-file`/`-X` (dosya okur),
+  `--client-cert-p12-password`/`--ccp12p` (komut satırında sır).
+
+### Added (Faz 7 dal 4: gobuster KB)
+- gobuster için 38 KB girdisi (73 yazım), Türkçe ve İngilizce: `dir` kipi, profillerdeki ve
+  orbis'in eklediği bayraklar, ham argümanda yasak 22 bayrak (her biri nedeniyle), izin verilen
+  21 yaygın seçenek. Kurulu gobuster 3.8.2 `dir --help` çıktısıyla doğrulandı; `-m` için
+  yardımdaki açıklama hatalı (başka bayrağın metni), girdide not düşüldü.
+
+### Security (ffuf ham argümanları)
+- ffuf'ta ham argümanda artık yasak: `-x` ve `-replay-proxy` (trafik vekil sunucudan geçer),
+  `-preflight` ve `-postflight` (dosyadaki ham isteği her istekten önce/sonra ayrıca gönderir;
+  hedef kapsam kontrolünden geçmez), `-audit-log` (tüm istek ve yanıtları dosyaya yazar),
+  `-cc`/`-ck` (istemci sertifikası dosyaları), `-search` (ffuf geçmişini okur), `-or` (sonuç
+  yoksa çıktı dosyasını yazmaz).
+
+### Added (Faz 7 dal 4: ffuf KB)
+- ffuf için 59 KB girdisi, Türkçe ve İngilizce: profillerdeki ve orbis'in eklediği bayraklar,
+  ham argümanda yasak 24 bayrak (her biri nedeniyle), izin verilen 27 yaygın seçenek (başlık,
+  yöntem, eşleştirici/filtreler, kalibrasyon, durma koşulları). Kurulu ffuf (v2.3.0) `-h`
+  çıktısıyla doğrulandı.
+
 ### Security (dnsx ham argümanları)
 - `-all`/`-recon` ham argümanda yasak: AXFR'yi açar ve AXFR alan adının NS sunucularına
   doğrudan bağlanır (kapsam kontrolünden geçmemiş hostlar; `-axfr` zaten yasaktı).

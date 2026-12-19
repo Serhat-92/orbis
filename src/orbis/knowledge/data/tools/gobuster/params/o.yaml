@@ -1,3 +1,15 @@
 token: -o
-summary: Çıktı dosyası (platform tarafından eklenir).
+aliases:
+- --output
+summary: Sonuçların yazılacağı dosya.
+details: orbis kendisi ekler; gobuster'ın JSON çıktısı olmadığından bu metin ayrıştırılır.
 takes_value: true
+forbidden_reason: Çıktıyı platform kendisi yazar ve kanıt olarak saklar.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: The file to write results to.
+  details: orbis adds this itself; gobuster has no JSON output, so this text is parsed.
+  forbidden_reason: The platform writes the output itself and keeps it as evidence.

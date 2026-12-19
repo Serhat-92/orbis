@@ -1,0 +1,11 @@
+token: -x
+summary: Vekil sunucu adresi (SOCKS5 ya da HTTP).
+takes_value: true
+forbidden_reason: Trafik kapsam dışındaki bir hosttan geçer.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: Proxy URL (SOCKS5 or HTTP).
+  forbidden_reason: The traffic goes through a host outside the scope.

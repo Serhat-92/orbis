@@ -1,0 +1,11 @@
+token: -input-num
+summary: -input-cmd ile denenecek girdi sayısı (varsayılan 100).
+takes_value: true
+forbidden_reason: Yalnızca -input-cmd ile anlamlıdır; -input-cmd yasaktır.
+docs: https://github.com/ffuf/ffuf
+verified:
+  source: help
+  version: 2.3.0
+en:
+  summary: The number of inputs to test with -input-cmd (default 100).
+  forbidden_reason: It only matters with -input-cmd, which is not allowed.

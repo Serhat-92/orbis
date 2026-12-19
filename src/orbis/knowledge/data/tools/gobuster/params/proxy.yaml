@@ -1,0 +1,11 @@
+token: --proxy
+summary: İstekler için vekil sunucu (http(s) ya da socks5).
+takes_value: true
+forbidden_reason: Trafik kapsam dışındaki bir hosttan geçer.
+docs: https://github.com/OJ/gobuster
+verified:
+  source: help
+  version: 3.8.2
+en:
+  summary: A proxy for requests (http(s) or socks5).
+  forbidden_reason: The traffic goes through a host outside the scope.

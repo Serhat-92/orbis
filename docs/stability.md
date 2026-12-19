@@ -1,5 +1,7 @@
 # Kararlılık taahhüdü
 
+English: [Stability promise](en/stability.md)
+
 Bu belge, orbis'in **v1.0.0'dan itibaren** v1.x boyunca neyi kırmayacağını ve bunun nasıl
 denetlendiğini söyler. v1.0.0 öncesinde (bugün `v0.x`, pre-alpha) yüzeyler hâlâ değişebilir.
 Değişiklikler CHANGELOG'da **KIRICI** olarak işaretlenir ve bu belgedeki bekçiler tarafından

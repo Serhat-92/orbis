@@ -34,7 +34,7 @@ Other projects chain recon tools too. Three things make orbis different:
 `v0.6.0`, **pre-alpha**: APIs, CLI output and data formats can still change. Breaking changes
 are marked in the [CHANGELOG](CHANGELOG.md). What will not break from v1.0 on (SDK, workspace
 schema, exit and error codes, the `--json` output of 8 commands, the JSON report) is listed in
-[docs/stability.md](docs/stability.md).
+[docs/en/stability.md](docs/en/stability.md).
 
 - New tool adapters are separate packages; they do not touch the core
   ([plugin guide](docs/plugin-guide/README.md), template `templates/plugin/`, `orbis.sdk`,
@@ -58,6 +58,7 @@ schema, exit and error codes, the `--json` output of 8 commands, the JSON report
 - [Installation](docs/en/install.md)
 - [Quickstart](docs/en/quickstart.md): your first scan in the local lab
 - [CLI reference](docs/en/cli-reference.md): every command and option
+- [Stability promise](docs/en/stability.md): what will not break from v1.0 on
 
 ## Installation
 

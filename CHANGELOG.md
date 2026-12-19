@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 8: İngilizce kararlılık taahhüdü)
+- `docs/en/stability.md`: `docs/stability.md`'nin İngilizcesi (taahhüt edilen 7 yüzey, 8 komutun
+  `--json` kuralları, taahhüt dışı olanlar, KB "desteklenen parametreler", kırıcı değişiklik
+  süreci). İki dil birbirine bağlı; İngilizce README ve kurulum sayfası İngilizcesine bağlanır.
+
 ### Changed (Faz 7 dal 8: İngilizce README, kurulum, hızlı başlangıç)
 - `README.md` artık İngilizce; Türkçesi `README.tr.md` (birbirine bağlı). PyPI açıklaması da
   `README.md`'dir.

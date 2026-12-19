@@ -4,6 +4,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 8: belge yürüyüşü)
+- `scripts/guide_walk.py` artık herhangi bir belgeyi yürür: `--doc` (birden çok) ve `--lang`
+  (`ORBIS_LANG`). Lab güvencesi genişledi: işaretli bloklardaki her `orbis` satırında
+  127.0.0.1 dışında hedef, `target=` girdisi, URL ya da IPv4 adresi reddedilir (önce yalnızca
+  `orbis scan run`'ın hedefi denetleniyordu). Türkçe ve İngilizce belge eşlerinin aynı komutları
+  taşıdığını denetleyen test (`PAIRS`; yorumlar hariç).
+
 ### Security (whatweb ham argümanları)
 - whatweb'de ham argümanda artık yasak: `--proxy` ve `--proxy-user` (trafik vekil sunucudan
   geçer; parola komut satırında), `--cookie-jar` (dosya okur ve yazar), `--log-mongo-username`

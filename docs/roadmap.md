@@ -33,7 +33,7 @@ Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugi
 | 1 `faz-7/stability-contract` — uyumluluk taahhüdü ve testleri | ✔ [#53](https://github.com/Serhat-92/orbis/pull/53) |
 | 2 `faz-7/plugin-hardening` — ADR-013, ADR-012 (kabul edildi), SDK015 | ✔ [#56](https://github.com/Serhat-92/orbis/pull/56) |
 | 3 `faz-7/replay` — en küçük işe yarar Replay | ✔ [#57](https://github.com/Serhat-92/orbis/pull/57) |
-| 4 `faz-7/kb-complete` — tam KB ve çeviri | ☐ |
+| 4 `faz-7/kb-complete` — tam KB ve çeviri ([knowledge-base.md](knowledge-base.md)) | ✔ şema ve nmap [#68](https://github.com/Serhat-92/orbis/pull/68); httpx [#71](https://github.com/Serhat-92/orbis/pull/71), dnsx [#72](https://github.com/Serhat-92/orbis/pull/72), ffuf [#73](https://github.com/Serhat-92/orbis/pull/73), gobuster [#74](https://github.com/Serhat-92/orbis/pull/74), whatweb [#75](https://github.com/Serhat-92/orbis/pull/75); güvenlik [#67](https://github.com/Serhat-92/orbis/pull/67), [#70](https://github.com/Serhat-92/orbis/pull/70) |
 | 5 `faz-7/correlation-l3` — Seviye 3 önerileri ([correlation-l3.md](correlation-l3.md)) | ✔ [#65](https://github.com/Serhat-92/orbis/pull/65) |
 | 6 `faz-7/performance` — büyük workspace'ler ([performance.md](performance.md)) | ⧗ PR açık |
 | 7 `faz-7/release-process` — PyPI trusted publishing ve attestation (yayın: bakımcı) | ☐ |

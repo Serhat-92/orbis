@@ -5,7 +5,7 @@ WhatWeb, httpx, Gobuster, DNSx), but it does not bundle them: you install them y
 
 > **Pre-alpha.** APIs, CLI output and data formats can still change; breaking changes are
 > marked in the [CHANGELOG](../../CHANGELOG.md). What stays stable from v1.0 is listed in
-> [stability.md](../stability.md).
+> [stability.md](stability.md).
 
 ## Requirements
 

@@ -73,7 +73,7 @@ jobs:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv build --wheel -o dist
-      - run: python scripts/guide_walk.py --wheel "dist/orbis_recon-*.whl"
+      - run: python scripts/guide_walk.py --wheel "dist/orbis_recon-*.whl" --lang tr --doc docs/plugin-guide/01-baslangic.md
 
   plugin-isolation:
     # Faz 6, 16.3: plugin değişikliği çekirdeğe (src/orbis) dokunmaz; çekirdek eki ayrı PR'dır.

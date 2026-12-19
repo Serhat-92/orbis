@@ -1,2 +1,11 @@
 token: --no-errors
-summary: Hata satırlarını bastırır.
+summary: Hata iletilerini bastırır.
+details: orbis kendisi ekler; yanıt vermeyen hedef çıktıda görünmez ve kapsam (coverage) buna göre işaretlenir.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Suppresses error messages.
+  details: orbis adds this itself; a target that does not answer does not appear in the output and coverage
+    is marked accordingly.

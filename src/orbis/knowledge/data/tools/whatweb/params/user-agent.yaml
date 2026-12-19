@@ -1,3 +1,11 @@
 token: --user-agent
-summary: Kullanılacak User-Agent.
+aliases:
+- -U
+summary: WhatWeb/0.6.4 yerine bu User-Agent ile tanıtır.
 takes_value: true
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Identifies as this User-Agent instead of WhatWeb/0.6.4.

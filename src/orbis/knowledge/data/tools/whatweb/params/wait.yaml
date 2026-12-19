@@ -1,0 +1,11 @@
+token: --wait
+summary: Bağlantılar arasında bu kadar saniye bekler.
+when_to_use: Tek iş parçacığıyla yavaş tarama için.
+takes_value: true
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Waits this many seconds between connections.
+  when_to_use: For a slow scan with a single thread.

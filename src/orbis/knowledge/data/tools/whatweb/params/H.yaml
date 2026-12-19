@@ -1,0 +1,11 @@
+token: -H
+aliases:
+- --header
+summary: HTTP başlığı ekler (ör. "Foo:Bar"); boş değer başlığı kaldırır.
+takes_value: true
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Adds an HTTP header (e.g. "Foo:Bar"); an empty value removes the header.

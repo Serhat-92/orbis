@@ -1,0 +1,11 @@
+token: --log-mongo-collection
+summary: MongoDB koleksiyonunun adı (varsayılan whatweb).
+takes_value: true
+forbidden_reason: Sonuçları dış bir veritabanına gönderir; sonuçları platform saklar.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: The name of the MongoDB collection (default whatweb).
+  forbidden_reason: It sends results to an outside database; the platform stores results.

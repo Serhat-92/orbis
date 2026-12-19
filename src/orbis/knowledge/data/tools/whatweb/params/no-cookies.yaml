@@ -1,0 +1,12 @@
+token: --no-cookies
+summary: Otomatik çerez yönetimini kapatır.
+performance: Çok iş parçacığında performansı artırır.
+see_also:
+- -c
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Turns off automatic cookie handling.
+  performance: It improves performance with many threads.

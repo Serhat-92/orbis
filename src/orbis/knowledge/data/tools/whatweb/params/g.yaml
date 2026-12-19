@@ -1,0 +1,11 @@
+token: -g
+aliases:
+- --grep
+summary: Yalnızca verilen metin ya da düzenli ifadeyle eşleşen sonuçları gösterir.
+takes_value: true
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Shows only results that match the given string or regex.

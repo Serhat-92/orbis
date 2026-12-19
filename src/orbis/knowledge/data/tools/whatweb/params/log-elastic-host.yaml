@@ -1,0 +1,11 @@
+token: --log-elastic-host
+summary: Elasticsearch HTTP arayüzünün host:port'u (varsayılan 127.0.0.1:9200).
+takes_value: true
+forbidden_reason: Sonuçları dış bir veritabanına gönderir; sonuçları platform saklar.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Host:port of the Elasticsearch HTTP interface (default 127.0.0.1:9200).
+  forbidden_reason: It sends results to an outside database; the platform stores results.

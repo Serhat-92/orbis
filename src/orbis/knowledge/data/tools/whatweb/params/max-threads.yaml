@@ -1,3 +1,11 @@
 token: --max-threads
-summary: Eşzamanlı iş parçacığı sayısı.
+aliases:
+- -t
+summary: Eşzamanlı iş parçacığı sayısı (varsayılan 25).
 takes_value: true
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: The number of simultaneous threads (default 25).

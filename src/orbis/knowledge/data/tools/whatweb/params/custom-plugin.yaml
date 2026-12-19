@@ -1,0 +1,13 @@
+token: --custom-plugin
+summary: Custom-Plugin adında özel bir eklenti tanımlar.
+takes_value: true
+forbidden_reason: Komut satırından tanımlanan eklenti mantığı çalışır; eklentileri platform denetimli
+  tutar.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Defines a custom plugin named Custom-Plugin.
+  forbidden_reason: Plugin logic defined on the command line would run; the platform keeps plugins under
+    control.

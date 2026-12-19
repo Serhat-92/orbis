@@ -1,3 +1,15 @@
 token: -a
-summary: 'Saldırganlık düzeyi: 1 pasif (tek istek), 3 agresif (ek istekler), 4 ağır.'
+aliases:
+- --aggression
+summary: 'Saldırganlık düzeyi: 1 gizli (hedef başına tek istek), 3 agresif, 4 ağır (varsayılan 1).'
+details: 3'te eşleşen eklentiler ek istekler yapar; 4'te tüm eklentilerin adresleri denenir.
+performance: Düzey yükseldikçe istek sayısı belirgin şekilde artar.
 takes_value: true
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: 'Aggression level: 1 stealthy (one request per target), 3 aggressive, 4 heavy (default 1).'
+  details: At 3, matched plugins make extra requests; at 4, the URLs of all plugins are tried.
+  performance: Higher levels send many more requests.

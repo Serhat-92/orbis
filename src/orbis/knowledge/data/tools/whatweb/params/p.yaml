@@ -1,0 +1,13 @@
+token: -p
+aliases:
+- --plugins
+summary: Kullanılacak eklentileri seçer (dizin, dosya ya da ad; varsayılan tümü).
+takes_value: true
+forbidden_reason: Eklenti olarak dosya ya da dizin yükleyebilir; yüklenen kod araçta çalışır.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Selects plugins (a directory, file or name; default all).
+  forbidden_reason: It can load a file or directory as a plugin; the loaded code runs in the tool.

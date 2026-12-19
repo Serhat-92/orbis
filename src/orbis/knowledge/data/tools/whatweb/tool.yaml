@@ -1,3 +1,9 @@
 name: WhatWeb
 summary: Web teknolojisi tanımlama aracı.
-details: orbis WhatWeb'i JSON log çıktısıyla ve yönlendirme takibi kapalı çalıştırır.
+details: orbis WhatWeb'i JSON günlük çıktısıyla (--log-json) ve yönlendirme izleme kapalı
+  (--follow-redirect=never) çalıştırır.
+docs: https://github.com/urbanadventurer/WhatWeb
+en:
+  summary: A web technology identification tool.
+  details: orbis runs WhatWeb with JSON log output (--log-json) and with following redirects off
+    (--follow-redirect=never).

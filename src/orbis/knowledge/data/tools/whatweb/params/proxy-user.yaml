@@ -1,0 +1,11 @@
+token: --proxy-user
+summary: Vekil sunucu kullanıcı adı ve parolası.
+takes_value: true
+forbidden_reason: Vekil sunucu yasaktır ve parola komut satırına yazılır.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: Sets the proxy user and password.
+  forbidden_reason: Proxies are not allowed, and the password would be on the command line.

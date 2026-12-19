@@ -243,3 +243,19 @@ def test_gobuster_proxy_and_file_flags_are_forbidden(bad: str) -> None:
         GobusterAdapter().build(
             ScanRequest(targets=("http://192.0.2.10/",), options=WL, raw_args=(bad, "x")), WD
         )
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "--proxy",
+        "--proxy-user",
+        "--cookie-jar=/tmp/x",
+        "--log-mongo-username",
+        "--log-mongo-password",
+    ],
+)
+def test_whatweb_proxy_cookie_and_mongo_flags_are_forbidden(bad: str) -> None:
+    """Vekil sunucu, çerez dosyası ve MongoDB kimlik bilgileri ham argümanda yasak."""
+    with pytest.raises(InputError):
+        WhatWebAdapter().build(ScanRequest(targets=("http://192.0.2.10/",), raw_args=(bad,)), WD)

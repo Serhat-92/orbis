@@ -1,2 +1,15 @@
 token: --follow-redirect
-summary: Yönlendirme politikası; platform 'never' kullanır (kapsam güvenliği).
+summary: Yönlendirmelerin ne zaman izleneceği (never, http-only, meta-only, same-site, always; varsayılan
+  always).
+details: orbis kendisi 'never' ile ekler.
+takes_value: true
+forbidden_reason: Yönlendirmeyi izlemek, kapsam kontrolünden geçmemiş bir adrese istek gönderebilir.
+docs: https://github.com/urbanadventurer/WhatWeb
+verified:
+  source: help
+  version: 0.6.4
+en:
+  summary: When to follow redirects (never, http-only, meta-only, same-site, always; default always).
+  details: orbis adds this itself with 'never'.
+  forbidden_reason: Following a redirect can send a request to an address that did not pass the scope
+    check.

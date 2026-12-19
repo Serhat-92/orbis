@@ -1,5 +1,7 @@
 # CLI: dil, çıktı modları, çıkış kodları
 
+Tüm komutlar ve seçenekler: [CLI başvurusu](cli-reference.md) ([English](en/cli-reference.md)).
+
 ## Dil (spec 12.7)
 
 Arayüz Türkçe ve İngilizcedir (`gettext`). Seçim sırası, ilk tanımlı olan kazanır:

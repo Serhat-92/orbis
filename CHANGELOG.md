@@ -4,6 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 8: İngilizce plugin rehberi, 2/2)
+- `docs/en/plugin-guide/` 06–10 (KB, test, yayın, güven, verified); İngilizce rehber artık tam.
+  Türkçe rehberde iki eski bilgi düzeltildi: sözleşme kuralı sayısı 15 (07; "14" yazıyordu) ve
+  ADR-012/013'ün Faz 7 dal 2'de uygulandığı (09; "uygulanacak" yazıyordu). 06'ya plugin KB'sinin
+  `en:` bloğu eklendi.
+
 ### Added (Faz 7 dal 8: İngilizce plugin rehberi, 1/2)
 - `docs/en/plugin-guide/`: giriş ve 01–05 bölümleri (başlangıç, manifest, adaptör, parser,
   coverage). 06–10 şimdilik Türkçe sayfalara bağlanır. 01'in komutları CI'ın `guide-walk`

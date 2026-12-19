@@ -1,7 +1,9 @@
 # 07 — Test
 
+English: [07-tests](../en/plugin-guide/07-tests.md)
+
 ```bash
-orbis plugin test .                 # 14 kural; başarısızlıkta çıkış kodu 1
+orbis plugin test .                 # 15 kural; başarısızlıkta çıkış kodu 1
 orbis plugin test . --verified      # uyarılar da başarısızlık (verified kriterleri)
 orbis plugin test . --update-golden # golden'ları parser çıktısıyla yeniden yaz
 orbis --json plugin test .          # makine okunur

@@ -1,5 +1,7 @@
 # 08 — Yayın
 
+English: [08-publishing](../en/plugin-guide/08-publishing.md)
+
 - **Paket adı**: `orbis-<araç>`; entry point grubu `orbis.plugins`, ad manifest `id`'si.
 - **Bağımlılık**: `orbis-recon` (alt sınır koymayın). Uyumluluğu platform sürümü değil
   manifestteki `plugin_api` belirler: desteklenmeyen sürüm açık bir hatayla (`E2005`)

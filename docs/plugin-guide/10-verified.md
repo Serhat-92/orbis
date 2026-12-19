@@ -1,5 +1,7 @@
 # 10 — `verified` kabul kriterleri ve başvuru
 
+English: [10-verified](../en/plugin-guide/10-verified.md)
+
 `verified`, bakımcıların bir plugin'in **belirli bir sürümünü** incelediğini gösterir. Bir
 inceleme işaretidir; yalıtım sağlamaz ([09](09-guven.md)).
 

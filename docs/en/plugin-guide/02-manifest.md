@@ -21,7 +21,7 @@ validates it without running any code (`orbis plugin validate .`); schema:
 | `output.primary` | `argv_template` (`{workdir}/raw.jsonl`), `format`, `parser` (`name@version`) |
 | `coverage` | What was checked ([05](05-coverage.md)) |
 | `execution` | `default_timeout`, `max_timeout` (seconds) |
-| `knowledge` | `tool_doc` and `params_dir` ([06](../../plugin-guide/06-kb.md), in Turkish) |
+| `knowledge` | `tool_doc` and `params_dir` ([06](06-kb.md)) |
 
 ## Forbidden flags
 

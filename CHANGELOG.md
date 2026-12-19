@@ -4,6 +4,11 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 8: CLI başvurusu)
+- `docs/cli-reference.md` ve `docs/en/cli-reference.md`: tüm komutlar, argümanlar ve seçenekler,
+  `--help` ile aynı metinlerden üretilir (`scripts/cli_reference.py`). Bir komut ya da yardım
+  metni değişip belge yeniden üretilmezse test kırılır.
+
 ### Added (Faz 7 dal 8: belge yürüyüşü)
 - `scripts/guide_walk.py` artık herhangi bir belgeyi yürür: `--doc` (birden çok) ve `--lang`
   (`ORBIS_LANG`). Lab güvencesi genişledi: işaretli bloklardaki her `orbis` satırında

@@ -138,6 +138,8 @@ SSH gerçekten durduruldu ama ikinci tarama 12222'yi kapsamadı; orbis bunu "kal
 
 ## Komutlar (özet)
 
+Tüm komutlar ve seçenekler: [CLI başvurusu](docs/cli-reference.md) ([English](docs/en/cli-reference.md)).
+
 ```bash
 orbis scope check <hedef>                      # karar ve nedeni (hiçbir şey çalıştırmaz)
 orbis scan services <ip> --ports 22,80 --dry-run

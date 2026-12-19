@@ -71,7 +71,8 @@ def import_nmap(file: Path = typer.Argument(..., help=_("Nmap XML çıktısı (-
 
 
 @config_app.command("get")
-def config_get(key: str) -> None:
+def config_get(key: str = typer.Argument(..., help=_("Anahtar, ör. ui.language"))) -> None:
+    """Bir ayarın değerini göster."""
     value = STATE.app.config.get(key)
     if STATE.json:
         emit_json({key: value})
@@ -80,13 +81,18 @@ def config_get(key: str) -> None:
 
 
 @config_app.command("set")
-def config_set(key: str, value: str) -> None:
+def config_set(
+    key: str = typer.Argument(..., help=_("Anahtar, ör. ui.language")),
+    value: str = typer.Argument(..., help=_("Değer")),
+) -> None:
+    """Bir ayarı config.toml'a yaz."""
     STATE.app.config.set(key, value)
     console.print(Text(f"✔ {key} = {value}", style="green"))
 
 
 @config_app.command("list")
 def config_list() -> None:
+    """Tüm ayarları listele."""
     items = STATE.app.config.items()
     if STATE.json:
         emit_json(items)

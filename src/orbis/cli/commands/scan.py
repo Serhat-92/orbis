@@ -240,9 +240,13 @@ def services_cmd(
     dry_run: bool = typer.Option(False, "--dry-run", help=_("Yalnızca önizle, çalıştırma")),
     yes: bool = typer.Option(False, "--yes", "-y", help=_("Onayı atla (MÜDAHALECİ ve sudo hariç)")),
     explain: bool | None = typer.Option(
-        None, "--explain/--no-explain", help=_("Parametre açıklamaları")
+        None,
+        "--explain/--no-explain",
+        help=_("Parametre açıklamalarını göster (varsayılan: Advanced Mode dışında açık)"),
     ),
-    timeout: int | None = typer.Option(None, "--timeout", help="Saniye"),
+    timeout: int | None = typer.Option(
+        None, "--timeout", help=_("Zaman aşımı, saniye (verilmezse profilin değeri)")
+    ),
     sudo: bool = typer.Option(
         False, "--sudo", help=_("Root gerektiren parametrelerde yalnızca aracı sudo ile çalıştır")
     ),
@@ -268,12 +272,22 @@ def web_cmd(
     urls: list[str] = typer.Argument(..., help=_("http(s) URL'leri")),
     tool: str = typer.Option("whatweb", "--tool", "-t", help=_("whatweb | httpx")),
     profile: str = typer.Option("standard", "--profile", "-p"),
-    raw_args: str | None = typer.Option(None, "--raw-args"),
-    advanced: bool = typer.Option(False, "--advanced"),
-    dry_run: bool = typer.Option(False, "--dry-run"),
-    yes: bool = typer.Option(False, "--yes", "-y"),
-    explain: bool | None = typer.Option(None, "--explain/--no-explain"),
-    timeout: int | None = typer.Option(None, "--timeout"),
+    raw_args: str | None = typer.Option(
+        None,
+        "--raw-args",
+        help=_("Advanced Mode: araca ek ham argümanlar; yasak bayraklar reddedilir"),
+    ),
+    advanced: bool = typer.Option(False, "--advanced", help=_("Bu komut için Advanced Mode")),
+    dry_run: bool = typer.Option(False, "--dry-run", help=_("Yalnızca önizle, çalıştırma")),
+    yes: bool = typer.Option(False, "--yes", "-y", help=_("Onayı atla (MÜDAHALECİ ve sudo hariç)")),
+    explain: bool | None = typer.Option(
+        None,
+        "--explain/--no-explain",
+        help=_("Parametre açıklamalarını göster (varsayılan: Advanced Mode dışında açık)"),
+    ),
+    timeout: int | None = typer.Option(
+        None, "--timeout", help=_("Zaman aşımı, saniye (verilmezse profilin değeri)")
+    ),
     favicon: bool = typer.Option(
         False,
         "--favicon",
@@ -310,14 +324,28 @@ def run_cmd(
     wordlist: Path | None = typer.Option(
         None, "--wordlist", "-w", help=_("Wordlist (ffuf, gobuster)")
     ),
-    ports: str | None = typer.Option(None, "--ports"),
-    raw_args: str | None = typer.Option(None, "--raw-args"),
-    advanced: bool = typer.Option(False, "--advanced"),
-    dry_run: bool = typer.Option(False, "--dry-run"),
-    yes: bool = typer.Option(False, "--yes", "-y"),
-    explain: bool | None = typer.Option(None, "--explain/--no-explain"),
-    timeout: int | None = typer.Option(None, "--timeout"),
-    sudo: bool = typer.Option(False, "--sudo"),
+    ports: str | None = typer.Option(
+        None, "--ports", help=_("Port listesi, ör. 22,80,8000-8100 (yalnızca nmap)")
+    ),
+    raw_args: str | None = typer.Option(
+        None,
+        "--raw-args",
+        help=_("Advanced Mode: araca ek ham argümanlar; yasak bayraklar reddedilir"),
+    ),
+    advanced: bool = typer.Option(False, "--advanced", help=_("Bu komut için Advanced Mode")),
+    dry_run: bool = typer.Option(False, "--dry-run", help=_("Yalnızca önizle, çalıştırma")),
+    yes: bool = typer.Option(False, "--yes", "-y", help=_("Onayı atla (MÜDAHALECİ ve sudo hariç)")),
+    explain: bool | None = typer.Option(
+        None,
+        "--explain/--no-explain",
+        help=_("Parametre açıklamalarını göster (varsayılan: Advanced Mode dışında açık)"),
+    ),
+    timeout: int | None = typer.Option(
+        None, "--timeout", help=_("Zaman aşımı, saniye (verilmezse profilin değeri)")
+    ),
+    sudo: bool = typer.Option(
+        False, "--sudo", help=_("Root gerektiren parametrelerde yalnızca aracı sudo ile çalıştır")
+    ),
 ) -> None:
     """Belirli bir adaptörü doğrudan çalıştır."""
     run_scan(

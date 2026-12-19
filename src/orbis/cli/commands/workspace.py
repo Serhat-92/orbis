@@ -46,7 +46,7 @@ def list_cmd() -> None:
 
 
 @app.command("use")
-def use_cmd(name: str) -> None:
+def use_cmd(name: str = typer.Argument(..., help=_("Workspace adı"))) -> None:
     """Aktif workspace'i seç."""
     STATE.app.workspaces.use(name)
     console.print(Text(_("✔ Aktif workspace: {name}").format(name=name), style="green"))

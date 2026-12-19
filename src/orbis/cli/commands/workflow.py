@@ -476,7 +476,9 @@ def run_cmd(
 @app.command("resume")
 def resume_cmd(
     run_id: str = typer.Argument(..., help=_("Çalışma kimliği, ör. R-0001")),
-    non_interactive: bool = typer.Option(False, "--non-interactive"),
+    non_interactive: bool = typer.Option(
+        False, "--non-interactive", help=_("Onay gereken adımda dur (workflow approve ile sür)")
+    ),
 ) -> None:
     """Kaldığı yerden sürdür. Tamamlanan görevler tekrar çalışmaz; yarım kalanlar onay ister."""
     executor = STATE.app.workflow_executor(_ui(non_interactive))
@@ -489,7 +491,9 @@ def approve_cmd(
     task: str = typer.Argument(..., help=_("Görev etiketi (adim[öğe]) veya adım kimliği")),
     all_items: bool = typer.Option(False, "--all", help=_("Adımın onay bekleyen tüm öğeleri")),
     no_continue: bool = typer.Option(False, "--no-continue", help=_("Yalnızca onayla, sürdürme")),
-    non_interactive: bool = typer.Option(False, "--non-interactive"),
+    non_interactive: bool = typer.Option(
+        False, "--non-interactive", help=_("Onay gereken adımda dur (workflow approve ile sür)")
+    ),
 ) -> None:
     """Onay bekleyen görevi onayla ve çalışmayı sürdür. MÜDAHALECİ görev güçlü onay ister."""
     executor = STATE.app.workflow_executor(_ui(non_interactive))
@@ -518,10 +522,10 @@ def approve_cmd(
 
 @app.command("decline")
 def decline_cmd(
-    run_id: str = typer.Argument(...),
+    run_id: str = typer.Argument(..., help=_("Çalışma kimliği")),
     task: str = typer.Argument(..., help=_("Görev etiketi veya adım kimliği")),
-    all_items: bool = typer.Option(False, "--all"),
-    no_continue: bool = typer.Option(False, "--no-continue"),
+    all_items: bool = typer.Option(False, "--all", help=_("Adımın onay bekleyen tüm öğeleri")),
+    no_continue: bool = typer.Option(False, "--no-continue", help=_("Yalnızca reddet, sürdürme")),
 ) -> None:
     """Onay bekleyen görevi reddet (DECLINED; asla yeniden denenmez)."""
     executor = STATE.app.workflow_executor(_ui(True))
@@ -568,7 +572,7 @@ def status_cmd(run_id: str | None = typer.Argument(None, help=_("Boşsa tüm ça
 
 
 @app.command("cancel")
-def cancel_cmd(run_id: str = typer.Argument(...)) -> None:
+def cancel_cmd(run_id: str = typer.Argument(..., help=_("Çalışma kimliği"))) -> None:
     """Çalışmayı iptal et: yürüten süreç varsa SIGTERM alır (araçlar süreç gruplarıyla
     sonlandırılır), yoksa durum doğrudan CANCELLED olur."""
     result = STATE.app.workflow_executor().cancel(run_id)

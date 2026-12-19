@@ -89,3 +89,19 @@ def test_language_pairs_run_the_same_commands(walk: ModuleType) -> None:
 
 def test_existing_guide_still_passes_the_stricter_check(walk: ModuleType) -> None:
     assert len(walk.walk_blocks((REPO / "docs/plugin-guide/01-baslangic.md").read_text())) >= 3
+
+
+@pytest.mark.parametrize(
+    ("name", "passed"),
+    [
+        ("ORBIS_TOOLS_FFUF_EXECUTABLE", True),
+        ("ORBIS_TOOLS_WHATWEB_EXECUTABLE", True),
+        ("ORBIS_HOME", False),
+        ("ORBIS_TOOLS_FFUF", False),
+        ("GITHUB_TOKEN", False),
+        ("DOCKERHUB_TOKEN", False),
+    ],
+)
+def test_only_tool_paths_reach_the_walk(walk: ModuleType, name: str, passed: bool) -> None:
+    """Yürüyüşe ortamdan yalnızca vekil ayarları ve araç yolları geçer; jeton geçmez."""
+    assert bool(walk.PASS_ENV_PATTERN.fullmatch(name)) is passed

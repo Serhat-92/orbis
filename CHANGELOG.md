@@ -4,6 +4,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Changed (Faz 7 dal 8: İngilizce README, kurulum, hızlı başlangıç)
+- `README.md` artık İngilizce; Türkçesi `README.tr.md` (birbirine bağlı). PyPI açıklaması da
+  `README.md`'dir.
+- Yeni: `docs/en/install.md` (kurulum, test edilen araç sürümleri, araç yolu, wordlist, dil,
+  root), `docs/en/quickstart.md` ve `docs/quickstart.md` (yerel lab ile ilk tarama).
+- Hızlı başlangıcın işaretli komutları CI'ın `integration` işinde, lab'a karşı, temiz ortama
+  kurulan wheel ile iki dilde yürünür; iki dilin komutları aynı olmak zorunda (`PAIRS`).
+  `scripts/guide_walk.py`: `--in-repo` ve araç yolları (`ORBIS_TOOLS_*_EXECUTABLE`) aktarımı.
+
 ### Changed (Faz 7 dal 8: CLI yardım metinleri)
 - `--help`'te açıklaması boş olan 32 seçenek ve alt komut ile yalnızca "[zorunlu]" gösteren 19
   argüman artık açıklamalı, Türkçe ve İngilizce (`scan run/web`, `suggest run`, `scope`,

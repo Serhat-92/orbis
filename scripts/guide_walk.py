@@ -43,9 +43,11 @@ IPV4 = re.compile(r"(?<![\w.])\d{1,3}(?:\.\d{1,3}){3}(?![\w.])")
 ORBIS_LINE = re.compile(r"^\s*(?:\w+=\S*\s+)*orbis\s", re.M)
 COMMENT = re.compile(r"(?:^|\s)#.*$")
 # Aynı komutları taşıması gereken (Türkçe, İngilizce) belge eşleri; dal 8 PR'ları ekler.
-PAIRS: list[tuple[str, str]] = []
+PAIRS: list[tuple[str, str]] = [("docs/quickstart.md", "docs/en/quickstart.md")]
 # Ağ/kimlik bilgisi için gerekenler dışında ortam taşınmaz.
 PASS_ENV = ("http_proxy", "https_proxy", "no_proxy", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY")
+# Araç yolları (ör. CI'daki ORBIS_TOOLS_FFUF_EXECUTABLE); sır değil, yalnızca yol.
+PASS_ENV_PATTERN = re.compile(r"ORBIS_TOOLS_[A-Z0-9_]+_EXECUTABLE")
 
 
 def walk_blocks(markdown: str) -> list[str]:
@@ -111,6 +113,11 @@ def main() -> int:
         help="yürünecek belge (birden çok verilebilir, sırayla; varsayılan plugin rehberi 01)",
     )
     ap.add_argument("--lang", choices=("tr", "en"), default="tr", help="ORBIS_LANG (varsayılan tr)")
+    ap.add_argument(
+        "--in-repo",
+        action="store_true",
+        help="blokları depo kökünde çalıştır (ör. lab/wordlist-small.txt); orbis yine wheel'den",
+    )
     ap.add_argument("--keep", action="store_true", help="geçici dizini silme")
     args = ap.parse_args()
     wheels = sorted(glob.glob(args.wheel))
@@ -135,7 +142,9 @@ def main() -> int:
         home = tmp / "home"
         work.mkdir()
         home.mkdir()
-        env = {k: os.environ[k] for k in PASS_ENV if k in os.environ}
+        env = {
+            k: v for k, v in os.environ.items() if k in PASS_ENV or PASS_ENV_PATTERN.fullmatch(k)
+        }
         env |= {
             "PATH": f"{venv / 'bin'}:/usr/local/bin:/usr/bin:/bin",
             "HOME": str(home),
@@ -166,7 +175,7 @@ def main() -> int:
             script.append("echo '::endgroup::'")
         (tmp / "walk.sh").write_text("\n".join(script) + "\n", encoding="utf-8")
         try:
-            run(["bash", str(tmp / "walk.sh")], cwd=work, env=env)
+            run(["bash", str(tmp / "walk.sh")], cwd=REPO if args.in_repo else work, env=env)
         except subprocess.CalledProcessError as exc:
             print(f"rehber yürüyüşü başarısız (çıkış {exc.returncode})", file=sys.stderr)
             return 1

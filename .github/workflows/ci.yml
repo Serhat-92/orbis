@@ -213,5 +213,12 @@ jobs:
       - name: Araç sağlığı
         run: uv run orbis doctor || true
       - run: uv run pytest -m integration -v
+      - name: Hızlı başlangıç yürüyüşü (İngilizce ve Türkçe; yalnızca lab, temiz ortamda wheel)
+        # docs/en/quickstart.md ve docs/quickstart.md'deki işaretli bloklar; hedefler 127.0.0.1
+        # (scripts/guide_walk.py denetler). Lab yukarıda başlatıldı; araç yolları ORBIS_TOOLS_*.
+        run: |
+          uv build --wheel -o dist
+          uv run python scripts/guide_walk.py --wheel "dist/orbis_recon-*.whl" --in-repo --lang en --doc docs/en/quickstart.md
+          uv run python scripts/guide_walk.py --wheel "dist/orbis_recon-*.whl" --in-repo --lang tr --doc docs/quickstart.md
       - if: always()
         run: docker compose -f lab/docker-compose.yml down -v

@@ -1,6 +1,7 @@
 # Yayın (Faz 7 dal 7): yalnızca bakımcının attığı imzalı `v*` etiketinden.
 #
-#   verify → build → publish-testpypi (ön sürüm) | publish-pypi (kararlı) → yayın sonrası doğrulama
+#   kararlı:   verify → build → publish-pypi → verify-pypi
+#   ön sürüm:  verify → build → publish-testpypi → verify-testpypi → publish-pypi → verify-pypi
 #
 # - Yayın yalnızca PyPI trusted publishing ile (OIDC; jeton ya da sır yok). PEP 740
 #   attestation'ları pypa/gh-action-pypi-publish tarafından üretilir ve yüklenir.
@@ -89,9 +90,18 @@ jobs:
           print-hash: true
 
   publish-pypi:
-    # Yalnızca kararlı sürümler (ön sürüm eki yok).
-    needs: [verify, build]
-    if: needs.verify.outputs.prerelease == 'false'
+    # Kararlı sürümler doğrudan; ön sürümler (a, b, rc) yalnızca TestPyPI'ye yüklenip orada
+    # doğrulandıktan SONRA. Ön sürümü pip varsayılan olarak kurmaz (`--pre` ya da tam sürüm gerekir).
+    # !cancelled(): kararlı sürümde atlanan TestPyPI işleri bu işi engellemesin (always() gibi), ama
+    # çalışma iptal edilince yayın başlamasın (always()'ten farkı). Koşul açıkça yazılı.
+    needs: [verify, build, publish-testpypi, verify-testpypi]
+    if: >-
+      !cancelled()
+      && needs.verify.result == 'success'
+      && needs.build.result == 'success'
+      && (needs.verify.outputs.prerelease == 'false'
+          || (needs.publish-testpypi.result == 'success'
+              && needs.verify-testpypi.result == 'success'))
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -169,15 +179,18 @@ jobs:
           "$RUNNER_TEMP/attest/bin/pip" install --quiet "pypi-attestations==0.0.32"
           PATH="$RUNNER_TEMP/attest/bin:$PATH" python scripts/release_verify.py files \
             --index pypi --version "$VERSION" --dist dist/
-      - name: Temiz venv'de PyPI'den kurulum ve duman testi
+      - name: Temiz venv; orbis-recon --no-deps ile, bağımlılıklar ayrıca (yalnızca PyPI)
         env:
           VERSION: ${{ needs.verify.outputs.version }}
         run: |
           python -m venv "$RUNNER_TEMP/clean"
+          pip="$RUNNER_TEMP/clean/bin/pip"
           for i in 1 2 3 4 5 6 7 8 9 10; do
-            "$RUNNER_TEMP/clean/bin/pip" install --quiet --index-url https://pypi.org/simple/ \
+            "$pip" install --quiet --index-url https://pypi.org/simple/ --no-deps \
               "orbis-recon==$VERSION" && break
-            sleep 30
+            sleep 30   # yeni sürüm dizinde birkaç dakika gecikebilir
           done
-          "$RUNNER_TEMP/clean/bin/pip" check
+          "$RUNNER_TEMP/clean/bin/python" scripts/release_verify.py requirements > "$RUNNER_TEMP/reqs.txt"
+          "$pip" install --quiet --index-url https://pypi.org/simple/ -r "$RUNNER_TEMP/reqs.txt"
+          "$pip" check
           PATH="$RUNNER_TEMP/clean/bin:/usr/bin:/bin" bash scripts/release_smoke.sh "$VERSION"

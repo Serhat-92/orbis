@@ -4,6 +4,22 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [1.0.0rc2] - 2026-12-20
+
+İkinci sürüm adayı. **rc1'den tek fark yayın iş akışıdır**; orbis'in kodu, şemaları, CLI'ı ve
+belgelerinin içeriği rc1 ile aynıdır (bilinen sınırlar için aşağıdaki [1.0.0rc1] bölümü
+geçerlidir). Amaç: `orbis-recon` adını gerçek PyPI'de bir ön sürümle sahiplenmek.
+
+### Changed (Faz 7 dal 7: ön sürümler PyPI'ye de)
+- `release.yml`: ön sürüm etiketleri (a, b, rc) önce TestPyPI'ye yüklenir ve orada doğrulanır;
+  ancak **bu iki iş başarılıysa** ayrıca PyPI'ye yüklenir (`pypi` environment'ının kendi onayıyla).
+  Çalışma iptal edilirse yayın başlamaz. Kararlı sürümler eskisi gibi doğrudan PyPI'ye.
+  Etiket-sürüm eşleşmesi ve `verify` denetimi değişmedi.
+- PyPI yayın sonrası doğrulaması da `--no-deps` ile kurar, bağımlılıkları ayrıca PyPI'den kurar;
+  attestation doğrulaması ve duman testi (`orbis doctor` dahil) aynı.
+- `pip install orbis-recon` ön sürümü kurmaz; `pip install --pre orbis-recon` ya da
+  `orbis-recon==1.0.0rc2` gerekir. Yayın belgesine ön sürüm kuralı ve yank süreci eklendi.
+
 ## [1.0.0rc1] - 2026-12-20
 
 v1.0.0'ın ilk sürüm adayı. Yalnızca **TestPyPI**'ye yayımlanır (PyPI'ye değil); kararlılık

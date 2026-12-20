@@ -19,7 +19,15 @@ WhatWeb, httpx, Gobuster, DNSx), but it does not bundle them: you install them y
 
 ## Install orbis
 
-orbis is **not on PyPI yet**. Install it from source:
+There is **no stable release yet**. Release candidates are on PyPI as pre-releases; pip installs
+them only when you ask (`--pre` or an exact version):
+
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install --pre orbis-recon
+```
+
+Or install it from source:
 
 ```bash
 git clone https://github.com/Serhat-92/orbis && cd orbis

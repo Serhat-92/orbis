@@ -31,7 +31,7 @@ Other projects chain recon tools too. Three things make orbis different:
 
 ## Status
 
-`v1.0.0rc1` (release candidate), **pre-alpha until v1.0.0**: APIs, CLI output and data formats can still change. Breaking changes
+`v1.0.0rc2` (release candidate), **pre-alpha until v1.0.0**: APIs, CLI output and data formats can still change. Breaking changes
 are marked in the [CHANGELOG](CHANGELOG.md). What will not break from v1.0 on (SDK, workspace
 schema, exit and error codes, the `--json` output of 8 commands, the JSON report) is listed in
 [docs/en/stability.md](docs/en/stability.md).
@@ -67,8 +67,10 @@ schema, exit and error codes, the `--json` output of 8 commands, the JSON report
 
 ## Installation
 
-orbis is **not on PyPI yet**; install it from source. It does not bundle the external tools.
-Full steps, tool versions and settings: [docs/en/install.md](docs/en/install.md).
+There is **no stable release yet**: release candidates are on PyPI as pre-releases
+(`pip install --pre orbis-recon`), and the first stable release will be v1.0.0. You can also
+install from source. orbis does not bundle the external tools. Full steps, tool versions and
+settings: [docs/en/install.md](docs/en/install.md).
 
 ```bash
 git clone https://github.com/Serhat-92/orbis && cd orbis

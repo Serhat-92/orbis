@@ -7,17 +7,17 @@ etiketinden, **trusted publishing** ile (API jetonu yok) ve **PEP 740 attestatio
 yayımlanır. İş akışı: [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 
 ```text
-v* etiketi ─► verify ─► build ─► publish-testpypi (a/b/rc) ─► verify-testpypi
-                            └──► publish-pypi (kararlı)    ─► verify-pypi
+kararlı     vX.Y.Z       verify ─► build ─► publish-pypi ─► verify-pypi
+ön sürüm    vX.Y.ZrcN    verify ─► build ─► publish-testpypi ─► verify-testpypi ─► publish-pypi ─► verify-pypi
 ```
 
 | İş | Ne yapar | Başarısız olursa |
 |---|---|---|
 | `verify` | Etiket `vX.Y.Z` ya da `vX.Y.Z{a,b,rc}N`; `pyproject.toml`'daki `project.version`, `orbis.__version__` ve `CHANGELOG.md`'deki `## [X.Y.Z…] - YYYY-AA-GG` başlığıyla aynı (`scripts/release_check.py`) | Hiçbir şey derlenmez, yayımlanmaz |
 | `build` | `uv build` (sdist + wheel); temiz bir venv'e yalnızca wheel'i kurar, duman testi (`scripts/release_smoke.sh`: sürüm, `orbis doctor`, kapsam, KB; ağ yok, araç çalışmaz) | Hiçbir şey yayımlanmaz |
-| `publish-testpypi` | Yalnızca ön sürümler; `testpypi` environment'ı: **onayınızı bekler** | — |
-| `publish-pypi` | Yalnızca kararlı sürümler; `pypi` environment'ı: **onayınızı bekler** | — |
-| `verify-testpypi` / `verify-pypi` | Dizindeki dosyalar derlenenle aynı (sha256); her dosyanın attestation'ı `https://github.com/Serhat-92/orbis`'e karşı doğrulanır; temiz kurulum ve duman testi. TestPyPI'den yalnızca `orbis-recon` kurulur (`--no-deps`); bağımlılıkları yalnızca PyPI'den (iki dizin hiç karıştırılmaz) | Sürüm görünür ama doğrulanmamıştır: duyurmadan önce inceleyin |
+| `publish-testpypi` | Yalnızca ön sürümler; `testpypi` environment'ı: **onayınızı bekler** | PyPI'ye hiçbir şey gitmez |
+| `publish-pypi` | Kararlı sürümler doğrudan; ön sürümler **yalnızca** `publish-testpypi` ve `verify-testpypi` başarılı olduktan sonra; `pypi` environment'ı: **onayınızı bekler** (ön sürümde ikinci, ayrı bir onay). Çalışma iptal edildiyse başlamaz | — |
+| `verify-testpypi` / `verify-pypi` | Dizindeki dosyalar derlenenle aynı (sha256); her dosyanın attestation'ı `https://github.com/Serhat-92/orbis`'e karşı doğrulanır; temiz kurulum ve duman testi. TestPyPI'den yalnızca `orbis-recon` kurulur (`--no-deps`); bağımlılıkları yalnızca PyPI'den (iki dizin hiç karıştırılmaz). PyPI'de de aynı: `orbis-recon` `--no-deps` ile, ardından bağımlılıkları | Sürüm görünür ama doğrulanmamıştır: duyurmadan önce inceleyin |
 
 ## Tek seferlik kurulum
 
@@ -64,7 +64,33 @@ oluşturduktan sonra yayını geciktirmeyin.
 4. Actions sekmesinde `release` çalışmasını açın ve environment'ı onaylayın (ön sürüm için
    `testpypi`, kararlı sürüm için `pypi`).
 5. `verify-testpypi` / `verify-pypi` işinin yeşil olduğunu denetleyin.
-6. Sürüm adayı yalnızca TestPyPI'ye gider. Kararlı `vX.Y.Z` PyPI'ye.
+6. Sürüm adayı önce TestPyPI'ye, orada doğrulandıktan ve siz yeniden onayladıktan sonra PyPI'ye
+   gider. Kararlı `vX.Y.Z` doğrudan PyPI'ye.
+
+## PyPI'de ön sürümler
+
+Sürüm adayları (`a`, `b`, `rc`) PyPI'ye de yayımlanır. pip **ön sürümü kendiliğinden kurmaz**:
+
+```bash
+pip install orbis-recon               # yalnızca en yeni kararlı sürüm (v1.0.0'dan önce yok)
+pip install --pre orbis-recon         # ön sürümler dahil en yeni sürüm
+pip install orbis-recon==1.0.0rc2     # tam bu sürüm
+```
+
+## Bozuk bir sürümü geri çekmek (yank)
+
+PyPI'deki bir sürüm **yeniden yüklenemez**: bir dosya adı, sürüm silinse bile bir daha
+kullanılamaz. Sürümü silmek mümkündür ama sürüm numarasını boşaltmaz ve onu sabitlemiş herkesi
+kırar. Bu yüzden bozuk sürüm silinmez, **yank** edilir:
+
+1. pypi.org'da: proje → Manage → Releases → sürüm → Options → **Yank**, gerekçesiyle (ör.
+   "kurulum bozuk, 1.0.0rc3'ü kullanın").
+2. Yank edilen sürüm tam sürümle (`==`) isteyen için indirilebilir kalır; ama pip onu bir aralık
+   için ya da `pip install orbis-recon` için artık seçmez (PEP 592).
+3. Sorun **yeni** bir sürüm ve yeni bir etiketle düzeltilir. `v*` etiketleri taşınamaz ve
+   silinemez (ruleset).
+
+TestPyPI de aynı biçimde çalışır, ama bir deneme dizinidir: verisi PyPI tarafından temizlenebilir.
 
 Etiket taşınamaz ve silinemez (ruleset). Bozuk bir yayın yeni bir sürüm numarasıyla düzeltilir.
 

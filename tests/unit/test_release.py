@@ -134,14 +134,64 @@ def test_id_token_only_in_publish_jobs(workflow: dict) -> None:  # type: ignore[
             assert "environment" not in job, name
 
 
-def test_prerelease_goes_to_testpypi_stable_to_pypi(workflow: dict) -> None:  # type: ignore[type-arg]
+def _needs(job: dict) -> list[str]:  # type: ignore[type-arg]
+    needs = job["needs"]
+    return [needs] if isinstance(needs, str) else list(needs)
+
+
+def test_prerelease_goes_to_testpypi_first_then_pypi(workflow: dict) -> None:  # type: ignore[type-arg]
+    """Ön sürüm: TestPyPI → doğrulama → PyPI. Kararlı: doğrudan PyPI. İptal edilen çalışma yayımlamaz."""
     jobs = workflow["jobs"]
     assert jobs["publish-testpypi"]["if"] == "needs.verify.outputs.prerelease == 'true'"
-    assert jobs["publish-pypi"]["if"] == "needs.verify.outputs.prerelease == 'false'"
+    pypi = jobs["publish-pypi"]
+    assert set(_needs(pypi)) == {"verify", "build", "publish-testpypi", "verify-testpypi"}
+    cond = " ".join(pypi["if"].split())
+    assert cond.startswith("!cancelled()") and "always()" not in cond
+    assert "needs.verify.result == 'success'" in cond
+    assert "needs.build.result == 'success'" in cond
+    assert (
+        "(needs.verify.outputs.prerelease == 'false' || (needs.publish-testpypi.result == 'success'"
+        " && needs.verify-testpypi.result == 'success'))"
+    ) in cond
+    assert pypi["environment"]["name"] == "pypi"  # kendi onayı korunur
+    assert set(_needs(jobs["verify-pypi"])) == {"verify", "publish-pypi"}
+    assert "if" not in jobs["verify-pypi"]  # varsayılan success(): yayın başarılıysa
     for name in ("build", "publish-testpypi", "publish-pypi"):
-        assert "verify" in (
-            [jobs[name]["needs"]] if isinstance(jobs[name]["needs"], str) else jobs[name]["needs"]
-        )
+        assert "verify" in _needs(jobs[name])
+
+
+def _publish_pypi_runs(
+    prerelease: bool, testpypi: str, verify_testpypi: str, cancelled: bool
+) -> bool:
+    """publish-pypi koşulunun anlamı, iş akışındaki ifadeyle aynı (test aşağıda ifadeyi de denetler)."""
+    return not cancelled and (
+        not prerelease or (testpypi == "success" and verify_testpypi == "success")
+    )
+
+
+@pytest.mark.parametrize(
+    ("prerelease", "testpypi", "verify_testpypi", "cancelled", "runs"),
+    [
+        (False, "skipped", "skipped", False, True),  # kararlı: TestPyPI atlanır, PyPI'ye gider
+        (True, "success", "success", False, True),  # rc: TestPyPI doğrulandı → PyPI
+        (True, "success", "failure", False, False),  # rc: TestPyPI doğrulaması kırıldı → PyPI yok
+        (True, "failure", "skipped", False, False),  # rc: TestPyPI yüklemesi kırıldı → PyPI yok
+        (True, "success", "success", True, False),  # iptal → yayın yok
+        (False, "skipped", "skipped", True, False),
+    ],
+)
+def test_publish_pypi_decision_table(
+    prerelease: bool, testpypi: str, verify_testpypi: str, cancelled: bool, runs: bool
+) -> None:
+    assert _publish_pypi_runs(prerelease, testpypi, verify_testpypi, cancelled) is runs
+
+
+def test_verify_pypi_installs_without_deps_from_pypi_only(workflow: dict) -> None:  # type: ignore[type-arg]
+    script = "\n".join(s.get("run", "") for s in workflow["jobs"]["verify-pypi"]["steps"])
+    assert "--index-url https://pypi.org/simple/ --no-deps" in script
+    assert "release_verify.py files" in script and "--index pypi" in script
+    assert "release_verify.py requirements" in script and "release_smoke.sh" in script
+    assert "test.pypi.org" not in script
 
 
 def test_no_token_and_no_mixed_indexes(workflow: dict) -> None:  # type: ignore[type-arg]

@@ -7,17 +7,17 @@ tag, with **trusted publishing** (no API token) and **PEP 740 attestations**. Th
 [`.github/workflows/release.yml`](../../.github/workflows/release.yml).
 
 ```text
-v* tag ─► verify ─► build ─► publish-testpypi (a/b/rc) ─► verify-testpypi
-                        └──► publish-pypi (stable)    ─► verify-pypi
+stable      vX.Y.Z       verify ─► build ─► publish-pypi ─► verify-pypi
+pre-release vX.Y.ZrcN    verify ─► build ─► publish-testpypi ─► verify-testpypi ─► publish-pypi ─► verify-pypi
 ```
 
 | Job | What it does | If it fails |
 |---|---|---|
 | `verify` | The tag is `vX.Y.Z` or `vX.Y.Z{a,b,rc}N`; it matches `project.version` in `pyproject.toml`, `orbis.__version__` and a `## [X.Y.Z…] - YYYY-MM-DD` heading in `CHANGELOG.md` (`scripts/release_check.py`) | Nothing is built or published |
 | `build` | `uv build` (sdist + wheel); installs only the wheel in a clean venv and runs a smoke test (`scripts/release_smoke.sh`: version, `orbis doctor`, scope, KB; no network, no tool runs) | Nothing is published |
-| `publish-testpypi` | Pre-releases only; `testpypi` environment: **waits for your approval** | — |
-| `publish-pypi` | Stable releases only; `pypi` environment: **waits for your approval** | — |
-| `verify-testpypi` / `verify-pypi` | The files on the index are the same as the built ones (sha256); each file's attestation is verified against `https://github.com/Serhat-92/orbis`; clean install and smoke test. From TestPyPI only `orbis-recon` is installed (`--no-deps`); its dependencies come only from PyPI (the two indexes are never mixed) | The release is visible but not confirmed: investigate before announcing |
+| `publish-testpypi` | Pre-releases only; `testpypi` environment: **waits for your approval** | Nothing goes to PyPI |
+| `publish-pypi` | Stable releases directly; pre-releases **only after** `publish-testpypi` and `verify-testpypi` passed; `pypi` environment: **waits for your approval** (a second, separate approval for a pre-release). Does not start if the run was cancelled | — |
+| `verify-testpypi` / `verify-pypi` | The files on the index are the same as the built ones (sha256); each file's attestation is verified against `https://github.com/Serhat-92/orbis`; clean install and smoke test. From TestPyPI only `orbis-recon` is installed (`--no-deps`); its dependencies come only from PyPI (the two indexes are never mixed). On PyPI the same: `orbis-recon` with `--no-deps`, then its dependencies | The release is visible but not confirmed: investigate before announcing |
 
 ## One-time setup
 
@@ -63,7 +63,34 @@ name**: publish soon after creating it.
 4. In the Actions tab, open the `release` run and approve the environment (`testpypi` for a
    pre-release, `pypi` for a stable release).
 5. Check that the `verify-testpypi` / `verify-pypi` job is green.
-6. A release candidate goes to TestPyPI only. The stable `vX.Y.Z` goes to PyPI.
+6. A release candidate goes to TestPyPI first and, after that passes and you approve again, to
+   PyPI. The stable `vX.Y.Z` goes to PyPI directly.
+
+## Pre-releases on PyPI
+
+Release candidates (`a`, `b`, `rc`) are also published to PyPI. pip **does not install a
+pre-release** unless you ask for it:
+
+```bash
+pip install orbis-recon               # the newest stable release only (none before v1.0.0)
+pip install --pre orbis-recon         # the newest release, pre-releases included
+pip install orbis-recon==1.0.0rc2     # exactly this version
+```
+
+## Yanking a broken release
+
+A version on PyPI **cannot be uploaded again**: a file name can never be reused, even after the
+release is deleted. Deleting a release is possible but does not free the version and breaks
+everyone who pinned it. So a broken release is not deleted; it is **yanked**:
+
+1. On pypi.org: the project → Manage → Releases → the version → Options → **Yank**, with a
+   reason (for example "broken install, use 1.0.0rc3").
+2. A yanked version stays downloadable for anyone who pins it exactly (`==`), but pip no longer
+   picks it for a range or for `pip install orbis-recon` (PEP 592).
+3. Fix the problem with a **new** version and a new tag. The `v*` tags cannot be moved or
+   deleted (ruleset).
+
+TestPyPI works the same way, but it is a test index: its data can be cleaned up by PyPI.
 
 A tag cannot be moved or deleted (ruleset). If a release is broken, fix it with a new version
 number.

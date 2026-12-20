@@ -68,14 +68,18 @@ name**: publish soon after creating it.
 
 ## Pre-releases on PyPI
 
-Release candidates (`a`, `b`, `rc`) are also published to PyPI. pip **does not install a
-pre-release** unless you ask for it:
+Release candidates (`a`, `b`, `rc`) are also published to PyPI. pip prefers stable releases,
+but **if a project has no stable release, pip falls back to pre-releases**. So:
 
 ```bash
-pip install orbis-recon               # the newest stable release only (none before v1.0.0)
+pip install orbis-recon               # before v1.0.0: the newest release candidate (pip's fallback)
+                                      # from v1.0.0 on: the newest stable release only
 pip install --pre orbis-recon         # the newest release, pre-releases included
 pip install orbis-recon==1.0.0rc2     # exactly this version
 ```
+
+Checked on PyPI with orbis-recon 1.0.0rc2: `pip install --dry-run orbis-recon` (without
+`--pre`) reports "Would install orbis-recon-1.0.0rc2".
 
 ## Yanking a broken release
 

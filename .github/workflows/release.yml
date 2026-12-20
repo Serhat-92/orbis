@@ -91,7 +91,8 @@ jobs:
 
   publish-pypi:
     # Kararlı sürümler doğrudan; ön sürümler (a, b, rc) yalnızca TestPyPI'ye yüklenip orada
-    # doğrulandıktan SONRA. Ön sürümü pip varsayılan olarak kurmaz (`--pre` ya da tam sürüm gerekir).
+    # doğrulandıktan SONRA. Kararlı sürüm yoksa pip ön sürüme döner: v1.0.0'dan önce
+    # `pip install orbis-recon` en yeni sürüm adayını kurar (docs/releasing.md).
     # !cancelled(): kararlı sürümde atlanan TestPyPI işleri bu işi engellemesin (always() gibi), ama
     # çalışma iptal edilince yayın başlamasın (always()'ten farkı). Koşul açıkça yazılı.
     needs: [verify, build, publish-testpypi, verify-testpypi]

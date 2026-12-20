@@ -4,6 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Fixed (belgeler)
+- "`pip install orbis-recon` ön sürümü kurmaz" ifadesi yanlıştı (1.0.0rc2 CHANGELOG'u,
+  `docs/releasing.md`, `docs/en/releasing.md`, `docs/en/install.md`, `release.yml` yorumu).
+  Projede kararlı sürüm yokken pip ön sürüme döner: v1.0.0'dan önce `pip install orbis-recon`
+  en yeni sürüm adayını kurar. PyPI'de 1.0.0rc2 ile denetlendi (`pip install --dry-run`).
+
 ## [1.0.0rc2] - 2026-12-20
 
 İkinci sürüm adayı. **rc1'den tek fark yayın iş akışıdır**; orbis'in kodu, şemaları, CLI'ı ve
@@ -17,8 +23,9 @@ geçerlidir). Amaç: `orbis-recon` adını gerçek PyPI'de bir ön sürümle sah
   Etiket-sürüm eşleşmesi ve `verify` denetimi değişmedi.
 - PyPI yayın sonrası doğrulaması da `--no-deps` ile kurar, bağımlılıkları ayrıca PyPI'den kurar;
   attestation doğrulaması ve duman testi (`orbis doctor` dahil) aynı.
-- `pip install orbis-recon` ön sürümü kurmaz; `pip install --pre orbis-recon` ya da
-  `orbis-recon==1.0.0rc2` gerekir. Yayın belgesine ön sürüm kuralı ve yank süreci eklendi.
+- Yayın belgesine ön sürüm kuralı ve yank süreci eklendi. *(Düzeltildi: burada önce
+  "`pip install orbis-recon` ön sürümü kurmaz" yazıyordu; yanlış. Kararlı sürüm yokken pip ön
+  sürüme döner, bkz. [Unreleased].)*
 
 ## [1.0.0rc1] - 2026-12-20
 

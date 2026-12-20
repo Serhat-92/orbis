@@ -69,13 +69,18 @@ oluşturduktan sonra yayını geciktirmeyin.
 
 ## PyPI'de ön sürümler
 
-Sürüm adayları (`a`, `b`, `rc`) PyPI'ye de yayımlanır. pip **ön sürümü kendiliğinden kurmaz**:
+Sürüm adayları (`a`, `b`, `rc`) PyPI'ye de yayımlanır. pip kararlı sürümü tercih eder, ama
+**projede hiç kararlı sürüm yoksa ön sürüme döner**. Bu yüzden:
 
 ```bash
-pip install orbis-recon               # yalnızca en yeni kararlı sürüm (v1.0.0'dan önce yok)
+pip install orbis-recon               # v1.0.0'dan önce: en yeni sürüm adayı (pip'in geri dönüşü)
+                                      # v1.0.0'dan sonra: yalnızca en yeni kararlı sürüm
 pip install --pre orbis-recon         # ön sürümler dahil en yeni sürüm
 pip install orbis-recon==1.0.0rc2     # tam bu sürüm
 ```
+
+PyPI'de orbis-recon 1.0.0rc2 ile denetlendi: `pip install --dry-run orbis-recon` (`--pre`
+olmadan) "Would install orbis-recon-1.0.0rc2" diyor.
 
 ## Bozuk bir sürümü geri çekmek (yank)
 

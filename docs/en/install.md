@@ -19,8 +19,9 @@ WhatWeb, httpx, Gobuster, DNSx), but it does not bundle them: you install them y
 
 ## Install orbis
 
-There is **no stable release yet**. Release candidates are on PyPI as pre-releases; pip installs
-them only when you ask (`--pre` or an exact version):
+There is **no stable release yet**. Release candidates are on PyPI as pre-releases. Until
+v1.0.0, `pip install orbis-recon` also installs the newest release candidate, because pip falls
+back to pre-releases when a project has no stable release. Be explicit:
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate

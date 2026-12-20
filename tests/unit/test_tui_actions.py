@@ -42,7 +42,7 @@ from orbis.tui.actions.workflow import (
     WorkflowRunScreen,
 )
 from orbis.tui.app import OrbisApp
-from tests.tui_support import focus, settle, wait_until
+from tests.tui_support import focus, settle, show_tab, wait_until
 
 SIZE = (130, 45)
 
@@ -80,8 +80,7 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         await settle(tui, pilot)
 
         # 1) workspace oluştur (beyan işaretlenmeden oluşturulamaz)
-        await pilot.press("g")
-        await settle(tui, pilot)
+        await show_tab(tui, pilot, "g")
         await pilot.press("n")
         await wait_until(
             tui, pilot, lambda: isinstance(tui.screen, NewWorkspaceScreen), "yeni workspace"
@@ -96,8 +95,7 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         lab = tui.bridge.application
 
         # 2) kapsam ekle
-        await pilot.press("p")
-        await settle(tui, pilot)
+        await show_tab(tui, pilot, "p")
         await pilot.press("n")
         await wait_until(tui, pilot, lambda: isinstance(tui.screen, NewRuleScreen), "NewRuleScreen")
         await type_text(pilot, "192.0.2.0/24")
@@ -106,8 +104,7 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         assert [r.value for r in lab.scope.load().rules] == ["192.0.2.0/24"]
 
         # 3) tarama önizle → onayla → canlı çalıştır
-        await pilot.press("s")
-        await settle(tui, pilot)
+        await show_tab(tui, pilot, "s")
         await pilot.press("n")
         await wait_until(tui, pilot, lambda: isinstance(tui.screen, NewScanScreen), "NewScanScreen")
         await type_text(pilot, "192.0.2.10")
@@ -154,8 +151,7 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         assert any(f.status == "confirmed" for f in first)
 
         # 6) rapor üret
-        await pilot.press("r")
-        await settle(tui, pilot)
+        await show_tab(tui, pilot, "r")
         await pilot.press("n")
         await wait_until(
             tui, pilot, lambda: isinstance(tui.screen, NewReportScreen), "NewReportScreen"
@@ -336,8 +332,7 @@ async def test_t9_live_output_is_plain_text(lab: Application) -> None:
 async def test_workflow_start_approve_from_tui(lab: Application) -> None:
     tui = OrbisApp(lab)
     async with tui.run_test(size=SIZE) as pilot:
-        await pilot.press("w")
-        await settle(tui, pilot)
+        await show_tab(tui, pilot, "w")
         await pilot.press("n")
         await wait_until(
             tui, pilot, lambda: isinstance(tui.screen, StartWorkflowScreen), "workflow formu"

@@ -1,5 +1,7 @@
 # CLI: dil, çıktı modları, çıkış kodları
 
+English: [CLI](en/cli.md)
+
 Tüm komutlar ve seçenekler: [CLI başvurusu](cli-reference.md) ([English](en/cli-reference.md)).
 
 ## Dil (spec 12.7)
@@ -17,10 +19,10 @@ orbis config set ui.language en
 ```
 
 Çevrilenler: komut ve seçenek yardımları, iletiler, tablo başlıkları, hata açıklamaları
-(ne/neden/çözüm), `orbis kb error` ve `doctor` çıktısı. **Çevrilmeyenler:** hata kodları
+(ne/neden/çözüm), `orbis kb` çıktısı (araç, parametre, hata kodu) ve `doctor` çıktısı. **Çevrilmeyenler:** hata kodları
 (`E3002`), durum değerleri (`COMPLETED`, `UNVERIFIED`), kapsam karar nedenleri
-(`default-deny`), audit log olay adları, log'lar ve `--json` alan adları (kararlı şema). Araç
-parametre açıklamaları (`orbis kb param`) ve raporlar şimdilik Türkçedir.
+(`default-deny`), audit log olay adları, log'lar ve `--json` alan adları (kararlı şema).
+Raporlar ve bazı `orbis diff` metinleri şimdilik Türkçedir.
 
 Çeviri katkısı:
 

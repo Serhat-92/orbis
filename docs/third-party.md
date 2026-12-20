@@ -1,5 +1,7 @@
 # Üçüncü taraf araçlar ve lisanslar
 
+English: [Third-party tools and licenses](en/third-party.md)
+
 orbis dış araçları **paketlemez ve dağıtmaz**; yalnızca kullanıcının kendi sistemine kurduğu
 ikili dosyaları ayrı süreçler olarak çağırır ve çıktılarını okur (spec 18.2). Aşağıdaki lisanslar
 ilgili araçların kendilerine aittir; orbis'in lisansı (Apache-2.0) bu araçları kapsamaz.

@@ -58,6 +58,8 @@ schema, exit and error codes, the `--json` output of 8 commands, the JSON report
 - [Installation](docs/en/install.md)
 - [Quickstart](docs/en/quickstart.md): your first scan in the local lab
 - [CLI reference](docs/en/cli-reference.md): every command and option
+- [CLI basics](docs/en/cli.md): language, output modes, exit codes
+- [The lab](docs/en/lab.md): the local test targets
 - [Stability promise](docs/en/stability.md): what will not break from v1.0 on
 - [Plugin guide](docs/en/plugin-guide/README.md): add a new tool as a separate package
 - [Architecture overview](docs/en/architecture.md): the main parts and how a scan flows
@@ -186,7 +188,8 @@ Isolation and signing research: [docs/research/plugin-isolation.md](docs/researc
 | No `eval` in suggestion and workflow filters (ADR-006); candidates are never input to suggestions | `workflow/` |
 | Workspace and home directory paths are shortened in report commands (`<workspace>`, `~/`) | `reporting/markdown.py` |
 
-Risk status: [docs/risks.md](docs/risks.md).
+Risk status: [docs/risks.md](docs/risks.md) (in Turkish). Third-party tools and licenses:
+[docs/en/third-party.md](docs/en/third-party.md).
 
 ## Development
 

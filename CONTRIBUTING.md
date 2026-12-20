@@ -1,3 +1,61 @@
+# Contributing
+
+Türkçe: [aşağıda](#katkı-rehberi)
+
+1. Open an issue, or take an existing one.
+2. Create a branch; keep the change small and focused.
+3. `ruff check . && ruff format --check . && mypy && pytest` must pass.
+4. A new parser needs fixtures and golden files (`tests/fixtures`, `tests/golden`).
+5. In fixtures, use documentation ranges instead of real IPs and domain names
+   (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`, `example.com`).
+6. New external process calls go only through `orbis.execution` (ADR-003).
+7. Architecture decisions are recorded as ADRs under `docs/adr/`.
+8. Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and carry a DCO
+   sign-off: `git commit -s` (the `dco` job in CI checks every commit in a PR; bot commits are
+   exempt). Fill in the security checklist in the PR template.
+9. A change that is visible from outside (exit codes, the CLI contract, the workspace schema,
+   the plugin API) is marked as **breaking** in the PR and in the CHANGELOG (the CHANGELOG
+   marker is the Turkish word **KIRICI**; see [stability.md](docs/en/stability.md)).
+
+## Contributions we do not accept
+
+orbis is a **reconnaissance and orchestration** tool for authorized testing. These are not
+accepted, also not as plugins:
+
+- exploit modules, or flows that exploit a vulnerability automatically;
+- generating payloads, shellcode or malware;
+- persistence, remote control (C2), lateral movement or credential harvesting features;
+- changes meant to bypass the scope check, approval or security warnings;
+- detection or trace evasion (log deletion, EDR/IDS evasion).
+
+If a tool adapter calls a tool that can do such things, the flags that enable them must be
+forbidden in the manifest (`forbidden_raw_flags`), and the risk level must be declared honestly.
+
+## Issues and PRs that ask for misuse
+
+Issues, discussions or PRs that ask for help scanning or exploiting a system without
+authorization, or bypassing a protection, are closed with this answer and locked if needed:
+
+> orbis is only for your own systems, tests with written permission, labs and CTFs. This
+> request is out of scope and is being closed (README "Responsible use", CODE_OF_CONDUCT.md).
+
+Repeated cases are handled under the enforcement guidelines of the code of conduct. A suspected
+security vulnerability is never discussed in a public issue: see [SECURITY.md](SECURITY.md).
+
+## Plugin contributions
+
+New tool adapters do not go into the orbis repository; they come as **separate packages**,
+written with `orbis.sdk` without touching the core source code.
+
+- Start here: [plugin guide](docs/en/plugin-guide/README.md); template: `templates/plugin/`.
+- In the package repository, `orbis plugin test . --verified` and `pytest` must pass.
+- For the `verified` level: [acceptance criteria and how to apply](docs/en/plugin-guide/10-verified.md);
+  apply with the "Plugin verified başvurusu" issue template.
+- If something is missing in `orbis.sdk` (for example a new helper), open an issue first: the
+  SDK surface is protected by `plugin_api` and grows only for real needs.
+
+---
+
 # Katkı Rehberi
 
 1. Bir issue açın veya mevcut bir issue'yu üstlenin.

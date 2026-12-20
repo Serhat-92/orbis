@@ -1,5 +1,7 @@
 # Harici katkıcı denemesi: rehberle bir adaptör yazın
 
+English: [Outside contributor trial](en/contributor-trial.md)
+
 > Bu sayfa Faz 6 bitti tanımının ilk maddesini doğrulamak içindir: **"Başka bir geliştirici
 > çekirdek kaynak kodunu değiştirmeden yeni bir araç adaptörü geliştirebiliyor (en az bir harici
 > katkıyla doğrulanmış)."** orbis'i daha önce görmemiş birine verilir. Görev sırasında orbis
@@ -7,25 +9,45 @@
 
 ## Görev (≈ 2–4 saat)
 
-1. **Temiz bir makinede** (ya da yeni bir kullanıcı hesabında / sanal makinede) Python 3.12+,
-   Docker ve `git` olsun. orbis deposunu klonlayın ama **`src/` altına bakmayın ve
-   dokunmayın**. Yalnızca şunları okuyun:
-   - [docs/plugin-guide/](plugin-guide/README.md) (rehber)
-   - [docs/plugins.md](plugins.md) (plugin komutları ve SDK tablosu)
-   - `templates/plugin/` (şablon)
-2. orbis'i kurun (`pip install -e .` ya da `uv sync`) ve laboratuvarı başlatın:
-   `lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d web-static` (HTTP `127.0.0.1:18080`).
-3. Aşağıdaki araç için **ayrı bir paket** olarak bir orbis adaptörü yazın: şablonu kopyalayın,
+1. **Temiz bir makinede** (ya da yeni bir kullanıcı hesabında / sanal makinede) Linux,
+   Python 3.12+, Docker ve `git` olsun.
+2. orbis'i **PyPI'deki sürüm adayından** kurun (kaynak koddan değil):
+
+   ```bash
+   python3 -m venv ~/orbis-trial && . ~/orbis-trial/bin/activate
+   pip install --pre "orbis-recon==1.0.0rc2"
+   orbis --version                     # orbis 1.0.0rc2
+   ```
+
+3. Şablon, laboratuvar ve belgeler için depoyu aynı sürümün etiketinden klonlayın ama
+   **`src/` altına bakmayın ve dokunmayın**:
+
+   ```bash
+   git clone --branch v1.0.0rc2 https://github.com/Serhat-92/orbis orbis-src
+   export ORBIS_TEMPLATE="$PWD/orbis-src/templates/plugin"
+   ```
+
+   Yalnızca şunları okuyun: [plugin rehberi](plugin-guide/README.md)
+   ([English](en/plugin-guide/README.md)), [plugins.md](plugins.md) ([English](en/plugins.md)),
+   `templates/plugin/` (şablon).
+4. Laboratuvarı başlatın (yalnızca `127.0.0.1` üzerinde dinler; HTTP `127.0.0.1:18080`):
+
+   ```bash
+   cd orbis-src && lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait web-static && cd ..
+   ```
+
+5. Aşağıdaki araç için **ayrı bir paket** olarak bir orbis adaptörü yazın: şablonu kopyalayın,
    `python rename.py <ad>` ile adlandırın, manifest/adaptör/parser/KB'yi doldurun.
-4. Aracın **gerçek** çıktısını yalnızca lab hedefine (`http://127.0.0.1:18080/`) karşı yakalayın,
+6. Aracın **gerçek** çıktısını yalnızca lab hedefine (`http://127.0.0.1:18080/`) karşı yakalayın,
    fixture olarak ekleyin (rehber §07: belgeleme aralıklarıyla temizleyin) ve
    `orbis plugin test . --update-golden` ile golden üretin.
-5. Bitti ölçütü:
+7. Bitti ölçütü:
    - `orbis plugin test .` **geçer** (tek araç sürümü uyarısı kabul).
-   - `orbis plugin install <paket>` sonrası `orbis plugin list` plugin'i `yüklendi` gösterir.
+   - `orbis plugin install <paket>` sonrası `orbis plugin list` plugin'i `yüklendi` (İngilizce
+     arayüzde `loaded`) gösterir.
    - `orbis scan run <id> http://127.0.0.1:18080/` lab'a karşı `COMPLETED` olur ve
      `orbis assets list` / `orbis findings list` bir şey gösterir.
-6. Paketinizi bir depo ya da arşiv olarak ve aşağıdaki geri bildirim formunu teslim edin.
+8. Paketinizi bir depo ya da arşiv olarak ve aşağıdaki geri bildirim formunu teslim edin.
 
 **Kurallar:** Lab dışında hiçbir hedefe tarama yapmayın. Çekirdekte bir değişiklik gerekiyor
 gibi görünüyorsa durun ve bunu forma yazın; bu da geçerli bir sonuçtur.
@@ -69,7 +91,18 @@ Teslimde bu soruları kısaca yanıtlayın (madde işaretleri yeterli):
 
 ## Durum
 
-**Harici doğrulama bekliyor.** Bu deneme yapılıp geri bildirim gelene kadar Faz 6 bitti
-tanımının ilk maddesi "kısmen" kabul edilir. CI'daki rehber yürüyüşü ve iki topluluk adaptörü,
-çekirdeğe dokunmadan adaptör yazmanın teknik olarak mümkün olduğunu gösterir. Harici katkının
-yerini tutmaz.
+**Harici doğrulama bekliyor; süre: 2026-12-20 → 2027-01-03 (14 gün).** Bu deneme yapılıp geri
+bildirim gelene kadar Faz 6 bitti tanımının ilk maddesi "kısmen" kabul edilir. Süre dolar ve
+geri bildirim gelmezse bakımcı kararıyla v1.0.0 bu madde **karşılanmadı** olarak kaydedilerek
+çıkar (Faz 7 planı, dal G). Gelen geri bildirimin düzeltmeleri ayrı küçük PR'lar olur. Bu süre
+içinde `plugin_api` ve `orbis.sdk` yüzeyi (imza anlık görüntüleri) değiştirilmez.
+
+CI'daki rehber yürüyüşü ve iki topluluk adaptörü, çekirdeğe dokunmadan adaptör yazmanın teknik
+olarak mümkün olduğunu gösterir. Harici katkının yerini tutmaz.
+
+**Bu sayfanın denetimi (2026-12-20):** 2–3. adımlar ve rehberin 01 bölümü temiz bir ortamda
+(yeni venv, geçici ev dizini) PyPI'deki `orbis-recon 1.0.0rc2` ile adım adım yürütüldü: şablon
+kopyalama ve `rename.py`, `orbis plugin test . --verified` (SDK001–SDK015), şablonun testleri,
+`orbis plugin install`, `plugin list` (`loaded`), şablonun sahte aracıyla tarama (`COMPLETED`)
+ve `assets show`. **Denetlenmedi:** 4. adım (Docker lab) ve gerçek araçla tarama; denetimi yapan
+makinede Docker hizmeti çalışmıyordu. Not: `rename.py` çıktısı yalnızca Türkçedir.

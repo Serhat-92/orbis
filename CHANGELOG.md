@@ -4,6 +4,18 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Changed (Faz 7 dal 9: v1.0.0 kapanış hazırlığı)
+- `CODE_OF_CONDUCT.md`: davranış bildirimleri için **geçici** yol (Security → Report a
+  vulnerability formu, başlıkta "Conduct report"); ayrı bir adres açılınca değiştirilecek.
+- Harici katkıcı denemesi (`docs/contributor-trial.md`, yeni `docs/en/contributor-trial.md`)
+  PyPI'deki `1.0.0rc2` ile kurulum ve `v1.0.0rc2` etiketinden şablon için güncellendi; temiz
+  ortamda adım adım denetlendi (Docker lab adımı hariç). Dal G için 14 günlük süre (2027-01-03).
+- `docs/release-notes-1.0.0.md`: v1.0.0 sürüm notları taslağı, iki varyantla (harici geri
+  bildirim geldi / gelmedi). Sürüm `1.0.0rc2`'de kalıyor.
+- PyPI sayfası: README'deki göreli bağlantılar mutlak GitHub bağlantıları oldu (PyPI'de
+  kırılıyorlardı); `pyproject.toml`'a `[project.urls]`; paket açıklaması İngilizce.
+- `docs/risks.md`: özet tablo başlığı ve R13–R15 durum etiketleri güncellendi.
+
 ### Fixed (belgeler)
 - "`pip install orbis-recon` ön sürümü kurmaz" ifadesi yanlıştı (1.0.0rc2 CHANGELOG'u,
   `docs/releasing.md`, `docs/en/releasing.md`, `docs/en/install.md`, `release.yml` yorumu).

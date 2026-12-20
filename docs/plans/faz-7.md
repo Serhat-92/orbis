@@ -1,6 +1,6 @@
 # Faz 7 planı — Profesyonel ürün (v1.0.0)
 
-Durum: **uygulamada** (kararlar 2026-12-16). Bitti: dal 1–6 ve 8; dal 7, G, 9 bekliyor (her dalın başında durum satırı). Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
+Durum: **uygulamada** (kararlar 2026-12-16). Bitti: dal 1–8; G ve 9 bekliyor (her dalın başında durum satırı). Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
 5.9 (Replay Mode), 5.13 (AI katmanı), 6.1 (mimari ilkeler), 8.2 (korelasyon seviyeleri),
 18.5 (sürümleme ve yayın); `docs/research/plugin-isolation.md`; ADR-012 ve ADR-013 (**Kabul
 edildi**, dal 2), ADR-010 ve ADR-011 (**Önerildi**, v1.1'e ertelendi).
@@ -280,7 +280,17 @@ yasak bayrak düzeltmeleri [#67](https://github.com/Serhat-92/orbis/pull/67), [#
 
 ### 7. `faz-7/release-process` — kararlı yayın süreci (18.5)
 
-**Durum: ☐** keşif yapıldı, uygulama bakımcının hesap adımlarını bekliyor.
+**Durum: ✔ tamamlandı.** İş akışı ve sürüm [#92](https://github.com/Serhat-92/orbis/pull/92); GitHub environment'ları (`testpypi`, `pypi`;
+inceleyici bakımcı, yalnızca `v*`) ve `v*` etiket ruleset'leri depo ayarı olarak. Kabul kanıtı
+(`v1.0.0rc1`, [release çalışması](https://github.com/Serhat-92/orbis/actions/runs/50631324610)):
+
+| Kriter | Kanıt |
+|---|---|
+| RC TestPyPI'ye attestation'la yayımlanıyor | [orbis-recon 1.0.0rc1](https://test.pypi.org/project/orbis-recon/1.0.0rc1/); wheel ve sdist için Integrity API provenance (HTTP 200), yayıncı `Serhat-92/orbis`, `release.yml`, environment `testpypi` |
+| Attestation `pypi-attestations` ile doğrulanıyor | `verify-testpypi` işi: iki dosya `OK`; ayrıca yerelde bağımsız doğrulama `OK`, yanlış depo için reddediliyor |
+| Dizindeki dosyalar derlenenle aynı | wheel `371b33c8…`, sdist `f6daec4d…` (build işindeki sha256 = dizindeki) |
+| Temiz kurulum ve `orbis doctor` | `--no-deps` ile yalnızca TestPyPI'den, bağımlılıklar yalnızca PyPI'den; `pip check` temiz; duman testi (sürüm, `doctor`, kapsam, KB) geçti |
+| İmzalı etiket | `v1.0.0rc1` SSH (ED25519) imzalı, `493aad9`'a işaret ediyor |
 
 - **Kapsam:**
   - PyPI'ye **trusted publishing** ve PEP 740 attestation'ları (orbis-recon, ardından örnek

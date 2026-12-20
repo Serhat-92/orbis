@@ -27,6 +27,7 @@ from orbis.core.models.enums import ScanState, TestType
 from orbis.scope.rules import RuleAction
 from orbis.tui.actions.misc import (
     CandidateScreen,
+    ConfirmScreen,
     FindingStatusScreen,
     NewReportScreen,
     NewRuleScreen,
@@ -82,8 +83,9 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         await pilot.press("g")
         await settle(tui, pilot)
         await pilot.press("n")
-        await pilot.pause()
-        assert isinstance(tui.screen, NewWorkspaceScreen)
+        await wait_until(
+            tui, pilot, lambda: isinstance(tui.screen, NewWorkspaceScreen), "yeni workspace"
+        )
         await type_text(pilot, "dod-lab")
         await pilot.press("ctrl+s")
         await pilot.pause()
@@ -97,8 +99,7 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         await pilot.press("p")
         await settle(tui, pilot)
         await pilot.press("n")
-        await pilot.pause()
-        assert isinstance(tui.screen, NewRuleScreen)
+        await wait_until(tui, pilot, lambda: isinstance(tui.screen, NewRuleScreen), "NewRuleScreen")
         await type_text(pilot, "192.0.2.0/24")
         await pilot.press("enter")
         await settle(tui, pilot)
@@ -108,8 +109,7 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         await pilot.press("s")
         await settle(tui, pilot)
         await pilot.press("n")
-        await pilot.pause()
-        assert isinstance(tui.screen, NewScanScreen)
+        await wait_until(tui, pilot, lambda: isinstance(tui.screen, NewScanScreen), "NewScanScreen")
         await type_text(pilot, "192.0.2.10")
         await pilot.press("ctrl+s")
         await wait_for(pilot, tui, lambda: isinstance(tui.screen, PreviewScreen))
@@ -145,8 +145,9 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         await pilot.press("f")
         await settle(tui, pilot)
         await pilot.press("enter")
-        await pilot.pause()
-        assert isinstance(tui.screen, FindingStatusScreen)
+        await wait_until(
+            tui, pilot, lambda: isinstance(tui.screen, FindingStatusScreen), "FindingStatusScreen"
+        )
         await pilot.press("enter", "down", "enter", "ctrl+s")  # open → confirmed
         await settle(tui, pilot)
         first = sorted(lab.findings.query(), key=lambda f: f.short_id)
@@ -156,8 +157,9 @@ async def test_dod_end_to_end_keyboard_only(app: Application, env: Path) -> None
         await pilot.press("r")
         await settle(tui, pilot)
         await pilot.press("n")
-        await pilot.pause()
-        assert isinstance(tui.screen, NewReportScreen)
+        await wait_until(
+            tui, pilot, lambda: isinstance(tui.screen, NewReportScreen), "NewReportScreen"
+        )
         await pilot.press("ctrl+s")
         await settle(tui, pilot)
         reports = list(lab.layout.reports_dir.glob("*.html"))
@@ -318,13 +320,15 @@ async def test_t9_live_output_is_plain_text(lab: Application) -> None:
         assert isinstance(run, ScanRunScreen)
         await wait_for(pilot, tui, lambda: run.finished)
         hostile = "[bold red]x[/bold red]\x1b]52;c;ZXZpbA==\x07\x1b[2Jok"
+        log = run.query_one("#log")
+        before = len(log.lines)  # type: ignore[attr-defined]
         lab.bus.emit(
             SCAN_OUTPUT_LINE,
             correlation_id=run.prepared.short_id,
             data={"stream": "stdout", "line": hostile},
         )
-        await pilot.pause()
-        last = run.query_one("#log").lines[-1]  # type: ignore[attr-defined]
+        await wait_until(tui, pilot, lambda: len(log.lines) > before, "log satırı")  # type: ignore[attr-defined]
+        last = log.lines[-1]  # type: ignore[attr-defined]
         assert last.text == "[bold red]x[/bold red]ok"
 
 
@@ -335,7 +339,9 @@ async def test_workflow_start_approve_from_tui(lab: Application) -> None:
         await pilot.press("w")
         await settle(tui, pilot)
         await pilot.press("n")
-        await pilot.pause()
+        await wait_until(
+            tui, pilot, lambda: isinstance(tui.screen, StartWorkflowScreen), "workflow formu"
+        )
         form = tui.screen
         assert isinstance(form, StartWorkflowScreen)
         form.query_one("#template").value = "web-recon-basic"  # type: ignore[attr-defined]
@@ -385,8 +391,12 @@ async def test_paused_run_decline_and_cancel(lab: Application, tmp_path: Path) -
         table = tui.query_one("#runs", DataTable)
         table.focus()
         await pilot.press("enter")
-        await pilot.pause()
-        assert isinstance(tui.screen, RunActionsScreen) and tui.screen.waiting
+        await wait_until(
+            tui,
+            pilot,
+            lambda: isinstance(tui.screen, RunActionsScreen) and bool(tui.screen.waiting),
+            "RunActionsScreen (onay bekliyor)",
+        )
         await pilot.press("d")
         await settle(tui, pilot)
     statuses = {t.label: t.status.value for t in lab.workflow_runs.get(view.short_id).tasks}
@@ -436,8 +446,9 @@ async def test_candidate_accept_and_wide_rule_confirmation(app: Application, env
         await pilot.press("p")
         await settle(tui, pilot)
         await pilot.press("enter")
-        await pilot.pause()
-        assert isinstance(tui.screen, CandidateScreen)
+        await wait_until(
+            tui, pilot, lambda: isinstance(tui.screen, CandidateScreen), "CandidateScreen"
+        )
         await pilot.press("a")
         await settle(tui, pilot)
         assert any(r.value == "192.0.2.10" for r in app.scope.load().rules)
@@ -445,7 +456,9 @@ async def test_candidate_accept_and_wide_rule_confirmation(app: Application, env
         await pilot.press("n")
         await type_text(pilot, "10.0.0.0/8")
         await pilot.press("enter")
-        await pilot.pause()
+        await wait_until(
+            tui, pilot, lambda: isinstance(tui.screen, ConfirmScreen), "geniş CIDR onayı"
+        )
         await pilot.press("n")  # hayır
         await settle(tui, pilot)
     assert all(r.value != "10.0.0.0/8" for r in app.scope.load().rules)
@@ -468,8 +481,7 @@ async def test_conflict_resolution_from_assets(app: Application) -> None:
             pytest.fail("çelişkili servis ağaçta yok")
         assert "⇄" in str(tree.cursor_node.label)  # type: ignore[attr-defined]
         await pilot.press("enter")
-        await pilot.pause()
-        assert isinstance(tui.screen, ResolveScreen)
+        await wait_until(tui, pilot, lambda: isinstance(tui.screen, ResolveScreen), "ResolveScreen")
         await pilot.press("tab")
         await type_text(pilot, "lab")
         await pilot.press("enter")

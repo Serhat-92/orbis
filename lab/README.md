@@ -1,5 +1,7 @@
 # Laboratuvar ortamı
 
+English: [The lab](../docs/en/lab.md)
+
 Entegrasyon testleri için bilinen durumlu hedefler. Bkz. spec 17.6.
 
 | Hedef | Adres | Bilinen durum |

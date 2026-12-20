@@ -11,8 +11,8 @@ files (`lab/…`) are there.
 
 ## 1. Start the lab
 
-The lab is a set of Docker containers. It listens only on `127.0.0.1`: a web server on port
-`18080` and an SSH server on port `12222`.
+The lab is a set of Docker containers ([details](lab.md)). It listens only on `127.0.0.1`: a
+web server on port `18080` and an SSH server on port `12222`.
 
 ```bash
 lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait

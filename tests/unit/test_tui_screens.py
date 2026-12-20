@@ -178,6 +178,12 @@ async def test_findings_selection_loads_history(rich: Application, tmp_path: Pat
         assert "özel 404 <i>sayfası</i>" in text  # durum notu, düz metin
 
 
+def _seen(decision: Static) -> str:
+    from orbis.i18n import language
+
+    return f"karar={str(decision.render())!r} dil={language()!r}"
+
+
 async def test_scope_check_from_screen(rich: Application) -> None:
     tui = OrbisApp(rich)
     async with tui.run_test(size=SIZE) as pilot:
@@ -188,11 +194,12 @@ async def test_scope_check_from_screen(rich: Application) -> None:
         await pilot.press(*"203.0.113.5", "enter")
         # Karar bir worker'da hesaplanır ve call_from_thread ile yazılır: karar görünene kadar
         await wait_until(tui, pilot, lambda: "203.0.113.5" in str(decision.render()), "ilk karar")
-        assert "REDDEDİLDİ" in str(decision.render())
+        # Ara sıra görülen başarısızlığın nedeni bilinmiyor: ileti ekrandaki kararı ve dili taşır.
+        assert "REDDEDİLDİ" in str(decision.render()), _seen(decision)
         box.value = ""
         await pilot.press(*"192.0.2.10", "enter")
         await wait_until(tui, pilot, lambda: "192.0.2.10" in str(decision.render()), "ikinci karar")
-        assert "İZİN VERİLDİ" in str(decision.render())
+        assert "İZİN VERİLDİ" in str(decision.render()), _seen(decision)
     # karar CLI'daki scope check gibi audit log'a yazıldı
     assert rich.audit.path.read_text().count('"event": "scope.decision"') >= 2
 

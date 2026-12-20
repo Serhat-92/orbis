@@ -1,5 +1,8 @@
 # Installation
 
+CI runs the marked commands on this page after installing only the orbis package into a clean
+environment (`scripts/guide_walk.py`).
+
 orbis is a Python command-line program. It runs external security tools (Nmap, FFUF,
 WhatWeb, httpx, Gobuster, DNSx), but it does not bundle them: you install them yourself.
 
@@ -22,6 +25,12 @@ orbis is **not on PyPI yet**. Install it from source:
 git clone https://github.com/Serhat-92/orbis && cd orbis
 python3 -m venv .venv && . .venv/bin/activate
 pip install .
+```
+
+Check that the command works:
+
+<!-- guide-walk -->
+```bash
 orbis --version
 ```
 
@@ -56,12 +65,14 @@ orbis doctor
 ```
 
 `orbis doctor` shows which tools it found, their versions, and programs that have the right
-name but are the wrong tool.
+name but are the wrong tool. It exits with code 1 if a tool is missing or is the wrong
+program, so you can use it in scripts.
 
 ## Tell orbis where a tool is
 
 If a tool is not on your `PATH`, or `orbis doctor` found the wrong program, give its path:
 
+<!-- guide-walk -->
 ```bash
 orbis config set tools.httpx.executable ~/go/bin/httpx
 ```
@@ -92,6 +103,7 @@ You can also pass one per scan: `--wordlist`.
 
 The interface is in Turkish and English. To use English:
 
+<!-- guide-walk -->
 ```bash
 orbis config set ui.language en      # or, for one command: ORBIS_LANG=en orbis …
 ```

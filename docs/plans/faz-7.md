@@ -1,6 +1,6 @@
 # Faz 7 planı — Profesyonel ürün (v1.0.0)
 
-Durum: **uygulamada** (kararlar 2026-12-16). Bitti: dal 1–6; dal 8 ◐; dal 7, G, 9 bekliyor (her dalın başında durum satırı). Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
+Durum: **uygulamada** (kararlar 2026-12-16). Bitti: dal 1–6 ve 8; dal 7, G, 9 bekliyor (her dalın başında durum satırı). Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
 5.9 (Replay Mode), 5.13 (AI katmanı), 6.1 (mimari ilkeler), 8.2 (korelasyon seviyeleri),
 18.5 (sürümleme ve yayın); `docs/research/plugin-isolation.md`; ADR-012 ve ADR-013 (**Kabul
 edildi**, dal 2), ADR-010 ve ADR-011 (**Önerildi**, v1.1'e ertelendi).
@@ -297,7 +297,32 @@ yasak bayrak düzeltmeleri [#67](https://github.com/Serhat-92/orbis/pull/67), [#
 
 ### 8. `faz-7/docs` — kapsamlı dokümantasyon
 
-**Durum: ◐** bitti: belge yürüyüşü ve dil eşliği [#77](https://github.com/Serhat-92/orbis/pull/77), CLI başvurusu [#78](https://github.com/Serhat-92/orbis/pull/78), [#79](https://github.com/Serhat-92/orbis/pull/79), İngilizce README/kurulum/hızlı başlangıç [#80](https://github.com/Serhat-92/orbis/pull/80), stability [#81](https://github.com/Serhat-92/orbis/pull/81), plugin rehberi [#82](https://github.com/Serhat-92/orbis/pull/82), [#83](https://github.com/Serhat-92/orbis/pull/83). Kalan: mimari genel bakış, AI modülü ADR taslağı, kabul raporu.
+**Durum: ✔ tamamlandı.** PR'lar: [#77](https://github.com/Serhat-92/orbis/pull/77), [#78](https://github.com/Serhat-92/orbis/pull/78), [#79](https://github.com/Serhat-92/orbis/pull/79), [#80](https://github.com/Serhat-92/orbis/pull/80), [#81](https://github.com/Serhat-92/orbis/pull/81), [#82](https://github.com/Serhat-92/orbis/pull/82), [#83](https://github.com/Serhat-92/orbis/pull/83), [#86](https://github.com/Serhat-92/orbis/pull/86), [#87](https://github.com/Serhat-92/orbis/pull/87), [#88](https://github.com/Serhat-92/orbis/pull/88), [#89](https://github.com/Serhat-92/orbis/pull/89), [#90](https://github.com/Serhat-92/orbis/pull/90) ve bu kabul PR'ı.
+
+Kabul kanıtı (İngilizce bir okur yalnızca belgelerle kurulum, lab taraması ve plugin yazımını
+tamamlayabiliyor; komut blokları CI'da yürütülüyor):
+
+| Okurun işi | Belge | CI'da nasıl kanıtlanıyor |
+|---|---|---|
+| Kurulum | `docs/en/install.md` | `guide-walk` işi: temiz ortama yalnızca wheel, sonra sayfadaki işaretli komutlar (`--lang en`) |
+| Lab taraması | `docs/en/quickstart.md` | `integration` işi: wheel ile, lab'a karşı; üç tarama tamamlanıyor (`--in-repo --lang en`) |
+| Plugin yazımı | `docs/en/plugin-guide/01-getting-started.md` | `guide-walk` işi: şablon → `rename.py` → sözleşme testleri → kurulum → sahte araçla tarama |
+| İki dilin ayrışmaması | hızlı başlangıç ve plugin rehberi 01 (tr ↔ en) | `tests/unit/test_doc_walk.py`: işaretli komutlar iki dilde aynı (`PAIRS`) |
+| Boş yürüyüş olmaması | CI'daki her `--doc` | `test_every_document_ci_walks_has_marked_blocks` |
+
+İngilizce belgeler: README, kurulum, hızlı başlangıç, CLI başvurusu (komut ağacından üretilir,
+kayma testli) ve CLI temelleri, kararlılık taahhüdü, plugin rehberi (01–10), `plugins.md`, KB
+yazımı, lab, üçüncü taraf lisanslar, mimari genel bakış; `SECURITY.md` ve `CONTRIBUTING.md` iki
+dilli. AI modülü: ADR-014 taslağı (kod yok, `orbis.ai` yok).
+
+Bilerek çevrilmeyenler (karar 2026-12-20): ADR-001…013, faz planları, roadmap, risk kaydı,
+araştırma, demo kayıtları, CHANGELOG (kayıt ve iç çalışma belgeleri); özellik belgeleri
+(`workflows`, `tui`, `reports`, `replay`, `correlation-l3`, `performance`, plugin README'leri)
+v1.x'e.
+
+CI'da yürütülmeyen komut blokları: README'lerin komut özetleri (yer tutuculu örnekler),
+kurulum sayfasındaki klonlama/`pip install` (yürüyüş wheel'i kendisi kurar) ve `doctor`
+(araçsız ortamda çıkış 1), özellik belgelerindeki örnekler.
 
 - **Kapsam:**
   - İngilizce çekirdek belgeler: README, kurulum, hızlı başlangıç, CLI başvurusu,

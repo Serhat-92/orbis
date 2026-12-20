@@ -4,7 +4,7 @@ Türkçe: [Plugin rehberi](../../plugin-guide/README.md)
 
 This guide shows how to write an adapter for a new tool as a separate package, without
 touching orbis's source code. A plugin connects to the core only through
-[`orbis.sdk`](../../plugins.md#plugin-yazmak-orbissdk) (in Turkish); `orbis plugin test` checks
+[`orbis.sdk`](../plugins.md#writing-a-plugin-orbissdk); `orbis plugin test` checks
 the contract.
 
 | Chapter | Topic |

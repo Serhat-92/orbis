@@ -27,7 +27,7 @@ yanlış alarm vermez.
 
 ## Durum
 
-`v0.6.0` — Faz 6 (Plugin ekosistemi): yeni araç adaptörleri çekirdeğe dokunmadan, ayrı paketler
+`v1.0.0rc1` (sürüm adayı; v1.0.0'a kadar pre-alpha). Faz 6 (Plugin ekosistemi): yeni araç adaptörleri çekirdeğe dokunmadan, ayrı paketler
 olarak yazılır ([plugin rehberi](docs/plugin-guide/README.md), şablon `templates/plugin/`,
 `orbis.sdk`, `orbis plugin test` ile 15 sözleşme kuralı). Örnek topluluk adaptörleri:
 [Subfinder](plugins/orbis-subfinder/README.md) ve [Nuclei](plugins/orbis-nuclei/README.md).

@@ -42,7 +42,7 @@ from orbis.tui.actions.workflow import (
     WorkflowRunScreen,
 )
 from orbis.tui.app import OrbisApp
-from tests.tui_support import settle, wait_until
+from tests.tui_support import focus, settle, wait_until
 
 SIZE = (130, 45)
 
@@ -346,7 +346,7 @@ async def test_workflow_start_approve_from_tui(lab: Application) -> None:
         assert isinstance(form, StartWorkflowScreen)
         form.query_one("#template").value = "web-recon-basic"  # type: ignore[attr-defined]
         await settle(tui, pilot)
-        form.query_one("#in-target").focus()
+        await focus(tui, pilot, form.query_one("#in-target"))
         await type_text(pilot, "192.0.2.10")
         await pilot.press("ctrl+s")
         await wait_for(
@@ -389,7 +389,7 @@ async def test_paused_run_decline_and_cancel(lab: Application, tmp_path: Path) -
         await pilot.press("w")
         await settle(tui, pilot)
         table = tui.query_one("#runs", DataTable)
-        table.focus()
+        await focus(tui, pilot, table)
         await pilot.press("enter")
         await wait_until(
             tui,

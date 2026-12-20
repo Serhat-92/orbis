@@ -170,12 +170,28 @@ async def settle(app: Any, pilot: Any, timeout: float = 30.0) -> None:
             raise AssertionError(_report(app, rounds, quiet, time.monotonic() - start))
 
 
+def state_of(app: Any) -> str:
+    """Zaman aşımı iletisinde "son durum": etkin ekran, odaktaki widget, worker'lar, kuyruk."""
+    focused = app.focused
+    where = f"{type(focused).__name__}#{focused.id}" if focused is not None else None
+    return f"ekran={type(app.screen).__name__} odak={where} {_pending(app)}"
+
+
 async def wait_until(
-    app: Any, pilot: Any, cond: Callable[[], bool], what: str, timeout: float = 30.0
+    app: Any,
+    pilot: Any,
+    cond: Callable[[], bool],
+    what: str,
+    timeout: float = 30.0,
+    state: Callable[[], str] | None = None,
 ) -> None:
     """Koşul doğru olana kadar bekle. Her turda ``pilot.pause(0)`` (deterministik kuyruk
     boşaltma) yapılır ve koşul yoklanır; uzun süren bir worker'ın bitmesi beklenmez (ör. iptal
-    edilecek bir tarama). Koşul doğrulanınca ekran bir kez daha işlenir. Zaman sınırı emniyettir."""
+    edilecek bir tarama). Koşul doğrulanınca ekran bir kez daha işlenir. Zaman sınırı emniyettir.
+
+    Zaman aşımında ileti beklenen koşulu (``what``) ve son durumu yazar: ``state`` verilmişse
+    onun çıktısı (ör. imleç satırı, ekrandaki metin), ek olarak ``state_of`` (ekran, odak,
+    worker'lar, kuyruk)."""
     deadline = time.monotonic() + timeout
     while True:
         await pilot.pause(0)
@@ -183,5 +199,23 @@ async def wait_until(
             await pilot.pause(0)
             return
         if time.monotonic() > deadline:
-            raise AssertionError(f"zaman aşımı: {what}")
+            extra = f" {state()}" if state is not None else ""
+            raise AssertionError(
+                f"zaman aşımı ({timeout:.0f} sn): {what} — son durum:{extra} {state_of(app)}"
+            )
         await asyncio.sleep(POLL)  # yoklama aralığı; sonuç koşula bağlı, süreye değil
+
+
+async def focus(app: Any, pilot: Any, widget: Any, timeout: float = 30.0) -> None:
+    """Widget'a odak ver ve odağın gerçekten ona geçmesini bekle.
+
+    ``Widget.focus()`` odağı hemen değil ``call_later`` ile verir. Ardından basılan tuşların bu
+    widget'a gitmesi için test önce odağın geçtiğini görmelidir."""
+    widget.focus()
+    await wait_until(
+        app,
+        pilot,
+        lambda: app.focused is widget,
+        f"odak {type(widget).__name__}#{widget.id}",
+        timeout,
+    )

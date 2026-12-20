@@ -25,7 +25,7 @@ from orbis.tui.panes.base import Pane
 from orbis.workflow.loader import load_workflow
 from orbis.workflow.state import RunState, TaskState
 from tests.report_fixtures import build, normalize
-from tests.tui_support import settle, wait_until
+from tests.tui_support import focus, settle, wait_until
 
 GOLDEN = Path(__file__).parents[1] / "golden" / "tui"
 EK_D = Path(__file__).parents[1] / "fixtures" / "workflows" / "web-recon-basic.yaml"
@@ -140,7 +140,7 @@ async def test_assets_tree_navigation_shows_details(rich: Application, tmp_path:
     async with tui.run_test(size=SIZE) as pilot:
         await open_tab(tui, pilot, "a")
         tree = tui.query_one("#tree", Tree)
-        tree.focus()
+        await focus(tui, pilot, tree)
         detail = tui.query_one("#detail", Static)
         assert "Zaman çizelgesi" in str(detail.render())
         assert "ilk görülme" in screen_text(tui, tmp_path)
@@ -148,8 +148,13 @@ async def test_assets_tree_navigation_shows_details(rich: Application, tmp_path:
         await settle(tui, pilot)
         assert "Ürün / Sürüm" in screen_text(tui, tmp_path)
         await pilot.press("down", "down")  # klavye: endpoint
-        await settle(tui, pilot)
-        assert "Durum kodu" in screen_text(tui, tmp_path)
+        await wait_until(
+            tui,
+            pilot,
+            lambda: "Durum kodu" in screen_text(tui, tmp_path),
+            "ayrıntı endpoint'i gösteriyor",
+            state=lambda: f"imleç={tree.cursor_line}",
+        )
 
 
 async def test_scan_detail_command_is_masked(rich: Application, tmp_path: Path) -> None:
@@ -157,9 +162,15 @@ async def test_scan_detail_command_is_masked(rich: Application, tmp_path: Path) 
     async with tui.run_test(size=SIZE) as pilot:
         await open_tab(tui, pilot, "s")
         table = tui.query_one("#scans-table", DataTable)
-        table.focus()
+        await focus(tui, pilot, table)
         await pilot.press("down")  # 0004 ffuf
-        await settle(tui, pilot)
+        await wait_until(
+            tui,
+            pilot,
+            lambda: "Tarama 0004" in screen_text(tui, tmp_path),
+            "tarama ayrıntısı 0004'ü gösteriyor",
+            state=lambda: f"imleç={table.cursor_row} satır={table.row_count}",
+        )
         text = screen_text(tui, tmp_path)
         assert "Tarama 0004" in text and "***REDACTED***" in text
         assert "s3cr3t-token" not in text and "abc123" not in text
@@ -170,9 +181,15 @@ async def test_findings_selection_loads_history(rich: Application, tmp_path: Pat
     async with tui.run_test(size=SIZE) as pilot:
         await open_tab(tui, pilot, "f")
         table = tui.query_one("#findings-table", DataTable)
-        table.focus()
+        await focus(tui, pilot, table)
         await pilot.press("down")
-        await settle(tui, pilot)
+        await wait_until(
+            tui,
+            pilot,
+            lambda: "F-0002" in screen_text(tui, tmp_path),
+            "bulgu ayrıntısı F-0002'yi gösteriyor",
+            state=lambda: f"imleç={table.cursor_row} satır={table.row_count}",
+        )
         text = screen_text(tui, tmp_path)
         assert "F-0002" in text and "false_positive" in text
         assert "özel 404 <i>sayfası</i>" in text  # durum notu, düz metin
@@ -189,7 +206,7 @@ async def test_scope_check_from_screen(rich: Application) -> None:
     async with tui.run_test(size=SIZE) as pilot:
         await open_tab(tui, pilot, "p")
         box = tui.query_one("#target", Input)
-        box.focus()
+        await focus(tui, pilot, box)
         decision = tui.query_one("#decision", Static)
         await pilot.press(*"203.0.113.5", "enter")
         # Karar bir worker'da hesaplanır ve call_from_thread ile yazılır: karar görünene kadar
@@ -213,10 +230,18 @@ async def test_settings_opens_another_workspace_in_session(
     async with tui.run_test(size=SIZE) as pilot:
         await open_tab(tui, pilot, "g")
         table = tui.query_one("#workspaces", DataTable)
-        table.focus()
+        await focus(tui, pilot, table)
         names = [str(table.get_row_at(i)[0]) for i in range(table.row_count)]
         await pilot.press(*(["down"] * names.index("ikinci")), "enter")
-        await settle(tui, pilot)
+        await wait_until(
+            tui,
+            pilot,
+            lambda: tui.bridge.application.layout.name == "ikinci",
+            "oturum ikinci workspace'e geçti",
+            state=lambda: (
+                f"imleç={table.cursor_row} workspace={tui.bridge.application.layout.name}"
+            ),
+        )
         assert tui.bridge.application.layout.name == "ikinci"
         assert tui.query_one("#topbar").workspace == "ikinci"  # type: ignore[attr-defined]
     assert rich.workspaces.active().name == active  # kalıcı aktif workspace değişmedi
@@ -352,11 +377,18 @@ async def test_findings_table_pages(
         table = tui.query_one("#findings-table", DataTable)
         assert table.row_count == 2  # 1 bulgu + "daha fazla"
         assert f"{total - 1} bulgu daha" in screen_text(tui, tmp_path)
-        table.focus()
+        await focus(tui, pilot, table)
         table.move_cursor(row=1)
         await pilot.press("enter")
-        await settle(tui, pilot)
-        assert table.row_count == min(total, 2) + (1 if total > 2 else 0)
+        expected = min(total, 2) + (1 if total > 2 else 0)
+        await wait_until(
+            tui,
+            pilot,
+            lambda: table.row_count == expected,
+            f"bulgu tablosu {expected} satır",
+            state=lambda: f"satır={table.row_count} imleç={table.cursor_row}",
+        )
+        assert table.row_count == expected
 
 
 async def test_asset_tree_pages(
@@ -380,9 +412,32 @@ async def test_asset_tree_pages(
         assert len(hosts) == 1
         more = next(n for n in tree.root.children if isinstance(n.data, ap.More))
         assert f"{total - 1} host daha" in screen_text(tui, tmp_path)
-        tree.focus()
+        await focus(tui, pilot, tree)
         tree.move_cursor(more)
         await pilot.press("enter")
-        await settle(tui, pilot)
+
+        def host_count() -> int:
+            return sum(type(n.data).__name__ == "HostNode" for n in tree.root.children)
+
+        await wait_until(
+            tui,
+            pilot,
+            lambda: host_count() == min(total, 2),
+            f"varlık ağacı {min(total, 2)} host",
+            state=lambda: f"host={host_count()}",
+        )
         hosts = [n for n in tree.root.children if type(n.data).__name__ == "HostNode"]
         assert len(hosts) == min(total, 2)
+
+
+async def test_wait_until_timeout_names_the_condition_and_last_state(rich: Application) -> None:
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        with pytest.raises(AssertionError) as exc:
+            await wait_until(
+                tui, pilot, lambda: False, "olmayacak koşul", timeout=0.2, state=lambda: "imleç=7"
+            )
+    message = str(exc.value)
+    assert "olmayacak koşul" in message
+    assert "son durum: imleç=7" in message
+    assert "ekran=" in message and "odak=" in message and "worker=" in message

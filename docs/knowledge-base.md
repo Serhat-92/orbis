@@ -1,5 +1,7 @@
 # Bilgi tabanı (KB): girdi yazma
 
+English: [Knowledge base](en/knowledge-base.md)
+
 KB, orbis'in önizlemede, `orbis kb` komutlarında ve TUI'de gösterdiği parametre, araç ve hata
 açıklamalarıdır (spec 5.7). Kod değil veridir: kod bilmeyen bir katkıcı da girdi ekleyebilir.
 

@@ -88,8 +88,7 @@ For the core tools (nmap, httpx, dnsx, ffuf, gobuster, whatweb), the supported p
 each flag above; Turkish and English text in each entry (every Turkish field has its English
 field); a reason for forbidden flags; a verification mark on each entry (`verified`: the tool's
 help, man page or official documentation, and the tool's version; an entry that could not be
-verified has `verified: false`). Details: [knowledge-base.md](../knowledge-base.md) (in
-Turkish).
+verified has `verified: false`). Details: [knowledge-base.md](knowledge-base.md).
 
 Community plugins (nuclei, subfinder) carry their own KB; this criterion does not apply to
 them. KB texts are not promised: an entry for a parameter stays, but its text can change.

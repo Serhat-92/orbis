@@ -1,13 +1,15 @@
 # Plugin'ler: kurulum, güven, doğrulama
 
+English: [Plugins](en/plugins.md)
+
 orbis'e yeni araç adaptörleri Python paketleriyle eklenir (`orbis.plugins` entry point grubu,
-spec 6.5). Plugin yazma rehberi ve SDK Faz 6'nın sonraki dallarında gelir
-([plan](plans/faz-6.md)); bu sayfa **kullanıcı** tarafını anlatır.
+spec 6.5). Bu sayfa **kullanıcı** tarafını anlatır; plugin yazmak için
+[plugin rehberi](plugin-guide/README.md).
 
 > ⚠ **Python plugin'leri platformla aynı süreçte ve aynı yetkide çalışır.** Bir plugin
 > dosyalarınızı okuyabilir, ağa çıkabilir, süreç başlatabilir; orbis bunu engellemez. Güven
 > seviyeleri bir **onay kapısıdır**, sandbox değildir (T5). Yalnızca güvendiğiniz paketleri
-> onaylayın. Gerçek izolasyon Faz 6'nın araştırma konusudur.
+> onaylayın. Gerçek izolasyon Faz 6'da araştırıldı, v1.1'e planlandı (ADR-010, ADR-011).
 
 ## Güven seviyeleri
 
@@ -24,7 +26,8 @@ plugin'lerde yok sayılır (bir plugin kendini `core` veya `verified` ilan edeme
 **Onaylanmamış bir plugin'in kodu hiç içe aktarılmaz.** `plugin list` ve `doctor` onu
 `onay bekliyor` olarak gösterir. Onay dağıtım adı **ve sürümüyle** kaydedilir
 (`~/.config/orbis/config.toml`, `plugins.acknowledged.*`); paket güncellenince onay yeniden
-istenir. `verified` kaydı şimdilik yalnızca meta veridir; imza doğrulaması yoktur.
+istenir. `verified` için orbis kurulu dosyaların özetini kayıtla karşılaştırır (ADR-012);
+uyuşmazsa plugin `community` sayılır.
 
 ## Komutlar
 
@@ -51,6 +54,7 @@ orbis plugin test ./my-plugin              # SDK sözleşme testleri (aşağıda
 | `E2006` | Kimlik çakışması: iki plugin aynı kimlik, ya da bir çekirdek adaptörün kimliği |
 | `E2007` | Plugin yüklenemedi veya Adapter sözleşmesini karşılamıyor |
 | `E2008` | `plugin install`: paket kurulu değil veya orbis plugin'i değil |
+| `E2009` | Çekirdek, plugin'in kurduğu komutu reddetti (ADR-013, aşağıda) |
 
 Bir plugin'in hatası yalnızca o plugin'i etkiler; platform ve diğer plugin'ler çalışmaya devam
 eder. Ayrıntı: `orbis kb error E2005`.

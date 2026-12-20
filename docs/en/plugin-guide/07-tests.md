@@ -10,7 +10,7 @@ orbis --json plugin test .          # machine-readable
 python -m pytest -q                 # pyproject: -p orbis.sdk.pytest_plugin --orbis-verified
 ```
 
-The list of rules: [plugins.md](../../plugins.md#sözleşme-testleri) (in Turkish). The tests do
+The list of rules: [plugins.md](../plugins.md#contract-tests). The tests do
 not run the tool and do not use the network; they do import the plugin's code.
 
 ## Fixtures and goldens

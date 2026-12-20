@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 # Dağıtım adı: PyPI'de "orbis" başka bir projeye ait. CLI komutu ve paket adı "orbis".
 name = "orbis-recon"
 version = "1.0.0rc2"
-description = "Modüler siber güvenlik keşif ve orkestrasyon platformu (yetkili testler, lab ve CTF için)"
+description = "Scope-checked, previewed and evidence-linked recon orchestration for security tools (authorized testing, labs and CTFs)"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
@@ -32,6 +32,14 @@ dependencies = [
     "dnspython>=2.6",
     "textual>=8.2.8,<8.3",  # TUI; küçük sürüm sabit (API değişiklikleri, Faz 5 riski)
 ]
+
+[project.urls]
+Homepage = "https://github.com/Serhat-92/orbis"
+Documentation = "https://github.com/Serhat-92/orbis/blob/main/docs/en/install.md"
+Source = "https://github.com/Serhat-92/orbis"
+Changelog = "https://github.com/Serhat-92/orbis/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Serhat-92/orbis/issues"
+Security = "https://github.com/Serhat-92/orbis/security/policy"
 
 [project.optional-dependencies]
 dev = [

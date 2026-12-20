@@ -1,6 +1,6 @@
 # Faz 7 planı — Profesyonel ürün (v1.0.0)
 
-Durum: **uygulamada** (kararlar 2026-12-16). Bitti: dal 1–8; G ve 9 bekliyor (her dalın başında durum satırı). Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
+Durum: **uygulamada** (kararlar 2026-12-16). Bitti: dal 1–8; dal 9 hazır (etiket G'ye bağlı); G bekliyor (14 gün) (her dalın başında durum satırı). Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
 5.9 (Replay Mode), 5.13 (AI katmanı), 6.1 (mimari ilkeler), 8.2 (korelasyon seviyeleri),
 18.5 (sürümleme ve yayın); `docs/research/plugin-isolation.md`; ADR-012 ve ADR-013 (**Kabul
 edildi**, dal 2), ADR-010 ve ADR-011 (**Önerildi**, v1.1'e ertelendi).
@@ -346,7 +346,13 @@ kurulum sayfasındaki klonlama/`pip install` (yürüyüş wheel'i kendisi kurar)
 
 ### G. `faz-7/guide-feedback` — harici katkıcı geri bildirimi
 
-**Durum: bekliyor** (harici geri bildirim gelmedi).
+**Durum: bekliyor; süre 2026-12-20 → 2027-01-03 (14 gün), sonra A** (karar 2026-12-20).
+Deneme belgesi PyPI'deki `1.0.0rc2` için güncel ve temiz ortamda adım adım denetlendi
+([contributor-trial.md](../contributor-trial.md), [English](../en/contributor-trial.md)).
+Süre içinde geri bildirim gelirse düzeltmeler ayrı küçük PR'lar olur; gelmezse bakımcının
+"süre doldu, A ile çık" kararıyla v1.0.0 bu madde **karşılanmadı** olarak kaydedilip çıkar.
+**Dondurma:** süre içinde `plugin_api` / `orbis.sdk` yüzeyi (`tests/compat/snapshots/sdk-surface.json`)
+değiştirilmez.
 
 - **Kapsam:** [contributor-trial.md](../contributor-trial.md) formundan gelen her takılma
   noktası için rehber, şablon, SDK ya da hata mesajı düzeltmesi. Çekirdek gerekiyorsa ayrı bir
@@ -359,7 +365,39 @@ kurulum sayfasındaki klonlama/`pip install` (yürüyüş wheel'i kendisi kurar)
 
 ### 9. `faz-7/closure` — v1.0.0
 
-**Durum: ☐**
+**Durum: ◐ hazır; `v1.0.0` etiketi engelli.** Engelleyici: dal G (harici deneme ya da bakımcının
+"süre doldu, A ile çık" kararı). Sürüm `1.0.0rc2`'de kalır; yükseltme ayrı "release: 1.0.0"
+PR'ıyla, bakımcı "1.0.0 çıkıyoruz" deyince.
+
+| 16.3 / dal 9 maddesi | Durum | Kanıt |
+|---|---|---|
+| Kararlı plugin API ve veri şeması taahhüdü | ✔ | [#53](https://github.com/Serhat-92/orbis/pull/53), [#56](https://github.com/Serhat-92/orbis/pull/56); `tests/compat` her PR'da yeşil |
+| Replay | ✔ | [#57](https://github.com/Serhat-92/orbis/pull/57) |
+| Tam KB (desteklenen parametreler, çeviriler) | ✔ | [#68](https://github.com/Serhat-92/orbis/pull/68), [#71](https://github.com/Serhat-92/orbis/pull/71)–[#75](https://github.com/Serhat-92/orbis/pull/75); kapsam raporu 6/6 |
+| Korelasyon Seviye 3 | ✔ | [#65](https://github.com/Serhat-92/orbis/pull/65) |
+| Performans | ✔ | [#66](https://github.com/Serhat-92/orbis/pull/66) |
+| Kapsamlı dokümantasyon | ✔ | dal 8: [#77](https://github.com/Serhat-92/orbis/pull/77)–[#91](https://github.com/Serhat-92/orbis/pull/91) |
+| Kararlı sürüm ve yayın süreci | ✔ | [#92](https://github.com/Serhat-92/orbis/pull/92), [#95](https://github.com/Serhat-92/orbis/pull/95); `1.0.0rc2` TestPyPI ve PyPI'de, attestation doğrulandı |
+| İsteğe bağlı yerel AI | kapsam dışı (karar 2026-12-16) | ADR-014 taslağı [#87](https://github.com/Serhat-92/orbis/pull/87) |
+| Faz 6 ilk maddesi: harici katkıyla doğrulama (dal G) | ☐ | 14 günlük süre; yukarıda |
+| Demo | ◐ | `docs/demo.md` v0.6.0'da kalıyor; 1.0 için lab kaydı (replay, Seviye 3, İngilizce arayüz) Docker lab gerektirir |
+| Risk kaydı | ✔ | `docs/risks.md` başlıkları güncellendi; R16 eklendi |
+| Sürüm notları | ◐ | taslak: [release-notes-1.0.0.md](../release-notes-1.0.0.md) (iki varyant) |
+| Davranış bildirimi iletişimi | ◐ | geçici yol (Security formu, "Conduct report"); ayrı adres bekleniyor |
+| `v1.0.0` etiketi | ☐ | bakımcı; release PR'ından sonra |
+
+**"release: 1.0.0" PR'ı (açılmadı; bakımcı isteyince):**
+- `pyproject.toml` `version = "1.0.0"`, `src/orbis/__init__.py` `__version__ = "1.0.0"`,
+  `uv.lock` projenin kendi satırı.
+- `CHANGELOG.md`: `## [1.0.0] - <tarih>`; `docs/release-notes-1.0.0.md`'deki seçilen varyantla
+  notlar bu bölüme taşınır, taslak dosya silinir.
+- "pre-alpha" ifadeleri: README, README.tr, `docs/en/install.md`; `docs/releasing.md`'deki
+  "v1.0.0'dan önce" notları; sınıflandırıcı `Development Status :: 2 - Pre-Alpha` →
+  `5 - Production/Stable`.
+- `SECURITY.md`'ye desteklenen sürümler tablosu (1.x destekli, 0.x değil).
+- `tests/compat`: sürüme bağlı bir şey yok (1.0.0rc1 ve rc2'de denetlendi); rapor golden'ları
+  sürümden bağımsız.
+- Denetim: `python scripts/release_check.py v1.0.0` geçmeli.
 
 16.3 bitti kontrolü (kanıtla), uyumluluk testlerinin tamamı yeşil, demo, risk kaydı, sürüm
 notları, `v1.0.0` etiketi (bakımcı onayıyla). Tahmin: 0,5 hafta.

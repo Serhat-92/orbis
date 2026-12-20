@@ -38,8 +38,8 @@ Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugi
 | 6 `faz-7/performance` — büyük workspace'ler ([performance.md](performance.md)) | ✔ [#66](https://github.com/Serhat-92/orbis/pull/66) |
 | 7 `faz-7/release-process` — PyPI trusted publishing ve attestation (yayın: bakımcı) | ✔ [#92](https://github.com/Serhat-92/orbis/pull/92); `1.0.0rc1` [TestPyPI](https://test.pypi.org/project/orbis-recon/1.0.0rc1/)'de, attestation doğrulandı ([çalışma](https://github.com/Serhat-92/orbis/actions/runs/50631324610)) |
 | 8 `faz-7/docs` — İngilizce çekirdek belgeler | ✔ [#77](https://github.com/Serhat-92/orbis/pull/77), [#78](https://github.com/Serhat-92/orbis/pull/78), [#79](https://github.com/Serhat-92/orbis/pull/79), [#80](https://github.com/Serhat-92/orbis/pull/80), [#81](https://github.com/Serhat-92/orbis/pull/81), [#82](https://github.com/Serhat-92/orbis/pull/82), [#83](https://github.com/Serhat-92/orbis/pull/83), [#86](https://github.com/Serhat-92/orbis/pull/86), [#87](https://github.com/Serhat-92/orbis/pull/87), [#88](https://github.com/Serhat-92/orbis/pull/88), [#89](https://github.com/Serhat-92/orbis/pull/89), [#90](https://github.com/Serhat-92/orbis/pull/90); kabul kanıtı: [plan](plans/faz-7.md#8-faz-7docs--kapsamlı-dokümantasyon) |
-| G `faz-7/guide-feedback` — harici katkıcı geri bildirimi | bekliyor |
-| 9 `faz-7/closure` — v1.0.0 | ☐ |
+| G `faz-7/guide-feedback` — harici katkıcı geri bildirimi | bekliyor; süre 2027-01-03, sonra A ([deneme](contributor-trial.md)) |
+| 9 `faz-7/closure` — v1.0.0 | ◐ hazır; `v1.0.0` etiketi dal G'ye bağlı ([plan](plans/faz-7.md#9-faz-7closure--v100)) |
 
 ## Faz 6 (v0.6.0) durumu
 

@@ -45,10 +45,14 @@ ettiğinde (ör. resmî bir hesap ya da bir etkinlikte atanmış temsilci olarak
 
 ## Bildirim
 
-> **İletişim adresi henüz belirlenmedi; bakımcı tarafından eklenecek.**
+> **Geçici yol (ayrı bir iletişim adresi açılana kadar):** davranış bildirimlerini GitHub'da
+> deponun **Security → Report a vulnerability** formuyla gönderin ve başlığa
+> **"Conduct report"** yazın. Bu form yalnızca bakımcılara görünür. Bu yol geçicidir: davranış
+> bildirimleri için ayrı bir adres açıldığında burada yazacak ve bu metin kaldırılacaktır.
 >
-> *(TODO bakımcı: davranış bildirimleri için bir iletişim yolu. Güvenlik açıkları için kullanılan
-> GitHub özel bildirim yolu ([SECURITY.md](SECURITY.md)) davranış bildirimleri için uygun değildir.)*
+> *English:* until a dedicated contact is set up, send conduct reports through the repository's
+> **Security → Report a vulnerability** form with **"Conduct report"** in the title. Only the
+> maintainers can see it. This is temporary; a dedicated address will replace it.
 
 Tüm şikâyetler gecikmeden ve adil biçimde incelenir. Bakımcılar, bildirimde bulunan kişinin
 gizliliğine ve güvenliğine saygı göstermekle yükümlüdür.

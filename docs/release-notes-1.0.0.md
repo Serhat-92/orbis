@@ -1,0 +1,99 @@
+# orbis 1.0.0 — release notes (DRAFT)
+
+> **Draft, not released.** The version is still `1.0.0rc2`. This text moves into the
+> CHANGELOG `[1.0.0]` section in the "release: 1.0.0" PR, after the maintainer decides to ship.
+> **Choose one of the two variants** in "Outside contributor check" and delete the other.
+> Türkçe özet: sayfanın sonunda.
+
+orbis 1.0.0 is the first stable release of orbis, a reconnaissance and orchestration CLI for
+security tools that is scope-checked, previewed and evidence-linked. Use it only on systems you
+own or are authorized to test.
+
+## Install
+
+```bash
+pip install orbis-recon
+```
+
+orbis does not bundle the external tools (Nmap, FFUF, WhatWeb, httpx, Gobuster, DNSx); see the
+[installation guide](en/install.md). Every release file on PyPI has a PEP 740 attestation from
+`Serhat-92/orbis` (`release.yml`); see [releasing](en/releasing.md) for how to verify it.
+
+## The stability promise starts here
+
+From 1.0.0 on, for all of 1.x, these do not break: the `orbis.sdk` surface and `plugin_api`
+"1", the plugin manifest schema, the workspace schema (with automatic migration), CLI exit
+codes, `E####` error codes, the `--json` output of 8 commands and the JSON report schema.
+Details and the tests that guard them: [stability promise](en/stability.md).
+
+## What is new since 0.6.0
+
+- **Replay:** parse stored raw output again, with a newer parser, without touching the target.
+- **Full knowledge base:** every supported parameter of the six core tools explained in English
+  and Turkish, checked against each tool's own help; forbidden flags explain why.
+- **Correlation level 3:** "these two assets may be the same" suggestions (certificate, body
+  and favicon hashes); never merged automatically.
+- **Large workspaces:** incremental derivation, streaming reports, paging in the TUI; measured
+  targets in [performance.md](performance.md) (in Turkish).
+- **English documentation:** README, installation, quickstart, CLI reference, stability
+  promise, plugin guide, architecture overview, and more.
+- **Release process:** signed tags, trusted publishing, attestations, and checks after
+  publishing.
+- **Hardening:** the core validates every command a plugin builds (ADR-013); more raw flags of
+  httpx, dnsx, ffuf, gobuster and whatweb are forbidden because they read files, write files or
+  reach hosts outside the scope.
+
+## Breaking changes since 0.6.0
+
+- **Workspace schema 7 → 10** (replay, correlation suggestions, indexes). Old workspaces are
+  migrated automatically, with a backup first. Downgrading is not supported.
+- **`--json` fixes made before the promise froze them:**
+  - `orbis --json scope check` now prints JSON (it used to print text).
+  - Timestamps in `--json` output are ISO 8601 with explicit UTC (`2026-12-16T11:57:49.707413Z`).
+  - Timestamps in the JSON report are explicit UTC.
+  - `workflow status` (list) gives `workflow` as `id@version`, like the single view.
+  - A missing `reason` is `null`, not `""`.
+
+## Outside contributor check
+
+<!-- VARIANT A — feedback arrived. Keep this block and delete variant B. -->
+**Variant A (feedback arrived).** An outside contributor wrote an adapter for `<tool>` as a
+separate package, using only the plugin guide and `orbis.sdk`, without changing the core. Their
+feedback led to these fixes: `<PRs>`.
+
+<!-- VARIANT B — no feedback by 2027-01-03. Keep this block and delete variant A. -->
+**Variant B (no feedback).** The Phase 6 criterion "another developer can build an adapter
+without changing the core, confirmed by an outside contribution" is **not met yet**. CI walks
+the plugin guide end to end on every change and two community adapters (Nuclei, Subfinder) are
+built only on `orbis.sdk`, which shows it is technically possible; an outside confirmation is
+still missing. The trial is open: [contributor-trial.md](en/contributor-trial.md).
+
+## Known limits
+
+- **Plugins are full code:** approving a plugin runs its code with orbis's rights. `verified`
+  is a review mark, not a sandbox. A plugin host and a Linux sandbox are planned for 1.1
+  (ADR-010, ADR-011).
+- **Scope bypass through a malicious plugin** is only partly reduced: the core re-validates
+  every command, but in-process code could change the validation too.
+- A plugin's **dependency tree** is not covered by approval or by `verified`.
+- Some tools make **their own network probes** that cannot be turned off; these are
+  documented.
+- Each core tool has real lab fixtures for **one** version only.
+- Reports and some `orbis diff` texts are in Turkish only.
+- Only Linux is tested.
+- The optional local AI module is not part of 1.0 (decision of 2026-12-16; ADR-014 draft).
+- Some TUI tests fail rarely under load (R16); the product is not affected.
+
+Full list of changes: [CHANGELOG](../CHANGELOG.md).
+
+---
+
+## Türkçe özet
+
+orbis 1.0.0 ilk kararlı sürümdür; kararlılık taahhüdü bu sürümle başlar
+([stability.md](stability.md)). Kurulum: `pip install orbis-recon`. 0.6.0'dan bu yana yenilikler:
+replay, tam KB (Türkçe ve İngilizce), korelasyon Seviye 3 önerileri, büyük workspace'ler,
+İngilizce belgeler, imzalı ve attestation'lı yayın süreci, plugin komutlarının çekirdekte
+yeniden doğrulanması. Kırıcı değişiklikler: workspace şeması 7 → 10 (otomatik göç, geri göç yok)
+ve taahhütten önce yapılan `--json` düzeltmeleri. Harici katkıcı doğrulaması için yukarıdaki iki
+varyanttan biri seçilir. Bilinen sınırlar yukarıdaki listede.

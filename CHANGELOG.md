@@ -4,6 +4,15 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 8: İngilizce belgeler tamamlandı)
+- Onaylanan çeviri listesi: `SECURITY.md` ve `CONTRIBUTING.md` iki dilli; `docs/en/plugins.md`,
+  `docs/en/knowledge-base.md`, `docs/en/cli.md`, `docs/en/lab.md`, `docs/en/third-party.md`;
+  plugin şablonu README iki dilli; ADR-014 taslağı (isteğe bağlı AI modülü, kod yok).
+- Kurulum sayfasının işaretli komutları CI'da (`guide-walk`) İngilizce arayüzle yürünür; CI'da
+  yürünen her belgenin işaretli blok taşıdığını denetleyen test.
+- Türkçe belgelerde eski bilgiler düzeltildi: `plugins.md` (rehber/SDK, izolasyon, `verified`
+  doğrulaması; `E2009`), `cli.md` (KB çıktısı artık iki dilli).
+
 ### Added (Faz 7 dal 8: mimari genel bakış)
 - `docs/en/architecture.md`: ana parçalar ve paketleri, bir taramanın akışı (önizleme → onay →
   çalıştırma → ayrıştırma → türetme), workspace'te verinin yeri, tasarımı bir arada tutan

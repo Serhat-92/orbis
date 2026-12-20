@@ -75,6 +75,7 @@ jobs:
       - run: uv build --wheel -o dist
       - run: python scripts/guide_walk.py --wheel "dist/orbis_recon-*.whl" --lang tr --doc docs/plugin-guide/01-baslangic.md
       - run: python scripts/guide_walk.py --wheel "dist/orbis_recon-*.whl" --lang en --doc docs/en/plugin-guide/01-getting-started.md
+      - run: python scripts/guide_walk.py --wheel "dist/orbis_recon-*.whl" --lang en --doc docs/en/install.md
 
   plugin-isolation:
     # Faz 6, 16.3: plugin değişikliği çekirdeğe (src/orbis) dokunmaz; çekirdek eki ayrı PR'dır.

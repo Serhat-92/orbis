@@ -105,3 +105,14 @@ def test_existing_guide_still_passes_the_stricter_check(walk: ModuleType) -> Non
 def test_only_tool_paths_reach_the_walk(walk: ModuleType, name: str, passed: bool) -> None:
     """Yürüyüşe ortamdan yalnızca vekil ayarları ve araç yolları geçer; jeton geçmez."""
     assert bool(walk.PASS_ENV_PATTERN.fullmatch(name)) is passed
+
+
+def test_every_document_ci_walks_has_marked_blocks(walk: ModuleType) -> None:
+    """CI'daki her ``guide_walk.py --doc`` belgesi var ve işaretli blok taşıyor (boş yürüyüş yok)."""
+    import re
+
+    ci = (REPO / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    docs = re.findall(r"guide_walk\.py [^\n]*--doc (\S+)", ci)
+    assert len(docs) >= 5, docs
+    for doc in docs:
+        assert walk.walk_blocks((REPO / doc).read_text(encoding="utf-8")), doc

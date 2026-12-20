@@ -4,6 +4,12 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Added (Faz 7 dal 8: mimari genel bakış)
+- `docs/en/architecture.md`: ana parçalar ve paketleri, bir taramanın akışı (önizleme → onay →
+  çalıştırma → ayrıştırma → türetme), workspace'te verinin yeri, tasarımı bir arada tutan
+  kurallar (tek süreç kapısı, kapsam kararı, varsayılan ret, plugin çıktısına güvenmeme). İngilizce
+  README'den bağlantı.
+
 ### Added (Faz 7 dal 8: İngilizce plugin rehberi, 2/2)
 - `docs/en/plugin-guide/` 06–10 (KB, test, yayın, güven, verified); İngilizce rehber artık tam.
   Türkçe rehberde iki eski bilgi düzeltildi: sözleşme kuralı sayısı 15 (07; "14" yazıyordu) ve

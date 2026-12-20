@@ -60,6 +60,7 @@ schema, exit and error codes, the `--json` output of 8 commands, the JSON report
 - [CLI reference](docs/en/cli-reference.md): every command and option
 - [Stability promise](docs/en/stability.md): what will not break from v1.0 on
 - [Plugin guide](docs/en/plugin-guide/README.md): add a new tool as a separate package
+- [Architecture overview](docs/en/architecture.md): the main parts and how a scan flows
 
 ## Installation
 

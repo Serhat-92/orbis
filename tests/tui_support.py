@@ -171,10 +171,13 @@ async def settle(app: Any, pilot: Any, timeout: float = 30.0) -> None:
 
 
 def state_of(app: Any) -> str:
-    """Zaman aşımı iletisinde "son durum": etkin ekran, odaktaki widget, worker'lar, kuyruk."""
+    """Zaman aşımı iletisinde "son durum": etkin ekran ve sekme, odaktaki widget, son bildirimler,
+    worker'lar, kuyruk. Bildirimler, bir tuşun yanlış sekmede işlendiğini gösterebilir (R16)."""
     focused = app.focused
     where = f"{type(focused).__name__}#{focused.id}" if focused is not None else None
-    return f"ekran={type(app.screen).__name__} odak={where} {_pending(app)}"
+    tab = getattr(app, "active_tab", None)
+    notes = [str(n.message)[:60] for n in list(getattr(app, "_notifications", ()))[-3:]]
+    return f"ekran={type(app.screen).__name__} sekme={tab} odak={where} bildirim={notes} {_pending(app)}"
 
 
 async def wait_until(
@@ -219,3 +222,37 @@ async def focus(app: Any, pilot: Any, widget: Any, timeout: float = 30.0) -> Non
         f"odak {type(widget).__name__}#{widget.id}",
         timeout,
     )
+
+
+async def show_tab(app: Any, pilot: Any, key: str, timeout: float = 30.0) -> None:
+    """Sekme tuşuna bas ve sekme gerçekten hazır olana kadar bekle: etkin, yüklü ve (sekmenin bir
+    ana tablosu/ağacı varsa) odak onda. Ardından gelen tuş (ör. ``n``) bu sekmeye göre işlenir.
+
+    Neden: ``n`` uygulama düzeyinde bir bağlamadır ve etkin sekmenin ``action_new``'ine gider;
+    sekme geçişi tamamlanmadan işlenirse form açılmaz (R16, ``test_workflow_start_approve_from_tui``).
+    """
+    from orbis.tui.app import TABS  # yalnızca TUI testleri kullanır
+
+    tab = next(t for t, k, *_ in TABS if k == key)
+    await pilot.press(key)
+    pane = app.pane(tab)
+
+    def ready() -> bool:
+        if app.active_tab != tab or not getattr(pane, "loaded", True):
+            return False
+        targets = [
+            w
+            for w in pane.query("DataTable, Tree")
+            if getattr(w, "show_cursor", True) and w.can_focus
+        ]
+        return not targets or app.focused is targets[0]
+
+    await wait_until(
+        app,
+        pilot,
+        ready,
+        f"sekme {tab} hazır (etkin, yüklü, odak ana tabloda)",
+        timeout,
+        state=lambda: f"yüklü={getattr(pane, 'loaded', None)}",
+    )
+    await settle(app, pilot)

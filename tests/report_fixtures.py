@@ -72,4 +72,5 @@ def normalize(text: str, tmp: Path) -> str:
     out = _TS.sub("<ts>", out)
     out = _SHA.sub("<sha256>", out)
     out = re.sub(r'"platform_version": "[^"]+"', '"platform_version": "<version>"', out)
-    return re.sub(r"orbis \d+\.\d+\.\d+", "orbis <version>", out)
+    # Ön sürüm eki de (1.0.0rc1, 1.0.0b2): golden sürümden bağımsız kalır.
+    return re.sub(r"orbis \d+\.\d+\.\d+(?:(?:a|b|rc)\d+)?", "orbis <version>", out)

@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 # Dağıtım adı: PyPI'de "orbis" başka bir projeye ait. CLI komutu ve paket adı "orbis".
 name = "orbis-recon"
-version = "0.6.0"
+version = "1.0.0rc1"
 description = "Modüler siber güvenlik keşif ve orkestrasyon platformu (yetkili testler, lab ve CTF için)"
 readme = "README.md"
 license = "Apache-2.0"
@@ -91,6 +91,8 @@ extend-immutable-calls = ["typer.Option", "typer.Argument", "orbis.i18n._"]
 "scripts/check_plugin_isolation.py" = ["T201", "INP001", "TID251", "S603", "S607"]
 "scripts/check_dco.py" = ["T201", "INP001", "TID251", "S603", "S607"]
 "scripts/check_breaking.py" = ["T201", "INP001", "TID251", "S603", "S607"]
+# Yayın sonrası doğrulama (CI): yalnızca pypi-attestations çağrılır; ağ yalnızca PyPI/TestPyPI.
+"scripts/release_verify.py" = ["T201", "INP001", "TID251", "S603", "S607"]
 # Kıyaslama: her ölçüm ayrı bir süreç (zirve bellek o sürecin); ağ yok, sentetik veri.
 "scripts/bench/**" = ["E501", "T201", "INP001", "TID251", "S603", "S607"]
 "scripts/verified_entry.py" = ["T201", "INP001"]

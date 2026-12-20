@@ -4,6 +4,40 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [1.0.0rc1] - 2026-12-20
+
+v1.0.0'ın ilk sürüm adayı. Yalnızca **TestPyPI**'ye yayımlanır (PyPI'ye değil); kararlılık
+taahhüdü ([docs/stability.md](docs/stability.md)) bu sürümden itibaren geçerlidir ama v1.0.0'a
+kadar ön sürüm olarak denenir.
+
+### Bilinen sınırlar
+- **Plugin'ler tam yetkili koddur** (R7): onay bir kapıdır, yalıtım değildir. Plugin host ve
+  Linux sandbox (ADR-010, ADR-011) v1.1'de.
+- **Kapsam atlatma** (R13) kısmen azaltıldı: çekirdek her `CommandSpec`'i yeniden doğrular
+  (ADR-013); süreç içi **kötü niyetli** bir plugin bu doğrulamayı da değiştirebilir.
+- **Plugin bağımlılık ağacı** (R14) onay ve `verified` özetine dahil değil.
+- **Araçların kendi ağ yoklamaları** (R15): bazı araçlar kapatılamayan bir dış DNS yoklaması
+  yapar; belgelendi.
+- **Harici katkı doğrulanmadı:** "başka bir geliştirici çekirdeğe dokunmadan adaptör yazabiliyor"
+  maddesi (Faz 6, dal G) harici geri bildirim bekliyor.
+- Her çekirdek araç için **tek bir sürümün** gerçek lab çıktısı fixture olarak var (Nmap 7.993,
+  FFUF 2.1/v2.3.0, WhatWeb 0.6.4, httpx 1.13.0, Gobuster 3.8.2, DNSx 1.3.1).
+- Raporlar ve bazı `orbis diff` metinleri yalnızca Türkçe.
+- Yalnızca Linux test edilir (CI: Ubuntu).
+- İsteğe bağlı yerel AI bu sürümde yok (karar 2026-12-16; ADR-014 taslağı).
+
+### Added (Faz 7 dal 7: yayın süreci)
+- `.github/workflows/release.yml`: yalnızca `v*` etiketinden; `verify` (etiket biçimi,
+  `pyproject.toml`, `orbis.__version__` ve CHANGELOG başlığı aynı sürüm) → `build` (sdist +
+  wheel, temiz venv'de duman testi) → ön sürümler TestPyPI'ye, kararlı sürümler PyPI'ye.
+  Yalnızca trusted publishing (jeton yok), PEP 740 attestation'ları, onaylı `testpypi`/`pypi`
+  environment'ları. Yayın sonrası: dizindeki dosyalar derlenenle aynı mı (sha256), attestation
+  doğrulaması (`pypi-attestations`), temiz kurulum ve duman testi; TestPyPI'den `--no-deps`,
+  bağımlılıklar yalnızca PyPI'den.
+- `scripts/release_check.py`, `scripts/release_smoke.sh`, `scripts/release_verify.py`.
+- `docs/releasing.md`, `docs/en/releasing.md`: sürüm kontrol listesi, hesap ayarları,
+  `--require-hashes` ile kurulum.
+
 ### Added (Faz 7 dal 8: İngilizce belgeler tamamlandı)
 - Onaylanan çeviri listesi: `SECURITY.md` ve `CONTRIBUTING.md` iki dilli; `docs/en/plugins.md`,
   `docs/en/knowledge-base.md`, `docs/en/cli.md`, `docs/en/lab.md`, `docs/en/third-party.md`;

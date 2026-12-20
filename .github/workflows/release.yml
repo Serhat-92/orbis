@@ -1,0 +1,183 @@
+# Yayın (Faz 7 dal 7): yalnızca bakımcının attığı imzalı `v*` etiketinden.
+#
+#   verify → build → publish-testpypi (ön sürüm) | publish-pypi (kararlı) → yayın sonrası doğrulama
+#
+# - Yayın yalnızca PyPI trusted publishing ile (OIDC; jeton ya da sır yok). PEP 740
+#   attestation'ları pypa/gh-action-pypi-publish tarafından üretilir ve yüklenir.
+# - Yayın işleri `testpypi` / `pypi` environment'larında: bakımcının onayı ve yalnızca `v*`
+#   etiketleri. `id-token: write` yalnızca bu iki işte.
+# - workflow_dispatch yok: yayın etiket dışında tetiklenemez.
+# - Ayrıntı ve kontrol listesi: docs/releasing.md (tr), docs/en/releasing.md (en).
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # Kırılırsa hiçbir şey derlenmez ve yayımlanmaz.
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Etiket biçimi, pyproject, orbis.__version__ ve CHANGELOG başlığı aynı sürüm mü
+        id: check
+        run: python scripts/release_check.py "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: sdist ve wheel
+        run: uv build --python 3.12 -o dist
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Temiz venv'de yalnızca wheel; orbis doctor ve duman testi
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          python -m venv "$RUNNER_TEMP/smoke"
+          "$RUNNER_TEMP/smoke/bin/pip" install --quiet dist/orbis_recon-"$VERSION"-py3-none-any.whl
+          PATH="$RUNNER_TEMP/smoke/bin:/usr/bin:/bin" bash scripts/release_smoke.sh "$VERSION"
+      - name: Özetler
+        run: sha256sum dist/*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish-testpypi:
+    # Yalnızca ön sürümler (a, b, rc).
+    needs: [verify, build]
+    if: needs.verify.outputs.prerelease == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/orbis-recon/${{ needs.verify.outputs.version }}/
+    permissions:
+      id-token: write # trusted publishing; yalnızca bu işte
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
+          attestations: true
+          print-hash: true
+
+  publish-pypi:
+    # Yalnızca kararlı sürümler (ön sürüm eki yok).
+    needs: [verify, build]
+    if: needs.verify.outputs.prerelease == 'false'
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/orbis-recon/${{ needs.verify.outputs.version }}/
+    permissions:
+      id-token: write # trusted publishing; yalnızca bu işte
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          attestations: true
+          print-hash: true
+
+  verify-testpypi:
+    needs: [verify, publish-testpypi]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Dizindeki dosyalar derlenenle aynı mı; attestation doğrulaması
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          python -m venv "$RUNNER_TEMP/attest"
+          "$RUNNER_TEMP/attest/bin/pip" install --quiet "pypi-attestations==0.0.32"
+          PATH="$RUNNER_TEMP/attest/bin:$PATH" python scripts/release_verify.py files \
+            --index testpypi --version "$VERSION" --dist dist/
+      - name: Temiz venv; orbis-recon yalnızca TestPyPI'den, bağımlılıklar yalnızca PyPI'den
+        # İki dizin hiçbir zaman --extra-index-url ile karıştırılmaz (bağımlılık karışıklığı).
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          pip="$RUNNER_TEMP/clean/bin/pip"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            "$pip" install --quiet --index-url https://test.pypi.org/simple/ --no-deps \
+              "orbis-recon==$VERSION" && break
+            sleep 30   # yeni sürüm dizinde birkaç dakika gecikebilir
+          done
+          "$RUNNER_TEMP/clean/bin/python" scripts/release_verify.py requirements > "$RUNNER_TEMP/reqs.txt"
+          "$pip" install --quiet --index-url https://pypi.org/simple/ -r "$RUNNER_TEMP/reqs.txt"
+          "$pip" check
+          PATH="$RUNNER_TEMP/clean/bin:/usr/bin:/bin" bash scripts/release_smoke.sh "$VERSION"
+
+  verify-pypi:
+    needs: [verify, publish-pypi]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - name: Dizindeki dosyalar derlenenle aynı mı; attestation doğrulaması
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          python -m venv "$RUNNER_TEMP/attest"
+          "$RUNNER_TEMP/attest/bin/pip" install --quiet "pypi-attestations==0.0.32"
+          PATH="$RUNNER_TEMP/attest/bin:$PATH" python scripts/release_verify.py files \
+            --index pypi --version "$VERSION" --dist dist/
+      - name: Temiz venv'de PyPI'den kurulum ve duman testi
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          python -m venv "$RUNNER_TEMP/clean"
+          for i in 1 2 3 4 5 6 7 8 9 10; do
+            "$RUNNER_TEMP/clean/bin/pip" install --quiet --index-url https://pypi.org/simple/ \
+              "orbis-recon==$VERSION" && break
+            sleep 30
+          done
+          "$RUNNER_TEMP/clean/bin/pip" check
+          PATH="$RUNNER_TEMP/clean/bin:/usr/bin:/bin" bash scripts/release_smoke.sh "$VERSION"

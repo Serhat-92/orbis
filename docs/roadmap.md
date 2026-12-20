@@ -8,7 +8,7 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 |---|---|---|
 | 1 | Depo iskeleti (pyproject, uv.lock, Ruff, Mypy, pytest, CI) | ✔ |
 | 2 | ADR-001 … ADR-006 + lisans ADR'si | ✔ |
-| 3 | Güncel araç sürümleriyle çıktı formatı doğrulaması | ◐ Nmap 7.99 ve Gobuster 3.8.2 gerçek çıktıyla; FFUF/WhatWeb/httpx belgeye göre |
+| 3 | Güncel araç sürümleriyle çıktı formatı doğrulaması | ◐ her çekirdek araç **tek sürümün** gerçek lab çıktısıyla (Nmap 7.993, FFUF 2.1 / modül v2.3.0, WhatWeb 0.6.4, httpx 1.13.0, Gobuster 3.8.2, DNSx 1.3.1; [tests/fixtures/README.md](../tests/fixtures/README.md)); ikinci sürüm yalnızca Nmap için, o da sentetik (7.94, 7.95) |
 | 4 | Normalizasyon + Hypothesis | ✔ |
 | 5 | Scope kural modeli ve değerlendirici + özellik testleri | ✔ (DNS farkındalığının temel hali dahil) |
 | 6 | CommandSpec, Adapter, Parser protokolleri | ✔ |
@@ -25,8 +25,8 @@ Kaynak: proje tanıtım dokümanı v2.0, bölüm 16 ve Ek F.
 ## Faz 7 (v1.0.0) durumu
 
 Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugin host
-(ADR-010/011) v1.1+; ADR-012 ve ADR-013 kabul edildi (dal 2); `--json` taahhüdü 7 komut; KB
-"desteklenen parametreler"; PyPI yayını bakımcıda (dal 7). İlk dal: `faz-7/stability-contract`.
+(ADR-010/011) v1.1+; ADR-012 ve ADR-013 kabul edildi (dal 2); `--json` taahhüdü 7 komut (dal 5'te
+`assets suggestions` eklendi: 8); KB "desteklenen parametreler"; PyPI yayını bakımcıda (dal 7).
 
 | Dal | Durum |
 |---|---|
@@ -35,9 +35,9 @@ Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugi
 | 3 `faz-7/replay` — en küçük işe yarar Replay | ✔ [#57](https://github.com/Serhat-92/orbis/pull/57) |
 | 4 `faz-7/kb-complete` — tam KB ve çeviri ([knowledge-base.md](knowledge-base.md)) | ✔ şema ve nmap [#68](https://github.com/Serhat-92/orbis/pull/68); httpx [#71](https://github.com/Serhat-92/orbis/pull/71), dnsx [#72](https://github.com/Serhat-92/orbis/pull/72), ffuf [#73](https://github.com/Serhat-92/orbis/pull/73), gobuster [#74](https://github.com/Serhat-92/orbis/pull/74), whatweb [#75](https://github.com/Serhat-92/orbis/pull/75); güvenlik [#67](https://github.com/Serhat-92/orbis/pull/67), [#70](https://github.com/Serhat-92/orbis/pull/70) |
 | 5 `faz-7/correlation-l3` — Seviye 3 önerileri ([correlation-l3.md](correlation-l3.md)) | ✔ [#65](https://github.com/Serhat-92/orbis/pull/65) |
-| 6 `faz-7/performance` — büyük workspace'ler ([performance.md](performance.md)) | ⧗ PR açık |
+| 6 `faz-7/performance` — büyük workspace'ler ([performance.md](performance.md)) | ✔ [#66](https://github.com/Serhat-92/orbis/pull/66) |
 | 7 `faz-7/release-process` — PyPI trusted publishing ve attestation (yayın: bakımcı) | ☐ |
-| 8 `faz-7/docs` — İngilizce çekirdek belgeler | ☐ |
+| 8 `faz-7/docs` — İngilizce çekirdek belgeler | ◐ belge yürüyüşü, CLI başvurusu, README/kurulum/hızlı başlangıç, stability, plugin rehberi: [#77](https://github.com/Serhat-92/orbis/pull/77), [#78](https://github.com/Serhat-92/orbis/pull/78), [#79](https://github.com/Serhat-92/orbis/pull/79), [#80](https://github.com/Serhat-92/orbis/pull/80), [#81](https://github.com/Serhat-92/orbis/pull/81), [#82](https://github.com/Serhat-92/orbis/pull/82), [#83](https://github.com/Serhat-92/orbis/pull/83); kalan: mimari genel bakış, AI ADR taslağı, kabul raporu |
 | G `faz-7/guide-feedback` — harici katkıcı geri bildirimi | bekliyor |
 | 9 `faz-7/closure` — v1.0.0 | ☐ |
 
@@ -176,9 +176,9 @@ Risk durumu (R5, R13): [risks.md](risks.md).
 - [x] Alembic ilk göç ve göç öncesi yedek.
 - [x] `sudo` ile tek seferlik yükseltme akışı (`--sudo`; `sudo -n`, önbellekteki kimlik, `--yes` yasak).
 - [x] Test kapsamı CI'da ölçülüyor: genel ≥ %75, çekirdek ≥ %85, parser ≥ %90 (`scripts/coverage_gate.py`).
-- [ ] Gerçek lab fixture'ları (lab ortamı Faz 2'de; şu an 7.94/7.95 elle hazırlanmış, 7.993 gerçek).
+- [x] Gerçek lab fixture'ları: Faz 2'den beri tüm çekirdek araçlar lab çıktısıyla (Nmap 7.993); 7.94/7.95 sentetik kaldı.
 - [ ] Gerçek `sudo` ile iptal testi (CI'da sahte sudo ile test ediliyor; bkz. aşağıdaki not).
-- [ ] PyPI v0.1.0 yayını ve nihai proje adı (kullanıcı kararı).
+- [ ] ~~PyPI v0.1.0 yayını~~ → Faz 7 dal 7 (ilk yayın `1.0.0rc1`, TestPyPI); dağıtım adı `orbis-recon` olarak belirlendi.
 
 ### Not: sudo ve iptal
 

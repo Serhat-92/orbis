@@ -1,6 +1,6 @@
 # Faz 7 planı — Profesyonel ürün (v1.0.0)
 
-Durum: **plan; kararlar verildi (2026-12-16)**, ilk dal `faz-7/stability-contract`. Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
+Durum: **uygulamada** (kararlar 2026-12-16). Bitti: dal 1–6; dal 8 ◐; dal 7, G, 9 bekliyor (her dalın başında durum satırı). Kaynak: proje tanıtımı v2.0, 16.3 Faz 7; 5.7 (Knowledge Base),
 5.9 (Replay Mode), 5.13 (AI katmanı), 6.1 (mimari ilkeler), 8.2 (korelasyon seviyeleri),
 18.5 (sürümleme ve yayın); `docs/research/plugin-isolation.md`; ADR-012 ve ADR-013 (**Kabul
 edildi**, dal 2), ADR-010 ve ADR-011 (**Önerildi**, v1.1'e ertelendi).
@@ -181,6 +181,8 @@ G'nin zamanı geri bildirime bağlı.
 
 ### 1. `faz-7/stability-contract` — taahhüdü yaz ve testlerle koru
 
+**Durum: ✔** [#53](https://github.com/Serhat-92/orbis/pull/53).
+
 - **Kapsam:**
   - `docs/stability.md` (yukarıdaki tablo).
   - `tests/compat/`:
@@ -199,6 +201,8 @@ G'nin zamanı geri bildirime bağlı.
 
 ### 2. `faz-7/plugin-hardening` — ADR-013, ADR-012, host'a hazır sözleşme
 
+**Durum: ✔** [#56](https://github.com/Serhat-92/orbis/pull/56).
+
 - **Kapsam:**
   - ADR-013: çekirdekte `CommandSpec` ve gözlem doğrulaması (argv[0], hedefler ⊆ kapsam kararı,
     yasak bayraklar, risk tabanı, env, yollar, gözlem şeması ve boyutu).
@@ -214,6 +218,8 @@ G'nin zamanı geri bildirime bağlı.
   bilemez; yanlış pozitif → kural "hedef benzeri değer yalnızca hedef yerinde" ile sınırlı.
 
 ### 3. `faz-7/replay` — en küçük işe yarar Replay
+
+**Durum: ✔** [#57](https://github.com/Serhat-92/orbis/pull/57).
 
 - **Kapsam:** yukarıdaki MVP. Göç: `observations.replay_id` ve replay kayıtları tablosu.
   Parser sürümlerinin birlikte yaşaması (kayıt aynı kimliğin birden çok sürümünü tutar). TUI'de
@@ -244,6 +250,8 @@ yasak bayrak düzeltmeleri [#67](https://github.com/Serhat-92/orbis/pull/67), [#
 
 ### 5. `faz-7/correlation-l3` — Seviye 3 önerileri (8.2)
 
+**Durum: ✔** [#65](https://github.com/Serhat-92/orbis/pull/65).
+
 - **Kapsam:**
   - Yeni gözlem nitelikleri: TLS sertifika parmak izi, yanıt gövdesi özeti, favicon özeti (httpx
     `-hash`/TLS alanları; lab fixture'larıyla).
@@ -257,6 +265,8 @@ yasak bayrak düzeltmeleri [#67](https://github.com/Serhat-92/orbis/pull/67), [#
 
 ### 6. `faz-7/performance` — büyük workspace'ler
 
+**Durum: ✔** [#66](https://github.com/Serhat-92/orbis/pull/66).
+
 - **Kapsam:**
   - Sentetik büyük workspace üreteci (ör. 10 bin host, 100 bin endpoint, 1 milyon gözlem).
   - Ölçüm hedefleri: tarama sonrası türetme, `diff`, `findings list`, rapor üretimi, TUI ilk
@@ -269,6 +279,8 @@ yasak bayrak düzeltmeleri [#67](https://github.com/Serhat-92/orbis/pull/67), [#
 - **Risk:** SQLite sınırları (R8) → yazma tek yazıcı; okuma tarafı optimize edilir.
 
 ### 7. `faz-7/release-process` — kararlı yayın süreci (18.5)
+
+**Durum: ☐** keşif yapıldı, uygulama bakımcının hesap adımlarını bekliyor.
 
 - **Kapsam:**
   - PyPI'ye **trusted publishing** ve PEP 740 attestation'ları (orbis-recon, ardından örnek
@@ -285,6 +297,8 @@ yasak bayrak düzeltmeleri [#67](https://github.com/Serhat-92/orbis/pull/67), [#
 
 ### 8. `faz-7/docs` — kapsamlı dokümantasyon
 
+**Durum: ◐** bitti: belge yürüyüşü ve dil eşliği [#77](https://github.com/Serhat-92/orbis/pull/77), CLI başvurusu [#78](https://github.com/Serhat-92/orbis/pull/78), [#79](https://github.com/Serhat-92/orbis/pull/79), İngilizce README/kurulum/hızlı başlangıç [#80](https://github.com/Serhat-92/orbis/pull/80), stability [#81](https://github.com/Serhat-92/orbis/pull/81), plugin rehberi [#82](https://github.com/Serhat-92/orbis/pull/82), [#83](https://github.com/Serhat-92/orbis/pull/83). Kalan: mimari genel bakış, AI modülü ADR taslağı, kabul raporu.
+
 - **Kapsam:**
   - İngilizce çekirdek belgeler: README, kurulum, hızlı başlangıç, CLI başvurusu,
     `stability.md`, plugin rehberinin İngilizcesi.
@@ -297,6 +311,8 @@ yasak bayrak düzeltmeleri [#67](https://github.com/Serhat-92/orbis/pull/67), [#
 
 ### G. `faz-7/guide-feedback` — harici katkıcı geri bildirimi
 
+**Durum: bekliyor** (harici geri bildirim gelmedi).
+
 - **Kapsam:** [contributor-trial.md](../contributor-trial.md) formundan gelen her takılma
   noktası için rehber, şablon, SDK ya da hata mesajı düzeltmesi. Çekirdek gerekiyorsa ayrı bir
   çekirdek PR'ı (plugin-isolation kuralı).
@@ -307,6 +323,8 @@ yasak bayrak düzeltmeleri [#67](https://github.com/Serhat-92/orbis/pull/67), [#
   uydurmaz.
 
 ### 9. `faz-7/closure` — v1.0.0
+
+**Durum: ☐**
 
 16.3 bitti kontrolü (kanıtla), uyumluluk testlerinin tamamı yeşil, demo, risk kaydı, sürüm
 notları, `v1.0.0` etiketi (bakımcı onayıyla). Tahmin: 0,5 hafta.

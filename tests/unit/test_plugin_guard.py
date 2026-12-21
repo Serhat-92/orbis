@@ -79,7 +79,14 @@ def ctx_for(adapter: Any, request: ScanRequest) -> SpecContext:
     extras = getattr(adapter, "core_values", None)
     core = tuple(extras(request)) if type(adapter) in BUILTIN and callable(extras) else ()
     return SpecContext.build(
-        request, WD, adapter.manifest, None, (), getattr(adapter, "target_flag", None), core
+        request,
+        WD,
+        adapter.manifest,
+        None,
+        (),
+        getattr(adapter, "target_flag", None),
+        core,
+        builtin=type(adapter) in BUILTIN,  # ScanService._built ile aynı
     )
 
 
@@ -271,3 +278,57 @@ def test_target_like(value: str) -> None:
 )
 def test_not_target_like(value: str) -> None:
     assert not looks_like_target(value)
+
+
+# ------------------------------------------------------------------ NSE (nmap betikleri)
+def _nmap_spec(*args: str) -> CommandSpec:
+    return CommandSpec(
+        tool_id="x",
+        argv=("nmap", *args, "--", "192.0.2.10"),
+        targets=("192.0.2.10",),
+        test_type=TestType.ACTIVE_DISCOVERY,
+        outputs=(),
+        timeout_s=60,
+        risk=Risk.ACTIVE,
+        requires_root=False,
+    )
+
+
+def _ctx(builtin: bool) -> SpecContext:
+    ctx = SpecContext.build(
+        ScanRequest(targets=("192.0.2.10",)), Path("/ws/scans/0001"), None, builtin=builtin
+    )
+    return dataclasses.replace(ctx, executables=frozenset({"nmap"}))
+
+
+def test_only_the_builtin_deep_expression_may_run_nse() -> None:
+    from orbis.adapters.nmap.nse import NSE_PROFILE_EXPRESSION
+
+    ok = _nmap_spec("-sV", "--script", NSE_PROFILE_EXPRESSION)
+    assert not any("NSE" in p for p in spec_problems(ok, _ctx(builtin=True)))
+    for args, builtin in [
+        (("--script", NSE_PROFILE_EXPRESSION), False),  # plugin aynı ifadeyi de kullanamaz
+        (("--script", "default"), True),
+        (("--script", NSE_PROFILE_EXPRESSION, "--script", "vuln"), True),
+        (("--script=" + NSE_PROFILE_EXPRESSION,), True),
+        (("-sC",), True),
+        (("-sVC",), True),
+        (("-nA",), True),
+        (("--script", NSE_PROFILE_EXPRESSION, "--script-args", "newtargets"), True),
+    ]:
+        problems = spec_problems(_nmap_spec(*args), _ctx(builtin=builtin))
+        assert any("NSE" in p for p in problems), (args, builtin)
+
+
+def test_nse_rule_applies_only_to_nmap() -> None:
+    spec = CommandSpec(
+        tool_id="x",
+        argv=("httpx", "-sc", "-u", "http://192.0.2.10/"),
+        targets=("http://192.0.2.10/",),
+        test_type=TestType.ACTIVE_WEB,
+        outputs=(),
+        timeout_s=60,
+        risk=Risk.ACTIVE_LIGHT,
+        requires_root=False,
+    )
+    assert not any("NSE" in p for p in spec_problems(spec, _ctx(builtin=False)))

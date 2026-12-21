@@ -104,3 +104,27 @@ def app(isolated_home: Path) -> Iterator[Application]:
     a.workspaces.init("lab")
     yield a
     a.close()
+
+
+# Güçlü onay (MÜDAHALECİ) akışı testleri için: çekirdekte INTRUSIVE üreten gerçek bir ham argüman
+# yolu kalmadı (NSE ham argümanda yasak, nmap/nse.py). Test adaptörü, nmap'in zararsız bir
+# seçeneğine (--version-all) MÜDAHALECİ risk verir; akışın kendisi (onay, --yes reddi, yazılı
+# güçlü onay) değişmeden sınanır.
+INTRUSIVE_TEST_FLAG = "--version-all"
+
+
+def intrusive_nmap_adapter():  # type: ignore[no-untyped-def]
+    from orbis.adapters.nmap.adapter import NmapAdapter
+    from orbis.core.models.enums import Risk
+
+    m = NmapAdapter().manifest
+    overrides = {**m.param_risk_overrides, INTRUSIVE_TEST_FLAG: Risk.INTRUSIVE}
+    return NmapAdapter(manifest=m.model_copy(update={"param_risk_overrides": overrides}))
+
+
+def use_intrusive_nmap(app: Application) -> None:
+    """ScanService'in kendi adaptör eşlemesinde nmap'i test adaptörüyle değiştirir
+    (``app.plugins.adapters`` her çağrıda yeni bir sözlük döndürür)."""
+    adapters = dict(app.scans.adapters)
+    adapters["nmap"] = intrusive_nmap_adapter()
+    app.scans.adapters = adapters

@@ -207,10 +207,14 @@ async def test_out_of_scope_preview_cannot_be_approved(lab: Application) -> None
 async def test_intrusive_requires_typed_strong_confirmation(
     lab: Application, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    from tests.conftest import INTRUSIVE_TEST_FLAG, use_intrusive_nmap
+
+    use_intrusive_nmap(lab)
+
     async def prepare() -> Any:
         return await lab.scans.prepare(
             "nmap",
-            ScanRequest(targets=("192.0.2.10",), raw_args=("--script", "default")),
+            ScanRequest(targets=("192.0.2.10",), raw_args=(INTRUSIVE_TEST_FLAG,)),
         )
 
     tui = OrbisApp(lab)

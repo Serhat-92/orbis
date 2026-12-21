@@ -4,6 +4,28 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### KIRICI (nmap: NSE ham argümanda yasak)
+- **KIRICI:** nmap'te ham argümanda (`--raw-args`) NSE artık yasak: `--script`, `--script-args`,
+  `--script-args-file`, `--script-updatedb`, `--script-trace`, `--script-help` (tüm yazımları:
+  tek tire, önek), `-sC`, `-A` ve kısa seçenek kümeleri (`-sVC`, `-sCV`, `-nA`, `-s C`). Önceden
+  `--script` MÜDAHALECİ riskle ve yazılı güçlü onayla çalışıyordu; bu yol kaldırıldı. Hata
+  iletisi nedeni söyler. Çekirdekte artık MÜDAHALECİ üreten gerçek bir ham argüman yolu yok;
+  güçlü onay akışı ve kodu duruyor (topluluk plugin'leri, ör. nuclei, kullanır).
+- **KIRICI:** `deep` profili `-sC` yerine `--script "default and not (external or broadcast)"`
+  kullanır (argv'de tek öğe). nmap 7.993'te `-sC`'nin varsayılan kümesinden iki betik çıkar:
+  **`http-open-proxy`** ve **`socks-open-proxy`**; ikisi de hedefin açık vekil olup olmadığını
+  hedef üzerinden **dış bir siteye** istek yaparak sınar. `broadcast` betiği varsayılan kümede
+  yok; `-sV`'nin çalıştırdığı `version` kategorisinde `external`/`broadcast` betiği yok. Profilin
+  riski ve onayı değişmedi.
+
+### Security (nmap: kapsam dışı trafik)
+- NSE: betikler kapsam kararından geçmeyen hostlara bağlanabilir ve taramaya yeni hedef
+  ekleyebilir (`newtargets`, `external`, `broadcast`). Ham argümanda yasak (yukarıda); çekirdek de
+  her nmap komutunda yalnızca yerleşik adaptörün `deep` profilindeki sabit ifadeyi kabul eder
+  (plugin'den ya da profilden gelen başka bir `--script`, `-sC`, `-A` reddedilir).
+- nmap ham argümanında `--proxies` (trafik vekil sunucudan geçer) ve `--dns-servers` (DNS
+  sorguları kapsam dışı sunuculara gider) yasak.
+
 ### Security (ham argüman: getopt önekleri)
 - nmap ve whatweb'de yasak uzun seçenek ham argümanda **önekiyle** (`--datad`, `--plug`,
   `--input`) ya da nmap'te **tek tireyle** (`-datadir`, `-excludefile`) yazılınca denetimden

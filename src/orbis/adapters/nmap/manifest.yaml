@@ -39,13 +39,14 @@ profiles:
     args: ["-sV", "--top-ports", "1000", "--max-rate", "300"]
     risk: active-light
   deep:
-    description: "Tüm TCP portları, varsayılan NSE betikleri"
-    args: ["-sV", "-sC", "-p-", "--max-rate", "150"]
+    description: "Tüm TCP portları, varsayılan NSE betikleri (dış servise ve yerel ağa yayına gidenler hariç)"
+    # Tek NSE seçimi; argv'de tek öğe. -sC'nin varsayılan kümesinden external/broadcast betikleri
+    # çıkarılır (nmap 7.993: http-open-proxy, socks-open-proxy). orbis/adapters/nmap/nse.py.
+    args: ["-sV", "--script", "default and not (external or broadcast)", "-p-", "--max-rate", "150"]
     risk: active
 
 param_risk_overrides:
   "-sC": active
-  "--script": intrusive
   "-A": active
   "-p-": active
 

@@ -1,0 +1,11 @@
+token: --proxies
+summary: Bağlantıları HTTP/SOCKS4 vekil sunucular üzerinden geçirir.
+takes_value: true
+forbidden_reason: Trafik kapsam kararından geçmeyen bir hosttan (vekil sunucu) geçer.
+docs: https://nmap.org/book/man-bypass-firewalls-ids.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Relays connections through HTTP/SOCKS4 proxies.
+  forbidden_reason: The traffic goes through a host that did not pass the scope decision (the proxy).

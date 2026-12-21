@@ -1,0 +1,14 @@
+token: --script-updatedb
+summary: NSE betik veritabanını (script.db) günceller.
+forbidden_reason: NSE betikleri kapsam kararından geçmeyen hostlara bağlanabilir ve taramaya yeni hedef
+  ekleyebilir (ör. newtargets, external ve broadcast betikleri). Ham argümanda yasak; deep profili varsayılan
+  betiklerin güvenli alt kümesini çalıştırır.
+docs: https://nmap.org/book/man-nse.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Updates the NSE script database (script.db).
+  forbidden_reason: NSE scripts can connect to hosts that did not pass the scope decision and can add
+    new targets to the scan (for example newtargets, and the external and broadcast scripts). Not allowed
+    as a raw argument; the deep profile runs a safe subset of the default scripts.

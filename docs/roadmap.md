@@ -41,6 +41,12 @@ Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugi
 | G `faz-7/guide-feedback` — harici katkıcı geri bildirimi | bekliyor; süre 2027-01-03, sonra A ([deneme](contributor-trial.md)) |
 | 9 `faz-7/closure` — v1.0.0 | ◐ hazır; `v1.0.0` etiketi dal G'ye bağlı ([plan](plans/faz-7.md#9-faz-7closure--v100)) |
 
+### v1.1 adayları (kod yok)
+
+- **nmap NSE izin listesi:** ham argümanda yalnızca tek tek incelenmiş betik **adları** (ör.
+  `--script http-headers`); kategori, joker karakter, mantıksal ifade ve dosya yolu kabul
+  edilmez. Her ad için kapsam dışına bağlanmadığı ve hedef eklemediği kaynak koddan doğrulanır.
+
 ## Faz 6 (v0.6.0) durumu
 
 Plan: [plans/faz-6.md](plans/faz-6.md).

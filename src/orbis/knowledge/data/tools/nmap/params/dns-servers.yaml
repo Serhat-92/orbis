@@ -1,0 +1,13 @@
+token: --dns-servers
+summary: Ad çözümlemesi için verilen DNS sunucularını kullanır.
+takes_value: true
+forbidden_reason: DNS sorguları kapsam kararından geçmeyen sunuculara gider; çözümlemeyi platform yapar
+  ve hedefi IP'ye sabitler.
+docs: https://nmap.org/book/man-host-discovery.html
+verified:
+  source: help
+  version: '7.993'
+en:
+  summary: Uses the given DNS servers for name resolution.
+  forbidden_reason: DNS queries go to servers that did not pass the scope decision; the platform resolves
+    names and pins the target to an IP.

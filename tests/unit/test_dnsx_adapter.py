@@ -301,3 +301,12 @@ def test_offscope_dnsx_flags_are_forbidden(bad: str) -> None:
             ),
             WD,
         )
+
+
+@pytest.mark.parametrize(
+    "bad", ["--r", "--proxy", "--axfr", "--all", "--recon", "--hc", "--resolver=1.1.1.1"]
+)
+def test_dnsx_forbidden_flags_cannot_be_bypassed_with_double_dash(bad: str) -> None:
+    """Go flag paketi `-x` ile `--x`'i aynı sayar (dnsx 1.3.1'de ağsız denetlendi)."""
+    with pytest.raises(InputError):
+        DnsxAdapter().build(ScanRequest(targets=("lab.example",), raw_args=(bad,)), WD)

@@ -4,6 +4,13 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (ham argüman: tire sayısı)
+- ffuf, httpx, dnsx ve gobuster'da (ve aynı `raw_flag_style: exact`'i kullanan plugin'lerde, ör.
+  nuclei) yasak bir bayrak ham argümanda **farklı tire sayısıyla** yazılınca (`--x`, `--proxy`,
+  `-output`) denetimden geçiyordu. Bu araçlar tek ve çift tireyi aynı sayar; denetim artık bayrak
+  adını tire sayısından bağımsız karşılaştırır. gobuster listesine `-o` eklendi. Bulgu: v1.0
+  öncesi bağımsız denetim.
+
 ### Changed (Faz 7 dal 9: v1.0.0 kapanış hazırlığı)
 - `CODE_OF_CONDUCT.md`: davranış bildirimleri için **geçici** yol (Security → Report a
   vulnerability formu, başlıkta "Conduct report"); ayrı bir adres açılınca değiştirilecek.

@@ -69,13 +69,25 @@ def validate_raw_args(
     return tuple(out)
 
 
+def _flag_name(token: str) -> str:
+    """Baştaki tireler ve ``=değer`` olmadan bayrak adı: ``--x=1`` → ``x``."""
+    return token.lstrip("-").split("=", 1)[0]
+
+
 def _matches_flag(token: str, flag: str, attached_short: bool = True) -> bool:
     if token == flag or token.startswith(flag + "="):
         return True
     if not attached_short:
-        # Go tarzı araçlar (ffuf, httpx): tek tireli uzun bayraklar (-rate, -recursion)
-        # var; önek eşleşmesi yanlış pozitif üretir.
-        return False
+        # Go tarzı araçlar (ffuf, httpx, dnsx: Go `flag`/goflags) ve gobuster'ın CLI kütüphanesi
+        # tek ve çift tireyi aynı sayar: `-x` = `--x`, `--output` = `-output`. Ad, tire sayısından
+        # bağımsız karşılaştırılır. Önek eşleşmesi yok: bu araçlar kısaltma kabul etmez ve tek
+        # tireli uzun bayrakları (-rate, -recursion) yanlış pozitife düşerdi.
+        return (
+            token.startswith("-")
+            and not token.startswith("---")
+            and _flag_name(token) == _flag_name(flag)
+            and _flag_name(token) != ""
+        )
     # getopt tarzı kısa bayraklar değeri bitişik alabilir: -oX/tmp/x, -iLhosts.txt
     return not flag.startswith("--") and token.startswith(flag) and not token.startswith("--")
 

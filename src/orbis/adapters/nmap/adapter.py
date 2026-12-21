@@ -94,7 +94,9 @@ class NmapAdapter:
             base_args = _strip_port_selectors(base_args)
             base_args += ["-p", ports]
 
-        raw = validate_raw_args(request.raw_args, FORBIDDEN_RAW_FLAGS)
+        raw = validate_raw_args(
+            request.raw_args, FORBIDDEN_RAW_FLAGS, known=self.kb.allowed_spellings(self.id)
+        )
         if any(tok.split("=", 1)[0] in _PORT_SELECTORS for tok in raw) and ports is None:
             # Ham argüman port seçerse kapsam port kontrolü için açık liste bilinmiyor
             ports = _extract_ports(raw)

@@ -4,6 +4,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+### Security (ham argüman: getopt önekleri)
+- nmap ve whatweb'de yasak uzun seçenek ham argümanda **önekiyle** (`--datad`, `--plug`,
+  `--input`) ya da nmap'te **tek tireyle** (`-datadir`, `-excludefile`) yazılınca denetimden
+  geçiyordu: nmap (getopt_long_only) ve whatweb (Ruby GetoptLong) tek anlamlı öneki kabul eder.
+  Denetim artık en az iki karakterlik adı yasak uzun seçeneğin öneki olarak da yakalar; aracın
+  kendi izinli seçenekleri (KB'deki yazımlar: `--exclude`, `--cookie`) ve tek harfli kısa
+  seçenekler hariç. KB'si olmayan getopt tarzı plugin'lerde denetim daha katıdır.
+
 ### Security (ham argüman: tire sayısı)
 - ffuf, httpx, dnsx ve gobuster'da (ve aynı `raw_flag_style: exact`'i kullanan plugin'lerde, ör.
   nuclei) yasak bir bayrak ham argümanda **farklı tire sayısıyla** yazılınca (`--x`, `--proxy`,

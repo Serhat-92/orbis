@@ -301,7 +301,12 @@ def spec_problems(spec: CommandSpec, ctx: SpecContext) -> list[str]:
             if any(_matches_flag(token, f, style) for f in FORBIDDEN_PROFILE_FLAGS):
                 out.append(_("yasak bayrak: {token}").format(token=token))
         try:
-            validate_raw_args(ctx.request.raw_args, forbidden, attached_short=style)
+            # Yalnızca KB'den izinli yazımlar (aracın kendi seçenekleri) önek kuralından ayrılır;
+            # KB'si olmayan bir plugin için küme boştur ve denetim daha katıdır.
+            from orbis.knowledge.service import KnowledgeService  # noqa: PLC0415
+
+            known = KnowledgeService().allowed_spellings(m.id)
+            validate_raw_args(ctx.request.raw_args, forbidden, attached_short=style, known=known)
         except OrbisError as exc:
             out.append(exc.what)
         floor = _risk_floor(m, ctx.request, body)

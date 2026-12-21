@@ -85,6 +85,24 @@ class KnowledgeService:
         """Ham dosya kayıtları (her iki dil; lint ve kapsam raporu için)."""
         return dict(_load_params(self.tool_dir(tool)))
 
+    def allowed_spellings(self, tool: str) -> frozenset[str]:
+        """KB'de yasak olmayan (``forbidden_reason`` taşımayan) tüm bayrak yazımları.
+
+        getopt tarzı araçlarda ham argüman denetimi, yasak bir uzun seçeneğin öneki olan ama
+        aracın kendi, izinli seçeneği olan adları (nmap ``--exclude``, whatweb ``--cookie``)
+        bununla ayırır. KB'si olmayan araç için boş küme: denetim daha katı olur."""
+        try:
+            docs = self.param_docs(tool)
+        except (OSError, ValueError):
+            return frozenset()
+        return frozenset(
+            spelling
+            for doc in docs.values()
+            if not doc.forbidden_reason
+            for spelling in (doc.token, *doc.aliases)
+            if spelling.startswith("-")
+        )
+
     def tool(self, tool: str, lang: str | None = None) -> ToolEntry | None:
         path = self.tool_dir(tool) / "tool.yaml"
         if not path.is_file():

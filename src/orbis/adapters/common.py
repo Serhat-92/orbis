@@ -160,6 +160,7 @@ class ManifestAdapter:
             request.raw_args,
             forbidden,
             attached_short=self.manifest.raw_flag_style == "getopt",
+            known=self.kb.allowed_spellings(self.manifest.id),
         )
 
     def risk_for(self, args: list[str], base: Risk) -> Risk:

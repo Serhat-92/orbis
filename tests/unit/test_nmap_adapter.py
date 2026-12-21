@@ -134,3 +134,36 @@ def test_manifest_validation(tmp_path: Path) -> None:
 )
 def test_version_satisfies(v: str, ok: bool) -> None:
     assert version_satisfies(v, ">=7.90,<8") is ok
+
+
+# ------------------------------------------------------------------ yasak bayrak yazım varyantları
+# nmap getopt_long_only kullanır: uzun seçenek tek tireyle (-datadir) ve tek anlamlı önekiyle
+# (--datad) de kabul edilir. nmap 7.993'te ağsız ad alanında `<varyant> -V` ile denetlendi.
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "-datadir",
+        "--datad",
+        "-stylesheet",
+        "--styles",
+        "-excludefile",
+        "--excludef",
+        "-append-output",
+        "--append-out",
+        "-script-args-file",
+        "-servicedb",
+        "--versiond",
+        "-iflist",
+    ],
+)
+def test_forbidden_long_options_cannot_be_bypassed(nmap: NmapAdapter, bad: str) -> None:
+    with pytest.raises(InputError):
+        nmap.build(ScanRequest(targets=("192.0.2.10",), raw_args=(bad, "x")), WD)
+
+
+@pytest.mark.parametrize("ok", ["--exclude", "-v", "-sS", "-Pn", "--max-retries", "-p80", "-T4"])
+def test_real_options_that_look_like_prefixes_stay_allowed(nmap: NmapAdapter, ok: str) -> None:
+    """--exclude aracın kendi seçeneği (tam ad önekten önce gelir); tek harfli adlar kısa seçenektir."""
+    raw = (ok, "192.0.2.11") if ok == "--exclude" else (ok,)
+    spec = nmap.build(ScanRequest(targets=("192.0.2.10",), raw_args=raw), WD)
+    assert ok in spec.argv

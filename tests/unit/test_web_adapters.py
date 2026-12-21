@@ -259,3 +259,76 @@ def test_whatweb_proxy_cookie_and_mongo_flags_are_forbidden(bad: str) -> None:
     """Vekil sunucu, çerez dosyası ve MongoDB kimlik bilgileri ham argümanda yasak."""
     with pytest.raises(InputError):
         WhatWebAdapter().build(ScanRequest(targets=("http://192.0.2.10/",), raw_args=(bad,)), WD)
+
+
+# ------------------------------------------------------------------ yasak bayrak yazım varyantları
+# Go `flag`/goflags (ffuf, httpx, dnsx) ve gobuster'ın CLI kütüphanesi tek ve çift tireyi aynı
+# sayar: `-x` ile `--x` aynı bayraktır. Yasak liste her iki yazımı da yakalamalı (kurulu
+# araçlarda ağsız ad alanında denetlendi: ffuf v2.3.0, httpx 1.13.0, dnsx 1.3.1, gobuster 3.8.2).
+DASH_VARIANTS = {
+    "ffuf": ["--x", "--x=http://127.0.0.1:9", "--replay-proxy", "--config", "--preflight"],
+    "httpx": ["--proxy", "--http-proxy", "--config", "--fr", "--follow-redirects=true"],
+    "gobuster": [
+        "-proxy",
+        "-follow-redirect",
+        "-output",
+        "-o",
+        "-extensions-file",
+        "-discover-pattern",
+    ],
+}
+
+
+@pytest.mark.parametrize(("tool", "bad"), [(t, v) for t, vs in DASH_VARIANTS.items() for v in vs])
+def test_forbidden_flags_cannot_be_bypassed_with_other_dash_count(tool: str, bad: str) -> None:
+    adapter = {"ffuf": FfufAdapter, "httpx": HttpxAdapter, "gobuster": GobusterAdapter}[tool]()
+    targets = ("http://192.0.2.10/",)
+    options = WL if tool in ("ffuf", "gobuster") else {}
+    with pytest.raises(InputError):
+        adapter.build(ScanRequest(targets=targets, raw_args=(bad, "x"), options=options), WD)
+
+
+@pytest.mark.parametrize(
+    ("tool", "ok"),
+    [
+        ("ffuf", "--rate"),
+        ("ffuf", "-mc"),
+        ("httpx", "--rate-limit"),
+        ("httpx", "-td"),
+        ("gobuster", "--delay"),
+    ],
+)
+def test_allowed_flags_still_pass_with_either_dash_count(tool: str, ok: str) -> None:
+    adapter = {"ffuf": FfufAdapter, "httpx": HttpxAdapter, "gobuster": GobusterAdapter}[tool]()
+    targets = ("http://192.0.2.10/",)
+    options = WL if tool in ("ffuf", "gobuster") else {}
+    spec = adapter.build(ScanRequest(targets=targets, raw_args=(ok, "5"), options=options), WD)
+    assert ok in spec.argv
+
+
+@pytest.mark.parametrize("tool", ["ffuf", "httpx", "dnsx", "gobuster"])
+def test_every_allowed_kb_flag_passes_in_both_dash_forms(tool: str) -> None:
+    """Tire sayısından bağımsız eşleşme izin verilen bir bayrağı yasaklamaz (KB'deki tüm izinli yazımlar)."""
+    from orbis.execution.validation import validate_raw_args
+    from orbis.knowledge.service import KnowledgeService
+    from orbis.plugins.manager import BUILTIN
+
+    adapter = next(f() for f in BUILTIN if f().id == tool)
+    forbidden = adapter.manifest.forbidden_raw_flags
+    allowed = [
+        spelling
+        for doc in KnowledgeService().param_docs(tool).values()
+        if not doc.forbidden_reason
+        for spelling in (doc.token, *doc.aliases)
+        if spelling.startswith("-") and spelling != "--"
+    ]
+    assert allowed
+    rejected = []
+    for spelling in allowed:
+        name = spelling.lstrip("-")
+        for form in (f"-{name}", f"--{name}"):
+            try:
+                validate_raw_args([form], forbidden, attached_short=False)
+            except InputError:
+                rejected.append(form)
+    assert rejected == []

@@ -171,3 +171,40 @@ def test_scope_file_rejects_unknown_fields(tmp_path: Path) -> None:
     )
     with pytest.raises(ScopeRuleError):
         ScopeFile.load(p)
+
+
+# ------------------------------------------------------------------ çözümlenen adres DIŞLANMIŞSA
+@pytest.mark.parametrize("tt", [TestType.ACTIVE_DISCOVERY, TestType.ACTIVE_WEB, TestType.INTRUSIVE])
+@pytest.mark.parametrize(
+    "target", ["app.lab.example", "http://app.lab.example/", "https://app.lab.example:8443/x"]
+)
+def test_name_resolving_to_an_excluded_ip_is_denied_for_every_test_type(
+    tt: TestType, target: str
+) -> None:
+    """exclude her zaman kazanır: ad, açıkça dışlanmış bir IP'ye çözülüyorsa her test türünde ret
+    (önceden active-web ve intrusive'de yalnızca uyarıydı; çekirdek araçlar IP sabitlemeyle
+    zaten reddediyordu, `scope check` ise "izin verildi" diyordu)."""
+    e = ev(
+        inc(
+            "r1",
+            RuleKind.WILDCARD,
+            "*.lab.example",
+            (TestType.ACTIVE_DISCOVERY, TestType.ACTIVE_WEB, TestType.INTRUSIVE),
+        ),
+        exc("x1", RuleKind.IP, "192.0.2.99"),
+        resolver={"app.lab.example": ["192.0.2.99"]},
+    )
+    d = e.evaluate(target, tt)
+    assert not d.allowed
+    assert "exclude:x1" in d.reason
+
+
+def test_name_resolving_outside_scope_stays_a_warning_for_web() -> None:
+    """Dışlanmamış ama kapsamda olmayan çözümlenen adres: active-web'de uyarı kalır (değişmedi);
+    çekirdek web araçları IP sabitleme ile sabitlenen adresi ayrıca değerlendirir."""
+    e = ev(
+        inc("r1", RuleKind.WILDCARD, "*.lab.example", (TestType.ACTIVE_WEB,)),
+        resolver={"app.lab.example": ["198.51.100.7"]},
+    )
+    d = e.evaluate("http://app.lab.example/", TestType.ACTIVE_WEB)
+    assert d.allowed and d.warnings

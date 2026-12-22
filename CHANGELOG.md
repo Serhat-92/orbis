@@ -18,6 +18,14 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   yok; `-sV`'nin çalıştırdığı `version` kategorisinde `external`/`broadcast` betiği yok. Profilin
   riski ve onayı değişmedi.
 
+### Security (kapsam: dışlanmış adrese çözülen ad)
+- Bir ad, açıkça **dışlanmış** bir IP'ye çözülüyorsa kapsam kararı artık **her test türünde**
+  reddeder (`resolved-address-excluded: …`). Önceden yalnızca `active-discovery` sıkıydı;
+  `active-web` ve `intrusive`'de karar "izin verildi" + uyarıydı. Çekirdek web araçları ve nuclei
+  IP sabitlemeyle sabitlenen adresi ayrıca değerlendirdiği için tarama yine reddediliyordu; ama
+  `orbis scope check` yanıltıcı biçimde izin veriyordu ve IP sabitlemeyen bir plugin dışlanmış
+  hosta ulaşabilirdi. Dışlanmamış ama kapsamda olmayan çözümleme `active-web`'de uyarı kalır.
+
 ### Security (nmap: kapsam dışı trafik)
 - NSE: betikler kapsam kararından geçmeyen hostlara bağlanabilir ve taramaya yeni hedef
   ekleyebilir (`newtargets`, `external`, `broadcast`). Ham argümanda yasak (yukarıda); çekirdek de

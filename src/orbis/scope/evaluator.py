@@ -331,10 +331,23 @@ class ScopeEvaluator:
             return _with(decision, warnings=("Alan adı çözümlenemedi.",))
 
         out_of_scope: list[str] = []
+        excluded: list[str] = []
         for addr in addresses:
             sub = self._evaluate_one(Target(TargetKind.IP, _reduce(addr)), test_type, port_ranges)
             if not sub.allowed:
                 out_of_scope.append(f"{addr} ({sub.reason})")
+                if sub.reason.startswith(("exclude:", "exclude-port:")):
+                    excluded.append(f"{addr} ({sub.reason})")
+        # exclude her zaman kazanır: açıkça dışlanmış bir adrese çözülen ad her test türünde
+        # reddedilir. Yalnızca "kapsamda değil" olan adres, sıkı olmayan test türlerinde uyarıdır.
+        if excluded:
+            return self._deny(
+                t.value,
+                test_type,
+                decision.matched_rule_ids,
+                "resolved-address-excluded: " + "; ".join(excluded),
+                addresses,
+            )
         if out_of_scope and strict:
             return self._deny(
                 t.value,

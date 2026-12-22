@@ -386,11 +386,13 @@ PR'ıyla, bakımcı "1.0.0 çıkıyoruz" deyince.
 | Davranış bildirimi iletişimi | ◐ | geçici yol (Security formu, "Conduct report"); ayrı adres bekleniyor |
 | `v1.0.0` etiketi | ☐ | bakımcı; release PR'ından sonra |
 
-**"release: 1.0.0" PR'ı (açılmadı; bakımcı isteyince):**
+**"release: 1.0.0" PR'ı (açılmadı; bakımcı isteyince; dal `release/1.0.0`):**
 - `pyproject.toml` `version = "1.0.0"`, `src/orbis/__init__.py` `__version__ = "1.0.0"`,
   `uv.lock` projenin kendi satırı.
-- `CHANGELOG.md`: `## [1.0.0] - <tarih>`; `docs/release-notes-1.0.0.md`'deki seçilen varyantla
-  notlar bu bölüme taşınır, taslak dosya silinir.
+- `python scripts/changelog.py build --version 1.0.0 --date <tarih>`: `[Unreleased]` ve
+  `changelog.d/` parçaları `## [1.0.0] - <tarih>` bölümüne girer, parçalar silinir (kalırsa CI
+  ve `release_check.py` durur). `docs/release-notes-1.0.0.md`'deki seçilen varyantla notlar bu
+  bölüme eklenir, taslak dosya silinir.
 - "pre-alpha" ifadeleri: README, README.tr, `docs/en/install.md`; `docs/releasing.md`'deki
   "v1.0.0'dan önce" notları; sınıflandırıcı `Development Status :: 2 - Pre-Alpha` →
   `5 - Production/Stable`.
@@ -475,6 +477,7 @@ Bakımcı, plandaki önerilerin hepsini kabul etti.
 2. **Host sıralaması:** IP metnine göre sıra kalır.
 3. **`--json` hata nesnesi:** v1.0'da yok; gerekirse v1.x'te ekleme olarak.
 4. **Zorunlu kontroller:** `breaking-guard` `main` ruleset'inde zorunlu kontrol olur. Ayarı
-   bakımcı yapar.
+   bakımcı yapar. *Sonra:* ayar yapılmamıştı; bekçi ayrı iş yerine zorunlu `test` işinin
+   "CHANGELOG bekçisi" adımına taşındı (`chore/changelog-fragments`), ayar gerekmiyor.
 5. **Sürüm duyurusu:** dal 1'in kırıcı `--json` düzeltmelerinin hangi sürümde duyurulacağı
    bakımcıya ait; açık.

@@ -13,7 +13,7 @@ pre-release vX.Y.ZrcN    verify ─► build ─► publish-testpypi ─► veri
 
 | Job | What it does | If it fails |
 |---|---|---|
-| `verify` | The tag is `vX.Y.Z` or `vX.Y.Z{a,b,rc}N`; it matches `project.version` in `pyproject.toml`, `orbis.__version__` and a `## [X.Y.Z…] - YYYY-MM-DD` heading in `CHANGELOG.md` (`scripts/release_check.py`) | Nothing is built or published |
+| `verify` | The tag is `vX.Y.Z` or `vX.Y.Z{a,b,rc}N`; it matches `project.version` in `pyproject.toml`, `orbis.__version__` and a `## [X.Y.Z…] - YYYY-MM-DD` heading in `CHANGELOG.md`; no unmerged fragment is left in `changelog.d/` (`scripts/release_check.py`) | Nothing is built or published |
 | `build` | `uv build` (sdist + wheel); installs only the wheel in a clean venv and runs a smoke test (`scripts/release_smoke.sh`: version, `orbis doctor`, scope, KB; no network, no tool runs) | Nothing is published |
 | `publish-testpypi` | Pre-releases only; `testpypi` environment: **waits for your approval** | Nothing goes to PyPI |
 | `publish-pypi` | Stable releases directly; pre-releases **only after** `publish-testpypi` and `verify-testpypi` passed; `pypi` environment: **waits for your approval** (a second, separate approval for a pre-release). Does not start if the run was cancelled | — |
@@ -46,10 +46,20 @@ name**: publish soon after creating it.
 
 ## Release checklist
 
-1. `main` is green; `tests/compat` passes; the `[Unreleased]` section of the CHANGELOG lists
-   every **KIRICI** (breaking) change.
-2. A PR sets the version in `pyproject.toml`, `src/orbis/__init__.py` and `uv.lock`, and
-   renames `[Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` (with known limits). Merge it.
+1. `main` is green; `tests/compat` passes; every **KIRICI** (breaking) change is in
+   `[Unreleased]` or in a `changelog.d/*.breaking.md` fragment
+   (`python scripts/changelog.py pending` lists them).
+2. Open the release PR from a `release/X.Y.Z` branch (the CHANGELOG guard allows changes to
+   `CHANGELOG.md` only on these branches). It sets the version in `pyproject.toml`,
+   `src/orbis/__init__.py` and `uv.lock` and merges the fragments:
+
+   ```bash
+   python scripts/changelog.py build --version X.Y.Z --date YYYY-MM-DD
+   ```
+
+   The `[Unreleased]` entries and all fragments move into `## [X.Y.Z] - YYYY-MM-DD` (add the
+   known limits by hand) and the fragment files are deleted. If any fragment is left, CI and
+   `release_check.py` stop. Merge it.
 3. Create and push a **signed** tag on the merge commit (your signing key must be set up in
    git):
 

@@ -13,7 +13,8 @@
 
 ## Dışarıdan görünen değişiklik
 
-- [ ] Çıkış kodu, CLI sözleşmesi, workspace şeması veya plugin API'si değişti mi? Öyleyse PR başlığında ve CHANGELOG'da **kırıcı** olarak işaretlendi.
+- [ ] `changelog.d/<PR-no ya da kısa-ad>.<tür>.md` parçası eklendi; `CHANGELOG.md`'ye dokunulmadı (bkz. `changelog.d/README.md`).
+- [ ] Çıkış kodu, CLI sözleşmesi, workspace şeması veya plugin API'si değişti mi? Öyleyse PR başlığında ve bir `breaking` parçasında **KIRICI** olarak işaretlendi.
 
 ## Doğrulama
 

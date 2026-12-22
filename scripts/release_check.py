@@ -6,7 +6,8 @@ derlenmez ve yayımlanmaz. Denetlenenler:
 - etiket ``vX.Y.Z`` ya da ön sürüm ``vX.Y.Z{a,b,rc}N`` biçiminde;
 - etiketin sürümü ``pyproject.toml``'daki ``project.version`` ile aynı;
 - ``src/orbis/__init__.py``'deki ``__version__`` ile aynı;
-- ``CHANGELOG.md``'de ``## [X.Y.Z…] - YYYY-MM-DD`` başlığı var.
+- ``CHANGELOG.md``'de ``## [X.Y.Z…] - YYYY-MM-DD`` başlığı var;
+- ``changelog.d/``'de birleştirilmemiş parça kalmamış (``scripts/changelog.py build``).
 
 Çıktı (``$GITHUB_OUTPUT`` için): ``version=…`` ve ``prerelease=true|false``.
 
@@ -23,6 +24,24 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 TAG = re.compile(r"^v(?P<version>\d+\.\d+\.\d+(?P<pre>(?:a|b|rc)\d+)?)$")
 INIT_VERSION = re.compile(r'^__version__ = "([^"]+)"$', re.M)
+
+
+def pending_fragments(repo: Path = REPO) -> list[str]:
+    """``changelog.d/``'de kalan parçalar: sürüm PR'ı hepsini CHANGELOG.md'ye birleştirmeli."""
+    d = repo / "changelog.d"
+    left = (
+        sorted(
+            p.name for p in d.glob("*") if p.is_file() and p.name not in {"README.md", ".gitkeep"}
+        )
+        if d.is_dir()
+        else []
+    )
+    if not left:
+        return []
+    return [
+        f"changelog.d/'de birleştirilmemiş {len(left)} parça var ({', '.join(left)}): "
+        "sürüm PR'ında python scripts/changelog.py build çalıştırın"
+    ]
 
 
 def check(tag: str, repo: Path = REPO) -> tuple[str, bool, list[str]]:
@@ -47,6 +66,7 @@ def check(tag: str, repo: Path = REPO) -> tuple[str, bool, list[str]]:
     heading = re.compile(rf"^## \[{re.escape(version)}\] - \d{{4}}-\d{{2}}-\d{{2}}$", re.M)
     if not heading.search(changelog):
         errors.append(f"CHANGELOG.md'de '## [{version}] - YYYY-MM-DD' başlığı yok")
+    errors += pending_fragments(repo)
     return version, prerelease, errors
 
 

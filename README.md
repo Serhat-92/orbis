@@ -187,7 +187,7 @@ Isolation and signing research: [docs/research/plugin-isolation.md](https://gith
 | Masking (T6), ANSI/OSC cleaning (T9), refusing to run as root (T11) | `security/`, `cli/main.py` |
 | Append-only `audit.jsonl` (previews included) | `security/audit.py` |
 | Web tools do not follow redirects; flags that read or write files or run commands are forbidden (ffuf `-input-cmd`, WhatWeb `--custom-plugin` …) | `adapters/*/manifest.yaml` |
-| Every value in a report is escaped (T8) and masked (T6); reports are written only under `reports/` | `reporting/` |
+| Every value in a report is escaped (T8) and masked (T6); reports are written under `reports/` (an extra copy elsewhere only if you ask with `-o`) | `reporting/` |
 | No `eval` in suggestion and workflow filters (ADR-006); candidates are never input to suggestions | `workflow/` |
 | Workspace and home directory paths are shortened in report commands (`<workspace>`, `~/`) | `reporting/markdown.py` |
 

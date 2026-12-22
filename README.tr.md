@@ -186,7 +186,7 @@ orbis plugin test ./my-plugin --verified    # kendi plugin'iniz için sözleşme
 | Maskeleme (T6), ANSI/OSC temizleme (T9), root olarak çalışmama (T11) | `security/`, `cli/main.py` |
 | Yalnızca eklemeli `audit.jsonl` (önizlemeler dahil) | `security/audit.py` |
 | Web araçlarında yönlendirme takibi kapalı; dosya okuyan/yazan veya komut çalıştıran bayraklar yasak (ffuf `-input-cmd`, WhatWeb `--custom-plugin` …) | `adapters/*/manifest.yaml` |
-| Raporda her değişken kaçışlanır (T8) ve maskelenir (T6); rapor yalnızca `reports/` altına yazılır | `reporting/` |
+| Raporda her değişken kaçışlanır (T8) ve maskelenir (T6); rapor `reports/` altına yazılır (başka yere ek kopya yalnızca `-o` ile istenirse) | `reporting/` |
 | Öneri ve workflow filtrelerinde `eval` yok (ADR-006); adaylar hiçbir zaman öneri girdisi değildir | `workflow/` |
 | Rapordaki komutlarda workspace ve ev dizini yolları kısaltılır (`<workspace>`, `~/`) | `reporting/markdown.py` |
 

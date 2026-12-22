@@ -5,8 +5,8 @@ küçük workspace'ler (ağ yok, belgeleme ağı 192.0.2.0/24, kişisel veri ve 
 kopyası üzerinde çalışır; dondurulmuş dosyalar değişmez.
 
 Dondurulmuş workspace'ler: ``v0.6.0`` (şema 7) ve ``schema8-replay`` (main c71e77e, şema 8; bir
-replay içerir). İkisi de bugünkü şemaya (9: yalnızca yeni ``correlation_suggestions`` tablosu)
-yedek alınarak göç eder.
+replay içerir). İkisi de bugünkü şemaya (10: dal 5'in ``correlation_suggestions`` tablosu ve dal 6'nın
+dizinleri) yedek alınarak göç eder.
 
 İki durum:
 - **olduğu gibi:** güncel kod workspace'i açar, göç eder (yedekle); veri ve replay'ler korunur;

@@ -8,7 +8,7 @@ araç sürümünü, tam komut satırını, varyantı ve yakalama zamanını içe
 
 | Araç | Sürüm | normal | boş | kısmi/bozuk |
 |---|---|---|---|---|
-| Nmap | 7.993 | `lab_services.xml` | `no_open_ports.xml` (lab web konteynerinde kapalı 1-10) | `lab_services_truncated.xml` |
+| Nmap | 7.993 | `lab_services.xml`, `lab_deep.xml` (deep profili: NSE betik çıktısı) | `no_open_ports.xml` (lab web konteynerinde kapalı 1-10) | `lab_services_truncated.xml` |
 | FFUF | 2.1 (modül v2.3.0) | `basic.json` | `empty.json` (bulunmayan kelimeler) | `truncated.json` |
 | WhatWeb | 0.6.4 | `basic.json` | `empty.json` (HTTP olmayan lab portu) | `truncated.json` |
 | httpx (ProjectDiscovery) | 1.13.0 | `basic.jsonl` | `empty.jsonl` (`-mc 599`) | `truncated.jsonl` |

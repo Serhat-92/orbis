@@ -116,3 +116,22 @@ def test_real_no_open_ports() -> None:
 def test_real_truncated() -> None:
     r = NmapXmlParser().parse(NMAP / "7.993/lab_services_truncated.xml", ParseContext("t"))
     assert r.status in (ParseStatus.PARTIAL, ParseStatus.FAILED)
+
+
+def test_real_deep_profile_capture() -> None:
+    """Lab'da gerçek deep profili (nmap 7.993): NSE betik çıktısı ayrıştırılır; argv'de ifade tek
+    öğe; dış servise ya da yayına giden betik (http-open-proxy, socks-open-proxy) çalışmadı."""
+    import yaml
+
+    from orbis.adapters.nmap.nse import NSE_PROFILE_EXPRESSION
+
+    fixture = NMAP / "7.993/lab_deep.xml"
+    argv = yaml.safe_load(fixture.with_suffix(".meta.yaml").read_text(encoding="utf-8"))["argv"]
+    at = argv.index("--script")
+    assert argv[at + 1] == NSE_PROFILE_EXPRESSION and argv.count("--script") == 1
+    r = NmapXmlParser().parse(fixture, ParseContext("t"))
+    assert r.status is ParseStatus.OK
+    ids = {o.attributes["id"] for o in r.observations if o.type == "script"}
+    assert {"http-title", "http-server-header", "ssl-cert"} <= ids
+    assert not ids & {"http-open-proxy", "socks-open-proxy"}
+    assert not any(i.startswith("broadcast-") for i in ids)

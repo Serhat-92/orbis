@@ -71,6 +71,10 @@ class Capture:
 
 CAPTURES = [
     Capture("nmap", "lab_services", LAB_HOST, {"ports": LAB_PORTS}),
+    # deep profili: --script "default and not (external or broadcast)" (NSE betik çıktısı)
+    Capture(
+        "nmap", "lab_deep", LAB_HOST, {"ports": LAB_PORTS}, profile="deep", derive_partial=False
+    ),
     Capture("ffuf", "basic", LAB_URL, {"wordlist": str(LAB / "wordlist-small.txt")}),
     Capture(
         "ffuf", "empty", LAB_URL, {"wordlist": str(LAB / "wordlist-miss.txt")}, variant="empty"

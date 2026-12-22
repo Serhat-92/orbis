@@ -366,8 +366,9 @@ değiştirilmez.
 ### 9. `faz-7/closure` — v1.0.0
 
 **Durum: ◐ hazır; `v1.0.0` etiketi engelli.** Engelleyici: dal G (harici deneme ya da bakımcının
-"süre doldu, A ile çık" kararı). Sürüm `1.0.0rc4`'te kalır; yükseltme ayrı "release: 1.0.0"
-PR'ıyla, bakımcı "1.0.0 çıkıyoruz" deyince.
+"süre doldu, A ile çık" kararı). Sürüm `1.0.0rc5`'te kalır (1.0.0'dan önceki son aday; bundan
+sonra ürün kodu değişirse yeni bir rc gerekir). Yükseltme ayrı "release: 1.0.0" PR'ıyla,
+bakımcı "1.0.0 çıkıyoruz" deyince.
 
 | 16.3 / dal 9 maddesi | Durum | Kanıt |
 |---|---|---|

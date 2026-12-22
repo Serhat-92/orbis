@@ -1,0 +1,219 @@
+{
+  "status": "OK",
+  "tool_version": "7.993",
+  "warnings": [],
+  "observations": [
+    {
+      "type": "scaninfo",
+      "subject_key": "tcp:connect",
+      "attributes": {
+        "scan_type": "connect",
+        "protocol": "tcp",
+        "numservices": 4,
+        "services": "12222,18080,18443-18444"
+      },
+      "locator": "/nmaprun/scaninfo[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "hostname",
+      "subject_key": "lab.example.com",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "record_type": "PTR"
+      },
+      "locator": "/nmaprun/host[1]/hostnames/hostname[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "host",
+      "subject_key": "192.0.2.10",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "ip_version": 4,
+        "state": "up",
+        "reason": "conn-refused",
+        "mac": null,
+        "hostnames": [
+          "lab.example.com"
+        ]
+      },
+      "locator": "/nmaprun/host[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.10:tcp/12222",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "transport": "tcp",
+        "port": 12222,
+        "state": "open",
+        "reason": "syn-ack",
+        "name": "ssh",
+        "product": "OpenSSH",
+        "version": "10.3",
+        "extrainfo": "protocol 2.0",
+        "tunnel": null,
+        "method": "probed",
+        "conf": 10,
+        "cpe": [
+          "cpe:/a:openbsd:openssh:10.3"
+        ]
+      },
+      "locator": "/nmaprun/host[1]/ports/port[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.10:tcp/18080",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "transport": "tcp",
+        "port": 18080,
+        "state": "open",
+        "reason": "syn-ack",
+        "name": "http",
+        "product": "nginx",
+        "version": "1.27.5",
+        "extrainfo": null,
+        "tunnel": null,
+        "method": "probed",
+        "conf": 10,
+        "cpe": [
+          "cpe:/a:igor_sysoev:nginx:1.27.5"
+        ]
+      },
+      "locator": "/nmaprun/host[1]/ports/port[2]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "script",
+      "subject_key": "192.0.2.10:tcp/18080",
+      "attributes": {
+        "id": "http-robots.txt",
+        "output": "2 disallowed entries \n/admin/ /backup/"
+      },
+      "locator": "/nmaprun/host[1]/ports/port[2]/script[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "script",
+      "subject_key": "192.0.2.10:tcp/18080",
+      "attributes": {
+        "id": "http-server-header",
+        "output": "nginx/1.27.5"
+      },
+      "locator": "/nmaprun/host[1]/ports/port[2]/script[2]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "script",
+      "subject_key": "192.0.2.10:tcp/18080",
+      "attributes": {
+        "id": "http-title",
+        "output": "Site doesn't have a title (text/html)."
+      },
+      "locator": "/nmaprun/host[1]/ports/port[2]/script[3]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.10:tcp/18443",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "transport": "tcp",
+        "port": 18443,
+        "state": "open",
+        "reason": "syn-ack",
+        "name": "http",
+        "product": "nginx",
+        "version": "1.27.5",
+        "extrainfo": null,
+        "tunnel": "ssl",
+        "method": "probed",
+        "conf": 10,
+        "cpe": [
+          "cpe:/a:igor_sysoev:nginx:1.27.5"
+        ]
+      },
+      "locator": "/nmaprun/host[1]/ports/port[3]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "script",
+      "subject_key": "192.0.2.10:tcp/18443",
+      "attributes": {
+        "id": "http-server-header",
+        "output": "nginx/1.27.5"
+      },
+      "locator": "/nmaprun/host[1]/ports/port[3]/script[1]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "script",
+      "subject_key": "192.0.2.10:tcp/18443",
+      "attributes": {
+        "id": "ssl-date",
+        "output": "TLS randomness does not represent time"
+      },
+      "locator": "/nmaprun/host[1]/ports/port[3]/script[2]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "script",
+      "subject_key": "192.0.2.10:tcp/18443",
+      "attributes": {
+        "id": "ssl-cert",
+        "output": "Subject: commonName=lab.example.com/organizationName=orbis lab a\nSubject Alternative Name: DNS:lab.example.com, IP Address:192.0.2.10, IP Address:192.0.2.11\nNot valid before: 2026-12-22T02:12:34\nNot valid after:  2026-12-24T02:12:34"
+      },
+      "locator": "/nmaprun/host[1]/ports/port[3]/script[3]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "script",
+      "subject_key": "192.0.2.10:tcp/18443",
+      "attributes": {
+        "id": "http-title",
+        "output": "orbis lab \\xE2\\x80\\x94 Uygulama A"
+      },
+      "locator": "/nmaprun/host[1]/ports/port[3]/script[4]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    },
+    {
+      "type": "service",
+      "subject_key": "192.0.2.10:tcp/18444",
+      "attributes": {
+        "ip": "192.0.2.10",
+        "transport": "tcp",
+        "port": 18444,
+        "state": "closed",
+        "reason": "conn-refused",
+        "name": null,
+        "product": null,
+        "version": null,
+        "extrainfo": null,
+        "tunnel": null,
+        "method": null,
+        "conf": null,
+        "cpe": []
+      },
+      "locator": "/nmaprun/host[1]/ports/port[4]",
+      "parser_id": "nmap_xml@1",
+      "observed_at": "2026-12-22T02:18:27+00:00"
+    }
+  ]
+}

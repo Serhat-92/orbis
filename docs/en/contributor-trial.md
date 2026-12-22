@@ -16,15 +16,15 @@ Türkçe: [Harici katkıcı denemesi](../contributor-trial.md)
 
    ```bash
    python3 -m venv ~/orbis-trial && . ~/orbis-trial/bin/activate
-   pip install --pre "orbis-recon==1.0.0rc3"
-   orbis --version                     # orbis 1.0.0rc3
+   pip install --pre "orbis-recon==1.0.0rc4"
+   orbis --version                     # orbis 1.0.0rc4
    ```
 
 3. Clone the repository at the tag of the same version, for the template, the lab and the
    documentation, but **do not look into or change anything under `src/`**:
 
    ```bash
-   git clone --branch v1.0.0rc3 https://github.com/Serhat-92/orbis orbis-src
+   git clone --branch v1.0.0rc4 https://github.com/Serhat-92/orbis orbis-src
    export ORBIS_TEMPLATE="$PWD/orbis-src/templates/plugin"
    ```
 

@@ -175,3 +175,15 @@ def test_rc3_section_carries_the_audit_fixes() -> None:
         "### Docs (denetim ifade düzeltmeleri)",
     ):
         assert heading in m[1]
+
+
+def test_rc4_section_carries_the_three_fragments() -> None:
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(r"^## \[1\.0\.0rc4\] - \d{4}-\d{2}-\d{2}\n(.*?)^## \[", text, re.S | re.M)
+    assert m is not None
+    for heading in (
+        "### Added (nmap: deep profili lab kaydı)",
+        "### Fixed (İngilizce arayüz)",
+        "### Docs (demo: v1.0.0rc3 kaydı)",
+    ):
+        assert heading in m[1]

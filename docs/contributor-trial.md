@@ -15,15 +15,15 @@ English: [Outside contributor trial](en/contributor-trial.md)
 
    ```bash
    python3 -m venv ~/orbis-trial && . ~/orbis-trial/bin/activate
-   pip install --pre "orbis-recon==1.0.0rc3"
-   orbis --version                     # orbis 1.0.0rc3
+   pip install --pre "orbis-recon==1.0.0rc4"
+   orbis --version                     # orbis 1.0.0rc4
    ```
 
 3. Şablon, laboratuvar ve belgeler için depoyu aynı sürümün etiketinden klonlayın ama
    **`src/` altına bakmayın ve dokunmayın**:
 
    ```bash
-   git clone --branch v1.0.0rc3 https://github.com/Serhat-92/orbis orbis-src
+   git clone --branch v1.0.0rc4 https://github.com/Serhat-92/orbis orbis-src
    export ORBIS_TEMPLATE="$PWD/orbis-src/templates/plugin"
    ```
 

@@ -1,7 +1,7 @@
 # ADR-013: Çekirdek, plugin çıktısını güvenilmez veri olarak doğrular
 
-- **Durum:** Kabul edildi (2026-12-16, Faz 7 kararı). Faz 7 dal 2'de (`faz-7/plugin-hardening`)
-  uygulanacak. Önerilme: 2026-12-13.
+- **Durum:** Kabul edildi (2026-12-16, Faz 7 kararı). Faz 7 dal 2'de (`faz-7/plugin-hardening`,
+  [#56](https://github.com/Serhat-92/orbis/pull/56)) uygulandı. Önerilme: 2026-12-13.
 - **İlgili:** ADR-003, ADR-010; spec §10 (kapsam), T1, T3, T10.
 
 ## Bağlam

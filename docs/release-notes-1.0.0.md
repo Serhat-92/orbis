@@ -38,8 +38,9 @@ Details and the tests that guard them: [stability promise](en/stability.md).
   targets in [performance.md](performance.md) (in Turkish).
 - **English documentation:** README, installation, quickstart, CLI reference, stability
   promise, plugin guide, architecture overview, and more.
-- **Release process:** signed tags, trusted publishing, attestations, and checks after
-  publishing.
+- **Release process:** release tags signed by the maintainer, trusted publishing (no API
+  token), PEP 740 attestations, and checks after publishing. CI does not verify the tag
+  signature.
 - **Hardening:** the core validates every command a plugin builds (ADR-013); more raw flags of
   httpx, dnsx, ffuf, gobuster and whatweb are forbidden because they read files, write files or
   reach hosts outside the scope.

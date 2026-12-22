@@ -187,3 +187,10 @@ def test_rc4_section_carries_the_three_fragments() -> None:
         "### Docs (demo: v1.0.0rc3 kaydı)",
     ):
         assert heading in m[1]
+
+
+def test_rc5_section_carries_the_tui_fix_and_closure_docs() -> None:
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(r"^## \[1\.0\.0rc5\] - \d{4}-\d{2}-\d{2}\n(.*?)^## \[", text, re.S | re.M)
+    assert m is not None
+    assert "### Fixed (TUI: odak)" in m[1] and "### Docs (v1.0 kapanış belgeleri)" in m[1]

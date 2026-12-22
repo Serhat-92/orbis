@@ -18,6 +18,7 @@ import yaml
 
 from orbis import i18n
 from orbis.core.application import Application
+from orbis.workflow.suggestions import Suggestion
 from tests.unit.test_findings import ep, seed
 from tests.unit.test_i18n import _orbis, tool
 
@@ -55,7 +56,6 @@ def _scan_session(env: dict[str, str]) -> dict[str, str]:
     return {
         "dry": _run(env, "scan", "services", "192.0.2.10", "--ports", "22,80", "--dry-run"),
         "run": _run(env, "scan", "services", "192.0.2.10", "--ports", "22,80", "--yes"),
-        "suggest": _run(env, "suggest"),
         "info": _run(env, "workspace", "info"),
     }
 
@@ -69,9 +69,6 @@ def test_cli_labels_in_english(tmp_path: Path, fake_nmap_path: Path) -> None:
     assert re.search(r"\bScan\s+0001\b", out["run"]) and "Scans" not in out["run"]
     # Envanter özeti (sahte nmap: 2 host, 4 servis); tekil biçim aşağıda
     assert "Inventory: +2 hosts, +4 services" in out["run"]
-    # Öneri gerekçeleri (rules/suggestions.yaml)
-    assert "Web servisinde" not in out["suggest"] and "Gizli dizin" not in out["suggest"]
-    assert "technologies" in out["suggest"].lower()
     # workspace info
     assert re.search(r"^Location\s", out["info"], re.M) and "Konum" not in out["info"]
     assert re.search(r"^Mode\s", out["info"], re.M)
@@ -84,7 +81,6 @@ def test_turkish_ui_is_unchanged(tmp_path: Path, fake_nmap_path: Path) -> None:
     assert re.search(r"Zaman aşımı\s+\d+ sn\b", out["dry"])
     assert re.search(r"\bTarama\s+0001\b", out["run"])
     assert "Envanter: +2 host, +4 servis" in out["run"]
-    assert "Web servisinde hangi teknolojilerin" in out["suggest"]
     assert re.search(r"^Konum\s", out["info"], re.M) and re.search(
         r"^Tarama\s+1\s*$", out["info"], re.M
     )
@@ -101,6 +97,51 @@ def _cli(app: Application, *args: str) -> str:
         r = CliRunner().invoke(cli, list(args), catch_exceptions=False)
         assert r.exit_code == 0, r.output
         return r.output
+    finally:
+        STATE._app = None
+        STATE.workspace = None
+
+
+def _suggestions() -> list[Suggestion]:
+    # Gerekçe kural dosyasındaki Türkçe metindir; CI'da web araçları kurulu olmadığı için öneri
+    # hesaplanmaz, bu yüzden hesaplama yerine konur (gösterim denetlenir).
+    reason = "Web servisinde hangi teknolojilerin çalıştığını öğrenmek için"
+    return [Suggestion(1, "whatweb", "standard", "http://192.0.2.10/", reason, "web-tech", "x")]
+
+
+@pytest.mark.parametrize(
+    ("lang", "expected", "absent"),
+    [
+        ("en", "To learn which", "Web servisinde"),
+        ("tr", "Web servisinde", "To learn"),
+    ],
+)
+def test_suggestion_reasons_follow_the_ui_language(
+    app: Application, monkeypatch: pytest.MonkeyPatch, lang: str, expected: str, absent: str
+) -> None:
+    from orbis.cli.commands import suggest
+
+    monkeypatch.setattr(suggest, "compute", _suggestions)
+    i18n.set_language(lang)
+    try:
+        for args in (("suggest",), ()):
+            out = _cli(app, *args) if args else _print_after_scan(app)
+            assert expected in out and absent not in out, out
+    finally:
+        i18n.set_language("tr")
+
+
+def _print_after_scan(app: Application) -> str:
+    """Taramadan sonra basılan "sonraki adımlar" bloğu (scan.py → print_suggestions)."""
+    from orbis.cli.commands.suggest import print_suggestions
+    from orbis.cli.render.console import console
+    from orbis.cli.state import STATE
+
+    STATE._app, STATE.workspace = app, "lab"
+    try:
+        with console.capture() as cap:
+            print_suggestions(header="x")
+        return cap.get()
     finally:
         STATE._app = None
         STATE.workspace = None

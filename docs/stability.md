@@ -4,7 +4,7 @@ English: [Stability promise](en/stability.md)
 
 Bu belge, orbis'in **v1.0.0'dan itibaren** v1.x boyunca neyi kırmayacağını ve bunun nasıl
 denetlendiğini söyler. v1.0.0 öncesinde (bugün `v0.x`, pre-alpha) yüzeyler hâlâ değişebilir.
-Değişiklikler CHANGELOG'da **KIRICI** olarak işaretlenir ve bu belgedeki bekçiler tarafından
+Değişiklikler CHANGELOG'da (PR'da `changelog.d/` parçasında) **KIRICI** olarak işaretlenir ve bu belgedeki bekçiler tarafından
 yakalanır.
 
 Kaynak: [Faz 7 planı](plans/faz-7.md) (dal 1, `faz-7/stability-contract`), kararlar 2026-12-16.
@@ -94,9 +94,9 @@ KB metinleri taahhüt dışıdır; bir parametre girdisinin varlığı değil, m
    değişiklik `tests/compat` testlerini kırar. Yalnızca ekleme yapan değişiklik geçer, ama
    anlık görüntünün güncellenmesi gerekir:
    `ORBIS_UPDATE_SNAPSHOTS=1 pytest tests/compat`.
-2. `tests/compat/snapshots/` altını değiştiren bir PR, CHANGELOG'un `[Unreleased]` bölümüne
-   **KIRICI** içeren bir satır eklemelidir. Yalnızca ekleme ise satır bunu söyler
-   (ör. "KIRICI değil — yalnızca ekleme: …"). CI'daki `breaking-guard` işi
-   (`scripts/check_breaking.py`) bunu denetler.
+2. `tests/compat/snapshots/` altını değiştiren bir PR, metninde **KIRICI** geçen bir
+   `changelog.d/` parçası eklemelidir ([changelog.d/README.md](../changelog.d/README.md)).
+   Yalnızca ekleme ise parça bunu söyler (ör. "KIRICI değil — yalnızca ekleme: …"). CI'da
+   zorunlu `test` işinin "CHANGELOG bekçisi" adımı (`scripts/check_breaking.py`) bunu denetler.
 3. v1.x içinde gerçekten kırıcı bir değişiklik yapılamaz. Gerekirse yeni bir sürüm (`plugin_api`
    "2", `report-v2`, yeni bir şema dosyası) eskisinin yanında yayımlanır.

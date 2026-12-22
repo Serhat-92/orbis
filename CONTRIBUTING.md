@@ -13,8 +13,12 @@ Türkçe: [aşağıda](#katkı-rehberi)
 8. Commits follow [Conventional Commits](https://www.conventionalcommits.org/) and carry a DCO
    sign-off: `git commit -s` (the `dco` job in CI checks every commit in a PR; bot commits are
    exempt). Fill in the security checklist in the PR template.
-9. A change that is visible from outside (exit codes, the CLI contract, the workspace schema,
-   the plugin API) is marked as **breaking** in the PR and in the CHANGELOG (the CHANGELOG
+9. Do not edit `CHANGELOG.md`. Add a fragment `changelog.d/<PR number or short name>.<type>.md`
+   instead (types: `breaking`, `security`, `added`, `changed`, `fixed`, `docs`; see
+   [changelog.d/README.md](changelog.d/README.md)). CI stops a PR without one; Dependabot PRs
+   are exempt.
+10. A change that is visible from outside (exit codes, the CLI contract, the workspace schema,
+   the plugin API) is marked as **breaking** in the PR and in a `breaking` fragment (the
    marker is the Turkish word **KIRICI**; see [stability.md](docs/en/stability.md)).
 
 ## Contributions we do not accept
@@ -69,8 +73,12 @@ written with `orbis.sdk` without touching the core source code.
 8. Commit'ler [Conventional Commits](https://www.conventionalcommits.org/) biçiminde ve DCO
    imzalı olmalı: `git commit -s` (CI'daki `dco` işi PR'daki her commit'i denetler; bot
    commit'leri muaf). PR şablonundaki güvenlik kontrol listesini doldurun.
-9. Çıkış kodu, CLI sözleşmesi, workspace şeması veya plugin API'si gibi dışarıdan görünen
-   bir değişiklik PR'da ve CHANGELOG'da **kırıcı** olarak işaretlenir.
+9. `CHANGELOG.md`'yi düzenlemeyin. Onun yerine `changelog.d/<PR-no ya da kısa-ad>.<tür>.md`
+   parçası ekleyin (türler: `breaking`, `security`, `added`, `changed`, `fixed`, `docs`;
+   bkz. [changelog.d/README.md](changelog.d/README.md)). Parçasız PR'ı CI durdurur; Dependabot
+   PR'ları muaf.
+10. Çıkış kodu, CLI sözleşmesi, workspace şeması veya plugin API'si gibi dışarıdan görünen
+   bir değişiklik PR'da ve bir `breaking` parçasında **KIRICI** olarak işaretlenir.
 
 ## Kabul edilmeyen katkılar
 

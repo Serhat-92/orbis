@@ -3,7 +3,7 @@
 Kural: **ekleme serbest; silme ve değiştirme kırar.** Karşılaştırıcılar kırıcı farkların
 listesini döndürür; boş liste uyumlu demektir. Anlık görüntüler ``tests/compat/snapshots/``
 altındadır ve yalnızca ``ORBIS_UPDATE_SNAPSHOTS=1`` ile yeniden yazılır. Bu dizini değiştiren bir
-PR, CHANGELOG'a KIRICI satırı eklemelidir (``scripts/check_breaking.py``).
+PR, metninde KIRICI geçen bir ``changelog.d/`` parçası eklemelidir (``scripts/check_breaking.py``).
 """
 
 from __future__ import annotations

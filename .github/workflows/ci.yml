@@ -27,6 +27,15 @@ jobs:
         python: ["3.12", "3.13"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      # CHANGELOG bekçisi (zorunlu "test" işinde; ayrı kontrol adı yok): PR'lar CHANGELOG.md'ye
+      # dokunmaz, changelog.d/ parçası ekler; anlık görüntü değişirse KIRICI parçası şart.
+      # Dependabot PR'ları parça istemez; sürüm PR'ı (release/*) parçaları birleştirir.
+      # (scripts/check_breaking.py, changelog.d/README.md, docs/stability.md)
+      - name: CHANGELOG bekçisi
+        if: github.event_name == 'pull_request'
+        run: python3 scripts/check_breaking.py --base "origin/${{ github.base_ref }}"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --python ${{ matrix.python }} --extra dev --frozen
       - run: uv run ruff check .
@@ -49,17 +58,6 @@ jobs:
         with:
           fetch-depth: 0
       - run: python3 scripts/check_dco.py --base "origin/${{ github.base_ref }}"
-
-  breaking-guard:
-    # Uyumluluk anlık görüntüsü (tests/compat/snapshots) değiştiyse CHANGELOG [Unreleased]'de
-    # KIRICI satırı şart (scripts/check_breaking.py, docs/stability.md).
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-      - run: python3 scripts/check_breaking.py --base "origin/${{ github.base_ref }}"
 
   guide-walk:
     # Plugin rehberi yürüyüşü (Faz 6, 16.3): temiz sanal ortam + yalnızca orbis wheel'i;

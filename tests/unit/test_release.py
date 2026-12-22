@@ -78,7 +78,18 @@ def test_this_repository_matches_its_own_version(check: ModuleType) -> None:
 
     version = tomllib.loads((REPO / "pyproject.toml").read_text())["project"]["version"]
     _, _, errors = check.check(f"v{version}", REPO)
-    assert errors == []
+    # Sürümler arasında changelog.d/'de parça olması normaldir; sürüm PR'ı onları birleştirir.
+    assert [e for e in errors if "changelog.d/" not in e] == []
+
+
+def test_unmerged_fragments_break_the_release_check(check: ModuleType, tmp_path: Path) -> None:
+    repo = _repo(tmp_path, "1.0.0")
+    (repo / "changelog.d").mkdir()
+    (repo / "changelog.d" / "README.md").write_text("açıklama\n")
+    assert check.check("v1.0.0", repo)[2] == []  # README parça sayılmaz
+    (repo / "changelog.d" / "120.fixed.md").write_text("- x\n")
+    errors = check.check("v1.0.0", repo)[2]
+    assert len(errors) == 1 and "120.fixed.md" in errors[0] and "changelog.py build" in errors[0]
 
 
 def test_runtime_requirements_drop_extras(verify: ModuleType) -> None:

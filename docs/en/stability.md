@@ -98,9 +98,10 @@ them. KB texts are not promised: an entry for a parameter stays, but its text ca
 1. The snapshots are in `tests/compat/snapshots/`. A change that removes or changes a surface
    breaks the `tests/compat` tests. A change that only adds passes, but the snapshot must be
    updated: `ORBIS_UPDATE_SNAPSHOTS=1 pytest tests/compat`.
-2. A PR that changes anything under `tests/compat/snapshots/` must add a line containing
-   **KIRICI** to the `[Unreleased]` section of the CHANGELOG. If it is only an addition, the
-   line says so (for example "KIRICI değil — yalnızca ekleme: …", "not breaking — only an
-   addition"). The `breaking-guard` job in CI (`scripts/check_breaking.py`) checks this.
+2. A PR that changes anything under `tests/compat/snapshots/` must add a `changelog.d/`
+   fragment whose text contains **KIRICI** ([changelog.d/README.md](../../changelog.d/README.md)).
+   If it is only an addition, the fragment says so (for example "KIRICI değil — yalnızca
+   ekleme: …", "not breaking — only an addition"). The "CHANGELOG bekçisi" step of the
+   required `test` job in CI (`scripts/check_breaking.py`) checks this.
 3. A truly breaking change cannot be made within v1.x. If one is needed, a new version
    (`plugin_api` "2", `report-v2`, a new schema file) is published next to the old one.

@@ -181,17 +181,24 @@ async def test_findings_selection_loads_history(rich: Application, tmp_path: Pat
     async with tui.run_test(size=SIZE) as pilot:
         await open_tab(tui, pilot, "f")
         table = tui.query_one("#findings-table", DataTable)
+        detail = tui.query_one("#finding-detail", Static)
         await focus(tui, pilot, table)
+        # F-0002 ve false_positive tabloda zaten görünür: ekran metni seçimi kanıtlamaz (CI'da
+        # bu bekleme seçimden önce geçti, ardından alınan ekran görüntüsü tablo yeniden
+        # doldurulurken boş çıktı). Ayrıntı alanının kendisi denetlenir.
         await pilot.press("down")
         await wait_until(
             tui,
             pilot,
-            lambda: "F-0002" in screen_text(tui, tmp_path),
+            lambda: str(detail.render()).startswith("F-0002 ·"),
             "bulgu ayrıntısı F-0002'yi gösteriyor",
-            state=lambda: f"imleç={table.cursor_row} satır={table.row_count}",
+            state=lambda: (
+                f"imleç={table.cursor_row} satır={table.row_count} "
+                f"ayrıntı={str(detail.render())[:60]!r}"
+            ),
         )
-        text = screen_text(tui, tmp_path)
-        assert "F-0002" in text and "false_positive" in text
+        text = str(detail.render())
+        assert "false_positive" in text and "Durum geçmişi" in text
         assert "özel 404 <i>sayfası</i>" in text  # durum notu, düz metin
 
 

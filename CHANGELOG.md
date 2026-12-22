@@ -4,6 +4,8 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [1.0.0rc3] - 2026-12-22
+
 ### KIRICI (nmap: NSE ham argümanda yasak)
 - **KIRICI:** nmap'te ham argümanda (`--raw-args`) NSE artık yasak: `--script`, `--script-args`,
   `--script-args-file`, `--script-updatedb`, `--script-trace`, `--script-help` (tüm yazımları:
@@ -66,6 +68,33 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
   `docs/releasing.md`, `docs/en/releasing.md`, `docs/en/install.md`, `release.yml` yorumu).
   Projede kararlı sürüm yokken pip ön sürüme döner: v1.0.0'dan önce `pip install orbis-recon`
   en yeni sürüm adayını kurar. PyPI'de 1.0.0rc2 ile denetlendi (`pip install --dry-run`).
+
+### Changed (CHANGELOG parçaları)
+- PR'lar artık `CHANGELOG.md`'yi değiştirmez; her PR `changelog.d/<PR-no ya da kısa-ad>.<tür>.md`
+  parçası ekler (türler: `breaking` → KIRICI, `security`, `added`, `changed`, `fixed`, `docs`).
+  Yalnızca sürüm PR'ı (`release/*`) `scripts/changelog.py build` ile parçaları birleştirip siler.
+  Neden: her birleştirmeden sonra açık PR'lar `CHANGELOG.md`'de çakışıyordu.
+- CHANGELOG bekçisi (`scripts/check_breaking.py`) artık **zorunlu `test` işinde** çalışır; ayrı
+  `breaking-guard` işi kaldırıldı (zorunlu kontrol değildi, yani kırıcı değişiklik bekçisi
+  birleştirmeyi durdurmuyordu). Kurallar: `CHANGELOG.md`'ye dokunan PR durur; parçasız PR durur
+  (Dependabot hariç); anlık görüntü değişip bu PR'da **KIRICI** içeren parça yoksa durur;
+  geçersiz parça (ad, tür, `breaking`'de KIRICI) durur; sürüm PR'ı parça bırakamaz.
+- `scripts/release_check.py`: `changelog.d/`'de birleştirilmemiş parça kalırsa yayın durur.
+
+### Docs (denetim ifade düzeltmeleri)
+- Sürüm notu taslağı: "signed tags" yerine etiketleri bakımcının imzaladığı ve CI'ın imzayı
+  doğrulamadığı yazıldı.
+- README / README.tr: rapor `reports/` altına yazılır; başka yere ek kopya yalnızca `-o` ile.
+- ADR-012 ve ADR-013 durum satırları: uygulandı (#56).
+- Belge dizeleri: bugünkü workspace şeması 10; TUI mimari sınır testinin doğru yeri.
+
+### Bilinen sınırlar (1.0.0rc3)
+- `deep` profilinin betik seçimi kullanıcının kurulu nmap `script.db`'sine bağlıdır; elle
+  eklenmiş ya da yanlış etiketlenmiş bir betiği yakalamaz. İfade yalnızca nmap 7.993'te
+  denetlendi; desteklenen en eski nmap (7.90) denetlenmedi.
+- NSE'nin HTTP yönlendirme kuralı kaynaktan okundu (IP'yle taranınca yalnızca aynı host ve
+  port); 127.0.0.1 → 127.0.0.2 lab deneyi ve nmap lab fixture'larının gerçek çıktıyla
+  yenilenmesi Docker lab'ında yapılmadı.
 
 ## [1.0.0rc2] - 2026-12-20
 

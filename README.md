@@ -31,7 +31,7 @@ Other projects chain recon tools too. Three things make orbis different:
 
 ## Status
 
-`v1.0.0rc2` (release candidate), **pre-alpha until v1.0.0**: APIs, CLI output and data formats can still change. Breaking changes
+`v1.0.0rc3` (release candidate), **pre-alpha until v1.0.0**: APIs, CLI output and data formats can still change. Breaking changes
 are marked in the [CHANGELOG](https://github.com/Serhat-92/orbis/blob/main/CHANGELOG.md). What will not break from v1.0 on (SDK, workspace
 schema, exit and error codes, the `--json` output of 8 commands, the JSON report) is listed in
 [docs/en/stability.md](https://github.com/Serhat-92/orbis/blob/main/docs/en/stability.md).

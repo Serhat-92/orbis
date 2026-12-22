@@ -8,7 +8,7 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import DataTable, RichLog, Static
 
 from orbis.core.services.views import Overview, SuggestionRow
-from orbis.i18n import _
+from orbis.i18n import _, pgettext, translate
 from orbis.tui.fmt import state, when
 from orbis.tui.panes.base import Pane, refill, row, table
 from orbis.tui.text import plain
@@ -86,7 +86,7 @@ class DashboardPane(Pane):
         t = self.query_one("#suggestions", DataTable)
         t_rows: list[list[Text]] = []
         for s in items[:6]:
-            t_rows.append(row(f"{s.adapter} ({s.profile})", s.target, s.reason))
+            t_rows.append(row(f"{s.adapter} ({s.profile})", s.target, translate(s.reason)))
         if not items:
             t_rows.append(row(_("Şu an öneri yok."), "", ""))
         refill(t, t_rows)
@@ -117,7 +117,7 @@ class DashboardPane(Pane):
             (_("Host"), s.hosts),
             (_("Açık servis"), s.services),
             (_("Endpoint"), s.endpoints),
-            (_("Tarama"), s.scans),
+            (pgettext("sayı", "Tarama"), s.scans),
             (_("Bulgu"), s.findings),
             (_("Önceki çalışmaya göre değişiklik"), self._changes or "…"),
         )

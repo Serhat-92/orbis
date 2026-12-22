@@ -92,9 +92,17 @@ def _(message: str) -> str:
 
 
 def translate(message: str) -> str:
-    """Çalışma anında belirlenen metin için çeviri (ör. komut docstring'leri). Çıkarıcı bunu
-    görmez: msgid kataloğa başka yoldan girmelidir (bkz. scripts/i18n.py)."""
+    """Çalışma anında belirlenen metin için çeviri (ör. komut docstring'leri, kural dosyalarındaki
+    öneri gerekçeleri ve bulgu başlıkları). Çıkarıcı bunu görmez: msgid kataloğa başka yoldan
+    girmelidir (bkz. scripts/i18n.py). Katalogda olmayan metin (ör. bir aracın kendi bulgu
+    başlığı) olduğu gibi döner."""
     return _translations().gettext(message)
+
+
+def pgettext(context: str, message: str) -> str:
+    """Aynı Türkçe metnin bağlama göre farklı çevirisi, ör. ``pgettext("sayı", "Tarama")``:
+    tekil etiket "Scan", sayı satırı "Scans". Türkçede metnin kendisi döner."""
+    return _translations().pgettext(context, message)
 
 
 def ngettext(singular: str, plural: str, n: int) -> str:

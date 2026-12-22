@@ -7,7 +7,7 @@ from rich.text import Text
 from orbis.cli.render.console import console
 from orbis.cli.state import STATE, emit_json
 from orbis.cli.terms import ensure_terms_accepted
-from orbis.i18n import _
+from orbis.i18n import _, pgettext
 
 app = typer.Typer(help=_("Workspace yönetimi."), no_args_is_help=True)
 
@@ -64,13 +64,13 @@ def info_cmd() -> None:
     t.add_column(style="dim")
     t.add_column()
     t.add_row(_("Ad"), Text(info.name))
-    t.add_row("Konum", Text(str(info.root)))
-    t.add_row("Mod", Text(info.mode))
+    t.add_row(_("Konum"), Text(str(info.root)))
+    t.add_row(_("Mod"), Text(info.mode))
     t.add_row(_("Oluşturulma"), Text(str(info.created_at or "?")))
     t.add_row(_("Şema sürümü"), Text(str(info.schema_version)))
     t.add_row(_("Kapsam kuralı"), Text(str(len(sf.rules))))
-    t.add_row(_("Tarama"), Text(str(len(scans))))
-    t.add_row("Host", Text(str(len(hosts))))
+    t.add_row(pgettext("sayı", "Tarama"), Text(str(len(scans))))
+    t.add_row(_("Host"), Text(str(len(hosts))))
     t.add_row(_("Servis"), Text(str(sum(len(h.services) for h in hosts))))
     console.print(t)
 

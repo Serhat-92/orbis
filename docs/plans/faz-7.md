@@ -377,10 +377,10 @@ PR'ıyla, bakımcı "1.0.0 çıkıyoruz" deyince.
 | Korelasyon Seviye 3 | ✔ | [#65](https://github.com/Serhat-92/orbis/pull/65) |
 | Performans | ✔ | [#66](https://github.com/Serhat-92/orbis/pull/66) |
 | Kapsamlı dokümantasyon | ✔ | dal 8: [#77](https://github.com/Serhat-92/orbis/pull/77)–[#91](https://github.com/Serhat-92/orbis/pull/91) |
-| Kararlı sürüm ve yayın süreci | ✔ | [#92](https://github.com/Serhat-92/orbis/pull/92), [#95](https://github.com/Serhat-92/orbis/pull/95); `1.0.0rc2` TestPyPI ve PyPI'de, attestation doğrulandı |
+| Kararlı sürüm ve yayın süreci | ✔ | [#92](https://github.com/Serhat-92/orbis/pull/92), [#95](https://github.com/Serhat-92/orbis/pull/95); son yayın `1.0.0rc4` (2026-12-22) TestPyPI ve PyPI'de, iki dosyanın attestation'ı `Serhat-92/orbis`'e karşı doğrulandı |
 | İsteğe bağlı yerel AI | kapsam dışı (karar 2026-12-16) | ADR-014 taslağı [#87](https://github.com/Serhat-92/orbis/pull/87) |
 | Faz 6 ilk maddesi: harici katkıyla doğrulama (dal G) | ☐ | 14 günlük süre; yukarıda |
-| Demo | ◐ | `docs/demo.md` v0.6.0'da kalıyor; 1.0 için lab kaydı (replay, Seviye 3, İngilizce arayüz) Docker lab gerektirir |
+| Demo | ✔ | [#108](https://github.com/Serhat-92/orbis/pull/108): `docs/demo.md` v1.0.0rc3 kaydı (PyPI paketi, Docker lab, İngilizce arayüz: deep profili, NSE reddi, Seviye 3, replay) |
 | Risk kaydı | ✔ | `docs/risks.md` başlıkları güncellendi; R16 eklendi |
 | Sürüm notları | ◐ | taslak: [release-notes-1.0.0.md](../release-notes-1.0.0.md) (iki varyant) |
 | Davranış bildirimi iletişimi | ◐ | geçici yol (Security formu, "Conduct report"); ayrı adres bekleniyor |

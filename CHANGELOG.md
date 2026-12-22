@@ -4,6 +4,39 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [1.0.0rc4] - 2026-12-22
+
+### Added (nmap: deep profili lab kaydı)
+- `tests/fixtures/nmap/7.993/lab_deep.xml`: deep profilinin (`--script "default and not
+  (external or broadcast)"`) lab'daki gerçek nmap 7.993 çıktısı ve golden'ı; `scripts/
+  capture_fixtures.py` bunu da yakalar. İlk gerçek NSE betik çıktısı fixture'ı (önceki betik
+  fixture'ları sentetikti). Yönlendirme deneyi: NSE betikleri 127.0.0.1'den 127.0.0.2'ye
+  yönlendirmeyi izlemedi (127.0.0.2'ye 0 bağlantı).
+
+### Fixed (İngilizce arayüz)
+- İngilizce arayüzde Türkçe kalan metinler çevrildi (1.0 lab demosunda görüldü): komut
+  önizlemesinde `Parametre` başlığı, `sn` birimi (`900 s`) ve `Scans` etiketi (`Scan`);
+  `findings list` ve `workspace info`'da `Konum`, `Mod`; `workflow list`'te `DURUM` ve `sn`.
+- Öneri gerekçeleri (`rules/suggestions.yaml`) ve kural bulgularının başlık/açıklamaları
+  (`rules/findings.yaml`) CLI ve TUI'de arayüz dilinde gösterilir. `--json` çıktısı ve raporlar
+  değişmedi (kayıttaki metin olduğu gibi).
+- Envanter özeti tekil/çoğul: `+1 host`, `+2 services`.
+- `orbis.i18n.pgettext`: aynı Türkçe metnin bağlama göre farklı çevirisi (tekil "Scan", sayı
+  satırı "Scans"); `scripts/i18n.py` `msgctxt`'i ve kural dosyalarındaki metinleri çıkarır.
+  Türkçe arayüz değişmedi.
+
+### Docs (demo: v1.0.0rc3 kaydı)
+- `docs/demo.md`: PyPI'deki 1.0.0rc3 ile lab'a karşı İngilizce arayüzde yeni kayıt: deep
+  profili (sabit NSE ifadesi), ham argümanda NSE reddi, httpx `--favicon`, korelasyon Seviye 3
+  önerisi ve onayla birleştirme, replay (özeti uyuşmayan ham çıktının reddi dahil), rapor.
+  İngilizce arayüzde Türkçe kalan metinler listelendi.
+
+### Bilinen sınırlar (1.0.0rc4)
+- rc3'te açık kalan iki lab maddesi kapandı: NSE yönlendirme deneyi (127.0.0.2'ye 0 bağlantı)
+  ve deep profilinin gerçek fixture'ı. Hâlâ açık: `deep` ifadesi yalnızca nmap 7.993'te
+  denetlendi; desteklenen en eski nmap (7.90) denetlenmedi. Raporlar ve bazı `orbis diff`
+  metinleri yalnızca Türkçe.
+
 ## [1.0.0rc3] - 2026-12-22
 
 ### KIRICI (nmap: NSE ham argümanda yasak)

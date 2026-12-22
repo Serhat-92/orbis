@@ -1,6 +1,6 @@
 # orbis 1.0.0 — release notes (DRAFT)
 
-> **Draft, not released.** The version is still `1.0.0rc3`. This text moves into the
+> **Draft, not released.** The version is still `1.0.0rc4`. This text moves into the
 > CHANGELOG `[1.0.0]` section in the "release: 1.0.0" PR (`release/1.0.0` branch, after
 > `scripts/changelog.py build`), after the maintainer decides to ship.
 > **Choose one of the two variants** in "Outside contributor check" and delete the other.

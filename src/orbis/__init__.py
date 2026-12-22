@@ -1,6 +1,6 @@
 """orbis — modüler siber güvenlik keşif ve orkestrasyon platformu."""
 
-__version__ = "1.0.0rc3"
+__version__ = "1.0.0rc4"
 # Plugin API sürümü platformdan bağımsızdır: orbis.plugins.api.PLUGIN_API
 
 

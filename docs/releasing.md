@@ -13,7 +13,7 @@ kararlı     vX.Y.Z       verify ─► build ─► publish-pypi ─► verify-
 
 | İş | Ne yapar | Başarısız olursa |
 |---|---|---|
-| `verify` | Etiket `vX.Y.Z` ya da `vX.Y.Z{a,b,rc}N`; `pyproject.toml`'daki `project.version`, `orbis.__version__` ve `CHANGELOG.md`'deki `## [X.Y.Z…] - YYYY-AA-GG` başlığıyla aynı (`scripts/release_check.py`) | Hiçbir şey derlenmez, yayımlanmaz |
+| `verify` | Etiket `vX.Y.Z` ya da `vX.Y.Z{a,b,rc}N`; `pyproject.toml`'daki `project.version`, `orbis.__version__` ve `CHANGELOG.md`'deki `## [X.Y.Z…] - YYYY-AA-GG` başlığıyla aynı; `changelog.d/`'de birleştirilmemiş parça yok (`scripts/release_check.py`) | Hiçbir şey derlenmez, yayımlanmaz |
 | `build` | `uv build` (sdist + wheel); temiz bir venv'e yalnızca wheel'i kurar, duman testi (`scripts/release_smoke.sh`: sürüm, `orbis doctor`, kapsam, KB; ağ yok, araç çalışmaz) | Hiçbir şey yayımlanmaz |
 | `publish-testpypi` | Yalnızca ön sürümler; `testpypi` environment'ı: **onayınızı bekler** | PyPI'ye hiçbir şey gitmez |
 | `publish-pypi` | Kararlı sürümler doğrudan; ön sürümler **yalnızca** `publish-testpypi` ve `verify-testpypi` başarılı olduktan sonra; `pypi` environment'ı: **onayınızı bekler** (ön sürümde ikinci, ayrı bir onay). Çalışma iptal edildiyse başlamaz | — |
@@ -46,11 +46,19 @@ oluşturduktan sonra yayını geciktirmeyin.
 
 ## Sürüm kontrol listesi
 
-1. `main` yeşil; `tests/compat` geçiyor; CHANGELOG'un `[Unreleased]` bölümü her **KIRICI**
-   değişikliği listeliyor.
-2. Bir PR sürümü `pyproject.toml`, `src/orbis/__init__.py` ve `uv.lock`'ta günceller,
-   `[Unreleased]`'i `## [X.Y.Z] - YYYY-AA-GG` olarak adlandırır (bilinen sınırlarla). PR
-   birleştirilir.
+1. `main` yeşil; `tests/compat` geçiyor; her **KIRICI** değişiklik `[Unreleased]`'de ya da
+   bir `changelog.d/*.breaking.md` parçasında (`python scripts/changelog.py pending` listeler).
+2. Sürüm PR'ı `release/X.Y.Z` dalından açılır (CHANGELOG bekçisi `CHANGELOG.md` değişikliğine
+   yalnızca bu dallarda izin verir). PR sürümü `pyproject.toml`, `src/orbis/__init__.py` ve
+   `uv.lock`'ta günceller ve parçaları birleştirir:
+
+   ```bash
+   python scripts/changelog.py build --version X.Y.Z --date YYYY-AA-GG
+   ```
+
+   `[Unreleased]` altındaki girdiler ve tüm parçalar `## [X.Y.Z] - YYYY-AA-GG` bölümüne
+   taşınır (bilinen sınırları elle ekleyin), parça dosyaları silinir. Parça kalırsa CI ve
+   `release_check.py` durur. PR birleştirilir.
 3. Birleştirme commit'ine **imzalı** etiket atılıp itilir (imza anahtarınız git'te ayarlı
    olmalı):
 

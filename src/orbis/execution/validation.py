@@ -47,16 +47,24 @@ def validate_targets(values: Iterable[str]) -> tuple[Target, ...]:
 
 
 def validate_raw_args(
-    raw: Iterable[str], forbidden: Iterable[str], *, attached_short: bool = True
+    raw: Iterable[str],
+    forbidden: Iterable[str],
+    *,
+    attached_short: bool = True,
+    known: Iterable[str] = (),
 ) -> tuple[str, ...]:
     """Advanced Mode ham argümanları: platformun yönettiği, dosya okuyup yazan ya da hedef
-    dışına istek gönderen bayraklar yasak (araç manifestindeki liste)."""
+    dışına istek gönderen bayraklar yasak (araç manifestindeki liste).
+
+    ``known``: aracın izinli seçenek yazımları (KB). getopt tarzında yasak bir uzun seçeneğin
+    öneki olan ama aracın kendi seçeneği olan adlar (``--exclude``) yalnızca bununla ayrılır."""
     forbidden_set = set(forbidden)
+    known_names = frozenset(_flag_name(k) for k in known)
     out: list[str] = []
     for token in raw:
         if "\x00" in token:
             raise InputError(_("Ham argümanda NUL baytı."))
-        if any(_matches_flag(token, f, attached_short) for f in forbidden_set):
+        if any(_matches_flag(token, f, attached_short, known_names) for f in forbidden_set):
             raise InputError(
                 _("Bu bayrak ham argüman olarak kullanılamaz: {token!r}").format(token=token),
                 why=_(
@@ -74,7 +82,9 @@ def _flag_name(token: str) -> str:
     return token.lstrip("-").split("=", 1)[0]
 
 
-def _matches_flag(token: str, flag: str, attached_short: bool = True) -> bool:
+def _matches_flag(
+    token: str, flag: str, attached_short: bool = True, known: frozenset[str] = frozenset()
+) -> bool:
     if token == flag or token.startswith(flag + "="):
         return True
     if not attached_short:
@@ -89,7 +99,17 @@ def _matches_flag(token: str, flag: str, attached_short: bool = True) -> bool:
             and _flag_name(token) != ""
         )
     # getopt tarzı kısa bayraklar değeri bitişik alabilir: -oX/tmp/x, -iLhosts.txt
-    return not flag.startswith("--") and token.startswith(flag) and not token.startswith("--")
+    if not flag.startswith("--"):
+        return token.startswith(flag) and not token.startswith("--")
+    # Uzun seçenek. getopt_long (nmap: getopt_long_only) ve Ruby GetoptLong (whatweb) uzun
+    # seçeneğin tek anlamlı **önekini** kabul eder (--datad = --datadir); nmap tek tireyle de
+    # (-datadir). Bu yüzden en az iki karakterlik ad, yasak uzun seçeneğin öneki ise yasaktır;
+    # aracın kendi izinli seçeneği olan adlar (``known``: --exclude, --cookie) hariç: tam ad
+    # eşleşmesi önekten önce gelir. Tek harfli adlar her zaman kısa seçenektir (-v, -c).
+    if not token.startswith("-") or token.startswith("---"):
+        return False
+    name = _flag_name(token)
+    return len(name) >= 2 and name not in known and flag[2:].startswith(name)
 
 
 MAX_WORDLIST_BYTES = 1024 * 1024 * 1024

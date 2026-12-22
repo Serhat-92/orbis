@@ -332,3 +332,24 @@ def test_every_allowed_kb_flag_passes_in_both_dash_forms(tool: str) -> None:
             except InputError:
                 rejected.append(form)
     assert rejected == []
+
+
+# whatweb (Ruby GetoptLong) uzun seçeneğin tek anlamlı önekini kabul eder: --plug = --plugins.
+# whatweb 0.6.4'te ağsız ad alanında `<varyant> --version` ile denetlendi.
+@pytest.mark.parametrize(
+    "bad",
+    ["--plug", "--plugin", "--input", "--url-pre", "--custom", "--proxy-u", "--cookie-j", "--dork"],
+)
+def test_whatweb_forbidden_long_option_prefixes(bad: str) -> None:
+    with pytest.raises(InputError):
+        WhatWebAdapter().build(
+            ScanRequest(targets=("http://192.0.2.10/",), raw_args=(bad, "x")), WD
+        )
+
+
+@pytest.mark.parametrize("ok", ["--cookie", "-c", "--user-agent", "-U", "--max-threads"])
+def test_whatweb_real_options_stay_allowed(ok: str) -> None:
+    spec = WhatWebAdapter().build(
+        ScanRequest(targets=("http://192.0.2.10/",), raw_args=(ok, "a=b")), WD
+    )
+    assert ok in spec.argv

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import shlex
+from collections.abc import Mapping
 from pathlib import Path
 
 import typer
@@ -16,11 +17,27 @@ from orbis.core.events import SCAN_PROGRESS, Event
 from orbis.core.exceptions import InputError
 from orbis.core.models.enums import ParseStatus, ScanState
 from orbis.core.services.scan import PreparedScan, ScanOutcome
-from orbis.i18n import _
+from orbis.i18n import _, ngettext
 
 app = typer.Typer(help=_("Tarama başlat (önizleme + kapsam + onay)."), no_args_is_help=True)
 
 STRONG_CONFIRM = _("evet, müdahaleci")
+
+
+def inventory_parts(st: Mapping[str, int]) -> list[str]:
+    """Envanter özeti parçaları (tekil/çoğul): ``+1 host``, ``+2 services`` …"""
+    hosts, services = st.get("hosts_created", 0), st.get("services_created", 0)
+    parts = [
+        ngettext("+{n} host", "+{n} host", hosts).format(n=hosts),
+        ngettext("+{n} servis", "+{n} servis", services).format(n=services),
+    ]
+    if st.get("endpoints_created") or st.get("endpoints_updated"):
+        n = st.get("endpoints_created", 0)
+        parts.append(ngettext("+{n} endpoint", "+{n} endpoint", n).format(n=n))
+    if st.get("technologies_created") or st.get("technologies_updated"):
+        n = st.get("technologies_created", 0)
+        parts.append(ngettext("+{n} teknoloji", "+{n} teknoloji", n).format(n=n))
+    return parts
 
 
 def run_scan(
@@ -200,14 +217,7 @@ def print_outcome(outcome: ScanOutcome) -> None:
             console.print(Text(f"  ⚠ {w}", style="yellow"))
     st = outcome.inventory_stats
     if st:
-        parts = [
-            _("+{n} host").format(n=st.get("hosts_created", 0)),
-            _("+{n} servis").format(n=st.get("services_created", 0)),
-        ]
-        if st.get("endpoints_created") or st.get("endpoints_updated"):
-            parts.append(_("+{v0} endpoint").format(v0=st.get("endpoints_created", 0)))
-        if st.get("technologies_created") or st.get("technologies_updated"):
-            parts.append(_("+{v0} teknoloji").format(v0=st.get("technologies_created", 0)))
+        parts = inventory_parts(st)
         console.print(Text(_("  Envanter: {parts}").format(parts=", ".join(parts))))
     if outcome.parse_status is ParseStatus.FAILED:
         console.print(

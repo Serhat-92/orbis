@@ -36,7 +36,7 @@ def render_preview(p: PreparedScan, *, explain: bool = True) -> Panel:
         _("Risk"), Text(f"{spec.risk.label} ({spec.risk.value})", style=RISK_STYLE[spec.risk])
     )
     meta.add_row(_("Test türü"), Text(spec.test_type.value))
-    meta.add_row(_("Zaman aşımı"), Text(f"{spec.timeout_s} sn"))
+    meta.add_row(_("Zaman aşımı"), Text(_("{n} sn").format(n=spec.timeout_s)))
     if p.elevated:
         root_text = Text(_("sudo ile — yalnızca bu araç süreci ⚠"), style="bold yellow")
     elif spec.requires_root:
@@ -66,7 +66,7 @@ def render_preview(p: PreparedScan, *, explain: bool = True) -> Panel:
 
     if explain and p.explanations:
         ex = Table(show_header=True, header_style="bold", box=None, padding=(0, 1))
-        ex.add_column("Parametre", style="cyan", no_wrap=True, max_width=28, overflow="ellipsis")
+        ex.add_column(_("Parametre"), style="cyan", no_wrap=True, max_width=28, overflow="ellipsis")
         ex.add_column(_("Açıklama"), ratio=1)
         for e in p.explanations:
             missing = e.summary == "açıklama yok"  # adapters.common.NO_EXPLANATION

@@ -1,6 +1,6 @@
 """orbis çeviri kataloğu araçları (bağımlılıksız; GNU gettext veya Babel gerekmez).
 
-    python scripts/i18n.py update    # kaynaktan _()/N_()/ngettext() metinlerini çıkar, en.po'yu güncelle
+    python scripts/i18n.py update    # _()/N_()/ngettext()/pgettext() ve kural dosyası metinleri
     python scripts/i18n.py compile   # en.po → orbis.mo (deterministik)
     python scripts/i18n.py check     # eksik çeviri, f-string, eski .mo → çıkış 1
 
@@ -15,6 +15,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "orbis"
 PO = SRC / "locale" / "en" / "LC_MESSAGES" / "orbis.po"
@@ -28,6 +30,12 @@ HEADER = (
     "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 )
 MARKERS = {"_", "N_"}
+CONTEXT_SEP = "\x04"  # GNU gettext: msgctxt + EOT + msgid
+# Kural dosyalarındaki kullanıcıya gösterilen metinler (gösterimde i18n.translate ile çevrilir)
+RULE_TEXTS = {
+    "rules/suggestions.yaml": (("suggest", "reason"),),
+    "rules/findings.yaml": (("title",), ("description",)),
+}
 
 
 @dataclass
@@ -36,10 +44,12 @@ class Entry:
     plural: str | None = None
     msgstr: list[str] = field(default_factory=lambda: [""])
     refs: list[str] = field(default_factory=list)
+    context: str | None = None
 
     @property
     def key(self) -> str:
-        return self.msgid if self.plural is None else f"{self.msgid}\x00{self.plural}"
+        base = self.msgid if self.plural is None else f"{self.msgid}\x00{self.plural}"
+        return base if self.context is None else f"{self.context}{CONTEXT_SEP}{base}"
 
     @property
     def translated(self) -> bool:
@@ -94,6 +104,12 @@ def extract(src: Path = SRC) -> tuple[dict[str, Entry], list[Problem]]:
                     continue
                 msgid = node.args[0].value  # type: ignore[attr-defined]
                 e = entries.setdefault(msgid, Entry(msgid))
+            elif name == "pgettext":
+                if len(node.args) != 2 or not all(_is_str(a) for a in node.args):
+                    problems.append(Problem(where, "pgettext() iki sabit metin alır"))
+                    continue
+                ctx, msgid = (a.value for a in node.args)  # type: ignore[attr-defined]
+                e = entries.setdefault(f"{ctx}{CONTEXT_SEP}{msgid}", Entry(msgid, context=ctx))
             elif name == "ngettext":
                 if len(node.args) != 3 or not all(_is_str(a) for a in node.args[:2]):
                     problems.append(Problem(where, "ngettext() iki sabit metin alır"))
@@ -104,7 +120,34 @@ def extract(src: Path = SRC) -> tuple[dict[str, Entry], list[Problem]]:
                 continue
             if where not in e.refs:
                 e.refs.append(where)
+    for rel, paths in RULE_TEXTS.items():
+        for text, ref in _rule_texts(src / rel.removeprefix("orbis/"), paths):
+            e = entries.setdefault(text, Entry(text))
+            where = f"orbis/{rel}:{ref}"
+            if where not in e.refs:
+                e.refs.append(where)
     return entries, problems
+
+
+def _rule_texts(path: Path, paths: tuple[tuple[str, ...], ...]) -> list[tuple[str, str]]:
+    """Kural dosyasından (kural kimliği, metin): ``("suggest", "reason")`` listedeki her
+    adımın ``reason``'ı. Çok satırlı metin ``strip`` edilir (gösterimde de öyle)."""
+    out: list[tuple[str, str]] = []
+    if not path.exists():  # ör. testlerdeki küçük kaynak ağaçları
+        return out
+    for rule in yaml.safe_load(path.read_text(encoding="utf-8")) or []:
+        for keys in paths:
+            values: list[object] = [rule]
+            for k in keys:
+                nxt: list[object] = []
+                for v in values:
+                    item = v.get(k) if isinstance(v, dict) else None
+                    nxt.extend(item if isinstance(item, list) else [item])
+                values = nxt
+            out += [
+                (v.strip(), str(rule["id"])) for v in values if isinstance(v, str) and v.strip()
+            ]
+    return out
 
 
 def _is_str(node: ast.expr) -> bool:
@@ -153,6 +196,7 @@ def read_po(path: Path = PO) -> dict[str, Entry]:
     def flush() -> None:
         nonlocal cur, refs
         if cur.get("msgid"):
+            ctx = cur.get("msgctxt")
             if "msgid_plural" in cur:
                 e = Entry(
                     cur["msgid"],
@@ -162,6 +206,7 @@ def read_po(path: Path = PO) -> dict[str, Entry]:
                 )
             else:
                 e = Entry(cur["msgid"], None, [cur.get("msgstr", "")], refs)
+            e.context = ctx
             entries[e.key] = e
         cur, refs = {}, []
 
@@ -196,6 +241,8 @@ def write_po(entries: dict[str, Entry], path: Path = PO) -> None:
     ]
     for e in entries.values():
         lines.extend(f"#: {r}" for r in e.refs)
+        if e.context is not None:
+            lines.extend(_field("msgctxt", e.context))
         lines.extend(_field("msgid", e.msgid))
         if e.plural is None:
             lines.extend(_field("msgstr", e.msgstr[0]))

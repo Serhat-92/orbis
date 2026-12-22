@@ -8,7 +8,7 @@ from rich.tree import Tree
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.core.services.correlation_suggestions import SuggestionView
-from orbis.i18n import _
+from orbis.i18n import _, translate
 from orbis.intelligence.correlation import describe
 from orbis.storage.tables import Finding
 
@@ -173,7 +173,7 @@ def _finding_label(f: Finding) -> Text:
     label.append(f"{f.short_id} ")
     label.append_text(safe(f.severity))
     label.append(" · ")
-    label.append_text(safe(f.title))
+    label.append_text(safe(translate(f.title)))
     label.append_text(safe(f"  ({f.confidence}, {f.status})", "dim"))
     return label
 

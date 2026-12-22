@@ -8,7 +8,7 @@ from textual.containers import VerticalScroll
 from textual.widgets import DataTable, Static
 
 from orbis.core.services.views import FindingDetail, FindingsPage
-from orbis.i18n import _
+from orbis.i18n import _, translate
 from orbis.reporting.model import Finding
 from orbis.tui.fmt import severity, when
 from orbis.tui.panes.base import Pane, refill, row, table
@@ -45,7 +45,14 @@ class FindingsPane(Pane):
         t_rows: list[list[Text]] = []
         for f in data:
             t_rows.append(
-                row(f.id, severity(f.severity), f.title, f.location, f.confidence, f.status)
+                row(
+                    f.id,
+                    severity(f.severity),
+                    translate(f.title),
+                    f.location,
+                    f.confidence,
+                    f.status,
+                )
             )
         if self.more > 0:  # büyük workspace: sayfa sayfa (Faz 7 dal 6)
             label = _("… {n} bulgu daha — Enter: sonraki {page}").format(
@@ -80,13 +87,17 @@ class FindingsPane(Pane):
 
     def _show_detail(self, d: FindingDetail) -> None:
         f = d.finding
-        t = plain(f"{f.id} · ", "bold") + severity(f.severity) + plain(f" · {f.title}", "bold")
+        t = (
+            plain(f"{f.id} · ", "bold")
+            + severity(f.severity)
+            + plain(f" · {translate(f.title)}", "bold")
+        )
         t.append("\n")
         for key, value in (
             (_("Konum"), f.location),
             (_("Güven"), f.confidence),
             (_("Durum"), f.status + (f" — {f.note}" if f.note else "")),
-            (_("Açıklama"), f.description),
+            (_("Açıklama"), translate(f.description.strip()) if f.description else None),
         ):
             t.append(f"{key}: ", style="bold")
             t.append_text(plain("—" if value is None else value))

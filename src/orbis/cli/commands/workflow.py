@@ -700,12 +700,12 @@ def history_cmd(limit: int = typer.Option(20, "--limit", "-n")) -> None:
         console.print(_("Henüz workflow çalışması yok."))
         return
     t = Table(header_style="bold", box=None, padding=(0, 2))
-    for col in (_("ÇALIŞMA"), "WORKFLOW", "DURUM", _("BAŞLANGIÇ"), _("SÜRE"), _("GÖREVLER")):
+    for col in (_("ÇALIŞMA"), "WORKFLOW", _("DURUM"), _("BAŞLANGIÇ"), _("SÜRE"), _("GÖREVLER")):
         t.add_column(col)
     for r in runs:
         duration = "—"
         if r.created_at and r.finished_at:
-            duration = f"{(r.finished_at - r.created_at).total_seconds():.0f} sn"
+            duration = _("{n} sn").format(n=f"{(r.finished_at - r.created_at).total_seconds():.0f}")
         started = r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "—"
         summary = ", ".join(f"{n} {k.lower()}" for k, n in sorted(counts(r).items()))
         t.add_row(

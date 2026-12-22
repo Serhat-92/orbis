@@ -8,7 +8,7 @@ from rich.text import Text
 
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
-from orbis.i18n import _
+from orbis.i18n import _, translate
 from orbis.workflow.suggestions import Suggestion
 
 app = typer.Typer(help=_("Sonraki adım önerileri (workflow v1)."), invoke_without_command=True)
@@ -37,7 +37,7 @@ def print_suggestions(limit: int | None = None, header: str = _("Öneriler")) ->
         line.append_text(safe(s.target, "cyan"))
         console.print(line)
         if beginner:
-            console.print(Text(f"      {s.reason}", style="dim"))
+            console.print(Text(f"      {translate(s.reason)}", style="dim"))
     console.print(Text(_("  Önizlemek için: orbis suggest run <numara>"), style="dim"))
 
 
@@ -60,7 +60,12 @@ def list_cmd(ctx: typer.Context) -> None:
         t.add_column(c)
     for s in items:
         t.add_row(
-            str(s.number), s.adapter, s.profile, safe(s.target), safe(s.service), Text(s.reason)
+            str(s.number),
+            s.adapter,
+            s.profile,
+            safe(s.target),
+            safe(s.service),
+            Text(translate(s.reason)),
         )
     console.print(t)
 

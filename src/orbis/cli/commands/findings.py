@@ -8,7 +8,7 @@ from rich.tree import Tree
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.core.services.findings import normalize_finding_id
-from orbis.i18n import _
+from orbis.i18n import _, translate
 from orbis.intelligence.findings import STATUSES
 from orbis.reporting.markdown import shorten_command
 from orbis.security.redaction import redact_argv
@@ -57,13 +57,13 @@ def list_cmd(
         console.print(_("Bulgu yok."))
         return
     t = Table(header_style="bold")
-    for c in ("#", _("Önem"), _("Başlık"), "Konum", _("Güven"), _("Durum"), _("Son görülme")):
+    for c in ("#", _("Önem"), _("Başlık"), _("Konum"), _("Güven"), _("Durum"), _("Son görülme")):
         t.add_column(c)
     for f in items:
         t.add_row(
             Text(f.short_id),
             safe(f.severity, SEVERITY_STYLE.get(f.severity)),
-            safe(f.title),
+            safe(translate(f.title)),
             safe(f.location),
             safe(f.confidence),
             safe(f.status),
@@ -106,7 +106,7 @@ def show_cmd(finding_id: str = typer.Argument(..., help=_("Örnek: F-0001"))) ->
     title = Text(f"{f.short_id} · ")
     title.append_text(safe(f.severity, SEVERITY_STYLE.get(f.severity)))
     title.append(" · ")
-    title.append_text(safe(f.title, "bold"))
+    title.append_text(safe(translate(f.title), "bold"))
     root = Tree(title)
     root.add(safe(_("Konum: {location}").format(location=f.location)))
     root.add(
@@ -127,7 +127,7 @@ def show_cmd(finding_id: str = typer.Argument(..., help=_("Örnek: F-0001"))) ->
     if view.seen_after_resolution:
         root.add(Text(_("⚠ resolved işaretlendikten sonra yeniden görüldü"), style="yellow"))
     if f.description:
-        root.add(safe(f.description, "dim"))
+        root.add(safe(translate(f.description.strip()), "dim"))
     src = root.add(Text(_("Kanıt")))
     for s in view.sources:
         node = src.add(

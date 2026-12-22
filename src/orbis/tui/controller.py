@@ -14,7 +14,7 @@ from orbis.core.services.actions import ActionService
 from orbis.core.services.scan import PreparedScan
 from orbis.core.services.views import SuggestionRow
 from orbis.core.services.workflow_runs import RunView
-from orbis.i18n import _
+from orbis.i18n import _, translate
 from orbis.reporting.model import Finding
 from orbis.tui.actions.misc import (
     CandidateScreen,
@@ -240,7 +240,7 @@ class Controller(_Base):
             )
 
         self.push_screen(
-            FindingStatusScreen(finding.id, finding.title, finding.status), callback=done
+            FindingStatusScreen(finding.id, translate(finding.title), finding.status), callback=done
         )
 
     def new_report(self) -> None:

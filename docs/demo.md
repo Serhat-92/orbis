@@ -1160,10 +1160,10 @@ $ orbis report generate --format html
 [exit 0]
 ```
 
-## R8. Bu demoda görülenler (düzeltilmedi; listelendi)
+## R8. Bu demoda görülenler (1.0.0rc3'te; sonradan düzeltildi)
 
-İngilizce arayüzde Türkçe kalan metinler (yeni özellik yok kuralı gereği bu kayıtta
-düzeltilmedi):
+İngilizce arayüzde Türkçe kalan metinler. Bu kayıt 1.0.0rc3 çıktısıdır; aşağıdakiler sonraki
+sürüm adayında düzeltildi (`fix/english-ui-gaps`, `tests/unit/test_english_ui.py`):
 
 - Komut önizlemesi: tablo başlığı `Parametre`, zaman aşımı birimi `sn`, etiket `Scans`
   (tekil `Scan` olmalı).

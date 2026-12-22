@@ -137,17 +137,41 @@ def test_repository_fragments_are_valid(cl: ModuleType) -> None:
     assert errors == []
 
 
-def test_current_unreleased_entries_go_into_the_next_release_intact(cl: ModuleType) -> None:
-    """[Unreleased]'deki her mevcut satır, rc3 bölümüne eksiksiz ve aynı sırayla girer."""
+def test_current_unreleased_entries_go_into_the_next_release_intact(
+    cl: ModuleType, tmp_path: Path
+) -> None:
+    """[Unreleased]'deki her mevcut satır (boş olabilir), sonraki sürüm bölümüne eksiksiz ve aynı
+    sırayla, parçalardan önce girer."""
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     m = re.search(r"^## \[Unreleased\]\n(.*?)^## \[", text, re.S | re.M)
     assert m is not None
     unreleased = [ln for ln in m[1].splitlines() if ln.strip()]
-    assert any("KIRICI" in ln for ln in unreleased)  # NSE kırıcı girdisi yerinde
     frags, _ = cl.load(ROOT)
-    out = cl.build(text, frags, "1.0.0rc3", "2026-12-23")
-    m2 = re.search(r"^## \[1\.0\.0rc3\] - 2026-12-23\n(.*?)^## \[", out, re.S | re.M)
+    _write(tmp_path, {"zz-test.fixed.md": "- test parçası\n"})
+    extra, _ = cl.load(tmp_path)
+    out = cl.build(text, [*frags, *extra], "9.9.9", "2026-12-23")
+    m2 = re.search(r"^## \[9\.9\.9\] - 2026-12-23\n(.*?)^## \[", out, re.S | re.M)
     assert m2 is not None
     released = [ln for ln in m2[1].splitlines() if ln.strip()]
     assert released[: len(unreleased)] == unreleased
-    assert re.search(r"^## \[Unreleased\]\n\n## \[1\.0\.0rc3\]", out, re.M)
+    assert released[-2:] == ["### Fixed", "- test parçası"]
+    assert re.search(r"^## \[Unreleased\]\n\n## \[9\.9\.9\]", out, re.M)
+    rest = text[m.end() - len("## [") :]  # eski sürüm bölümleri olduğu gibi kalır
+    assert out.endswith(rest) and out.startswith(text[: m.start()])
+
+
+def test_rc3_section_carries_the_audit_fixes() -> None:
+    """1.0.0rc3 bölümü: [Unreleased]'deki denetim girdileri ve iki parça eksiksiz girdi."""
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(r"^## \[1\.0\.0rc3\] - \d{4}-\d{2}-\d{2}\n(.*?)^## \[", text, re.S | re.M)
+    assert m is not None
+    for heading in (
+        "### KIRICI (nmap: NSE ham argümanda yasak)",
+        "### Security (kapsam: dışlanmış adrese çözülen ad)",
+        "### Security (nmap: kapsam dışı trafik)",
+        "### Security (ham argüman: getopt önekleri)",
+        "### Security (ham argüman: tire sayısı)",
+        "### Changed (CHANGELOG parçaları)",
+        "### Docs (denetim ifade düzeltmeleri)",
+    ):
+        assert heading in m[1]

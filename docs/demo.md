@@ -1,10 +1,12 @@
 # Uçtan uca demolar
 
-Dört kayıt: **v0.3.0** kapsam farkında diff (aşağıda), **v0.4.0** aynı keşfin
+Beş kayıt: **v0.3.0** kapsam farkında diff (aşağıda), **v0.4.0** aynı keşfin
 [workflow ile](#v040-aynı-keşif-bir-workflow-ile) yürütülmesi, **v0.5.0** aynı keşfin
-[TUI'den yalnızca klavyeyle](#v050-aynı-keşif-tuiden-yalnızca-klavyeyle) yürütülmesi ve
+[TUI'den yalnızca klavyeyle](#v050-aynı-keşif-tuiden-yalnızca-klavyeyle) yürütülmesi,
 **v0.6.0** [plugin ekosistemi](#v060-plugin-ekosistemi-rehber--kendi-pluginin--topluluk-adaptörü--lab):
-rehberle kendi plugin'ini yazmak, uyumsuz `plugin_api`, topluluk adaptörüyle lab taraması.
+rehberle kendi plugin'ini yazmak, uyumsuz `plugin_api`, topluluk adaptörüyle lab taraması ve
+**v1.0.0rc3** [İngilizce arayüzle](#v100rc3-deep-profili-nse-reddi-korelasyon-seviye-3-replay-i̇ngilizce-arayüz)
+deep profili, ham argümanda NSE reddi, korelasyon Seviye 3 ve replay.
 
 # v0.3.0: kapsam farkında diff
 
@@ -899,3 +901,275 @@ $ orbis findings list
 Not: nuclei'nin bağımlılığı cdncheck süreç başlarken Google DNS'e veri göndermeyen bir UDP
 `connect` yapar (kapatılamaz; ayrıntı `plugins/orbis-nuclei/README.md`,
 `tests/integration/test_offline_guard.py`). Hedef IP olduğu için DNS sorgusu gerekmez.
+
+# v1.0.0rc3: deep profili, NSE reddi, korelasyon Seviye 3, replay (İngilizce arayüz)
+
+Tarih: 2026-12-22. Ortam: Linux, Python 3.14, temiz bir sanal ortama **PyPI'den**
+`pip install orbis-recon==1.0.0rc3` (kaynak ağacı içe aktarılmadı); `ORBIS_LANG=en`, geçici
+`ORBIS_HOME`. Araçlar: Nmap 7.993, httpx 1.13.0. Lab: `lab/gen-certs.sh && docker compose -f
+lab/docker-compose.yml up -d --wait`; hedefler yalnızca `127.0.0.1:{12222,18080,18443}` ve
+`127.0.0.2:{18443,18444}`. Çıktılar düzenlenmedi; yalnızca yerel yollar `<workspace>` ile
+değiştirildi, süreler `…` ile kısaltıldı ve httpx önizlemesinin parametre satırları kırpıldı.
+Komutlar depo kökünden çalıştırıldı. R2'deki üç komut, R7'den sonra aynı workspace'te ayrıca
+çalıştırıldı (ilk denemede `--advanced` unutulmuştu); kayıt konu sırasıyla verildi.
+
+## R1. Workspace ve kapsam
+
+`127.0.0.2` yalnızca web testleri için (Seviye 3 "iki host, aynı uygulama" senaryosu).
+
+```text
+$ orbis --version
+orbis 1.0.0rc3
+[exit 0]
+
+$ orbis init demo10 --accept-terms
+╭──────────────────────────────────────── Responsible use ─────────────────────────────────────────╮
+│ orbis must only be used against authorized targets (your own systems, tests with written         │
+│ permission, lab and CTF environments).                                                           │
+│ The scope manager is a guardrail, not a legal permission document. Unauthorized scanning is a    │
+│ crime in many countries (e.g. Turkish Penal Code, TCK art. 243-245).                             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+✔ Workspace created: demo10
+  Location: <workspace>
+  Next step: orbis scope add <target>
+[exit 0]
+
+$ orbis scope add 127.0.0.1 --tests active-discovery,active-web
+✔ r1: include ip 127.0.0.1  [active-discovery, active-web]
+[exit 0]
+
+$ orbis scope add 127.0.0.2 --tests active-web
+✔ r2: include ip 127.0.0.2  [active-web]
+[exit 0]
+
+$ orbis scope add 12222,18080,18443,18444 --kind port
+✔ r3: include port 12222,18080,18443-18444  [passive, active-discovery, active-web, intrusive]
+[exit 0]
+```
+
+## R2. Ham argümanda NSE reddedilir (1.0.0rc3, KIRICI)
+
+Advanced Mode'da bile `-sC`, tek tireli `-script=…` ve `-sVC` kümesi çalıştırılmadan reddedilir.
+Gerekçe hata iletisinde. (`--advanced` olmadan `--raw-args` zaten `E1000` "only in Advanced
+Mode" ile reddedilir.)
+
+```text
+$ orbis scan services 127.0.0.1 --ports 18080 --advanced --raw-args=-sC --dry-run
+✖ E1000  NSE scripts cannot be used as raw arguments: -sC
+  Why:   NSE scripts can connect to hosts that did not pass the scope decision and can add new 
+targets to the scan (for example newtargets, and the external and broadcast scripts).
+  Fix:   Use the deep profile for the subset of the default scripts that does not contact outside 
+services or broadcast.
+  Details: orbis kb error E1000
+[exit 2]
+
+$ orbis scan services 127.0.0.1 --ports 18080 --advanced --raw-args=-script=http-title --dry-run
+✖ E1000  NSE scripts cannot be used as raw arguments: -script=http-title
+  Why:   NSE scripts can connect to hosts that did not pass the scope decision and can add new 
+targets to the scan (for example newtargets, and the external and broadcast scripts).
+  Fix:   Use the deep profile for the subset of the default scripts that does not contact outside 
+services or broadcast.
+  Details: orbis kb error E1000
+[exit 2]
+
+$ orbis scan services 127.0.0.1 --ports 18080 --advanced --raw-args=-sVC --dry-run
+✖ E1000  NSE scripts cannot be used as raw arguments: -sVC
+  Why:   NSE scripts can connect to hosts that did not pass the scope decision and can add new 
+targets to the scan (for example newtargets, and the external and broadcast scripts).
+  Fix:   Use the deep profile for the subset of the default scripts that does not contact outside 
+services or broadcast.
+  Details: orbis kb error E1000
+[exit 2]
+```
+
+## R3. deep profili: sabit NSE ifadesi
+
+İfade argv'de tek öğedir; risk `ACTIVE` ve onay değişmedi.
+
+```text
+$ orbis scan services 127.0.0.1 --ports 12222,18080,18443 --profile deep --yes
+╭──────────────────────────────────────── Command preview ─────────────────────────────────────────╮
+│ nmap -sV --script 'default and not (external or broadcast)' --max-rate 150 -p 12222,18080,18443  │
+│ -oX <workspace>/scans/0001/raw.xml                                                               │
+│ --stats-every 10s -- 127.0.0.1                                                                   │
+│                                                                                                  │
+│ Tool       nmap 7.993                                                                            │
+│ Profile    deep                                                                                  │
+│ Risk       ACTIVE (active)                                                                       │
+│ Test type  active-discovery                                                                      │
+│ Timeout    900 sn                                                                                │
+│ Root       not required ✔                                                                        │
+│ Scans      0001                                                                                  │
+│                                                                                                  │
+│  Target     Scope      Rule / reason                                                             │
+│  127.0.0.1  ✔ allowed  include:r1                                                                │
+│                                                                                                  │
+│  Parametre                     Description                                                       │
+│  -sV                           Finds the name and version of the service on each open port.      │
+│  --script default and not (e…  Runs the given NSE scripts, categories or expression.             │
+│  --max-rate 150                The maximum number of packets to send per second.                 │
+│  -p 12222,18080,18443          Sets the ports to scan (e.g. 22,80,8000-8100).                    │
+│  -oX <workspace>/…  Writes XML output to the given file.                                         │
+│  --stats-every 10s             Prints progress at the given interval (e.g. 10s).                 │
+│  --                            End of options: the values after it are only targets              │
+│  127.0.0.1                     Target (passed the scope check)                                   │
+│                                                                                                  │
+│ Coverage: service_version=ports:12222,18080,18443, tcp_ports=ports:12222,18080,18443             │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+Scan 0001: COMPLETED
+  Duration: … s
+  Parsing: OK
+  Observations: 13
+  Inventory: +1 hosts, +3 services
+
+Suggested next steps:
+  [1] whatweb (standard) → http://127.0.0.1:18080/
+      Web servisinde hangi teknolojilerin çalıştığını öğrenmek için
+  [2] ffuf (standard) → http://127.0.0.1:18080/
+      Gizli dizin ve dosyaları keşfetmek için (AKTİF: yoğun istek üretir)
+  [3] whatweb (standard) → https://127.0.0.1:18443/
+      Web servisinde hangi teknolojilerin çalıştığını öğrenmek için
+  [4] ffuf (standard) → https://127.0.0.1:18443/
+      Gizli dizin ve dosyaları keşfetmek için (AKTİF: yoğun istek üretir)
+  To preview: orbis suggest run <number>
+[exit 0]
+```
+
+## R4. httpx `--favicon`: her favicon ayrı hedef, ayrı kapsam kararı
+
+```text
+$ orbis scan web https://127.0.0.1:18443/ https://127.0.0.2:18443/ https://127.0.0.2:18444/ --tool httpx --favicon --yes
+╭──────────────────────────────────────── Command preview ─────────────────────────────────────────╮
+│ httpx -u https://127.0.0.1:18443/ -u https://127.0.0.2:18443/ -u https://127.0.0.2:18444/ -u     │
+│ https://127.0.0.1:18443/favicon.ico -u https://127.0.0.2:18443/favicon.ico -u                    │
+│ https://127.0.0.2:18444/favicon.ico -title -status-code -content-length -web-server -ip          │
+│ -tech-detect -hash sha256 -tls-grab -rl 50 -json -o                                              │
+│ <workspace>/scans/0002/raw.jsonl                                                                 │
+│ -silent -no-color -duc                                                                           │
+│                                                                                                  │
+│ Tool       httpx 1.13.0                                                                          │
+│ Profile    standard                                                                              │
+│ Risk       ACTIVE-LIGHT (active-light)                                                           │
+│ Test type  active-web                                                                            │
+│ Timeout    600 sn                                                                                │
+│ Root       not required ✔                                                                        │
+│ Scans      0002                                                                                  │
+│                                                                                                  │
+│  Target                               Scope      Rule / reason                                   │
+│  https://127.0.0.1:18443/             ✔ allowed  include:r1                                      │
+│  https://127.0.0.2:18443/             ✔ allowed  include:r2                                      │
+│  https://127.0.0.2:18444/             ✔ allowed  include:r2                                      │
+│  https://127.0.0.1:18443/favicon.ico  ✔ allowed  include:r1                                      │
+│  https://127.0.0.2:18443/favicon.ico  ✔ allowed  include:r2                                      │
+│  https://127.0.0.2:18444/favicon.ico  ✔ allowed  include:r2                                      │
+│                                                                                                  │
+│  Parametre                     Description                                                       │
+│  …                             (parametre açıklamaları kırpıldı)                                 │
+│                                                                                                  │
+│ Coverage: http_probe=default                                                                     │
+╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
+Scan 0002: COMPLETED
+  Duration: … s
+  Parsing: OK
+  Observations: 12
+  Inventory: +1 hosts, +2 services, +6 endpoints, +6 technologies
+
+Suggested next steps:
+  [1] whatweb (standard) → http://127.0.0.1:18080/
+      Web servisinde hangi teknolojilerin çalıştığını öğrenmek için
+  [2] ffuf (standard) → http://127.0.0.1:18080/
+      Gizli dizin ve dosyaları keşfetmek için (AKTİF: yoğun istek üretir)
+  [3] whatweb (standard) → https://127.0.0.1:18443/
+      Web servisinde hangi teknolojilerin çalıştığını öğrenmek için
+  [4] ffuf (standard) → https://127.0.0.1:18443/
+      Gizli dizin ve dosyaları keşfetmek için (AKTİF: yoğun istek üretir)
+  [5] whatweb (standard) → https://127.0.0.2:18443/
+      Web servisinde hangi teknolojilerin çalıştığını öğrenmek için
+  To preview: orbis suggest run <number>
+[exit 0]
+```
+
+## R5. Korelasyon Seviye 3: öneri, birleştirme yalnızca onayla
+
+`127.0.0.1:18443` ve `127.0.0.2:18443` aynı uygulama (aynı sertifika, gövde ve favicon);
+`127.0.0.2:18444` farklı uygulama ve öneriye girmedi.
+
+```text
+$ orbis assets suggestions
+┏━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━┓
+┃ ID     ┃ A         ┃ B         ┃ Strong signals     ┃ Weak signals     ┃ State ┃
+┡━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━┩
+│ S-0001 │ 127.0.0.1 │ 127.0.0.2 │ body, favicon, tls │ title, webserver │ open                    │
+└────────┴───────────┴───────────┴────────────────────┴──────────────────┴───────┘
+Nothing is merged automatically. Decide with: orbis assets suggestions accept <ID> [--canonical 
+<record>] | reject <ID>
+[exit 0]
+
+$ orbis assets suggestions accept S-0001 --note same certificate and favicon in the lab
+S-0001 accepted: 127.0.0.2 → 127.0.0.1 merged. Scope statuses stay separate. To undo: orbis assets 
+unmerge 127.0.0.2
+[exit 0]
+
+$ orbis assets list
+┏━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┓
+┃ Host                  ┃ Name      ┃ Scope ┃ Open services ┃ First seen       ┃ Last seen        ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━┩
+│ 127.0.0.1             │ localhost │ ✔     │ 3             │ 2026-12-22 02:29 │ 2026-12-22 02:29  │
+│ 127.0.0.2 → 127.0.0.1 │           │ ✔     │ 2             │ 2026-12-22 02:29 │ 2026-12-22 02:29  │
+└───────────────────────┴───────────┴───────┴───────────────┴──────────────────┴──────────────────┘
+[exit 0]
+```
+
+## R6. Replay: hedefe gitmeden yeniden ayrıştırma
+
+İlk çalıştırma doğrulanmış ham çıktıyı aynı parser'la ayrıştırır; fark yok. Ardından
+`scans/0001/raw.xml`'in sonuna elle bir satır eklendi (`<!-- tampered -->`): replay özeti
+uyuşmayan çıktıyı reddeder. Dosya sonra yedekten geri konuldu.
+
+```text
+$ orbis replay run 0001
+Replay P-0001: scan 0001, nmap_xml@1 → nmap_xml@1, 13 observations (OK)
+Inventory unchanged. Compare: orbis replay diff 0001 P-0001
+[exit 0]
+
+$ orbis replay diff 0001
+Replay P-0001 (nmap_xml@1 → nmap_xml@1): +0 −0 ~0 =8
+  CHANGE    TYPE    SUBJECT    ATTRIBUTES  
+[exit 0]
+
+$ orbis replay list
+  REPLAY    SCAN    PARSER        OBSERVATIONS    STATE  
+  P-0001    0001    nmap_xml@1    13              ready  
+[exit 0]
+
+$ orbis replay run 0001
+✖ E6003  Raw output digest does not match the record: scans/0001/raw.xml
+  Why:   Recorded: 1ab75a5707cba04da7efe0a0c056aadfa837e6bb7ee084b15a350e703d03c217; file: 
+a93731576d6870fd2fea5df48e762a58f5addb00aea29b3902e9824fc72e8d1f. The file changed after the scan.
+  Fix:   Restore it from a workspace backup; replay does not work on unverifiable output.
+  Details: orbis kb error E6003
+[exit 1]
+```
+
+## R7. Rapor
+
+```text
+$ orbis report generate --format html
+✔ Report: <workspace>/reports/rapor-20261222T022948Z.html
+  SHA-256: 628fad8e425c7983fcccfa1de2d43f44437183f5a21edc3f80fba30f77a88090
+[exit 0]
+```
+
+## R8. Bu demoda görülenler (düzeltilmedi; listelendi)
+
+İngilizce arayüzde Türkçe kalan metinler (yeni özellik yok kuralı gereği bu kayıtta
+düzeltilmedi):
+
+- Komut önizlemesi: tablo başlığı `Parametre`, zaman aşımı birimi `sn`, etiket `Scans`
+  (tekil `Scan` olmalı).
+- Öneri gerekçeleri (`Web servisinde hangi teknolojilerin…`) ve `findings list`'te bulgu
+  başlıkları ile `Konum` sütun başlığı (hızlı başlangıç yürüyüşünde görüldü).
+- `Inventory: +1 hosts`: tekil/çoğul ayrımı yok.
+
+Aynı gün aynı PyPI paketiyle [hızlı başlangıç](en/quickstart.md) da lab'a karşı adım adım
+yürütüldü: 12 komutun hepsi çıkış kodu 0.

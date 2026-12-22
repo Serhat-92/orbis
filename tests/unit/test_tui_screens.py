@@ -221,6 +221,35 @@ async def test_scope_check_from_screen(rich: Application) -> None:
     assert rich.audit.path.read_text().count('"event": "scope.decision"') >= 2
 
 
+async def test_late_tab_activation_does_not_steal_focus_within_the_tab(
+    rich: Application,
+) -> None:
+    """R16 (CI, test_scope_check_from_screen): Textual sekme etkinleşme iletisini geç ve birden
+    çok yerden gönderebilir. Geç gelen ileti ``focus_main`` ile odağı, kullanıcının aynı sekmede
+    seçtiği alandan ana tabloya geri alıyordu; ardından yazılan tuşlar tabloya gidiyordu."""
+    from textual.widgets import TabbedContent
+
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "p")
+        box = tui.query_one("#target", Input)
+        await focus(tui, pilot, box)
+        tabs = tui.query_one(TabbedContent)
+        tabs.post_message(
+            TabbedContent.TabActivated(tabbed_content=tabs, tab=tabs.get_tab("scope"))
+        )
+        await settle(tui, pilot)
+        assert tui.focused is box, f"odak={tui.focused!r}"
+        # Başka sekmeden gelince odak yine ana tabloya geçer (klavyeyle gezinme, DoD 4). Odak
+        # Input'tayken harf tuşu yazıya gider; sekme uygulama eylemiyle değiştirilir.
+        tui.action_show_tab("assets")
+        await settle(tui, pilot)
+        assert tui.focused is not None and tui.pane("assets") in tui.focused.ancestors
+        tui.action_show_tab("scope")
+        await settle(tui, pilot)
+        assert tui.focused is tui.query_one("#candidates", DataTable)
+
+
 async def test_settings_opens_another_workspace_in_session(
     rich: Application, isolated_home: Path
 ) -> None:

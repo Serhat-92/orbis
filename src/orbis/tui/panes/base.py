@@ -69,7 +69,15 @@ class Pane(Vertical):
         raise NotImplementedError
 
     def focus_main(self) -> None:
-        """Sekme açılınca klavye odağı ekranın ana tablosuna/ağacına (DoD 4: yalnızca klavye)."""
+        """Sekme açılınca klavye odağı ekranın ana tablosuna/ağacına (DoD 4: yalnızca klavye).
+
+        Odak zaten bu sekmedeki bir widget'taysa dokunulmaz. Textual sekme etkinleşme iletisini
+        geç ve birden çok yerden gönderebilir (``TabbedContent._watch_active`` ve sekme tıklaması);
+        geç gelen ileti, kullanıcının sekmede seçtiği alandan (ör. kapsam kontrolü kutusu) odağı
+        ana tabloya geri alıyordu (R16, ``test_scope_check_from_screen``)."""
+        focused = self.app.focused
+        if focused is not None and self in focused.ancestors:
+            return
         for widget in self.query("DataTable, Tree"):
             if getattr(widget, "show_cursor", True) and widget.can_focus:
                 widget.focus()

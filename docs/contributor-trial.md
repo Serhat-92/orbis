@@ -100,9 +100,15 @@ içinde `plugin_api` ve `orbis.sdk` yüzeyi (imza anlık görüntüleri) değiş
 CI'daki rehber yürüyüşü ve iki topluluk adaptörü, çekirdeğe dokunmadan adaptör yazmanın teknik
 olarak mümkün olduğunu gösterir. Harici katkının yerini tutmaz.
 
-**Bu sayfanın denetimi (2026-12-20):** 2–3. adımlar ve rehberin 01 bölümü temiz bir ortamda
-(yeni venv, geçici ev dizini) PyPI'deki `orbis-recon 1.0.0rc2` ile adım adım yürütüldü: şablon
-kopyalama ve `rename.py`, `orbis plugin test . --verified` (SDK001–SDK015), şablonun testleri,
-`orbis plugin install`, `plugin list` (`loaded`), şablonun sahte aracıyla tarama (`COMPLETED`)
-ve `assets show`. **Denetlenmedi:** 4. adım (Docker lab) ve gerçek araçla tarama; denetimi yapan
-makinede Docker hizmeti çalışmıyordu. Not: `rename.py` çıktısı yalnızca Türkçedir.
+**Bu sayfanın denetimi (2026-12-23):** sayfanın tamamı temiz bir ortamda (yeni venv, geçici
+ev dizini) PyPI'deki `orbis-recon 1.0.0rc4` ile adım adım yürütüldü: kurulum ve
+`orbis --version`, `git clone --branch v1.0.0rc4`, Docker lab (4. adım; `web-static`
+`http://127.0.0.1:18080/`'de yanıt veriyor), şablon kopyalama ve `rename.py`,
+`orbis plugin test . --verified` (SDK001–SDK015), şablonun testleri, `orbis plugin install`,
+`plugin list` (`yüklendi`), şablonun sahte aracıyla `http://127.0.0.1:18080/` taraması
+(`COMPLETED`), `assets show`, `assets list` ve `findings list`. **Denetlenmedi:** 6. adım, gerçek
+araç için adaptör ve onunla tarama; denemenin görevi budur. Notlar:
+`git clone --branch v1.0.0rc4` "uyarı: refs/tags/v1.0.0rc4 … bir işleme değil!" yazar; imzalı
+(açıklamalı) etiketlerde bu normaldir ve doğru commit'e geçilir. Yayından sonraki birkaç dakika
+PyPI yeni sürümü henüz listelemeyebilir; bekleyip `pip install`'ı yineleyin. `rename.py` çıktısı
+yalnızca Türkçedir.

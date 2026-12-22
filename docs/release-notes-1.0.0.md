@@ -44,6 +44,20 @@ Details and the tests that guard them: [stability promise](en/stability.md).
 - **Hardening:** the core validates every command a plugin builds (ADR-013); more raw flags of
   httpx, dnsx, ffuf, gobuster and whatweb are forbidden because they read files, write files or
   reach hosts outside the scope.
+- **Security fixes from the pre-release audit (1.0.0rc3):**
+  - A forbidden raw flag can no longer be written differently to get past the check: with one
+    or two dashes (`-proxy` / `--proxy`) for ffuf, httpx, dnsx and gobuster, or as a single-dash
+    long option or a unique prefix (`-datadir`, `--datad`) for nmap and whatweb, which accept
+    those spellings.
+  - nmap: `--proxies` and `--dns-servers` are forbidden as raw arguments.
+  - A name that resolves to an explicitly **excluded** IP is refused for every test type. Before,
+    `orbis scope check` allowed it for `active-web` and `intrusive` with only a warning; the
+    core web tools were still refused because they pin the resolved IP.
+- **English interface (1.0.0rc4):** labels, units, plurals, suggestion reasons and the titles
+  of rule findings that stayed in Turkish are translated. `--json` output and reports are
+  unchanged.
+- **TUI:** a late tab-activation event no longer moves the keyboard focus away from the field
+  you chose in the same tab.
 
 ## Breaking changes since 0.6.0
 
@@ -109,5 +123,9 @@ orbis 1.0.0 ilk kararlı sürümdür; kararlılık taahhüdü bu sürümle başl
 replay, tam KB (Türkçe ve İngilizce), korelasyon Seviye 3 önerileri, büyük workspace'ler,
 İngilizce belgeler, imzalı ve attestation'lı yayın süreci, plugin komutlarının çekirdekte
 yeniden doğrulanması. Kırıcı değişiklikler: workspace şeması 7 → 10 (otomatik göç, geri göç yok)
-ve taahhütten önce yapılan `--json` düzeltmeleri. Harici katkıcı doğrulaması için yukarıdaki iki
+ve taahhütten önce yapılan `--json` düzeltmeleri; nmap'te ham argümanda NSE yasağı (`deep`
+profili sabit bir betik seçimiyle çalışır). Sürüm öncesi denetimin güvenlik düzeltmeleri (rc3):
+yasak bayrağın tire sayısı ya da önekle aşılamaması, nmap `--proxies`/`--dns-servers` yasağı,
+dışlanmış IP'ye çözülen adın her test türünde reddi. rc4: İngilizce arayüz düzeltmeleri.
+Harici katkıcı doğrulaması için yukarıdaki iki
 varyanttan biri seçilir. Bilinen sınırlar yukarıdaki listede.

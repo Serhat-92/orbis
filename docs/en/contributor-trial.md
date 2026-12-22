@@ -103,9 +103,15 @@ snapshots) does not change.
 The guide walk in CI and the two community adapters show that writing an adapter without
 touching the core is technically possible. They do not replace an outside contribution.
 
-**Check of this page (2026-12-20):** steps 2–3 and chapter 01 of the guide were run step by
-step in a clean environment (a new venv, a temporary home folder) with `orbis-recon 1.0.0rc2`
-from PyPI: copying the template and `rename.py`, `orbis plugin test . --verified`
-(SDK001–SDK015), the template's tests, `orbis plugin install`, `plugin list` (`loaded`), a scan
-with the template's fake tool (`COMPLETED`) and `assets show`. **Not checked:** step 4 (the
-Docker lab) and a scan with a real tool; Docker was not running on the checking machine.
+**Check of this page (2026-12-23):** the whole page was walked step by step in a clean
+environment (a new venv, a temporary home folder) with `orbis-recon 1.0.0rc4` from PyPI: install
+and `orbis --version`, `git clone --branch v1.0.0rc4`, the Docker lab (step 4; `web-static`
+answers on `http://127.0.0.1:18080/`), copying the template and `rename.py`,
+`orbis plugin test . --verified` (SDK001–SDK015), the template's tests, `orbis plugin install`,
+`plugin list` (`loaded`), a scan of `http://127.0.0.1:18080/` with the template's fake tool
+(`COMPLETED`), `assets show`, `assets list` and `findings list`. **Not checked:** step 6, an
+adapter for the real tool and a scan with it; that is the task of the trial. Notes:
+`git clone --branch v1.0.0rc4` prints "warning: refs/tags/v1.0.0rc4 … is not a commit!"; this
+is normal for a signed (annotated) tag and the right commit is checked out. For a few minutes
+after a release, PyPI may not list the new version yet; wait and run `pip install` again. The
+output of `rename.py` is in Turkish only.

@@ -23,6 +23,7 @@ from typing import Any
 from urllib.parse import urlsplit
 
 from orbis.adapters.base import CommandSpec, ScanRequest
+from orbis.adapters.nmap.nse import NSE_PROFILE_EXPRESSION, nse_tokens
 from orbis.core.exceptions import OrbisError
 from orbis.core.models.enums import Risk, TestType
 from orbis.core.models.observation import (
@@ -187,6 +188,8 @@ class SpecContext:
     trusted: set[str] = field(default_factory=set)
     target_flag: str | None = None
     env_allowed: frozenset[str] = ALLOWED_ENV
+    # Yalnızca çekirdeğin kendi (yerleşik) adaptörü; plugin'ler hiçbir zaman.
+    builtin: bool = False
 
     @classmethod
     def build(
@@ -198,6 +201,7 @@ class SpecContext:
         resolved: Iterable[str] = (),
         target_flag: str | None = None,
         core_values: Iterable[str] = (),
+        builtin: bool = False,
     ) -> SpecContext:
         """``core_values``: yalnızca çekirdek (platform) adaptörlerinin bildirdiği ek değerler
         (ör. DNSx wildcard sondası); plugin'lerden alınmaz."""
@@ -225,7 +229,14 @@ class SpecContext:
         if configured_executable:
             exes.add(configured_executable)
         return cls(
-            request, workdir, manifest, frozenset(exes), trusted, target_flag, frozenset(env)
+            request,
+            workdir,
+            manifest,
+            frozenset(exes),
+            trusted,
+            target_flag,
+            frozenset(env),
+            builtin,
         )
 
 
@@ -287,6 +298,23 @@ def spec_problems(spec: CommandSpec, ctx: SpecContext) -> list[str]:
                     )
                 )
                 break
+    # NSE (nmap betikleri): kapsam kararından geçmeyen hostlara bağlanabilir ve yeni hedef
+    # ekleyebilir. Bir nmap komutunda yalnızca yerleşik adaptörün deep profilindeki sabit ifade
+    # kabul edilir (``--script`` + tam o değer); başka her --script, -sC, -A ve kısa kümeleri
+    # (plugin'den, profilden ya da ham argümandan) reddedilir. Yalnızca nmap için: başka araçlarda
+    # -sc gibi bayraklar başka anlama gelir.
+    if PurePosixPath(spec.argv[0]).name.startswith("nmap"):
+        nse = nse_tokens(body)
+        at = body.index("--script") if "--script" in body else -1
+        following = body[at + 1] if 0 <= at < len(body) - 1 else None
+        allowed_profile = (
+            ctx.builtin
+            and list(nse) == ["--script"]
+            and list(body).count("--script") == 1
+            and following == NSE_PROFILE_EXPRESSION
+        )
+        if nse and not allowed_profile:
+            out.append(_("NSE betiği reddedildi: {tokens}").format(tokens=" ".join(nse)))
     # 3. yasak bayraklar, risk ve test türü tabanı. Plugin'in eklediği değerler (çekirdeğin
     # bildikleri dışındakiler) girdi/çıktı dosyası bayrağı içeremez: girdi listesi kapsamı
     # atlatır, çıktı yolunu çekirdek belirler (T1, T4). Araca özgü yasak listeler kullanıcının

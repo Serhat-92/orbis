@@ -13,6 +13,7 @@ from orbis.adapters.base import (
     ParamExplanation,
     ScanRequest,
 )
+from orbis.adapters.nmap.nse import NSE_LONG_FLAGS, NSE_SHORT_FLAGS, nse_tokens
 from orbis.core.exceptions import InputError, InvalidProfileError, InvalidTargetError
 from orbis.core.models.enums import Risk
 from orbis.core.models.observation import Observation
@@ -38,6 +39,13 @@ FORBIDDEN_RAW_FLAGS = FORBIDDEN_PROFILE_FLAGS | {
     "--stats-every",
     "--append-output",
     "--iflist",
+    # Trafiği kapsam dışı bir hosttan geçirir / DNS sorgularını kapsam dışı sunuculara gönderir.
+    "--proxies",
+    "--dns-servers",
+    # NSE: betikler kapsam kararından geçmeyen hostlara bağlanabilir ve yeni hedef ekleyebilir
+    # (nse.py). Kısa seçenek kümeleri (-sVC, -nA) nse.nse_tokens ile ayrıca yakalanır.
+    *NSE_LONG_FLAGS,
+    *NSE_SHORT_FLAGS,
 }
 _PORT_SELECTORS = ("--top-ports", "-p", "-p-", "-F", "--port-ratio")
 
@@ -94,6 +102,21 @@ class NmapAdapter:
             base_args = _strip_port_selectors(base_args)
             base_args += ["-p", ports]
 
+        nse = nse_tokens(request.raw_args)
+        if nse:
+            raise InputError(
+                _("NSE betikleri ham argümanda kullanılamaz: {tokens}").format(
+                    tokens=" ".join(nse)
+                ),
+                why=_(
+                    "NSE betikleri kapsam kararından geçmeyen hostlara bağlanabilir ve taramaya "
+                    "yeni hedef ekleyebilir (ör. newtargets, external ve broadcast betikleri)."
+                ),
+                fix=_(
+                    "Varsayılan betiklerin dış servise ve yayına gitmeyen alt kümesi için deep "
+                    "profilini kullanın."
+                ),
+            )
         raw = validate_raw_args(
             request.raw_args, FORBIDDEN_RAW_FLAGS, known=self.kb.allowed_spellings(self.id)
         )

@@ -221,6 +221,7 @@ class ScanService:
             resolved,
             getattr(adapter, "target_flag", None),
             core_values,
+            builtin=type(adapter) in BUILTIN,
         )
         validate_spec(spec, ctx)
         return spec

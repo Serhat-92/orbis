@@ -74,9 +74,16 @@ def test_ports_option_replaces_selectors(nmap: NmapAdapter) -> None:
 
 
 def test_raw_args_risk_and_root(nmap: NmapAdapter) -> None:
-    spec = nmap.build(ScanRequest(targets=("10.0.0.1",), raw_args=("--script", "vuln", "-sS")), WD)
+    """Ham argüman riski yükseltir (param_risk_overrides) ve root gerektiren bayrağı işaretler.
+    Çekirdekte INTRUSIVE üreten gerçek yol kalmadığı için test adaptörü kullanılır."""
+    from tests.conftest import INTRUSIVE_TEST_FLAG, intrusive_nmap_adapter
+
+    spec = intrusive_nmap_adapter().build(
+        ScanRequest(targets=("10.0.0.1",), raw_args=(INTRUSIVE_TEST_FLAG, "-sS")), WD
+    )
     assert spec.risk is Risk.INTRUSIVE
     assert spec.requires_root
+    assert nmap.build(ScanRequest(targets=("10.0.0.1",), raw_args=("-sS",)), WD).requires_root
 
 
 @pytest.mark.parametrize("bad", ["-oN", "-oX/tmp/x", "-iL", "--excludefile", "--resume=x", "-oA"])
@@ -167,3 +174,56 @@ def test_real_options_that_look_like_prefixes_stay_allowed(nmap: NmapAdapter, ok
     raw = (ok, "192.0.2.11") if ok == "--exclude" else (ok,)
     spec = nmap.build(ScanRequest(targets=("192.0.2.10",), raw_args=raw), WD)
     assert ok in spec.argv
+
+
+# ------------------------------------------------------------------ NSE ve kapsam dışı trafik
+NSE_RAW = [
+    ("--script", "vuln"),
+    ("--script=default",),
+    ("-script", "x"),
+    ("--scr", "x"),
+    ("--script-args", "a=b"),
+    ("--script-args-file", "f"),
+    ("--script-trace",),
+    ("--script-help", "x"),
+    ("--script-updatedb",),
+    ("-sC",),
+    ("-sCV",),
+    ("-sVC",),
+    ("-A",),
+    ("-nA",),
+    ("-6A",),
+    ("-vA",),
+    ("-s", "C"),
+]
+
+
+@pytest.mark.parametrize("raw", NSE_RAW)
+def test_nse_is_forbidden_in_raw_args_with_a_clear_reason(
+    nmap: NmapAdapter, raw: tuple[str, ...]
+) -> None:
+    with pytest.raises(InputError) as exc:
+        nmap.build(ScanRequest(targets=("192.0.2.10",), raw_args=raw), WD)
+    assert "NSE" in exc.value.what
+    assert "kapsam kararından geçmeyen" in (exc.value.why or "")
+
+
+@pytest.mark.parametrize("bad", ["--proxies", "--prox", "-proxies", "--dns-servers", "--dns-s"])
+def test_proxies_and_dns_servers_are_forbidden(nmap: NmapAdapter, bad: str) -> None:
+    with pytest.raises(InputError):
+        nmap.build(ScanRequest(targets=("192.0.2.10",), raw_args=(bad, "127.0.0.1")), WD)
+
+
+@pytest.mark.parametrize("ok", ["-sV", "-sS", "-n", "-v", "-6", "-O", "--traceroute", "-sT", "-sU"])
+def test_scan_options_without_nse_stay_allowed(nmap: NmapAdapter, ok: str) -> None:
+    assert ok in nmap.build(ScanRequest(targets=("192.0.2.10",), raw_args=(ok,)), WD).argv
+
+
+def test_deep_profile_runs_only_the_fixed_nse_expression(nmap: NmapAdapter) -> None:
+    from orbis.adapters.nmap.nse import NSE_PROFILE_EXPRESSION
+
+    spec = nmap.build(ScanRequest(targets=("192.0.2.10",), profile="deep"), WD)
+    i = spec.argv.index("--script")
+    assert spec.argv[i + 1] == NSE_PROFILE_EXPRESSION == "default and not (external or broadcast)"
+    assert "-sC" not in spec.argv and "-A" not in spec.argv
+    assert spec.risk is Risk.ACTIVE  # deep profilinin riski ve onayı değişmedi

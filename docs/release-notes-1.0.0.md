@@ -54,6 +54,14 @@ Details and the tests that guard them: [stability promise](en/stability.md).
   - `workflow status` (list) gives `workflow` as `id@version`, like the single view.
   - A missing `reason` is `null`, not `""`.
 
+- **nmap: no NSE in raw arguments.** `--script` and its relatives, `-sC` and `-A` are refused as
+  raw arguments, because NSE scripts can connect to hosts that did not pass the scope decision
+  and can add new targets. Before, `--script` ran as an intrusive scan with typed strong
+  approval. The `deep` profile now runs `--script "default and not (external or broadcast)"`
+  instead of `-sC`: the default scripts without `http-open-proxy` and `socks-open-proxy`, which
+  make requests to an outside site through the target. Its risk level and approval are
+  unchanged.
+
 ## Outside contributor check
 
 <!-- VARIANT A — feedback arrived. Keep this block and delete variant B. -->
@@ -83,6 +91,10 @@ still missing. The trial is open: [contributor-trial.md](en/contributor-trial.md
 - Only Linux is tested.
 - The optional local AI module is not part of 1.0 (decision of 2026-12-16; ADR-014 draft).
 - Some TUI tests fail rarely under load (R16); the product is not affected.
+- The `deep` profile's NSE selection relies on the `script.db` of the nmap you installed: a
+  script added by hand or tagged with the wrong category is not caught.
+- The core has no intrusive raw-argument path any more (NSE was the only one); intrusive scans
+  come only from plugins that declare them (for example nuclei).
 
 Full list of changes: [CHANGELOG](../CHANGELOG.md).
 

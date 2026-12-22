@@ -17,15 +17,15 @@ msgstr "argv must be a tuple of str"
 msgid "argv boş olamaz"
 msgstr "argv cannot be empty"
 
-#: orbis/adapters/common.py:179
+#: orbis/adapters/common.py:180
 msgid "timeout pozitif bir tam sayı olmalı."
 msgstr "timeout must be a positive integer."
 
-#: orbis/adapters/common.py:196
+#: orbis/adapters/common.py:197
 msgid "Wordlist gerekli."
 msgstr "A wordlist is required."
 
-#: orbis/adapters/common.py:204
+#: orbis/adapters/common.py:205
 msgid "Wordlist yolu mutlak olmalı."
 msgstr "The wordlist path must be absolute."
 
@@ -34,15 +34,15 @@ msgid "Her hedef için ayrı tarama başlatın."
 msgstr "Start a separate scan for each target."
 
 #: orbis/adapters/common.py:145
-#: orbis/adapters/nmap/adapter.py:75
+#: orbis/adapters/nmap/adapter.py:83
 msgid "custom profili --raw-args gerektirir."
 msgstr "The custom profile requires --raw-args."
 
-#: orbis/adapters/common.py:198
+#: orbis/adapters/common.py:199
 msgid "Bu araç bir kelime listesiyle çalışır; platform wordlist paketlemez."
 msgstr "This tool works with a wordlist; the platform does not ship wordlists."
 
-#: orbis/adapters/common.py:199
+#: orbis/adapters/common.py:200
 msgid ""
 "--wordlist <yol> verin veya `orbis config set wordlists.web.standard <yol>`"
 msgstr ""
@@ -53,18 +53,18 @@ msgid "{id} en fazla {max_targets} hedef kabul eder."
 msgstr "{id} accepts at most {max_targets} targets."
 
 #: orbis/adapters/common.py:150
-#: orbis/adapters/nmap/adapter.py:82
+#: orbis/adapters/nmap/adapter.py:90
 #: orbis/core/services/actions.py:86
 msgid "Bilinmeyen profil: {profile!r}"
 msgstr "Unknown profile: {profile!r}"
 
-#: orbis/adapters/common.py:222
-#: orbis/adapters/nmap/adapter.py:149
+#: orbis/adapters/common.py:223
+#: orbis/adapters/nmap/adapter.py:174
 msgid "Hedef (kapsam kontrolünden geçti)"
 msgstr "Target (passed the scope check)"
 
-#: orbis/adapters/common.py:228
-#: orbis/adapters/nmap/adapter.py:155
+#: orbis/adapters/common.py:229
+#: orbis/adapters/nmap/adapter.py:180
 msgid "Seçenek sonu: sonraki değerler yalnızca hedeftir"
 msgstr "End of options: the values after it are only targets"
 
@@ -73,7 +73,7 @@ msgid "{id} bu hedef türünü kabul etmez: {value} ({value2})"
 msgstr "{id} does not accept this target type: {value} ({value2})"
 
 #: orbis/adapters/common.py:151
-#: orbis/adapters/nmap/adapter.py:83
+#: orbis/adapters/nmap/adapter.py:91
 msgid "Geçerli profiller: {v0}"
 msgstr "Valid profiles: {v0}"
 
@@ -97,15 +97,31 @@ msgstr "Example: http://target/ or http://target/FUZZ"
 msgid "FUZZ yalnızca URL yolunun sonunda ve bir kez kullanılabilir: {url}"
 msgstr "FUZZ may only be used once, at the end of the URL path: {url}"
 
-#: orbis/adapters/nmap/adapter.py:92
+#: orbis/adapters/nmap/adapter.py:100
 msgid "ports bir metin olmalı (ör. '22,80,443')."
 msgstr "ports must be text (e.g. '22,80,443')."
 
-#: orbis/adapters/nmap/adapter.py:70
+#: orbis/adapters/nmap/adapter.py:111
+msgid ""
+"NSE betikleri kapsam kararından geçmeyen hostlara bağlanabilir ve taramaya yeni hedef ekleyebilir (ör. newtargets, external ve broadcast betikleri)."
+msgstr ""
+"NSE scripts can connect to hosts that did not pass the scope decision and can add new targets to the scan (for example newtargets, and the external and broadcast scripts)."
+
+#: orbis/adapters/nmap/adapter.py:115
+msgid ""
+"Varsayılan betiklerin dış servise ve yayına gitmeyen alt kümesi için deep profilini kullanın."
+msgstr ""
+"Use the deep profile for the subset of the default scripts that does not contact outside services or broadcast."
+
+#: orbis/adapters/nmap/adapter.py:78
 msgid "Host adını veya IP adresini verin."
 msgstr "Give a host name or an IP address."
 
-#: orbis/adapters/nmap/adapter.py:69
+#: orbis/adapters/nmap/adapter.py:108
+msgid "NSE betikleri ham argümanda kullanılamaz: {tokens}"
+msgstr "NSE scripts cannot be used as raw arguments: {tokens}"
+
+#: orbis/adapters/nmap/adapter.py:77
 msgid "Nmap URL hedefi kabul etmez: {value}"
 msgstr "Nmap does not accept a URL target: {value}"
 
@@ -2253,125 +2269,129 @@ msgstr "ACTIVE"
 msgid "MÜDAHALECİ"
 msgstr "INTRUSIVE"
 
-#: orbis/core/plugin_guard.py:452
+#: orbis/core/plugin_guard.py:485
 msgid "boş konu anahtarı"
 msgstr "empty subject key"
 
-#: orbis/core/plugin_guard.py:454
+#: orbis/core/plugin_guard.py:487
 msgid "konu anahtarı çok uzun"
 msgstr "subject key too long"
 
-#: orbis/core/plugin_guard.py:456
+#: orbis/core/plugin_guard.py:489
 msgid "konum çok uzun"
 msgstr "locator too long"
 
-#: orbis/core/plugin_guard.py:458
+#: orbis/core/plugin_guard.py:491
 msgid "nitelikler sözlük değil"
 msgstr "attributes are not a mapping"
 
-#: orbis/core/plugin_guard.py:463
+#: orbis/core/plugin_guard.py:496
 msgid "service.port tam sayı değil"
 msgstr "service.port is not an integer"
 
-#: orbis/core/plugin_guard.py:472
+#: orbis/core/plugin_guard.py:505
 msgid "nitelikler çok büyük"
 msgstr "attributes too large"
 
-#: orbis/core/plugin_guard.py:478
+#: orbis/core/plugin_guard.py:511
 msgid "nitelikler çok derin"
 msgstr "attributes nested too deeply"
 
-#: orbis/core/plugin_guard.py:470
+#: orbis/core/plugin_guard.py:503
 msgid "nitelikler JSON'a dönüştürülemiyor"
 msgstr "attributes cannot be converted to JSON"
 
-#: orbis/core/plugin_guard.py:482
+#: orbis/core/plugin_guard.py:515
 msgid "metin alanı çok uzun"
 msgstr "text field too long"
 
-#: orbis/core/plugin_guard.py:495
+#: orbis/core/plugin_guard.py:528
 msgid "JSON türü olmayan nitelik değeri: {kind}"
 msgstr "attribute value of a non-JSON type: {kind}"
 
-#: orbis/core/plugin_guard.py:245
+#: orbis/core/plugin_guard.py:256
 msgid "Plugin'i güncelleyin ya da yazarına bildirin (orbis plugin test)."
 msgstr "Update the plugin or report it to its author (orbis plugin test)."
 
-#: orbis/core/plugin_guard.py:436
+#: orbis/core/plugin_guard.py:469
 msgid "{n} gözlem atıldı: {reason} (ADR-013)"
 msgstr "{n} observation(s) dropped: {reason} (ADR-013)"
 
-#: orbis/core/plugin_guard.py:450
+#: orbis/core/plugin_guard.py:483
 msgid "bilinmeyen tür {type!r}"
 msgstr "unknown type {type!r}"
 
-#: orbis/core/plugin_guard.py:461
+#: orbis/core/plugin_guard.py:494
 msgid "{type} için eksik nitelik: {keys}"
 msgstr "missing attribute for {type}: {keys}"
 
-#: orbis/core/plugin_guard.py:491
+#: orbis/core/plugin_guard.py:524
 msgid "nitelik anahtarı metin değil"
 msgstr "attribute key is not a string"
 
-#: orbis/core/plugin_guard.py:237
+#: orbis/core/plugin_guard.py:248
 msgid "{tool} plugin'inin ürettiği komut reddedildi: {problem}"
 msgstr "Command produced by the {tool} plugin rejected: {problem}"
 
-#: orbis/core/plugin_guard.py:240
+#: orbis/core/plugin_guard.py:251
 msgid ""
 "Çekirdek, plugin çıktısını güvenilmez veri olarak doğrular (ADR-013); hiçbir süreç başlatılmadı."
 msgstr ""
 "The core validates plugin output as untrusted data (ADR-013); no process was started."
 
-#: orbis/core/plugin_guard.py:256
+#: orbis/core/plugin_guard.py:267
 msgid "argv[0] beklenen araç değil: {got!r} (beklenen: {want})"
 msgstr "argv[0] is not the expected tool: {got!r} (expected: {want})"
 
-#: orbis/core/plugin_guard.py:265
+#: orbis/core/plugin_guard.py:276
 msgid "istenmemiş hedef: {targets}"
 msgstr "target that was not requested: {targets}"
 
-#: orbis/core/plugin_guard.py:441
+#: orbis/core/plugin_guard.py:474
 msgid ""
 "Gözlem sayısı sınırı aşıldı: {n} > {limit}; fazlası kaydedilmedi (ADR-013)."
 msgstr ""
 "Observation limit exceeded: {n} > {limit}; the rest were not stored (ADR-013)."
 
-#: orbis/core/plugin_guard.py:270
+#: orbis/core/plugin_guard.py:281
 msgid "hedef yerinde kapsam kararı olmayan değer: {value}"
 msgstr "value without a scope decision in target position: {value}"
 
-#: orbis/core/plugin_guard.py:310
+#: orbis/core/plugin_guard.py:317
+msgid "NSE betiği reddedildi: {tokens}"
+msgstr "NSE script refused: {tokens}"
+
+#: orbis/core/plugin_guard.py:343
 msgid "risk düşürülmüş: {got} < {floor}"
 msgstr "risk lowered: {got} < {floor}"
 
-#: orbis/core/plugin_guard.py:316
+#: orbis/core/plugin_guard.py:349
 msgid ""
 "test türü manifestten farklı: {got} (manifest: {want}; yalnızca intrusive olabilir)"
 msgstr ""
 "test type differs from the manifest: {got} (manifest: {want}; only intrusive is allowed)"
 
-#: orbis/core/plugin_guard.py:326
+#: orbis/core/plugin_guard.py:359
 msgid "izin verilmeyen ortam değişkeni: {key}"
 msgstr "environment variable not allowed: {key}"
 
-#: orbis/core/plugin_guard.py:331
+#: orbis/core/plugin_guard.py:364
 msgid "çıktı yolu çalışma dizini dışında: {path}"
 msgstr "output path outside the working directory: {path}"
 
-#: orbis/core/plugin_guard.py:276
+#: orbis/core/plugin_guard.py:287
 msgid "hedef bayrağında kapsam dışı değer: {value}"
 msgstr "value without a scope decision for the target flag: {value}"
 
-#: orbis/core/plugin_guard.py:285
+#: orbis/core/plugin_guard.py:296
 msgid "argv'de hedef olmayan yerde hedef benzeri değer: {value}"
 msgstr "target-like value outside target position in argv: {value}"
 
-#: orbis/core/plugin_guard.py:302
+#: orbis/core/plugin_guard.py:330
 msgid "yasak bayrak: {token}"
 msgstr "forbidden flag: {token}"
 
-#: orbis/core/plugin_guard.py:328
+#: orbis/core/plugin_guard.py:361
 msgid "ortam değişkeninde NUL: {key}"
 msgstr "NUL in environment variable: {key}"
 
@@ -2679,112 +2699,112 @@ msgstr "Invalid report name: {base!r}"
 msgid "Çıktı dosyası zaten var: {output}"
 msgstr "Output file already exists: {output}"
 
-#: orbis/core/services/scan.py:356
+#: orbis/core/services/scan.py:357
 msgid "--sudo yok sayıldı: komut root gerektirmiyor."
 msgstr "--sudo ignored: the command does not need root."
 
-#: orbis/core/services/scan.py:359
+#: orbis/core/services/scan.py:360
 msgid ""
 "Bu komut sudo ile root yetkisinde çalışacak; toplu onay (--yes) kullanılamaz."
 msgstr ""
 "This command will run as root with sudo; bulk approval (--yes) cannot be used."
 
-#: orbis/core/services/scan.py:427
+#: orbis/core/services/scan.py:428
 msgid "Dry-run önizlemesi çalıştırılamaz."
 msgstr "A dry-run preview cannot be executed."
 
-#: orbis/core/services/scan.py:435
+#: orbis/core/services/scan.py:436
 msgid "MÜDAHALECİ işlemler toplu onayla (--yes) çalıştırılamaz."
 msgstr "INTRUSIVE operations cannot run with bulk approval (--yes)."
 
-#: orbis/core/services/scan.py:439
+#: orbis/core/services/scan.py:440
 msgid "Root gerektiren parametreler; platform root olarak çalışmaz."
 msgstr "Parameters that need root; the platform does not run as root."
 
-#: orbis/core/services/scan.py:536
+#: orbis/core/services/scan.py:537
 msgid "sudo kimliği önbellekte değil."
 msgstr "The sudo credentials are not cached."
 
-#: orbis/core/services/scan.py:795
-#: orbis/execution/validation.py:93
+#: orbis/core/services/scan.py:796
+#: orbis/execution/validation.py:125
 msgid "Wordlist dosyası bulunamadı."
 msgstr "Wordlist file not found."
 
-#: orbis/core/services/scan.py:431
+#: orbis/core/services/scan.py:432
 msgid "orbis scope check <hedef> ile kararın nedenini inceleyin."
 msgstr "Run orbis scope check <target> to see the reason for the decision."
 
-#: orbis/core/services/scan.py:436
+#: orbis/core/services/scan.py:437
 msgid "Komutu --yes olmadan çalıştırıp onay metnini yazın."
 msgstr "Run the command without --yes and type the confirmation text."
 
-#: orbis/core/services/scan.py:443
+#: orbis/core/services/scan.py:444
 msgid "sudo ile yükseltilen işlemler toplu onayla (--yes) çalıştırılamaz."
 msgstr "Operations elevated with sudo cannot run with bulk approval (--yes)."
 
-#: orbis/core/services/scan.py:533
+#: orbis/core/services/scan.py:534
 msgid "sudo bulunamadı."
 msgstr "sudo not found."
 
-#: orbis/core/services/scan.py:537
+#: orbis/core/services/scan.py:538
 msgid "Önce terminalde `sudo -v` çalıştırın, sonra komutu tekrarlayın."
 msgstr "Run `sudo -v` in the terminal first, then repeat the command."
 
-#: orbis/core/services/scan.py:572
+#: orbis/core/services/scan.py:573
 msgid ""
 "Kapsam kontrolü ile süreç başlangıcı arasında DNS yanıtı değişti (R13)."
 msgstr ""
 "The DNS answer changed between the scope check and the process start (R13)."
 
-#: orbis/core/services/scan.py:797
+#: orbis/core/services/scan.py:798
 msgid "Yapılandırılmış wordlist yok ve SecLists tespit edilemedi."
 msgstr "No wordlist is configured and SecLists could not be detected."
 
-#: orbis/core/services/scan.py:798
+#: orbis/core/services/scan.py:799
 msgid ""
 "--wordlist <yol> verin veya: orbis config set wordlists.web.standard <yol>"
 msgstr ""
 "Pass --wordlist <path> or: orbis config set wordlists.web.standard <path>"
 
-#: orbis/core/services/scan.py:901
+#: orbis/core/services/scan.py:902
 msgid ""
 "Araç sürümü tespit edilemedi — beklenen araç olmayabilir (orbis doctor)."
 msgstr ""
 "The tool version could not be detected — it may not be the expected tool (orbis doctor)."
 
-#: orbis/core/services/scan.py:349
+#: orbis/core/services/scan.py:350
 msgid "IP sabitleme: {name} → {addrs} (doğrulanan adres taranır)"
 msgstr "IP pinning: {name} → {addrs} (the verified address is scanned)"
 
-#: orbis/core/services/scan.py:363
+#: orbis/core/services/scan.py:364
 msgid "Ham argümanlar (--raw-args) kullanılıyor: {args}"
 msgstr "Raw arguments (--raw-args) are used: {args}"
 
-#: orbis/core/services/scan.py:430
+#: orbis/core/services/scan.py:431
 msgid "Tarama reddedildi: {rejection}"
 msgstr "Scan rejected: {rejection}"
 
-#: orbis/core/services/scan.py:444
+#: orbis/core/services/scan.py:445
 msgid "Ayrıcalık yükseltme açık kullanıcı onayı gerektirir (T11)."
 msgstr "Privilege elevation requires explicit user approval (T11)."
 
-#: orbis/core/services/scan.py:571
+#: orbis/core/services/scan.py:572
 msgid "Tarama başlatılmadı: {target} ({reason})"
 msgstr "Scan not started: {target} ({reason})"
 
-#: orbis/core/services/scan.py:586
+#: orbis/core/services/scan.py:587
 msgid "{tool_id} içe aktarmayı desteklemiyor."
 msgstr "{tool_id} does not support import."
 
-#: orbis/core/services/scan.py:597
+#: orbis/core/services/scan.py:598
 msgid "İçe aktarılacak dosya geçersiz: {src}"
 msgstr "Invalid file to import: {src}"
 
-#: orbis/core/services/scan.py:895
+#: orbis/core/services/scan.py:896
 msgid "{exe} kurulu değil (orbis doctor)."
 msgstr "{exe} is not installed (orbis doctor)."
 
-#: orbis/core/services/scan.py:910
+#: orbis/core/services/scan.py:911
 msgid "{exe} {version} desteklenen aralık dışında ({supported})."
 msgstr "{exe} {version} is outside the supported range ({supported})."
 
@@ -2792,21 +2812,21 @@ msgstr "{exe} {version} is outside the supported range ({supported})."
 msgid "Adaptör bulunamadı: {tool_id}"
 msgstr "Adapter not found: {tool_id}"
 
-#: orbis/core/services/scan.py:318
+#: orbis/core/services/scan.py:319
 msgid ""
 "Yalnızca bu araç süreci root yetkisiyle çalışır (önbellekteki sudo kimliği; parola sorulmaz)"
 msgstr ""
 "Only this tool process runs as root (cached sudo credentials; no password prompt)"
 
-#: orbis/core/services/scan.py:593
+#: orbis/core/services/scan.py:594
 msgid "Dosya bulunamadı: {source}"
 msgstr "File not found: {source}"
 
-#: orbis/core/services/scan.py:903
+#: orbis/core/services/scan.py:904
 msgid "{exe}: {message} (orbis doctor)."
 msgstr "{exe}: {message} (orbis doctor)."
 
-#: orbis/core/services/scan.py:279
+#: orbis/core/services/scan.py:280
 msgid ""
 "IP sabitlenemedi ({reason}); başlamadan hemen önce kapsam ve DNS yanıtı yeniden kontrol edilecek."
 msgstr ""
@@ -2980,7 +3000,7 @@ msgstr "Empty target."
 msgid "Shell meta karakterleri bir hedefte geçerli değildir (T2)."
 msgstr "Shell metacharacters are not valid in a target (T2)."
 
-#: orbis/execution/validation.py:58
+#: orbis/execution/validation.py:66
 msgid "Ham argümanda NUL baytı."
 msgstr "NUL byte in a raw argument."
 
@@ -2992,50 +3012,50 @@ msgstr "The target contains a character that is not allowed: {value!r}"
 msgid "URL izin verilmeyen karakter içeriyor: {value!r}"
 msgstr "The URL contains a character that is not allowed: {value!r}"
 
-#: orbis/execution/validation.py:62
+#: orbis/execution/validation.py:70
 msgid ""
 "Bu bayrak dosya okur ya da yazar, hedef dışındaki hostlara istek gönderir veya platformun yönettiği bir ayarı değiştirir (T1, T4, kapsam)."
 msgstr ""
 "This flag reads or writes files, sends requests to hosts other than the target, or changes a setting the platform manages (T1, T4, scope)."
 
-#: orbis/execution/validation.py:66
+#: orbis/execution/validation.py:74
 msgid "Bayrağın açıklaması: orbis kb param <araç> <bayrak>"
 msgstr "Flag description: orbis kb param <tool> <flag>"
 
-#: orbis/execution/validation.py:96
+#: orbis/execution/validation.py:128
 msgid "SecLists'i kurun veya: orbis config set wordlists.web.standard <yol>"
 msgstr "Install SecLists or: orbis config set wordlists.web.standard <path>"
 
-#: orbis/execution/validation.py:100
+#: orbis/execution/validation.py:132
 msgid "Wordlist normal bir dosya olmalı: {path}"
 msgstr "The wordlist must be a regular file: {path}"
 
-#: orbis/execution/validation.py:103
+#: orbis/execution/validation.py:135
 msgid "Wordlist okunamıyor: {path}"
 msgstr "The wordlist cannot be read: {path}"
 
-#: orbis/execution/validation.py:105
+#: orbis/execution/validation.py:137
 msgid "Wordlist çok büyük (>1 GiB): {path}"
 msgstr "The wordlist is too large (>1 GiB): {path}"
 
-#: orbis/execution/validation.py:128
+#: orbis/execution/validation.py:160
 msgid "Örnek: 127.0.0.1:15353 veya [::1]:53"
 msgstr "Example: 127.0.0.1:15353 or [::1]:53"
 
-#: orbis/execution/validation.py:131
+#: orbis/execution/validation.py:163
 msgid "Geçersiz çözücü portu: {value!r}"
 msgstr "Invalid resolver port: {value!r}"
 
-#: orbis/execution/validation.py:61
+#: orbis/execution/validation.py:69
 msgid "Bu bayrak ham argüman olarak kullanılamaz: {token!r}"
 msgstr "This flag cannot be used as a raw argument: {token!r}"
 
-#: orbis/execution/validation.py:127
-#: orbis/execution/validation.py:119
+#: orbis/execution/validation.py:159
+#: orbis/execution/validation.py:151
 msgid "Geçersiz çözücü: {value!r}"
 msgstr "Invalid resolver: {value!r}"
 
-#: orbis/execution/validation.py:95
+#: orbis/execution/validation.py:127
 msgid "{value} okunamadı."
 msgstr "{value} could not be read."
 

@@ -80,10 +80,13 @@ async def test_dry_run_persists_nothing(app: Application, fake_nmap_path: Path) 
 
 
 async def test_intrusive_cannot_use_yes(app: Application, fake_nmap_path: Path) -> None:
+    from tests.conftest import INTRUSIVE_TEST_FLAG, use_intrusive_nmap
+
+    use_intrusive_nmap(app)
     add(app, "192.0.2.0/24")
     p = await app.scans.prepare(
         "nmap",
-        ScanRequest(targets=("192.0.2.10",), profile="custom", raw_args=("--script", "vuln")),
+        ScanRequest(targets=("192.0.2.10",), profile="custom", raw_args=(INTRUSIVE_TEST_FLAG,)),
     )
     assert p.needs_strong_confirmation
     with pytest.raises(ExecutionError):

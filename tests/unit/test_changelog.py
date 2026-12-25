@@ -202,3 +202,13 @@ def test_rc6_section_carries_every_trial_fix() -> None:
     assert m is not None
     for item in ("(B-01)", "(B-03)", "(B-05)", "(B-06)", "(B-10)", "(B-11)", "sekme kendiliğinden"):
         assert item in m[1], item
+
+
+def test_1_0_0_section_has_the_release_notes_and_the_unmet_criterion() -> None:
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(r"^## \[1\.0\.0\] - \d{4}-\d{2}-\d{2}\n(.*?)^## \[", text, re.S | re.M)
+    assert m is not None
+    for item in ("(KIRICI)", "### Known limits", "**not met yet**", "### Türkçe özet"):
+        assert item in m[1], item
+    assert "VARIANT" not in m[1] and "Draft" not in m[1]
+    assert not (ROOT / "docs" / "release-notes-1.0.0.md").exists()

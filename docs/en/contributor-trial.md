@@ -93,12 +93,12 @@ Answer these questions briefly when you hand in (bullet points are enough):
 
 ## Status
 
-**Waiting for outside confirmation; window: 2026-12-20 → 2027-01-03 (14 days).** Until this
-trial is done and feedback arrives, the first item of the Phase 6 definition of done counts as
-"partly" met. If the window ends without feedback, the maintainer decides to ship v1.0.0 with
-this item recorded as **not met** (Phase 7 plan, branch G). Fixes from feedback come as
-separate small PRs. During the window the `plugin_api` and `orbis.sdk` surface (the signature
-snapshots) does not change.
+**Waiting for outside confirmation; the trial is open.** The planned window was 2026-12-20 →
+2027-01-03. On 2026-12-27 the maintainer decided to ship v1.0.0 before the window ended; no
+outside feedback had arrived by then. The first item of the Phase 6 definition of done is
+therefore recorded as **not met** in v1.0.0 (Phase 7 plan, branch G), and only a real outside
+trial closes it. Fixes from feedback come as separate small PRs. The `plugin_api` and
+`orbis.sdk` surface is covered by the [stability promise](stability.md) for all of 1.x.
 
 The guide walk in CI and the two community adapters show that writing an adapter without
 touching the core is technically possible. They do not replace an outside contribution.

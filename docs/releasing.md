@@ -81,8 +81,7 @@ Sürüm adayları (`a`, `b`, `rc`) PyPI'ye de yayımlanır. pip kararlı sürüm
 **projede hiç kararlı sürüm yoksa ön sürüme döner**. Bu yüzden:
 
 ```bash
-pip install orbis-recon               # v1.0.0'dan önce: en yeni sürüm adayı (pip'in geri dönüşü)
-                                      # v1.0.0'dan sonra: yalnızca en yeni kararlı sürüm
+pip install orbis-recon               # en yeni kararlı sürüm (1.0.0'dan önce: en yeni aday)
 pip install --pre orbis-recon         # ön sürümler dahil en yeni sürüm
 pip install orbis-recon==1.0.0rc2     # tam bu sürüm
 ```

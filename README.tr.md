@@ -27,7 +27,7 @@ yanlış alarm vermez.
 
 ## Durum
 
-`v1.0.0rc6` (sürüm adayı; v1.0.0'a kadar pre-alpha). Faz 6 (Plugin ekosistemi): yeni araç adaptörleri çekirdeğe dokunmadan, ayrı paketler
+`v1.0.0`, ilk kararlı sürüm. Faz 6 (Plugin ekosistemi): yeni araç adaptörleri çekirdeğe dokunmadan, ayrı paketler
 olarak yazılır ([plugin rehberi](docs/plugin-guide/README.md), şablon `templates/plugin/`,
 `orbis.sdk`, `orbis plugin test` ile 15 sözleşme kuralı). Örnek topluluk adaptörleri:
 [Subfinder](plugins/orbis-subfinder/README.md) ve [Nuclei](plugins/orbis-nuclei/README.md).
@@ -46,10 +46,8 @@ bulgular. Ayrıntı: [docs/roadmap.md](docs/roadmap.md); gerçek araçlarla uçt
 
 ## Kurulum
 
-> **Pre-alpha:** API'ler, CLI çıktısı ve veri biçimleri değişebilir (kırıcı değişiklikler
-> CHANGELOG'da işaretlenir). Henüz **kararlı sürüm yok**: sürüm adayları PyPI'de ön sürüm
-> olarak (`pip install --pre orbis-recon`), ilk kararlı sürüm v1.0.0 olacak. Kaynaktan da
-> kurulabilir.
+> Kararlı sürüm PyPI'de: `pip install orbis-recon`. Kaynaktan da kurulabilir. v1.x boyunca
+> neyin kırılmayacağı: [docs/stability.md](docs/stability.md).
 
 ```bash
 git clone https://github.com/Serhat-92/orbis && cd orbis

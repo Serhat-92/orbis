@@ -465,3 +465,24 @@ async def test_endpoint_rows_equal_the_orm_endpoints(rich: Application) -> None:
     ]
     assert [tuple(r) for r in rich.inventory.endpoint_rows()] == [tuple(x) for x in full]
     assert [tuple(r) for r in rich.inventory.endpoint_rows(2, 1)] == [tuple(x) for x in full[1:3]]
+
+
+@pytest.mark.parametrize("lang", ["tr", "en"])
+def test_default_report_name_is_report_and_utc_stamp(
+    app: Application, lang: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B-10: varsayılan ad, arayüz dilinden bağımsız ``report-<UTC zaman damgası>``."""
+    from datetime import UTC, datetime
+
+    import orbis.core.services.report as report_mod
+    from orbis import i18n
+
+    monkeypatch.setattr(report_mod, "utcnow", lambda: datetime(2026, 12, 26, 9, 5, 7, tzinfo=UTC))
+    i18n.set_language(lang)
+    try:
+        for fmt in ("md", "html", "json"):
+            path = app.reports.generate(fmt).path
+            assert path.name == f"report-20261226T090507Z.{fmt}"
+            assert path.parent.name == "reports"
+    finally:
+        i18n.set_language("tr")

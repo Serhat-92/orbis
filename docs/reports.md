@@ -11,7 +11,9 @@ orbis report generate -f html -o ~/rapor.html   # ek kopya (var olan dosya ezilm
 orbis report generate --diff 0001 0004      # Değişiklikler bölümünde bu taramalar
 ```
 
-Rapor her zaman `<workspace>/reports/<ad>.<biçim>` olarak yazılır (izin 600), SHA-256 özeti
+Rapor her zaman `<workspace>/reports/<ad>.<biçim>` olarak yazılır (izin 600); `--name`
+verilmezse ad `report-<UTC zaman>` olur (ör. `report-20261226T090507Z.html`; 1.0.0rc6'dan önce
+`rapor-…`). SHA-256 özeti
 `reports` tablosuna ve audit log'a kaydedilir. `--diff` verilmezse son iki çalışma (aynı araç ve
 hedef) karşılaştırılır. `--since` henüz yok (Faz 5 planında ertelenenler arasında).
 

@@ -28,6 +28,26 @@ class AcmescanJsonlParser(BaseParser):
   kanıt zinciri buna dayanır.
 - **Yardımcılar**: `endpoint_observation`, `technology_observation` (adları normalleştirir),
   `as_int`, `clip` (uzun metni kırpar), `self.json()` (boyut sınırlı).
+- **`self.jsonl(raw, result)` ve `self.json(raw)`** (ikisi de `BaseParser` üzerinde statik):
+
+  | Yardımcı | Döner | Bozuk girdide |
+  |---|---|---|
+  | `self.jsonl(raw: Path, result: ParseResult) -> Iterator[tuple[int, Any]]` | `(satır_no, nesne)` çiftleri; satır numarası 1'den başlar, boş satırlar atlanır | JSON olmayan ya da 4 MiB'tan uzun satır atlanır: `result.warnings`'e `satır N: …` eklenir, `result.status` `PARTIAL` olur. İstisna yükseltmez. |
+  | `self.json(raw: Path) -> Any` | dosyadaki tek JSON belgesi | `ValueError` yükseltir: 256 MiB'tan büyük dosya ya da geçersiz JSON (`json.JSONDecodeError`, `ValueError`'ın alt sınıfı). Yakalayın, uyarı ekleyin ve `FAILED` dönün. |
+
+  Dosya hiç yoksa ikisi de `OSError` (`FileNotFoundError`) yükseltir; çekirdek parser'ı yalnızca
+  birincil çıktı dosyası varken çağırır. Parser istisna yükseltmez (yukarıdaki kural);
+  yakalanmamış bir istisnayı `orbis plugin test` SDK014'te raporlar.
+
+  ```python
+  # from orbis.sdk import ParseStatus
+  try:
+      doc = self.json(raw)
+  except ValueError as exc:
+      result.warnings.append(str(exc))
+      result.status = ParseStatus.FAILED
+      return result
+  ```
 - **Adlar**: `hostname_observation(ad, ..., source=…)`. Pasif kaynaklardan gelen (IP'siz) ad
   envanterde ad olarak görünür; kapsam kurallarınca tanımlı değilse **aday**dır ve hiçbir
   taramanın girdisi olmaz (spec 10.5).

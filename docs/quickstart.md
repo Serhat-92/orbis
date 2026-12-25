@@ -80,7 +80,8 @@ orbis tui                      # Scans: n → önizleme → y · Dashboard: öne
 
 ## Aynı keşif tek workflow olarak
 
-Workflow birkaç adımı sırayla çalıştırır. FFUF adımı onay ister.
+Workflow birkaç adımı sırayla çalıştırır. FFUF adımı onay ister: `e` evet, `t` bu adımın tümü,
+`h` hayır, `s` sonra (Enter hayırdır).
 
 ```bash
 orbis workflow run web-recon-basic -i target=127.0.0.1 -i ports=12222,18080

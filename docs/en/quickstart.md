@@ -82,7 +82,8 @@ orbis tui                      # Scans: n → preview → y · Dashboard: Enter 
 
 ## The same discovery as one workflow
 
-A workflow runs several steps in order. The FFUF step asks for approval.
+A workflow runs several steps in order. The FFUF step asks for approval: `y` yes, `a` all of
+this step, `n` no, `l` later (Enter means no).
 
 ```bash
 orbis workflow run web-recon-basic -i target=127.0.0.1 -i ports=12222,18080

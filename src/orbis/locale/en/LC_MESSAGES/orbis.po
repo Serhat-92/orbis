@@ -1056,11 +1056,13 @@ msgid "Pakette '{group}' entry point'i yok."
 msgstr "The package has no '{group}' entry point."
 
 #: orbis/cli/commands/plugin.py:436
+#: orbis/cli/commands/workflow.py:316
 #: orbis/tui/panes/settings.py:91
 msgid "evet"
 msgstr "yes"
 
 #: orbis/cli/commands/plugin.py:436
+#: orbis/cli/commands/workflow.py:318
 #: orbis/tui/panes/settings.py:91
 msgid "hayır"
 msgstr "no"
@@ -1144,7 +1146,7 @@ msgid "GÖZLEM"
 msgstr "OBSERVATIONS"
 
 #: orbis/cli/commands/replay.py:195
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:731
 msgid "DURUM"
 msgstr "STATE"
 
@@ -1391,7 +1393,7 @@ msgid "Dry-run: hiçbir şey çalıştırılmadı."
 msgstr "Dry run: nothing was run."
 
 #: orbis/cli/commands/scan.py:132
-#: orbis/cli/commands/workflow.py:511
+#: orbis/cli/commands/workflow.py:539
 msgid "Onaylamak için '{STRONG_CONFIRM}' yazın"
 msgstr "Type '{STRONG_CONFIRM}' to approve"
 
@@ -1703,7 +1705,7 @@ msgid ""
 msgstr ""
 "Summary to show before running: steps, risk, test types, approvals, scope."
 
-#: orbis/cli/commands/workflow.py:422
+#: orbis/cli/commands/workflow.py:450
 msgid ""
 "Workflow'u çalıştır: önce risk özeti ve onay, sonra görevler (çıkış: 0 tamam, 1 hata,\n"
 "4 iptal, 6 onay bekliyor)."
@@ -1711,27 +1713,27 @@ msgstr ""
 "Run a workflow: first a risk summary and approval, then the tasks (exit: 0 done, 1 error,\n"
 "4 cancelled, 6 waiting for approval)."
 
-#: orbis/cli/commands/workflow.py:477
+#: orbis/cli/commands/workflow.py:505
 msgid ""
 "Kaldığı yerden sürdür. Tamamlanan görevler tekrar çalışmaz; yarım kalanlar onay ister."
 msgstr ""
 "Resume where it stopped. Completed tasks do not run again; interrupted ones ask for approval."
 
-#: orbis/cli/commands/workflow.py:489
+#: orbis/cli/commands/workflow.py:517
 msgid ""
 "Onay bekleyen görevi onayla ve çalışmayı sürdür. MÜDAHALECİ görev güçlü onay ister."
 msgstr ""
 "Approve a task waiting for approval and resume the run. An INTRUSIVE task needs strong approval."
 
-#: orbis/cli/commands/workflow.py:524
+#: orbis/cli/commands/workflow.py:552
 msgid "Onay bekleyen görevi reddet (DECLINED; asla yeniden denenmez)."
 msgstr "Reject a task waiting for approval (DECLINED; never retried)."
 
-#: orbis/cli/commands/workflow.py:539
+#: orbis/cli/commands/workflow.py:567
 msgid "Çalışma ve görev durumları."
 msgstr "Run and task states."
 
-#: orbis/cli/commands/workflow.py:575
+#: orbis/cli/commands/workflow.py:603
 msgid ""
 "Çalışmayı iptal et: yürüten süreç varsa SIGTERM alır (araçlar süreç gruplarıyla\n"
 "sonlandırılır), yoksa durum doğrudan CANCELLED olur."
@@ -1739,11 +1741,11 @@ msgstr ""
 "Cancel a run: the executing process, if any, gets SIGTERM (tools are terminated with their\n"
 "process groups); otherwise the state becomes CANCELLED directly."
 
-#: orbis/cli/commands/workflow.py:634
+#: orbis/cli/commands/workflow.py:662
 msgid "orbis ile gelen workflow şablonları."
 msgstr "Workflow templates shipped with orbis."
 
-#: orbis/cli/commands/workflow.py:674
+#: orbis/cli/commands/workflow.py:702
 msgid "Workflow çalışma geçmişi (en yeni önce)."
 msgstr "Workflow run history (newest first)."
 
@@ -1765,45 +1767,41 @@ msgstr "FAN-OUT"
 
 #: orbis/cli/commands/workflow.py:250
 #: orbis/cli/commands/workflow.py:161
-#: orbis/cli/commands/workflow.py:446
+#: orbis/cli/commands/workflow.py:474
 msgid "Uyarılar"
 msgstr "Warnings"
 
-#: orbis/cli/commands/workflow.py:306
-msgid "e=evet, t=bu adımın tümü, h=hayır, s=sonra"
-msgstr "e=yes, t=all of this step, h=no, s=later"
-
-#: orbis/cli/commands/workflow.py:378
-#: orbis/cli/commands/workflow.py:562
+#: orbis/cli/commands/workflow.py:406
+#: orbis/cli/commands/workflow.py:590
 msgid "GÖREV"
 msgstr "TASK"
 
-#: orbis/cli/commands/workflow.py:562
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:590
+#: orbis/cli/commands/workflow.py:731
 msgid "ÇALIŞMA"
 msgstr "RUN"
 
-#: orbis/cli/commands/workflow.py:659
+#: orbis/cli/commands/workflow.py:687
 msgid "ŞABLON"
 msgstr "TEMPLATE"
 
-#: orbis/cli/commands/workflow.py:659
+#: orbis/cli/commands/workflow.py:687
 msgid "ZORUNLU GİRDİ"
 msgstr "REQUIRED INPUT"
 
-#: orbis/cli/commands/workflow.py:659
+#: orbis/cli/commands/workflow.py:687
 msgid "AÇIKLAMA"
 msgstr "DESCRIPTION"
 
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:731
 msgid "BAŞLANGIÇ"
 msgstr "STARTED"
 
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:731
 msgid "SÜRE"
 msgstr "DURATION"
 
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:731
 msgid "GÖREVLER"
 msgstr "TASKS"
 
@@ -1813,7 +1811,7 @@ msgstr "No step needs approval."
 
 #: orbis/cli/commands/workflow.py:134
 #: orbis/cli/commands/workflow.py:191
-#: orbis/cli/commands/workflow.py:424
+#: orbis/cli/commands/workflow.py:452
 msgid "Workflow YAML dosyası veya şablon adı (workflow list)"
 msgstr "Workflow YAML file or template name (workflow list)"
 
@@ -1827,90 +1825,98 @@ msgstr "name=value (for the scope check)"
 msgid "araç sağlığı"
 msgstr "tool health"
 
-#: orbis/cli/commands/workflow.py:426
+#: orbis/cli/commands/workflow.py:317
+msgid "bu adımın tümü"
+msgstr "all of this step"
+
+#: orbis/cli/commands/workflow.py:319
+msgid "sonra"
+msgstr "later"
+
+#: orbis/cli/commands/workflow.py:454
 msgid "ad=değer"
 msgstr "name=value"
 
-#: orbis/cli/commands/workflow.py:428
+#: orbis/cli/commands/workflow.py:456
 msgid "Başlatma onayını atla (adım onayları ayrı)"
 msgstr "Skip the start confirmation (step approvals are separate)"
 
-#: orbis/cli/commands/workflow.py:431
-#: orbis/cli/commands/workflow.py:480
-#: orbis/cli/commands/workflow.py:495
+#: orbis/cli/commands/workflow.py:459
+#: orbis/cli/commands/workflow.py:508
+#: orbis/cli/commands/workflow.py:523
 msgid "Onay gereken adımda dur (workflow approve ile sür)"
 msgstr "Stop at a step that needs approval (continue with workflow approve)"
 
-#: orbis/cli/commands/workflow.py:434
+#: orbis/cli/commands/workflow.py:462
 msgid "Yalnızca önizle: çalışma oluşmaz, hiçbir süreç başlamaz"
 msgstr "Preview only: no run is created, no process starts"
 
-#: orbis/cli/commands/workflow.py:478
+#: orbis/cli/commands/workflow.py:506
 msgid "Çalışma kimliği, ör. R-0001"
 msgstr "Run ID, e.g. R-0001"
 
-#: orbis/cli/commands/workflow.py:490
-#: orbis/cli/commands/workflow.py:525
-#: orbis/cli/commands/workflow.py:575
+#: orbis/cli/commands/workflow.py:518
+#: orbis/cli/commands/workflow.py:553
+#: orbis/cli/commands/workflow.py:603
 msgid "Çalışma kimliği"
 msgstr "Run ID"
 
-#: orbis/cli/commands/workflow.py:491
+#: orbis/cli/commands/workflow.py:519
 msgid "Görev etiketi (adim[öğe]) veya adım kimliği"
 msgstr "Task label (step[item]) or step ID"
 
-#: orbis/cli/commands/workflow.py:492
-#: orbis/cli/commands/workflow.py:527
+#: orbis/cli/commands/workflow.py:520
+#: orbis/cli/commands/workflow.py:555
 msgid "Adımın onay bekleyen tüm öğeleri"
 msgstr "All items of the step waiting for approval"
 
-#: orbis/cli/commands/workflow.py:493
+#: orbis/cli/commands/workflow.py:521
 msgid "Yalnızca onayla, sürdürme"
 msgstr "Approve only, do not resume"
 
-#: orbis/cli/commands/workflow.py:526
+#: orbis/cli/commands/workflow.py:554
 msgid "Görev etiketi veya adım kimliği"
 msgstr "Task label or step ID"
 
-#: orbis/cli/commands/workflow.py:528
+#: orbis/cli/commands/workflow.py:556
 msgid "Yalnızca reddet, sürdürme"
 msgstr "Only decline, do not resume"
 
-#: orbis/cli/commands/workflow.py:539
+#: orbis/cli/commands/workflow.py:567
 msgid "Boşsa tüm çalışmalar"
 msgstr "All runs if empty"
 
-#: orbis/cli/commands/workflow.py:559
-#: orbis/cli/commands/workflow.py:700
+#: orbis/cli/commands/workflow.py:587
+#: orbis/cli/commands/workflow.py:728
 #: orbis/tui/panes/workflows.py:73
 msgid "Henüz workflow çalışması yok."
 msgstr "No workflow runs yet."
 
-#: orbis/cli/commands/workflow.py:580
+#: orbis/cli/commands/workflow.py:608
 msgid "iptal sinyali gönderildi"
 msgstr "cancel signal sent"
 
-#: orbis/cli/commands/workflow.py:580
+#: orbis/cli/commands/workflow.py:608
 msgid "iptal edildi"
 msgstr "cancelled"
 
-#: orbis/cli/commands/workflow.py:670
+#: orbis/cli/commands/workflow.py:698
 msgid "Örnek: orbis workflow show web-recon-basic -i target=10.10.10.5"
 msgstr "Example: orbis workflow show web-recon-basic -i target=10.10.10.5"
 
-#: orbis/cli/commands/workflow.py:467
+#: orbis/cli/commands/workflow.py:495
 msgid "Etkileşimsiz modda başlatma onayı alınamaz."
 msgstr "The start confirmation cannot be asked in non-interactive mode."
 
-#: orbis/cli/commands/workflow.py:469
+#: orbis/cli/commands/workflow.py:497
 msgid "Başlatılsın mı?"
 msgstr "Start it?"
 
-#: orbis/cli/commands/workflow.py:509
+#: orbis/cli/commands/workflow.py:537
 msgid "MÜDAHALECİ görev yalnızca etkileşimli güçlü onayla çalışır."
 msgstr "An INTRUSIVE task only runs with interactive strong approval."
 
-#: orbis/cli/commands/workflow.py:608
+#: orbis/cli/commands/workflow.py:636
 msgid "Kuru çalıştırma — çalışma oluşmadı, hiçbir süreç başlamadı:"
 msgstr "Dry run — no run was created, no process started:"
 
@@ -1922,29 +1928,29 @@ msgstr "Steps: {v0}   Highest risk: {risk}   Required test types: {types}"
 msgid "Onay gerektiren adımlar: "
 msgstr "Steps that need approval: "
 
-#: orbis/cli/commands/workflow.py:297
+#: orbis/cli/commands/workflow.py:305
 msgid "  MÜDAHALECİ: toplu onay yok; tek tek güçlü onay gerekir."
 msgstr "  INTRUSIVE: no bulk approval; each needs strong approval."
 
-#: orbis/cli/commands/workflow.py:366
+#: orbis/cli/commands/workflow.py:394
 #: orbis/tui/actions/workflow.py:298
 msgid "Çalışma {short_id} ({workflow_id} v{workflow_version}): {status}"
 msgstr "Run {short_id} ({workflow_id} v{workflow_version}): {status}"
 
-#: orbis/cli/commands/workflow.py:410
+#: orbis/cli/commands/workflow.py:438
 #: orbis/tui/actions/workflow.py:288
 msgid "İptal edildi: çalışan araçlar süreç gruplarıyla sonlandırıldı."
 msgstr "Cancelled: running tools were terminated with their process groups."
 
-#: orbis/cli/commands/workflow.py:467
+#: orbis/cli/commands/workflow.py:495
 msgid "--yes ile onaylayın."
 msgstr "Approve with --yes."
 
-#: orbis/cli/commands/workflow.py:517
+#: orbis/cli/commands/workflow.py:545
 msgid "✔ Onaylandı: "
 msgstr "✔ Approved: "
 
-#: orbis/cli/commands/workflow.py:708
+#: orbis/cli/commands/workflow.py:736
 #: orbis/cli/render/preview.py:39
 msgid "{n} sn"
 msgstr "{n} s"
@@ -1953,15 +1959,15 @@ msgstr "{n} s"
 msgid "--input ad=değer biçiminde olmalı: {item!r}"
 msgstr "--input must have the form name=value: {item!r}"
 
-#: orbis/cli/commands/workflow.py:284
+#: orbis/cli/commands/workflow.py:292
 msgid "  komut: {argv}"
 msgstr "  command: {argv}"
 
-#: orbis/cli/commands/workflow.py:300
+#: orbis/cli/commands/workflow.py:308
 msgid "  Onaylamak için '{STRONG_CONFIRM}' yazın"
 msgstr "  Type '{STRONG_CONFIRM}' to approve"
 
-#: orbis/cli/commands/workflow.py:392
+#: orbis/cli/commands/workflow.py:420
 msgid "Onay için: orbis workflow approve {short_id} <görev|adım> [--all]"
 msgstr "To approve: orbis workflow approve {short_id} <task|step> [--all]"
 
@@ -1978,7 +1984,7 @@ msgid "her {for_each} öğesi"
 msgstr "each {for_each} item"
 
 #: orbis/cli/commands/workflow.py:166
-#: orbis/cli/commands/workflow.py:457
+#: orbis/cli/commands/workflow.py:485
 #: orbis/core/services/actions.py:184
 msgid "✖ Kapsam: {name}={value} reddedildi ({reasons})"
 msgstr "✖ Scope: {name}={value} denied ({reasons})"
@@ -1987,11 +1993,15 @@ msgstr "✖ Scope: {name}={value} denied ({reasons})"
 msgid "✔ {id} v{version}: {v2} adım, doğrulama geçti"
 msgstr "✔ {id} v{version}: {v2} steps, validation passed"
 
-#: orbis/cli/commands/workflow.py:289
+#: orbis/cli/commands/workflow.py:297
 msgid "  kapsam: {mark} {target} ({reason})"
 msgstr "  scope: {mark} {target} ({reason})"
 
-#: orbis/cli/commands/workflow.py:318
+#: orbis/cli/commands/workflow.py:335
+msgid "  Geçersiz yanıt: {answer!r}. Şunlardan birini yazın: {keys}"
+msgstr "  Invalid answer: {answer!r}. Type one of: {keys}"
+
+#: orbis/cli/commands/workflow.py:346
 #: orbis/tui/actions/workflow.py:190
 msgid ""
 "  y=yeniden dene, a=atla, d=workflow'u durdur, Enter=on_failure politikası"
@@ -2001,11 +2011,11 @@ msgstr "  y=retry, a=skip, d=stop the workflow, Enter=on_failure policy"
 msgid ", her {each} öğesi için"
 msgstr ", for each {each} item"
 
-#: orbis/cli/commands/workflow.py:621
+#: orbis/cli/commands/workflow.py:649
 msgid "    kapsam: {mark} {target} ({reason})"
 msgstr "    scope: {mark} {target} ({reason})"
 
-#: orbis/cli/commands/workflow.py:308
+#: orbis/cli/commands/workflow.py:326
 msgid "  Çalıştırılsın mı? ({choices})"
 msgstr "  Run it? ({choices})"
 

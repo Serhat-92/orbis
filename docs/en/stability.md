@@ -27,7 +27,7 @@ decisions of 2026-12-16.
 | Command | Schema |
 |---|---|
 | `orbis --json scan services\|web\|run …` | [cli-scan.json](../schemas/cli-scan.json): a preview (`--dry-run` or a scope refusal) or a result (`--yes`) |
-| `orbis --json history` | [cli-history.json](../schemas/cli-history.json) |
+| `orbis --json history` | [cli-history.json](../schemas/cli-history.json): `risk` is always one of the four values in the schema. For a scan rejected before its command was built, it is the profile's risk; for a record that an older release left empty, it is computed from the stored tool and profile; if the tool is no longer installed, it is `intrusive`, meaning "unknown" |
 | `orbis --json assets list [--type host\|service\|endpoint\|technology]` | [cli-assets-list.json](../schemas/cli-assets-list.json) |
 | `orbis --json findings list` | [cli-findings-list.json](../schemas/cli-findings-list.json) |
 | `orbis --json scope check <target>` | [cli-scope-check.json](../schemas/cli-scope-check.json) |

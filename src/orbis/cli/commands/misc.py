@@ -31,7 +31,7 @@ def history_command(
                     "targets": s.targets,
                     "state": s.state,
                     "parse_status": s.parse_status,
-                    "risk": s.risk,
+                    "risk": STATE.app.scans.recorded_risk(s),
                     "origin": s.origin,
                     "created_at": s.created_at,
                 }

@@ -60,8 +60,11 @@ msgstr "Unknown profile: {profile!r}"
 
 #: orbis/adapters/common.py:223
 #: orbis/adapters/nmap/adapter.py:174
-msgid "Hedef (kapsam kontrolünden geçti)"
-msgstr "Target (passed the scope check)"
+#: orbis/cli/commands/suggest.py:59
+#: orbis/cli/render/preview.py:51
+#: orbis/tui/panes/dashboard.py:41
+msgid "Hedef"
+msgstr "Target"
 
 #: orbis/adapters/common.py:229
 #: orbis/adapters/nmap/adapter.py:180
@@ -1661,12 +1664,6 @@ msgid "Adaptör"
 msgstr "Adapter"
 
 #: orbis/cli/commands/suggest.py:59
-#: orbis/cli/render/preview.py:51
-#: orbis/tui/panes/dashboard.py:41
-msgid "Hedef"
-msgstr "Target"
-
-#: orbis/cli/commands/suggest.py:59
 #: orbis/tui/panes/dashboard.py:41
 msgid "Gerekçe"
 msgstr "Reason"
@@ -2738,134 +2735,142 @@ msgstr "Invalid report name: {base!r}"
 msgid "Çıktı dosyası zaten var: {output}"
 msgstr "Output file already exists: {output}"
 
-#: orbis/core/services/scan.py:357
+#: orbis/core/services/scan.py:378
 msgid "--sudo yok sayıldı: komut root gerektirmiyor."
 msgstr "--sudo ignored: the command does not need root."
 
-#: orbis/core/services/scan.py:360
+#: orbis/core/services/scan.py:381
 msgid ""
 "Bu komut sudo ile root yetkisinde çalışacak; toplu onay (--yes) kullanılamaz."
 msgstr ""
 "This command will run as root with sudo; bulk approval (--yes) cannot be used."
 
-#: orbis/core/services/scan.py:428
+#: orbis/core/services/scan.py:449
 msgid "Dry-run önizlemesi çalıştırılamaz."
 msgstr "A dry-run preview cannot be executed."
 
-#: orbis/core/services/scan.py:436
+#: orbis/core/services/scan.py:457
 msgid "MÜDAHALECİ işlemler toplu onayla (--yes) çalıştırılamaz."
 msgstr "INTRUSIVE operations cannot run with bulk approval (--yes)."
 
-#: orbis/core/services/scan.py:440
+#: orbis/core/services/scan.py:461
 msgid "Root gerektiren parametreler; platform root olarak çalışmaz."
 msgstr "Parameters that need root; the platform does not run as root."
 
-#: orbis/core/services/scan.py:537
+#: orbis/core/services/scan.py:558
 msgid "sudo kimliği önbellekte değil."
 msgstr "The sudo credentials are not cached."
 
-#: orbis/core/services/scan.py:796
+#: orbis/core/services/scan.py:817
 #: orbis/execution/validation.py:125
 msgid "Wordlist dosyası bulunamadı."
 msgstr "Wordlist file not found."
 
-#: orbis/core/services/scan.py:432
+#: orbis/core/services/scan.py:453
 msgid "orbis scope check <hedef> ile kararın nedenini inceleyin."
 msgstr "Run orbis scope check <target> to see the reason for the decision."
 
-#: orbis/core/services/scan.py:437
+#: orbis/core/services/scan.py:458
 msgid "Komutu --yes olmadan çalıştırıp onay metnini yazın."
 msgstr "Run the command without --yes and type the confirmation text."
 
-#: orbis/core/services/scan.py:444
+#: orbis/core/services/scan.py:465
 msgid "sudo ile yükseltilen işlemler toplu onayla (--yes) çalıştırılamaz."
 msgstr "Operations elevated with sudo cannot run with bulk approval (--yes)."
 
-#: orbis/core/services/scan.py:534
+#: orbis/core/services/scan.py:555
 msgid "sudo bulunamadı."
 msgstr "sudo not found."
 
-#: orbis/core/services/scan.py:538
+#: orbis/core/services/scan.py:559
 msgid "Önce terminalde `sudo -v` çalıştırın, sonra komutu tekrarlayın."
 msgstr "Run `sudo -v` in the terminal first, then repeat the command."
 
-#: orbis/core/services/scan.py:573
+#: orbis/core/services/scan.py:594
 msgid ""
 "Kapsam kontrolü ile süreç başlangıcı arasında DNS yanıtı değişti (R13)."
 msgstr ""
 "The DNS answer changed between the scope check and the process start (R13)."
 
-#: orbis/core/services/scan.py:798
+#: orbis/core/services/scan.py:819
 msgid "Yapılandırılmış wordlist yok ve SecLists tespit edilemedi."
 msgstr "No wordlist is configured and SecLists could not be detected."
 
-#: orbis/core/services/scan.py:799
+#: orbis/core/services/scan.py:820
 msgid ""
 "--wordlist <yol> verin veya: orbis config set wordlists.web.standard <yol>"
 msgstr ""
 "Pass --wordlist <path> or: orbis config set wordlists.web.standard <path>"
 
-#: orbis/core/services/scan.py:902
+#: orbis/core/services/scan.py:923
 msgid ""
 "Araç sürümü tespit edilemedi — beklenen araç olmayabilir (orbis doctor)."
 msgstr ""
 "The tool version could not be detected — it may not be the expected tool (orbis doctor)."
 
-#: orbis/core/services/scan.py:350
+#: orbis/core/services/scan.py:143
+msgid "Hedef (kapsam dışı: {reason}; çalıştırılmaz)"
+msgstr "Target (out of scope: {reason}; will not run)"
+
+#: orbis/core/services/scan.py:371
 msgid "IP sabitleme: {name} → {addrs} (doğrulanan adres taranır)"
 msgstr "IP pinning: {name} → {addrs} (the verified address is scanned)"
 
-#: orbis/core/services/scan.py:364
+#: orbis/core/services/scan.py:385
 msgid "Ham argümanlar (--raw-args) kullanılıyor: {args}"
 msgstr "Raw arguments (--raw-args) are used: {args}"
 
-#: orbis/core/services/scan.py:431
+#: orbis/core/services/scan.py:452
 msgid "Tarama reddedildi: {rejection}"
 msgstr "Scan rejected: {rejection}"
 
-#: orbis/core/services/scan.py:445
+#: orbis/core/services/scan.py:466
 msgid "Ayrıcalık yükseltme açık kullanıcı onayı gerektirir (T11)."
 msgstr "Privilege elevation requires explicit user approval (T11)."
 
-#: orbis/core/services/scan.py:572
+#: orbis/core/services/scan.py:593
 msgid "Tarama başlatılmadı: {target} ({reason})"
 msgstr "Scan not started: {target} ({reason})"
 
-#: orbis/core/services/scan.py:587
+#: orbis/core/services/scan.py:608
 msgid "{tool_id} içe aktarmayı desteklemiyor."
 msgstr "{tool_id} does not support import."
 
-#: orbis/core/services/scan.py:598
+#: orbis/core/services/scan.py:619
 msgid "İçe aktarılacak dosya geçersiz: {src}"
 msgstr "Invalid file to import: {src}"
 
-#: orbis/core/services/scan.py:896
+#: orbis/core/services/scan.py:917
 msgid "{exe} kurulu değil (orbis doctor)."
 msgstr "{exe} is not installed (orbis doctor)."
 
-#: orbis/core/services/scan.py:911
+#: orbis/core/services/scan.py:932
 msgid "{exe} {version} desteklenen aralık dışında ({supported})."
 msgstr "{exe} {version} is outside the supported range ({supported})."
 
-#: orbis/core/services/scan.py:155
+#: orbis/core/services/scan.py:141
+msgid "Hedef (kapsam kontrolünden geçti)"
+msgstr "Target (passed the scope check)"
+
+#: orbis/core/services/scan.py:176
 msgid "Adaptör bulunamadı: {tool_id}"
 msgstr "Adapter not found: {tool_id}"
 
-#: orbis/core/services/scan.py:319
+#: orbis/core/services/scan.py:340
 msgid ""
 "Yalnızca bu araç süreci root yetkisiyle çalışır (önbellekteki sudo kimliği; parola sorulmaz)"
 msgstr ""
 "Only this tool process runs as root (cached sudo credentials; no password prompt)"
 
-#: orbis/core/services/scan.py:594
+#: orbis/core/services/scan.py:615
 msgid "Dosya bulunamadı: {source}"
 msgstr "File not found: {source}"
 
-#: orbis/core/services/scan.py:904
+#: orbis/core/services/scan.py:925
 msgid "{exe}: {message} (orbis doctor)."
 msgstr "{exe}: {message} (orbis doctor)."
 
-#: orbis/core/services/scan.py:280
+#: orbis/core/services/scan.py:301
 msgid ""
 "IP sabitlenemedi ({reason}); başlamadan hemen önce kapsam ve DNS yanıtı yeniden kontrol edilecek."
 msgstr ""

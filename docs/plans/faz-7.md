@@ -346,7 +346,9 @@ kurulum sayfasındaki klonlama/`pip install` (yürüyüş wheel'i kendisi kurar)
 
 ### G. `faz-7/guide-feedback` — harici katkıcı geri bildirimi
 
-**Durum: bekliyor; süre 2026-12-20 → 2027-01-03 (14 gün), sonra A** (karar 2026-12-20).
+**Durum: açık, karşılanmadı.** Süre 2026-12-20 → 2027-01-03 idi (karar 2026-12-20). Bakımcı
+2026-12-27'de süre dolmadan 1.0.0'ı çıkarma kararı aldı; o güne kadar harici geri bildirim gelmedi.
+Yapay zekâ ile yapılan iç deneme (düzeltmeleri rc6'da) harici doğrulama sayılmaz.
 Deneme belgesi PyPI'deki `1.0.0rc2` için güncel ve temiz ortamda adım adım denetlendi
 ([contributor-trial.md](../contributor-trial.md), [English](../en/contributor-trial.md)).
 Süre içinde geri bildirim gelirse düzeltmeler ayrı küçük PR'lar olur; gelmezse bakımcının
@@ -365,10 +367,8 @@ değiştirilmez.
 
 ### 9. `faz-7/closure` — v1.0.0
 
-**Durum: ◐ hazır; `v1.0.0` etiketi engelli.** Engelleyici: dal G (harici deneme ya da bakımcının
-"süre doldu, A ile çık" kararı). Sürüm `1.0.0rc6`'da kalır (1.0.0'dan önceki son aday; bundan
-sonra ürün kodu değişirse yeni bir rc gerekir). Yükseltme ayrı "release: 1.0.0" PR'ıyla,
-bakımcı "1.0.0 çıkıyoruz" deyince.
+**Durum: ◐ "release: 1.0.0" PR'ı; etiket ve yayın bakımcıda.** Bakımcı 2026-12-27'de "1.0.0
+çıkıyoruz" dedi. Son aday `1.0.0rc6`; ondan sonra ürün kodu değişmedi (yalnızca sürüm numarası).
 
 | 16.3 / dal 9 maddesi | Durum | Kanıt |
 |---|---|---|
@@ -378,16 +378,16 @@ bakımcı "1.0.0 çıkıyoruz" deyince.
 | Korelasyon Seviye 3 | ✔ | [#65](https://github.com/Serhat-92/orbis/pull/65) |
 | Performans | ✔ | [#66](https://github.com/Serhat-92/orbis/pull/66) |
 | Kapsamlı dokümantasyon | ✔ | dal 8: [#77](https://github.com/Serhat-92/orbis/pull/77)–[#91](https://github.com/Serhat-92/orbis/pull/91) |
-| Kararlı sürüm ve yayın süreci | ✔ | [#92](https://github.com/Serhat-92/orbis/pull/92), [#95](https://github.com/Serhat-92/orbis/pull/95); son yayın `1.0.0rc4` (2026-12-22) TestPyPI ve PyPI'de, iki dosyanın attestation'ı `Serhat-92/orbis`'e karşı doğrulandı |
+| Kararlı sürüm ve yayın süreci | ✔ | [#92](https://github.com/Serhat-92/orbis/pull/92), [#95](https://github.com/Serhat-92/orbis/pull/95); `1.0.0rc4`'ün iki dosyasının attestation'ı `Serhat-92/orbis`'e karşı doğrulandı; son aday `1.0.0rc6` (2026-12-26) TestPyPI ve PyPI'de |
 | İsteğe bağlı yerel AI | kapsam dışı (karar 2026-12-16) | ADR-014 taslağı [#87](https://github.com/Serhat-92/orbis/pull/87) |
-| Faz 6 ilk maddesi: harici katkıyla doğrulama (dal G) | ☐ | 14 günlük süre; yukarıda |
+| Faz 6 ilk maddesi: harici katkıyla doğrulama (dal G) | ☐ karşılanmadı | harici geri bildirim gelmedi; deneme açık (yukarıda) |
 | Demo | ✔ | [#108](https://github.com/Serhat-92/orbis/pull/108): `docs/demo.md` v1.0.0rc3 kaydı (PyPI paketi, Docker lab, İngilizce arayüz: deep profili, NSE reddi, Seviye 3, replay) |
 | Risk kaydı | ✔ | `docs/risks.md` başlıkları güncellendi; R16 eklendi |
-| Sürüm notları | ◐ | taslak: [release-notes-1.0.0.md](../release-notes-1.0.0.md) (iki varyant) |
+| Sürüm notları | ✔ | [CHANGELOG `[1.0.0]`](../../CHANGELOG.md) (varyant B: harici doğrulama yok) |
 | Davranış bildirimi iletişimi | ◐ | geçici yol (Security formu, "Conduct report"); ayrı adres bekleniyor |
 | `v1.0.0` etiketi | ☐ | bakımcı; release PR'ından sonra |
 
-**"release: 1.0.0" PR'ı (açılmadı; bakımcı isteyince; dal `release/1.0.0`):**
+**"release: 1.0.0" PR'ının listesi (dal `release/1.0.0`):**
 - `pyproject.toml` `version = "1.0.0"`, `src/orbis/__init__.py` `__version__ = "1.0.0"`,
   `uv.lock` projenin kendi satırı.
 - `python scripts/changelog.py build --version 1.0.0 --date <tarih>`: `[Unreleased]` ve

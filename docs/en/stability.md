@@ -3,8 +3,8 @@
 Türkçe: [Kararlılık taahhüdü](../stability.md)
 
 This document says what orbis will **not break from v1.0.0 on**, for all of v1.x, and how this
-is checked. Before v1.0.0 (today `v0.x`, pre-alpha) these surfaces can still change. Such
-changes are marked **KIRICI** ("breaking") in the CHANGELOG and are caught by the guards
+is checked. Before v1.0.0 (0.x and the release candidates) these surfaces could still change. Changes
+are marked **KIRICI** ("breaking") in the CHANGELOG and are caught by the guards
 described here.
 
 Source: [Phase 7 plan](../plans/faz-7.md) (branch 1, `faz-7/stability-contract`, in Turkish),

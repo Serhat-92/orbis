@@ -6,9 +6,8 @@ environment (`scripts/guide_walk.py`).
 orbis is a Python command-line program. It runs external security tools (Nmap, FFUF,
 WhatWeb, httpx, Gobuster, DNSx), but it does not bundle them: you install them yourself.
 
-> **Pre-alpha.** APIs, CLI output and data formats can still change; breaking changes are
-> marked in the [CHANGELOG](../../CHANGELOG.md). What stays stable from v1.0 is listed in
-> [stability.md](stability.md).
+> What stays stable in v1.x is listed in [stability.md](stability.md); changes are in the
+> [CHANGELOG](../../CHANGELOG.md).
 
 ## Requirements
 
@@ -19,13 +18,11 @@ WhatWeb, httpx, Gobuster, DNSx), but it does not bundle them: you install them y
 
 ## Install orbis
 
-There is **no stable release yet**. Release candidates are on PyPI as pre-releases. Until
-v1.0.0, `pip install orbis-recon` also installs the newest release candidate, because pip falls
-back to pre-releases when a project has no stable release. Be explicit:
+Install the newest stable release from PyPI:
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate
-pip install --pre orbis-recon
+pip install orbis-recon
 ```
 
 Or install it from source:

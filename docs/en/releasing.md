@@ -82,8 +82,7 @@ Release candidates (`a`, `b`, `rc`) are also published to PyPI. pip prefers stab
 but **if a project has no stable release, pip falls back to pre-releases**. So:
 
 ```bash
-pip install orbis-recon               # before v1.0.0: the newest release candidate (pip's fallback)
-                                      # from v1.0.0 on: the newest stable release only
+pip install orbis-recon               # the newest stable release (before 1.0.0: the newest candidate)
 pip install --pre orbis-recon         # the newest release, pre-releases included
 pip install orbis-recon==1.0.0rc2     # exactly this version
 ```

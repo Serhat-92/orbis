@@ -91,11 +91,12 @@ Teslimde bu soruları kısaca yanıtlayın (madde işaretleri yeterli):
 
 ## Durum
 
-**Harici doğrulama bekliyor; süre: 2026-12-20 → 2027-01-03 (14 gün).** Bu deneme yapılıp geri
-bildirim gelene kadar Faz 6 bitti tanımının ilk maddesi "kısmen" kabul edilir. Süre dolar ve
-geri bildirim gelmezse bakımcı kararıyla v1.0.0 bu madde **karşılanmadı** olarak kaydedilerek
-çıkar (Faz 7 planı, dal G). Gelen geri bildirimin düzeltmeleri ayrı küçük PR'lar olur. Bu süre
-içinde `plugin_api` ve `orbis.sdk` yüzeyi (imza anlık görüntüleri) değiştirilmez.
+**Harici doğrulama bekliyor; deneme açık.** Planlanan süre 2026-12-20 → 2027-01-03 idi. Bakımcı
+2026-12-27'de süre dolmadan v1.0.0'ı çıkarma kararı aldı; o güne kadar harici geri bildirim
+gelmedi. Bu yüzden Faz 6 bitti tanımının ilk maddesi v1.0.0'da **karşılanmadı** olarak
+kayıtlıdır (Faz 7 planı, dal G) ve ancak gerçek bir harici denemeyle kapanır. Gelen geri
+bildirimin düzeltmeleri ayrı küçük PR'lar olur. `plugin_api` ve `orbis.sdk` yüzeyi 1.x boyunca
+[kararlılık taahhüdü](stability.md) altındadır.
 
 CI'daki rehber yürüyüşü ve iki topluluk adaptörü, çekirdeğe dokunmadan adaptör yazmanın teknik
 olarak mümkün olduğunu gösterir. Harici katkının yerini tutmaz.

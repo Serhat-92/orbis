@@ -858,7 +858,7 @@ orbis report generate [OPTIONS]
 | Seçenekler | |
 |---|---|
 | `-f, --format <str>` | md \| html \| json [default: md] |
-| `--name <str>` | Dosya adı (reports/ altında) |
+| `--name <str>` | Dosya adı (reports/ altında; verilmezse report-<UTC zaman>) |
 | `-o, --output <path>` | Ek kopya yolu; var olan dosyanın üzerine yazılmaz (rapor yine reports/ altında) |
 | `--diff ESKİ YENİ` | Değişiklikler bölümünde bu taramaları karşılaştır (ör. --diff 0001 0004 veya 0001,0002 0003); varsayılan son iki çalışma |
 

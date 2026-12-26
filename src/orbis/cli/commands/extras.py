@@ -19,7 +19,9 @@ config_app = typer.Typer(help=_("Kullanıcı yapılandırması (config.toml)."),
 @report_app.command("generate")
 def report_generate(
     fmt: str = typer.Option("md", "--format", "-f", help=_("md | html | json")),
-    name: str | None = typer.Option(None, "--name", help=_("Dosya adı (reports/ altında)")),
+    name: str | None = typer.Option(
+        None, "--name", help=_("Dosya adı (reports/ altında; verilmezse report-<UTC zaman>)")
+    ),
     output: Path | None = typer.Option(
         None,
         "--output",

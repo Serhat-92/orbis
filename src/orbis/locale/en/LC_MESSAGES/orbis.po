@@ -527,19 +527,19 @@ msgid ""
 msgstr ""
 "Generate an evidence-linked report (Markdown, single-file HTML or JSON with a schema)."
 
-#: orbis/cli/commands/extras.py:61
+#: orbis/cli/commands/extras.py:63
 msgid "Platform dışında çalıştırılmış bir Nmap taramasını içe aktar."
 msgstr "Import an Nmap scan that was run outside the platform."
 
-#: orbis/cli/commands/extras.py:74
+#: orbis/cli/commands/extras.py:76
 msgid "Bir ayarın değerini göster."
 msgstr "Show the value of a setting."
 
-#: orbis/cli/commands/extras.py:84
+#: orbis/cli/commands/extras.py:86
 msgid "Bir ayarı config.toml'a yaz."
 msgstr "Write a setting to config.toml."
 
-#: orbis/cli/commands/extras.py:94
+#: orbis/cli/commands/extras.py:96
 msgid "Tüm ayarları listele."
 msgstr "List all settings."
 
@@ -559,40 +559,40 @@ msgstr "User configuration (config.toml)."
 msgid "md | html | json"
 msgstr "md | html | json"
 
-#: orbis/cli/commands/extras.py:22
-msgid "Dosya adı (reports/ altında)"
-msgstr "File name (under reports/)"
+#: orbis/cli/commands/extras.py:23
+msgid "Dosya adı (reports/ altında; verilmezse report-<UTC zaman>)"
+msgstr "File name (under reports/; if not given, report-<UTC time>)"
 
-#: orbis/cli/commands/extras.py:27
+#: orbis/cli/commands/extras.py:29
 msgid ""
 "Ek kopya yolu; var olan dosyanın üzerine yazılmaz (rapor yine reports/ altında)"
 msgstr ""
 "Path for an extra copy; never overwrites an existing file (the report is still written under reports/)"
 
-#: orbis/cli/commands/extras.py:32
+#: orbis/cli/commands/extras.py:34
 msgid "ESKİ YENİ"
 msgstr "OLD NEW"
 
-#: orbis/cli/commands/extras.py:33
+#: orbis/cli/commands/extras.py:35
 msgid ""
 "Değişiklikler bölümünde bu taramaları karşılaştır (ör. --diff 0001 0004 veya 0001,0002 0003); varsayılan son iki çalışma"
 msgstr ""
 "Compare these scans in the Changes section (e.g. --diff 0001 0004 or 0001,0002 0003); default is the last two runs"
 
-#: orbis/cli/commands/extras.py:61
+#: orbis/cli/commands/extras.py:63
 msgid "Nmap XML çıktısı (-oX)"
 msgstr "Nmap XML output (-oX)"
 
-#: orbis/cli/commands/extras.py:69
+#: orbis/cli/commands/extras.py:71
 msgid "İçe aktarıldı (origin=import; komut satırı bilinmiyor)."
 msgstr "Imported (origin=import; command line unknown)."
 
-#: orbis/cli/commands/extras.py:74
-#: orbis/cli/commands/extras.py:85
+#: orbis/cli/commands/extras.py:76
+#: orbis/cli/commands/extras.py:87
 msgid "Anahtar, ör. ui.language"
 msgstr "Key, e.g. ui.language"
 
-#: orbis/cli/commands/extras.py:86
+#: orbis/cli/commands/extras.py:88
 #: orbis/cli/commands/scope.py:110
 #: orbis/cli/commands/scope.py:200
 #: orbis/tui/panes/scope.py:43
@@ -601,21 +601,21 @@ msgstr "Key, e.g. ui.language"
 msgid "Değer"
 msgstr "Value"
 
-#: orbis/cli/commands/extras.py:80
+#: orbis/cli/commands/extras.py:82
 #: orbis/tui/panes/settings.py:102
 msgid "(tanımlı değil)"
 msgstr "(not set)"
 
-#: orbis/cli/commands/extras.py:54
+#: orbis/cli/commands/extras.py:56
 #: orbis/tui/controller.py:253
 msgid "✔ Rapor: {path}"
 msgstr "✔ Report: {path}"
 
-#: orbis/cli/commands/extras.py:101
+#: orbis/cli/commands/extras.py:103
 msgid "Yapılandırma boş ({path})."
 msgstr "The configuration is empty ({path})."
 
-#: orbis/cli/commands/extras.py:56
+#: orbis/cli/commands/extras.py:58
 msgid "  Kopya: {path}"
 msgstr "  Copy: {path}"
 

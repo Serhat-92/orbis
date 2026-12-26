@@ -858,7 +858,7 @@ orbis report generate [OPTIONS]
 | Options | |
 |---|---|
 | `-f, --format <str>` | md \| html \| json [default: md] |
-| `--name <str>` | File name (under reports/) |
+| `--name <str>` | File name (under reports/; if not given, report-<UTC time>) |
 | `-o, --output <path>` | Path for an extra copy; never overwrites an existing file (the report is still written under reports/) |
 | `--diff OLD NEW` | Compare these scans in the Changes section (e.g. --diff 0001 0004 or 0001,0002 0003); default is the last two runs |
 

@@ -1160,6 +1160,8 @@ $ orbis report generate --format html
 [exit 0]
 ```
 
+Varsayılan rapor adı bu kayıtta `rapor-<zaman>`; 1.0.0rc6'dan beri `report-<zaman>`.
+
 ## R8. Bu demoda görülenler (1.0.0rc3'te; sonradan düzeltildi)
 
 İngilizce arayüzde Türkçe kalan metinler. Bu kayıt 1.0.0rc3 çıktısıdır; aşağıdakiler sonraki

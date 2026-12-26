@@ -11,8 +11,19 @@ files (`lab/…`) are there.
 
 ## 1. Start the lab
 
-The lab is a set of Docker containers ([details](lab.md)). It listens only on `127.0.0.1`: a
-web server on port `18080` and an SSH server on port `12222`.
+The lab is a set of Docker containers ([details](lab.md)). It listens only on loopback
+addresses:
+
+| Address:port | What |
+|---|---|
+| `127.0.0.1:18080` | web server (HTTP); a target of the scans on this page |
+| `127.0.0.1:12222` | SSH server; a target of the scans on this page |
+| `127.0.0.1:18443`, `127.0.0.2:18443` | the same application over TLS (correlation level 3) |
+| `127.0.0.2:18444` | a different application over TLS (a negative example) |
+| `127.0.0.1:15353` (UDP+TCP) | DNS (CoreDNS, `lab.example`) |
+
+This page scans only the first two. The scope keeps the others out: `127.0.0.2` is not in it,
+and the port rule leaves out the other ports of `127.0.0.1`.
 
 ```bash
 lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait
@@ -73,11 +84,11 @@ and the place in that file where it came from.
 
 ## The same flow in the terminal interface
 
-You can do the same with the keyboard only (`n` new, `Enter` runs the action on the selected
-row, `?` lists all shortcuts):
+You can do the same with the keyboard only (`n` new, `ctrl+s` sends a form, `Enter` runs the
+action on the selected row, `?` lists all shortcuts):
 
 ```bash
-orbis tui                      # Scans: n → preview → y · Dashboard: Enter on a suggestion · Reports: n
+orbis tui                      # Scans: n → ctrl+s → preview → y · Dashboard: Enter on a suggestion · Reports: n → ctrl+s
 ```
 
 ## The same discovery as one workflow

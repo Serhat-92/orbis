@@ -11,8 +11,18 @@ Her komutu orbis deposunun kökünden (klonladığınız dizin) çalıştırın.
 
 ## 1. Laboratuvarı başlat
 
-Laboratuvar birkaç Docker konteyneridir ve yalnızca `127.0.0.1` üzerinde dinler: `18080`
-portunda bir web sunucusu, `12222` portunda bir SSH sunucusu.
+Laboratuvar birkaç Docker konteyneridir ve yalnızca loopback adreslerinde dinler:
+
+| Adres:port | Ne |
+|---|---|
+| `127.0.0.1:18080` | web sunucusu (HTTP); bu sayfadaki taramaların hedefi |
+| `127.0.0.1:12222` | SSH sunucusu; bu sayfadaki taramaların hedefi |
+| `127.0.0.1:18443`, `127.0.0.2:18443` | aynı uygulama, TLS (korelasyon Seviye 3) |
+| `127.0.0.2:18444` | farklı uygulama, TLS (negatif örnek) |
+| `127.0.0.1:15353` (UDP+TCP) | DNS (CoreDNS, `lab.example`) |
+
+Bu sayfa yalnızca ilk ikisini tarar. Kapsam diğerlerini dışarıda tutar: `127.0.0.2` kapsamda
+yok, port kuralı da `127.0.0.1`'in öteki portlarını dışarıda bırakır.
 
 ```bash
 lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait
@@ -71,11 +81,11 @@ konumuna bağlanır.
 
 ## Aynı akış terminal arayüzünde
 
-Aynısını yalnızca klavyeyle yapabilirsiniz (`n` yeni, `Enter` seçili satırda eylem, `?` tüm
-kısayollar):
+Aynısını yalnızca klavyeyle yapabilirsiniz (`n` yeni, formda `ctrl+s` gönder, `Enter` seçili
+satırda eylem, `?` tüm kısayollar):
 
 ```bash
-orbis tui                      # Scans: n → önizleme → y · Dashboard: öneride Enter · Reports: n
+orbis tui                      # Scans: n → ctrl+s → önizleme → y · Dashboard: öneride Enter · Reports: n → ctrl+s
 ```
 
 ## Aynı keşif tek workflow olarak

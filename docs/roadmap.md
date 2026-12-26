@@ -43,6 +43,11 @@ Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugi
 
 ### v1.1 adayları (kod yok)
 
+- **İç deneme bulguları (2026-12-26):** yapay zekâ ile yapılan ayrı bir iç deneme; harici
+  katkıcı doğrulaması değildir (dal G açık kalır). 1.0'a alınmayanlar: B-02 rapor dili (bilinen
+  sınır olarak kalır: raporlar ve bazı `orbis diff` metinleri yalnızca Türkçe), B-04, B-07,
+  B-08, B-09, B-12, B-13, E-03–E-06, E-08, K-01–K-04, K-06. 1.0.0rc6'da düzeltilenler: B-01,
+  B-03, B-05, B-06, B-10 (kod); B-11, K-05, E-01, E-02, E-07 (belge).
 - **nmap NSE izin listesi:** ham argümanda yalnızca tek tek incelenmiş betik **adları** (ör.
   `--script http-headers`); kategori, joker karakter, mantıksal ifade ve dosya yolu kabul
   edilmez. Her ad için kapsam dışına bağlanmadığı ve hedef eklemediği kaynak koddan doğrulanır.

@@ -166,7 +166,8 @@ def test_prerelease_goes_to_testpypi_first_then_pypi(workflow: dict) -> None:  #
     ) in cond
     assert pypi["environment"]["name"] == "pypi"  # kendi onayı korunur
     assert set(_needs(jobs["verify-pypi"])) == {"verify", "publish-pypi"}
-    assert "if" not in jobs["verify-pypi"]  # varsayılan success(): yayın başarılıysa
+    # Koşul açık olmalı: örtük success() kararlı sürümde işi atlatır (aşağıdaki _runs testi).
+    assert "needs.publish-pypi.result == 'success'" in jobs["verify-pypi"]["if"]
     for name in ("build", "publish-testpypi", "publish-pypi"):
         assert "verify" in _needs(jobs[name])
 
@@ -222,3 +223,41 @@ def test_no_token_and_no_mixed_indexes(workflow: dict) -> None:  # type: ignore[
 def test_only_index_https_urls_are_fetched(verify: ModuleType, url: str) -> None:
     with pytest.raises(ValueError, match="beklenmeyen adres"):
         verify._get(url)
+
+
+def _runs(jobs: dict, results: dict[str, str], prerelease: bool) -> dict[str, str]:  # type: ignore[type-arg]
+    """GitHub'ın iş atlama kuralı: koşulda durum işlevi yoksa örtük ``success()`` eklenir ve bu,
+    işin bütün **dolaylı** gereklerinin de başarılı olmasını ister (atlanan iş başarılı sayılmaz)."""
+
+    def ancestors(name: str) -> set[str]:
+        direct = set(_needs(jobs[name])) if "needs" in jobs[name] else set()
+        return direct.union(*(ancestors(n) for n in direct)) if direct else set()
+
+    out: dict[str, str] = {}
+    order = "verify build publish-testpypi verify-testpypi publish-pypi verify-pypi"
+    for name in order.split():
+        cond = " ".join(str(jobs[name].get("if", "")).split())
+        implicit = "cancelled()" not in cond and "always()" not in cond
+        ok = not implicit or all(out[n] == "success" for n in ancestors(name))
+        for need in ancestors(name):
+            cond = cond.replace(f"needs.{need}.result", repr(out[need]))
+        cond = cond.removeprefix("${{").removesuffix("}}").strip()
+        cond = cond.replace("needs.verify.outputs.prerelease", repr(str(prerelease).lower()))
+        cond = cond.replace("!cancelled()", "True").replace("&&", " and ").replace("||", " or ")
+        ok = ok and (not cond or bool(eval(cond, {"__builtins__": {}})))  # noqa: S307
+        out[name] = results.get(name, "success") if ok else "skipped"
+    return out
+
+
+def test_pypi_release_is_verified_for_stable_and_prerelease(workflow: dict) -> None:  # type: ignore[type-arg]
+    """1.0.0 yayınında ``verify-pypi`` atlandı: TestPyPI işleri kararlı sürümde atlanır ve örtük
+    ``success()`` dolaylı gerekleri de sayar. Yayımlanan her sürüm PyPI'de doğrulanmalı."""
+    jobs = workflow["jobs"]
+    assert set(_runs(jobs, {}, prerelease=True)) == set(jobs)
+    stable = _runs(jobs, {}, prerelease=False)
+    assert stable["publish-testpypi"] == stable["verify-testpypi"] == "skipped"
+    assert stable["publish-pypi"] == "success" and stable["verify-pypi"] == "success"
+    assert set(_runs(jobs, {}, prerelease=True).values()) == {"success"}
+    # Yayın başarısızsa ya da hiç çalışmadıysa doğrulama da çalışmaz.
+    assert _runs(jobs, {"publish-pypi": "failure"}, prerelease=False)["verify-pypi"] == "skipped"
+    assert _runs(jobs, {"verify": "failure"}, prerelease=False)["verify-pypi"] == "skipped"

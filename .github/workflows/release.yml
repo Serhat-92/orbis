@@ -159,7 +159,10 @@ jobs:
           PATH="$RUNNER_TEMP/clean/bin:/usr/bin:/bin" bash scripts/release_smoke.sh "$VERSION"
 
   verify-pypi:
+    # Koşul açıkça yazılı: örtük success() dolaylı gerekleri de sayar; kararlı sürümde atlanan
+    # TestPyPI işleri yüzünden bu iş de atlanıyordu (1.0.0 yayınında oldu).
     needs: [verify, publish-pypi]
+    if: ${{ !cancelled() && needs.publish-pypi.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

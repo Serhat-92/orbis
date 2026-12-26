@@ -124,6 +124,27 @@ class ScanOutcome:
     workdir: Path
 
 
+def _scope_bound(
+    explanations: Sequence[ParamExplanation], decisions: Sequence[ScopeDecision]
+) -> list[ParamExplanation]:
+    """Hedef belirtecinin açıklaması kapsam kararını söyler (B-06).
+
+    Adaptör ``explain``'i karardan habersiz yazar; reddedilen hedef için "kapsam kontrolünden
+    geçti" demesin diye metni çekirdek, bu önizlemenin kararına göre bağlar."""
+    verdict = {d.target: d for d in decisions}
+    out: list[ParamExplanation] = []
+    for e in explanations:
+        d = verdict.get(e.token)
+        if d is None:
+            out.append(e)
+        elif d.allowed:
+            out.append(dataclasses.replace(e, summary=_("Hedef (kapsam kontrolünden geçti)")))
+        else:
+            summary = _("Hedef (kapsam dışı: {reason}; çalıştırılmaz)").format(reason=d.reason)
+            out.append(dataclasses.replace(e, summary=summary))
+    return out
+
+
 class ScanService:
     def __init__(
         self,
@@ -303,7 +324,7 @@ class ScanService:
                         )
                         for t in spec.targets
                     ]
-        explanations = adapter.explain(spec)
+        explanations = _scope_bound(adapter.explain(spec), decisions)
         privilege_problem: str | None = None
         elevated = False
         if spec.requires_root and not self.root_check():

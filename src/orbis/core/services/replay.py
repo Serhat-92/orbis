@@ -212,7 +212,7 @@ class ReplayService:
             active = self._active(s, scan)
             used = Counter(r.parser_id for r in active)
             previous = used.most_common(1)[0][0] if used else None
-            ref = parser_ref or previous
+            ref = parser_ref if parser_ref is not None else previous
             if ref is None:
                 raise InputError(
                     _("Taramanın gözlemi yok; hangi parser'ın kullanılacağı bilinmiyor."),

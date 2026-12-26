@@ -17,11 +17,17 @@ app = typer.Typer(help=_("Yetkili hedef kapsamı."), no_args_is_help=True)
 def _parse_tests(value: str | None) -> tuple[TestType, ...] | None:
     if value is None:
         return None
+    valid = ", ".join(t.value for t in TestType)
     try:
-        return tuple(TestType(v.strip()) for v in value.split(",") if v.strip())
+        tests = tuple(TestType(v.strip()) for v in value.split(",") if v.strip())
     except ValueError:
-        valid = ", ".join(t.value for t in TestType)
         raise typer.BadParameter(_("Geçerli test türleri: {valid}").format(valid=valid)) from None
+    if not tests:
+        # Boş liste "verilmemiş" (= tüm test türleri, müdahaleci dahil) sayılmaz (B-05).
+        raise typer.BadParameter(
+            _("--tests boş olamaz. Geçerli test türleri: {valid}").format(valid=valid)
+        )
+    return tests
 
 
 @app.command("add")

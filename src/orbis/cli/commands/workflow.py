@@ -25,7 +25,7 @@ from orbis.core.services.workflow_executor import (
 )
 from orbis.core.services.workflow_runs import RunView
 from orbis.core.services.workflows import WorkflowReport
-from orbis.i18n import _
+from orbis.i18n import _, language
 from orbis.workflow.loader import Issue, WorkflowError
 from orbis.workflow.state import RunState, TaskState
 from orbis.workflow.templates import resolve_source, template_names, templates_dir
@@ -274,6 +274,14 @@ STATE_STYLE = {
 }
 
 
+# Workflow onay tuşları arayüz diline bağlıdır (B-01): her tuş, istemde gösterilen sözcüğün baş
+# harfi. Başka bir dilin tuşu geçersiz sayılır ve istem yeniden sorulur; Enter "hayır"dır.
+APPROVAL_KEYS: dict[str, dict[str, ApprovalAnswer]] = {
+    "tr": {"e": "yes", "t": "all", "h": "no", "s": "later"},
+    "en": {"y": "yes", "a": "all", "n": "no", "l": "later"},
+}
+
+
 class ConsoleUI:
     """Etkileşimli onay: her görevin kendi önizlemesi ve kapsam kararı gösterilir (11.8)."""
 
@@ -303,13 +311,33 @@ class ConsoleUI:
                 default="",
             )
             return "strong" if answer.strip().lower() == STRONG_CONFIRM else "no"
-        choices = _("e=evet, t=bu adımın tümü, h=hayır, s=sonra")
-        answer = (
-            typer.prompt(_("  Çalıştırılsın mı? ({choices})").format(choices=choices), default="h")
-            .strip()
-            .lower()
-        )
-        return {"e": "yes", "t": "all", "s": "later"}.get(answer, "no")  # type: ignore[return-value]
+        keys = APPROVAL_KEYS.get(language(), APPROVAL_KEYS["en"])
+        words = {
+            "yes": _("evet"),
+            "all": _("bu adımın tümü"),
+            "no": _("hayır"),
+            "later": _("sonra"),
+        }
+        choices = ", ".join(f"{key}={words[value]}" for key, value in keys.items())
+        default = next(key for key, value in keys.items() if value == "no")
+        while True:
+            answer = (
+                typer.prompt(
+                    _("  Çalıştırılsın mı? ({choices})").format(choices=choices), default=default
+                )
+                .strip()
+                .lower()
+            )
+            if answer in keys:
+                return keys[answer]
+            console.print(
+                safe(
+                    _("  Geçersiz yanıt: {answer!r}. Şunlardan birini yazın: {keys}").format(
+                        answer=answer, keys=", ".join(keys)
+                    ),
+                    "yellow",
+                )
+            )
 
     def ask_failure(self, label: str, status: str, reason: str) -> FailureAnswer:
         console.print(safe(f"\n✖ {label}: {status} — {reason}", "red"))

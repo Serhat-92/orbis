@@ -14,7 +14,7 @@ from orbis.cli.render.console import console, err_console
 from orbis.cli.render.preview import render_preview
 from orbis.cli.state import STATE, emit_json
 from orbis.core.events import SCAN_PROGRESS, Event
-from orbis.core.exceptions import InputError
+from orbis.core.exceptions import InputError, InvalidTargetError
 from orbis.core.models.enums import ParseStatus, ScanState
 from orbis.core.services.scan import PreparedScan, ScanOutcome
 from orbis.i18n import _, ngettext
@@ -59,7 +59,20 @@ def run_scan(
     a = STATE.app
     mode = STATE.mode()
     raw: tuple[str, ...] = ()
-    if raw_args:
+    # Boş değer "verilmemiş" sayılmaz (B-05): seçenek verildiyse değeri de olmalı.
+    if ports is not None and not ports.strip():
+        raise InvalidTargetError(
+            _("--ports boş olamaz."),
+            fix=_("Port listesi verin (ör. 22,80,8000-8100) ya da seçeneği kaldırın."),
+        )
+    if raw_args is not None and not shlex.split(raw_args):
+        raise InputError(
+            _("--raw-args boş olamaz."),
+            fix=_("Ek argümanları verin ya da seçeneği kaldırın."),
+        )
+    if timeout is not None and timeout <= 0:
+        raise InputError(_("timeout pozitif bir tam sayı olmalı."))
+    if raw_args is not None:
         if not (advanced or mode == "advanced"):
             raise InputError(
                 _("--raw-args yalnızca Advanced Mode'da kullanılabilir."),
@@ -71,11 +84,11 @@ def run_scan(
             _("--json ile etkileşimli onay alınamaz."), fix=_("--dry-run veya --yes ekleyin.")
         )
     options: dict[str, object] = {}
-    if ports:
+    if ports is not None:
         options["ports"] = ports
-    if timeout:
+    if timeout is not None:
         options["timeout"] = timeout
-    if wordlist:
+    if wordlist is not None:
         options["wordlist"] = str(wordlist)
     if favicon:
         options["favicon"] = True

@@ -116,7 +116,7 @@ class ReportService:
                 fix=_("Desteklenenler: md, html, json."),
             )
         stamp = utcnow().strftime("%Y%m%dT%H%M%SZ")
-        base = name or f"report-{stamp}"
+        base = name if name is not None else f"report-{stamp}"
         if base.endswith(f".{fmt}"):
             base = base[: -len(fmt) - 1]
         if not _NAME_RE.match(base) or ".." in base:

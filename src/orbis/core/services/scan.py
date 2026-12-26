@@ -813,6 +813,34 @@ class ScanService:
             return None
         return dataclasses.replace(spec, argv=("sudo", "-n", "--", exe, *spec.argv[1:]))
 
+    def requested_risk(self, tool_id: str, profile: str, raw_args: Sequence[str] = ()) -> Risk:
+        """Komut kurulmadan bilinen risk (B-03): profilin riski (``custom``: ACTIVE; bilinmeyen
+        profil veya içe aktarım: aracın manifest riski), ham argümanların manifestteki risk
+        yükseltmeleriyle. Komut kurulunca yerine komutun kendi riski (``spec.risk``) yazılır.
+
+        Araç artık kurulu değilse (eski bir workspace'teki plugin taraması) risk bilinemez;
+        ``INTRUSIVE`` burada "bilinmiyor" anlamında bir yedek değerdir: şemadaki enum dışına
+        çıkmadan en temkinli etiket."""
+        manifest = getattr(self.adapters.get(tool_id), "manifest", None)
+        if not isinstance(manifest, Manifest):
+            return Risk.INTRUSIVE
+        if profile == "custom":
+            risk = Risk.ACTIVE
+        else:
+            known = manifest.profiles.get(profile)
+            risk = known.risk if known is not None else manifest.risk
+        for token in raw_args:
+            key = token.split("=", 1)[0]
+            if key in manifest.param_risk_overrides:
+                risk = Risk.max(risk, manifest.param_risk_overrides[key])
+        return risk
+
+    def recorded_risk(self, scan: Scan) -> str:
+        """Kayıtlı risk; eski sürümlerin boş bıraktığı (``""``) kayıtta, saklanan araç ve
+        profilden :meth:`requested_risk` (ham argümanlar saklanmadığı için taban değer).
+        Veritabanı değişmez."""
+        return scan.risk or self.requested_risk(scan.tool_id, scan.profile).value
+
     def _reserve(self, s: Session, tool_id: str, request: ScanRequest) -> str:
         repo = ScanRepository(s)
         short_id = repo.next_short_id()
@@ -828,7 +856,7 @@ class ScanService:
                 argv=[],
                 targets=list(request.targets),
                 test_type=getattr(getattr(manifest, "scope_test_type", None), "value", ""),
-                risk="",
+                risk=self.requested_risk(tool_id, request.profile, request.raw_args).value,
                 state=ScanState.PENDING.value,
             )
         )

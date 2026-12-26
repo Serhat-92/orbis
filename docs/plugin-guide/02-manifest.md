@@ -22,6 +22,20 @@ English: [02-manifest](../en/plugin-guide/02-manifest.md)
 | `coverage` | Neyin kontrol edildiği ([05](05-coverage.md)) |
 | `execution` | `default_timeout`, `max_timeout` (saniye) |
 | `knowledge` | `tool_doc` ve `params_dir` ([06](06-kb.md)) |
+| `consumes`, `produces`, `capabilities` | Ne tükettiği, ne ürettiği, ne yaptığı (aşağıda, bilinen değerler) |
+
+## Bilinen değerler: `consumes`, `produces`, `capabilities`, `coverage.check`
+
+Şema bu alanları serbest metin listesi olarak tanımlar (enum yok); aşağıdaki değerler v1.0'da
+çekirdeğin ve topluluk adaptörlerinin kullandıklarıdır. Yeni bir değer geçerlidir, ama çekirdek
+yalnızca burada anlamı yazılı olanları tanır.
+
+| Alan | Bilinen değerler | Çekirdek ne yapar |
+|---|---|---|
+| `consumes` | `network_target` (IP, CIDR, ad), `web_service` (URL), `hostname` | Workflow statik kontrolü: adımın girdisi önceki adımın ürettiğiyle beslenebilir mi? `network_target` ← `host`, `hostname`; `web_service` ← `service`, `endpoint`, `url`; `hostname` ← `hostname`. Bilinmeyen bir değer yalnızca aynı adla beslenir. |
+| `produces` | `host`, `service`, `endpoint`, `technology`, `hostname`, `finding`, `os_guess` | `builtin/select` `entity` verilmezse sırayla ilk üretileni seçer: `service`, `endpoint`, `technology`, `hostname`, `host`. `finding` ve `os_guess` bilgi amaçlıdır (seçilemez). |
+| `capabilities` | `host_discovery`, `port_discovery`, `service_detection`, `http_probe`, `technology_detection`, `content_discovery`, `dns_resolution`, `wildcard_detection`, `vulnerability_scanning`, `subdomain_enumeration` | Yalnızca beyan: v1.0 çekirdeği bu alanı okumaz, hiçbir karar ona dayanmaz. |
+| `coverage[].check` | `tcp_ports`, `udp_ports`, `sctp_ports`, `service_version`, `web_paths`, `web_tech`, `http_probe`, `dns_resolve`, `nuclei_templates`, `subdomains_passive` | Port check'lerinde (`tcp_ports`, `udp_ports`, `sctp_ports`, `service_version`) alan bir port listesidir (`ports:22,80`); `web_paths`'te iki çalışma ancak alan birebir aynıysa karşılaştırılır. Diğerleri bir hedef için "kontrol edildi" iddiasıdır ([05](05-coverage.md)). |
 
 ## Yasak bayraklar
 

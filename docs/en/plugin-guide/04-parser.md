@@ -30,6 +30,26 @@ class AcmescanJsonlParser(BaseParser):
   `/0/plugins/nginx`); the chain of evidence depends on it.
 - **Helpers**: `endpoint_observation`, `technology_observation` (normalizes names), `as_int`,
   `clip` (shortens long text), `self.json()` (size-limited).
+- **`self.jsonl(raw, result)` and `self.json(raw)`** (both static, on `BaseParser`):
+
+  | Helper | Returns | On broken input |
+  |---|---|---|
+  | `self.jsonl(raw: Path, result: ParseResult) -> Iterator[tuple[int, Any]]` | `(line_no, object)` pairs; line numbers start at 1, empty lines are skipped | A line that is not JSON or is longer than 4 MiB is skipped: a `satır N: …` warning is added to `result.warnings` and `result.status` becomes `PARTIAL`. It does not raise. |
+  | `self.json(raw: Path) -> Any` | the single JSON document in the file | Raises `ValueError`: a file larger than 256 MiB, or invalid JSON (`json.JSONDecodeError`, a subclass of `ValueError`). Catch it, add a warning and return `FAILED`. |
+
+  If the file does not exist, both raise `OSError` (`FileNotFoundError`); the core calls the
+  parser only when the primary output file exists. A parser does not raise (the rule above);
+  `orbis plugin test` reports an uncaught exception in SDK014.
+
+  ```python
+  # from orbis.sdk import ParseStatus
+  try:
+      doc = self.json(raw)
+  except ValueError as exc:
+      result.warnings.append(str(exc))
+      result.status = ParseStatus.FAILED
+      return result
+  ```
 - **Names**: `hostname_observation(name, ..., source=…)`. A name from a passive source (without
   an IP) appears in the inventory as a name; if the scope rules do not cover it, it is a
   **candidate** and is never input to a scan (spec 10.5).

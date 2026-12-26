@@ -273,7 +273,7 @@ class CorrelationSuggestionService:
 
         def fn(s: Session) -> SuggestionView:
             row = self._open(s, short_id)
-            target = canonical or row.a_value
+            target = canonical if canonical is not None else row.a_value
             if target not in (row.a_value, row.b_value):
                 raise InputError(
                     _("Kanonik kayıt önerideki iki kayıttan biri olmalı: {a}, {b}").format(

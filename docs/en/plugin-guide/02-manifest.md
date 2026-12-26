@@ -22,6 +22,20 @@ validates it without running any code (`orbis plugin validate .`); schema:
 | `coverage` | What was checked ([05](05-coverage.md)) |
 | `execution` | `default_timeout`, `max_timeout` (seconds) |
 | `knowledge` | `tool_doc` and `params_dir` ([06](06-kb.md)) |
+| `consumes`, `produces`, `capabilities` | What it takes, what it gives, what it does (known values below) |
+
+## Known values: `consumes`, `produces`, `capabilities`, `coverage.check`
+
+The schema defines these fields as lists of free text (there is no enum); the values below are
+the ones the core and the community adapters use in v1.0. A new value is valid, but the core
+only understands the ones whose meaning is written here.
+
+| Field | Known values | What the core does with them |
+|---|---|---|
+| `consumes` | `network_target` (IP, CIDR, name), `web_service` (URL), `hostname` | The static workflow check: can this step's input be fed by what the previous step produces? `network_target` ← `host`, `hostname`; `web_service` ← `service`, `endpoint`, `url`; `hostname` ← `hostname`. An unknown value is fed only by the same name. |
+| `produces` | `host`, `service`, `endpoint`, `technology`, `hostname`, `finding`, `os_guess` | If `entity` is not given, `builtin/select` picks the first one produced, in this order: `service`, `endpoint`, `technology`, `hostname`, `host`. `finding` and `os_guess` are for information (they cannot be selected). |
+| `capabilities` | `host_discovery`, `port_discovery`, `service_detection`, `http_probe`, `technology_detection`, `content_discovery`, `dns_resolution`, `wildcard_detection`, `vulnerability_scanning`, `subdomain_enumeration` | A declaration only: the v1.0 core does not read this field, and nothing is decided from it. |
+| `coverage[].check` | `tcp_ports`, `udp_ports`, `sctp_ports`, `service_version`, `web_paths`, `web_tech`, `http_probe`, `dns_resolve`, `nuclei_templates`, `subdomains_passive` | For the port checks (`tcp_ports`, `udp_ports`, `sctp_ports`, `service_version`) the domain is a port list (`ports:22,80`); for `web_paths` two runs are compared only if the domain is exactly the same. The others are a "this was checked" claim for a target ([05](05-coverage.md)). |
 
 ## Forbidden flags
 

@@ -24,6 +24,6 @@ build-backend = "hatchling.build"
 packages = ["src/orbis_mytool"]
 
 [tool.pytest.ini_options]
-# Sözleşme testleri (SDK001–SDK014) her kural için ayrı bir test olarak çalışır.
+# Sözleşme testleri (SDK001–SDK015) her kural için ayrı bir test olarak çalışır.
 addopts = "-p orbis.sdk.pytest_plugin --orbis-verified"
 pythonpath = ["src"]

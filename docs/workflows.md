@@ -85,7 +85,9 @@ yalnızca **kapsam içi** varlıkları döndürür. Adaylar hiçbir koşulda bir
 - Her görevin önizlemesi (komut, risk, kapsam kararları) ayrı ayrı kaydedilir ve denetlenir.
   Çalıştırılan komut onaylananla **birebir** aynı olmalıdır; değişmişse (ör. DNS yanıtı değişti)
   görev çalışmaz ve yeniden onaya döner.
-- Etkileşimli modda `e` (evet), `t` (bu adımın tüm öğeleri), `h` (hayır), `s` (sonra).
+- Etkileşimli modda tuşlar arayüz dilini izler: Türkçede `e` (evet), `t` (bu adımın tüm
+  öğeleri), `h` (hayır), `s` (sonra); İngilizcede `y`, `a`, `n`, `l`. Enter "hayır"dır; geçersiz
+  bir yanıtta (öteki dilin tuşu dahil) istem yeniden sorulur.
   "Tümü" yalnızca hiç başlamamış öğeleri kapsar ve devam ettirmede hatırlanır.
 - **MÜDAHALECİ** adımlar tanımdan bağımsız her zaman tek tek, yazılı güçlü onay ister; "tümü" ve
   `--yes` bunları geçemez.

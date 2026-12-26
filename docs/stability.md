@@ -26,7 +26,7 @@ Kaynak: [Faz 7 planı](plans/faz-7.md) (dal 1, `faz-7/stability-contract`), kara
 | Komut | Şema |
 |---|---|
 | `orbis --json scan services\|web\|run …` | [cli-scan.json](schemas/cli-scan.json) — önizleme (`--dry-run` ya da kapsam reddi) veya sonuç (`--yes`) |
-| `orbis --json history` | [cli-history.json](schemas/cli-history.json) |
+| `orbis --json history` | [cli-history.json](schemas/cli-history.json) — `risk` her zaman şemadaki dört değerden biridir; komutu kurulamadan reddedilen taramada profilin riski, eski sürümlerin boş bıraktığı kayıtta saklanan araç ve profilden hesaplanan değer, araç artık kurulu değilse "bilinmiyor" anlamında `intrusive` |
 | `orbis --json assets list [--type host\|service\|endpoint\|technology]` | [cli-assets-list.json](schemas/cli-assets-list.json) |
 | `orbis --json findings list` | [cli-findings-list.json](schemas/cli-findings-list.json) |
 | `orbis --json scope check <hedef>` | [cli-scope-check.json](schemas/cli-scope-check.json) |

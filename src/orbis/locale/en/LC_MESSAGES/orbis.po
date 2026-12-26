@@ -18,6 +18,7 @@ msgid "argv boş olamaz"
 msgstr "argv cannot be empty"
 
 #: orbis/adapters/common.py:180
+#: orbis/cli/commands/scan.py:74
 msgid "timeout pozitif bir tam sayı olmalı."
 msgstr "timeout must be a positive integer."
 
@@ -194,7 +195,7 @@ msgid "Açık servis"
 msgstr "Open services"
 
 #: orbis/cli/commands/assets.py:149
-#: orbis/cli/commands/scope.py:194
+#: orbis/cli/commands/scope.py:200
 #: orbis/tui/panes/assets.py:248
 #: orbis/tui/panes/scope.py:47
 msgid "İlk görülme"
@@ -592,8 +593,8 @@ msgid "Anahtar, ör. ui.language"
 msgstr "Key, e.g. ui.language"
 
 #: orbis/cli/commands/extras.py:86
-#: orbis/cli/commands/scope.py:104
-#: orbis/cli/commands/scope.py:194
+#: orbis/cli/commands/scope.py:110
+#: orbis/cli/commands/scope.py:200
 #: orbis/tui/panes/scope.py:43
 #: orbis/tui/panes/scope.py:47
 #: orbis/tui/panes/settings.py:49
@@ -994,7 +995,7 @@ msgstr "Plugin acknowledgement"
 
 #: orbis/cli/commands/plugin.py:397
 #: orbis/cli/commands/replay.py:164
-#: orbis/cli/commands/scan.py:71
+#: orbis/cli/commands/scan.py:84
 msgid "--json ile etkileşimli onay alınamaz."
 msgstr "Interactive approval is not possible with --json."
 
@@ -1059,11 +1060,13 @@ msgid "Pakette '{group}' entry point'i yok."
 msgstr "The package has no '{group}' entry point."
 
 #: orbis/cli/commands/plugin.py:436
+#: orbis/cli/commands/workflow.py:316
 #: orbis/tui/panes/settings.py:91
 msgid "evet"
 msgstr "yes"
 
 #: orbis/cli/commands/plugin.py:436
+#: orbis/cli/commands/workflow.py:318
 #: orbis/tui/panes/settings.py:91
 msgid "hayır"
 msgstr "no"
@@ -1147,7 +1150,7 @@ msgid "GÖZLEM"
 msgstr "OBSERVATIONS"
 
 #: orbis/cli/commands/replay.py:195
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:731
 msgid "DURUM"
 msgstr "STATE"
 
@@ -1211,15 +1214,15 @@ msgstr ""
 msgid "Replay {replay} uygulandı."
 msgstr "Replay {replay} applied."
 
-#: orbis/cli/commands/scan.py:238
+#: orbis/cli/commands/scan.py:251
 msgid "Port + servis keşfi (Nmap)."
 msgstr "Port and service discovery (Nmap)."
 
-#: orbis/cli/commands/scan.py:281
+#: orbis/cli/commands/scan.py:294
 msgid "Web teknolojisi tespiti (WhatWeb veya httpx)."
 msgstr "Web technology detection (WhatWeb or httpx)."
 
-#: orbis/cli/commands/scan.py:330
+#: orbis/cli/commands/scan.py:343
 msgid "Belirli bir adaptörü doğrudan çalıştır."
 msgstr "Run a specific adapter directly."
 
@@ -1232,118 +1235,126 @@ msgstr "yes, intrusive"
 msgid "Tarama başlat (önizleme + kapsam + onay)."
 msgstr "Start a scan (preview + scope + approval)."
 
-#: orbis/cli/commands/scan.py:139
+#: orbis/cli/commands/scan.py:65
+msgid "--ports boş olamaz."
+msgstr "--ports cannot be empty."
+
+#: orbis/cli/commands/scan.py:70
+msgid "--raw-args boş olamaz."
+msgstr "--raw-args cannot be empty."
+
+#: orbis/cli/commands/scan.py:152
 msgid "Bu araç süreci sudo ile root olarak çalıştırılsın mı?"
 msgstr "Run this tool process as root with sudo?"
 
-#: orbis/cli/commands/scan.py:144
+#: orbis/cli/commands/scan.py:157
 msgid "Çalıştırılsın mı?"
 msgstr "Run it?"
 
-#: orbis/cli/commands/scan.py:149
+#: orbis/cli/commands/scan.py:162
 msgid "Çalışıyor…"
 msgstr "Running…"
 
-#: orbis/cli/commands/scan.py:233
+#: orbis/cli/commands/scan.py:246
 msgid "Önerilen sonraki adımlar"
 msgstr "Suggested next steps"
 
-#: orbis/cli/commands/scan.py:239
+#: orbis/cli/commands/scan.py:252
 msgid "IP, CIDR veya alan adı"
 msgstr "IP, CIDR or domain name"
 
-#: orbis/cli/commands/scan.py:241
+#: orbis/cli/commands/scan.py:254
 msgid "fast | standard | deep | custom"
 msgstr "fast | standard | deep | custom"
 
-#: orbis/cli/commands/scan.py:244
+#: orbis/cli/commands/scan.py:257
 msgid "Açık port listesi, ör. 22,80,8000-8100"
 msgstr "Open port list, e.g. 22,80,8000-8100"
 
-#: orbis/cli/commands/scan.py:247
+#: orbis/cli/commands/scan.py:260
 msgid "Advanced Mode: ek nmap argümanları"
 msgstr "Advanced Mode: extra nmap arguments"
 
-#: orbis/cli/commands/scan.py:249
-#: orbis/cli/commands/scan.py:290
-#: orbis/cli/commands/scan.py:345
+#: orbis/cli/commands/scan.py:262
+#: orbis/cli/commands/scan.py:303
+#: orbis/cli/commands/scan.py:358
 msgid "Bu komut için Advanced Mode"
 msgstr "Advanced Mode for this command"
 
-#: orbis/cli/commands/scan.py:250
-#: orbis/cli/commands/scan.py:291
-#: orbis/cli/commands/scan.py:346
+#: orbis/cli/commands/scan.py:263
+#: orbis/cli/commands/scan.py:304
+#: orbis/cli/commands/scan.py:359
 #: orbis/cli/commands/suggest.py:76
 msgid "Yalnızca önizle, çalıştırma"
 msgstr "Preview only, do not run"
 
-#: orbis/cli/commands/scan.py:251
-#: orbis/cli/commands/scan.py:292
-#: orbis/cli/commands/scan.py:347
+#: orbis/cli/commands/scan.py:264
+#: orbis/cli/commands/scan.py:305
+#: orbis/cli/commands/scan.py:360
 #: orbis/cli/commands/suggest.py:77
 msgid "Onayı atla (MÜDAHALECİ ve sudo hariç)"
 msgstr "Skip approval (except INTRUSIVE and sudo)"
 
-#: orbis/cli/commands/scan.py:255
-#: orbis/cli/commands/scan.py:296
-#: orbis/cli/commands/scan.py:351
+#: orbis/cli/commands/scan.py:268
+#: orbis/cli/commands/scan.py:309
+#: orbis/cli/commands/scan.py:364
 msgid ""
 "Parametre açıklamalarını göster (varsayılan: Advanced Mode dışında açık)"
 msgstr "Show parameter explanations (default: on, except in Advanced Mode)"
 
-#: orbis/cli/commands/scan.py:258
-#: orbis/cli/commands/scan.py:299
-#: orbis/cli/commands/scan.py:354
+#: orbis/cli/commands/scan.py:271
+#: orbis/cli/commands/scan.py:312
+#: orbis/cli/commands/scan.py:367
 msgid "Zaman aşımı, saniye (verilmezse profilin değeri)"
 msgstr "Timeout in seconds (if not given, the profile's value)"
 
-#: orbis/cli/commands/scan.py:261
-#: orbis/cli/commands/scan.py:357
+#: orbis/cli/commands/scan.py:274
+#: orbis/cli/commands/scan.py:370
 msgid "Root gerektiren parametrelerde yalnızca aracı sudo ile çalıştır"
 msgstr "For parameters that need root, run only the tool with sudo"
 
-#: orbis/cli/commands/scan.py:282
+#: orbis/cli/commands/scan.py:295
 msgid "http(s) URL'leri"
 msgstr "http(s) URLs"
 
-#: orbis/cli/commands/scan.py:283
+#: orbis/cli/commands/scan.py:296
 msgid "whatweb | httpx"
 msgstr "whatweb | httpx"
 
-#: orbis/cli/commands/scan.py:288
-#: orbis/cli/commands/scan.py:343
+#: orbis/cli/commands/scan.py:301
+#: orbis/cli/commands/scan.py:356
 msgid "Advanced Mode: araca ek ham argümanlar; yasak bayraklar reddedilir"
 msgstr ""
 "Advanced Mode: extra raw arguments for the tool; forbidden flags are refused"
 
-#: orbis/cli/commands/scan.py:304
+#: orbis/cli/commands/scan.py:317
 msgid ""
 "httpx: her URL'nin aynı kökenindeki /favicon.ico'yu ayrı bir hedef olarak da yokla (korelasyon Seviye 3; kendi kapsam kararıyla)"
 msgstr ""
 "httpx: also probe /favicon.ico on each URL's own origin as a separate target (correlation level 3; with its own scope decision)"
 
-#: orbis/cli/commands/scan.py:312
+#: orbis/cli/commands/scan.py:325
 msgid "--tool whatweb veya httpx olmalı"
 msgstr "--tool must be whatweb or httpx"
 
-#: orbis/cli/commands/scan.py:314
+#: orbis/cli/commands/scan.py:327
 msgid "--favicon yalnızca --tool httpx ile kullanılabilir"
 msgstr "--favicon can only be used with --tool httpx"
 
-#: orbis/cli/commands/scan.py:331
+#: orbis/cli/commands/scan.py:344
 msgid "Adaptör: nmap, ffuf, gobuster, whatweb, httpx …"
 msgstr "Adapter: nmap, ffuf, gobuster, whatweb, httpx …"
 
-#: orbis/cli/commands/scan.py:332
+#: orbis/cli/commands/scan.py:345
 #: orbis/tui/panes/scans.py:26
 msgid "Hedef(ler)"
 msgstr "Target(s)"
 
-#: orbis/cli/commands/scan.py:335
+#: orbis/cli/commands/scan.py:348
 msgid "Wordlist (ffuf, gobuster)"
 msgstr "Wordlist (ffuf, gobuster)"
 
-#: orbis/cli/commands/scan.py:338
+#: orbis/cli/commands/scan.py:351
 msgid "Port listesi, ör. 22,80,8000-8100 (yalnızca nmap)"
 msgstr "Port list, e.g. 22,80,8000-8100 (nmap only)"
 
@@ -1359,15 +1370,23 @@ msgid_plural "+{n} servis"
 msgstr[0] "+{n} service"
 msgstr[1] "+{n} services"
 
-#: orbis/cli/commands/scan.py:65
+#: orbis/cli/commands/scan.py:66
+msgid "Port listesi verin (ör. 22,80,8000-8100) ya da seçeneği kaldırın."
+msgstr "Give a port list (e.g. 22,80,8000-8100) or leave the option out."
+
+#: orbis/cli/commands/scan.py:71
+msgid "Ek argümanları verin ya da seçeneği kaldırın."
+msgstr "Give the extra arguments or leave the option out."
+
+#: orbis/cli/commands/scan.py:78
 msgid "--raw-args yalnızca Advanced Mode'da kullanılabilir."
 msgstr "--raw-args can only be used in Advanced Mode."
 
-#: orbis/cli/commands/scan.py:71
+#: orbis/cli/commands/scan.py:84
 msgid "--dry-run veya --yes ekleyin."
 msgstr "Add --dry-run or --yes."
 
-#: orbis/cli/commands/scan.py:103
+#: orbis/cli/commands/scan.py:116
 #: orbis/tui/controller.py:116
 msgid "✖ Reddedildi; çalıştırılmadı (denetim kaydına yazıldı)."
 msgstr "✖ Declined; not run (written to the audit log)."
@@ -1384,93 +1403,93 @@ msgid_plural "+{n} teknoloji"
 msgstr[0] "+{n} technology"
 msgstr[1] "+{n} technologies"
 
-#: orbis/cli/commands/scan.py:66
+#: orbis/cli/commands/scan.py:79
 msgid ""
 "--advanced bayrağını ekleyin veya workspace'i --advanced ile oluşturun."
 msgstr "Add the --advanced flag or create the workspace with --advanced."
 
-#: orbis/cli/commands/scan.py:96
+#: orbis/cli/commands/scan.py:109
 msgid "Dry-run: hiçbir şey çalıştırılmadı."
 msgstr "Dry run: nothing was run."
 
-#: orbis/cli/commands/scan.py:132
-#: orbis/cli/commands/workflow.py:511
+#: orbis/cli/commands/scan.py:145
+#: orbis/cli/commands/workflow.py:539
 msgid "Onaylamak için '{STRONG_CONFIRM}' yazın"
 msgstr "Type '{STRONG_CONFIRM}' to approve"
 
-#: orbis/cli/commands/scan.py:167
+#: orbis/cli/commands/scan.py:180
 #: orbis/tui/actions/scan.py:257
 msgid "✖ İptal edildi; araç ve alt süreçleri sonlandırıldı."
 msgstr "✖ Cancelled; the tool and its child processes were terminated."
 
-#: orbis/cli/commands/scan.py:200
+#: orbis/cli/commands/scan.py:213
 #: orbis/tui/actions/scan.py:267
 #: orbis/tui/widgets.py:59
 msgid "Tarama {id}: {state}"
 msgstr "Scan {id}: {state}"
 
-#: orbis/cli/commands/scan.py:213
+#: orbis/cli/commands/scan.py:226
 msgid "  Ayrıştırma: {value}"
 msgstr "  Parsing: {value}"
 
-#: orbis/cli/commands/scan.py:207
+#: orbis/cli/commands/scan.py:220
 msgid "  Süre: {duration_s:.1f} sn"
 msgstr "  Duration: {duration_s:.1f} s"
 
-#: orbis/cli/commands/scan.py:211
+#: orbis/cli/commands/scan.py:224
 msgid "  Çıkış kodu: {exit_code}"
 msgstr "  Exit code: {exit_code}"
 
-#: orbis/cli/commands/scan.py:215
+#: orbis/cli/commands/scan.py:228
 msgid "  Gözlem: {v0}"
 msgstr "  Observations: {v0}"
 
-#: orbis/cli/commands/scan.py:221
+#: orbis/cli/commands/scan.py:234
 msgid "  Envanter: {parts}"
 msgstr "  Inventory: {parts}"
 
-#: orbis/cli/commands/scan.py:225
+#: orbis/cli/commands/scan.py:238
 msgid "  Araç çalıştı ama sonuç ayrıştırılamadı; ham çıktı: {workdir}"
 msgstr ""
 "  The tool ran but its result could not be parsed; raw output: {workdir}"
 
-#: orbis/cli/commands/scan.py:154
+#: orbis/cli/commands/scan.py:167
 msgid "Çalışıyor… %{v0}"
 msgstr "Running… {v0}%"
 
-#: orbis/cli/commands/scan.py:156
+#: orbis/cli/commands/scan.py:169
 msgid "Çalışıyor… {v0}/{v1}"
 msgstr "Running… {v0}/{v1}"
 
-#: orbis/cli/commands/scope.py:28
+#: orbis/cli/commands/scope.py:34
 msgid "Kapsama bir include kuralı ekle."
 msgstr "Add an include rule to the scope."
 
-#: orbis/cli/commands/scope.py:63
+#: orbis/cli/commands/scope.py:69
 msgid "Bir hedefi hariç tut (exclude her zaman kazanır)."
 msgstr "Exclude a target (exclude always wins)."
 
-#: orbis/cli/commands/scope.py:85
+#: orbis/cli/commands/scope.py:91
 msgid "Bir kuralı kaldır."
 msgstr "Remove a rule."
 
-#: orbis/cli/commands/scope.py:96
+#: orbis/cli/commands/scope.py:102
 msgid "Kapsam kurallarını listele."
 msgstr "List scope rules."
 
-#: orbis/cli/commands/scope.py:119
+#: orbis/cli/commands/scope.py:125
 msgid "Bir hedefin kapsam kararını göster (hiçbir şey çalıştırmaz)."
 msgstr "Show the scope decision for a target (runs nothing)."
 
-#: orbis/cli/commands/scope.py:168
+#: orbis/cli/commands/scope.py:174
 msgid "Adayları listele."
 msgstr "List candidates."
 
-#: orbis/cli/commands/scope.py:225
+#: orbis/cli/commands/scope.py:231
 msgid "Adayı kapsama ekle (yeni include kuralı)."
 msgstr "Add a candidate to the scope (new include rule)."
 
-#: orbis/cli/commands/scope.py:243
+#: orbis/cli/commands/scope.py:249
 msgid "Adayı hariç tut (yeni exclude kuralı)."
 msgstr "Exclude a candidate (new exclude rule)."
 
@@ -1478,148 +1497,152 @@ msgstr "Exclude a candidate (new exclude rule)."
 msgid "Yetkili hedef kapsamı."
 msgstr "Authorized target scope."
 
-#: orbis/cli/commands/scope.py:104
+#: orbis/cli/commands/scope.py:110
 #: orbis/tui/actions/misc.py:37
 #: orbis/tui/panes/scope.py:43
 msgid "Eylem"
 msgstr "Action"
 
-#: orbis/cli/commands/scope.py:104
-#: orbis/cli/commands/scope.py:194
+#: orbis/cli/commands/scope.py:110
+#: orbis/cli/commands/scope.py:200
 #: orbis/tui/panes/assets.py:277
 #: orbis/tui/panes/scope.py:43
 #: orbis/tui/panes/scope.py:47
 msgid "Tür"
 msgstr "Kind"
 
-#: orbis/cli/commands/scope.py:104
+#: orbis/cli/commands/scope.py:110
 #: orbis/tui/panes/scope.py:43
 msgid "Test türleri"
 msgstr "Test types"
 
-#: orbis/cli/commands/scope.py:104
+#: orbis/cli/commands/scope.py:110
 #: orbis/tui/panes/scope.py:43
 msgid "Not"
 msgstr "Note"
 
-#: orbis/cli/commands/scope.py:161
+#: orbis/cli/commands/scope.py:167
 msgid "Keşfedilen, kapsam kararı bekleyen ad ve IP'ler (aday akışı)."
 msgstr ""
 "Discovered names and IPs waiting for a scope decision (candidate flow)."
 
-#: orbis/cli/commands/scope.py:30
-#: orbis/cli/commands/scope.py:65
+#: orbis/cli/commands/scope.py:36
+#: orbis/cli/commands/scope.py:71
 #: orbis/tui/actions/misc.py:35
 msgid "IP, CIDR, alan adı, *.wildcard, URL veya port listesi"
 msgstr "IP, CIDR, domain name, *.wildcard, URL or port list"
 
-#: orbis/cli/commands/scope.py:32
-#: orbis/cli/commands/scope.py:227
+#: orbis/cli/commands/scope.py:38
+#: orbis/cli/commands/scope.py:233
 msgid "ör. active-discovery,active-web"
 msgstr "e.g. active-discovery,active-web"
 
-#: orbis/cli/commands/scope.py:33
+#: orbis/cli/commands/scope.py:39
 msgid "Kural türünü açıkça belirt"
 msgstr "Set the rule kind explicitly"
 
-#: orbis/cli/commands/scope.py:34
-#: orbis/cli/commands/scope.py:68
-#: orbis/cli/commands/scope.py:228
-#: orbis/cli/commands/scope.py:245
+#: orbis/cli/commands/scope.py:40
+#: orbis/cli/commands/scope.py:74
+#: orbis/cli/commands/scope.py:234
+#: orbis/cli/commands/scope.py:251
 msgid "Kurala eklenecek not"
 msgstr "Note to store with the rule"
 
-#: orbis/cli/commands/scope.py:35
+#: orbis/cli/commands/scope.py:41
 msgid "Geniş CIDR onayını atla"
 msgstr "Skip the wide-CIDR confirmation"
 
-#: orbis/cli/commands/scope.py:86
+#: orbis/cli/commands/scope.py:92
 msgid "Kural kimliği, ör. r1 (scope list)"
 msgstr "Rule ID, e.g. r1 (scope list)"
 
-#: orbis/cli/commands/scope.py:100
+#: orbis/cli/commands/scope.py:106
 msgid "Kapsam boş — varsayılan ret: hiçbir hedefe işlem yapılamaz."
 msgstr "The scope is empty — default deny: no target can be acted on."
 
-#: orbis/cli/commands/scope.py:120
+#: orbis/cli/commands/scope.py:126
 msgid "Hedef: IP, alan adı veya URL"
 msgstr "Target: IP, domain name or URL"
 
-#: orbis/cli/commands/scope.py:121
+#: orbis/cli/commands/scope.py:127
 #: orbis/cli/render/preview.py:38
 #: orbis/tui/actions/scan.py:105
 msgid "Test türü"
 msgstr "Test type"
 
-#: orbis/cli/commands/scope.py:123
+#: orbis/cli/commands/scope.py:129
 msgid "Port listesi, ör. 22,80 (port kurallarıyla da denetlenir)"
 msgstr "Port list, e.g. 22,80 (also checked against port rules)"
 
-#: orbis/cli/commands/scope.py:144
+#: orbis/cli/commands/scope.py:150
 #: orbis/tui/panes/scope.py:122
 msgid "✔ İZİN VERİLDİ"
 msgstr "✔ ALLOWED"
 
-#: orbis/cli/commands/scope.py:146
+#: orbis/cli/commands/scope.py:152
 #: orbis/tui/panes/scope.py:124
 msgid "✖ REDDEDİLDİ"
 msgstr "✖ DENIED"
 
-#: orbis/cli/commands/scope.py:191
+#: orbis/cli/commands/scope.py:197
 #: orbis/tui/panes/scope.py:97
 msgid "Kapsam kararı bekleyen aday yok."
 msgstr "No candidates waiting for a scope decision."
 
-#: orbis/cli/commands/scope.py:194
+#: orbis/cli/commands/scope.py:200
 #: orbis/tui/panes/scope.py:47
 msgid "İlişkili"
 msgstr "Related"
 
-#: orbis/cli/commands/scope.py:226
-#: orbis/cli/commands/scope.py:244
+#: orbis/cli/commands/scope.py:232
+#: orbis/cli/commands/scope.py:250
 msgid "Aday ad ya da IP (scope candidates listesinden)"
 msgstr "Candidate name or IP (from scope candidates)"
 
-#: orbis/cli/commands/scope.py:49
+#: orbis/cli/commands/scope.py:55
 msgid "Yine de eklensin mi?"
 msgstr "Add it anyway?"
 
-#: orbis/cli/commands/scope.py:101
+#: orbis/cli/commands/scope.py:107
 msgid "  orbis scope add <hedef>"
 msgstr "  orbis scope add <target>"
 
-#: orbis/cli/commands/scope.py:206
+#: orbis/cli/commands/scope.py:212
 msgid ""
 "Karar: orbis scope candidates accept <değer>  |  reject <değer>  |  sonra karar vermek için hiçbir şey yapmayın."
 msgstr ""
 "Decide: orbis scope candidates accept <value>  |  reject <value>  |  do nothing to decide later."
 
-#: orbis/cli/commands/scope.py:54
+#: orbis/cli/commands/scope.py:28
+msgid "--tests boş olamaz. Geçerli test türleri: {valid}"
+msgstr "--tests cannot be empty. Valid test types: {valid}"
+
+#: orbis/cli/commands/scope.py:60
 msgid "✔ {id}: include {value} {value2}  [{v3}]"
 msgstr "✔ {id}: include {value} {value2}  [{v3}]"
 
-#: orbis/cli/commands/scope.py:76
-#: orbis/cli/commands/scope.py:251
+#: orbis/cli/commands/scope.py:82
+#: orbis/cli/commands/scope.py:257
 msgid "✔ {id}: exclude {value} {value2}"
 msgstr "✔ {id}: exclude {value} {value2}"
 
-#: orbis/cli/commands/scope.py:91
+#: orbis/cli/commands/scope.py:97
 msgid "✔ Kaldırıldı: {id} ({value})"
 msgstr "✔ Removed: {id} ({value})"
 
-#: orbis/cli/commands/scope.py:149
+#: orbis/cli/commands/scope.py:155
 msgid "  Hedef:     {target}"
 msgstr "  Target:    {target}"
 
-#: orbis/cli/commands/scope.py:150
+#: orbis/cli/commands/scope.py:156
 msgid "  Test türü: {value}"
 msgstr "  Test type: {value}"
 
-#: orbis/cli/commands/scope.py:151
+#: orbis/cli/commands/scope.py:157
 msgid "  Neden:     {reason}"
 msgstr "  Reason:    {reason}"
 
-#: orbis/cli/commands/scope.py:234
+#: orbis/cli/commands/scope.py:240
 msgid "✔ {id}: include {value} {value2}"
 msgstr "✔ {id}: include {value} {value2}"
 
@@ -1627,16 +1650,16 @@ msgstr "✔ {id}: include {value} {value2}"
 msgid "Geçerli test türleri: {valid}"
 msgstr "Valid test types: {valid}"
 
-#: orbis/cli/commands/scope.py:43
+#: orbis/cli/commands/scope.py:49
 #: orbis/tui/controller.py:191
 msgid "⚠ {value} çok geniş bir aralık. Yanlışlıkla eklenmediğinden emin olun."
 msgstr "⚠ {value} is a very wide range. Make sure it was not added by mistake."
 
-#: orbis/cli/commands/scope.py:153
+#: orbis/cli/commands/scope.py:159
 msgid "  Çözümlenen: {v0}"
 msgstr "  Resolved:  {v0}"
 
-#: orbis/cli/commands/scope.py:216
+#: orbis/cli/commands/scope.py:222
 msgid "⚠ Wildcard DNS: *.{parent} — {n} ad aday listesine alınmadı."
 msgstr ""
 "⚠ Wildcard DNS: *.{parent} — {n} names were not added to the candidate list."
@@ -1700,7 +1723,7 @@ msgid ""
 msgstr ""
 "Summary to show before running: steps, risk, test types, approvals, scope."
 
-#: orbis/cli/commands/workflow.py:422
+#: orbis/cli/commands/workflow.py:450
 msgid ""
 "Workflow'u çalıştır: önce risk özeti ve onay, sonra görevler (çıkış: 0 tamam, 1 hata,\n"
 "4 iptal, 6 onay bekliyor)."
@@ -1708,27 +1731,27 @@ msgstr ""
 "Run a workflow: first a risk summary and approval, then the tasks (exit: 0 done, 1 error,\n"
 "4 cancelled, 6 waiting for approval)."
 
-#: orbis/cli/commands/workflow.py:477
+#: orbis/cli/commands/workflow.py:505
 msgid ""
 "Kaldığı yerden sürdür. Tamamlanan görevler tekrar çalışmaz; yarım kalanlar onay ister."
 msgstr ""
 "Resume where it stopped. Completed tasks do not run again; interrupted ones ask for approval."
 
-#: orbis/cli/commands/workflow.py:489
+#: orbis/cli/commands/workflow.py:517
 msgid ""
 "Onay bekleyen görevi onayla ve çalışmayı sürdür. MÜDAHALECİ görev güçlü onay ister."
 msgstr ""
 "Approve a task waiting for approval and resume the run. An INTRUSIVE task needs strong approval."
 
-#: orbis/cli/commands/workflow.py:524
+#: orbis/cli/commands/workflow.py:552
 msgid "Onay bekleyen görevi reddet (DECLINED; asla yeniden denenmez)."
 msgstr "Reject a task waiting for approval (DECLINED; never retried)."
 
-#: orbis/cli/commands/workflow.py:539
+#: orbis/cli/commands/workflow.py:567
 msgid "Çalışma ve görev durumları."
 msgstr "Run and task states."
 
-#: orbis/cli/commands/workflow.py:575
+#: orbis/cli/commands/workflow.py:603
 msgid ""
 "Çalışmayı iptal et: yürüten süreç varsa SIGTERM alır (araçlar süreç gruplarıyla\n"
 "sonlandırılır), yoksa durum doğrudan CANCELLED olur."
@@ -1736,11 +1759,11 @@ msgstr ""
 "Cancel a run: the executing process, if any, gets SIGTERM (tools are terminated with their\n"
 "process groups); otherwise the state becomes CANCELLED directly."
 
-#: orbis/cli/commands/workflow.py:634
+#: orbis/cli/commands/workflow.py:662
 msgid "orbis ile gelen workflow şablonları."
 msgstr "Workflow templates shipped with orbis."
 
-#: orbis/cli/commands/workflow.py:674
+#: orbis/cli/commands/workflow.py:702
 msgid "Workflow çalışma geçmişi (en yeni önce)."
 msgstr "Workflow run history (newest first)."
 
@@ -1762,45 +1785,41 @@ msgstr "FAN-OUT"
 
 #: orbis/cli/commands/workflow.py:250
 #: orbis/cli/commands/workflow.py:161
-#: orbis/cli/commands/workflow.py:446
+#: orbis/cli/commands/workflow.py:474
 msgid "Uyarılar"
 msgstr "Warnings"
 
-#: orbis/cli/commands/workflow.py:306
-msgid "e=evet, t=bu adımın tümü, h=hayır, s=sonra"
-msgstr "e=yes, t=all of this step, h=no, s=later"
-
-#: orbis/cli/commands/workflow.py:378
-#: orbis/cli/commands/workflow.py:562
+#: orbis/cli/commands/workflow.py:406
+#: orbis/cli/commands/workflow.py:590
 msgid "GÖREV"
 msgstr "TASK"
 
-#: orbis/cli/commands/workflow.py:562
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:590
+#: orbis/cli/commands/workflow.py:731
 msgid "ÇALIŞMA"
 msgstr "RUN"
 
-#: orbis/cli/commands/workflow.py:659
+#: orbis/cli/commands/workflow.py:687
 msgid "ŞABLON"
 msgstr "TEMPLATE"
 
-#: orbis/cli/commands/workflow.py:659
+#: orbis/cli/commands/workflow.py:687
 msgid "ZORUNLU GİRDİ"
 msgstr "REQUIRED INPUT"
 
-#: orbis/cli/commands/workflow.py:659
+#: orbis/cli/commands/workflow.py:687
 msgid "AÇIKLAMA"
 msgstr "DESCRIPTION"
 
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:731
 msgid "BAŞLANGIÇ"
 msgstr "STARTED"
 
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:731
 msgid "SÜRE"
 msgstr "DURATION"
 
-#: orbis/cli/commands/workflow.py:703
+#: orbis/cli/commands/workflow.py:731
 msgid "GÖREVLER"
 msgstr "TASKS"
 
@@ -1810,7 +1829,7 @@ msgstr "No step needs approval."
 
 #: orbis/cli/commands/workflow.py:134
 #: orbis/cli/commands/workflow.py:191
-#: orbis/cli/commands/workflow.py:424
+#: orbis/cli/commands/workflow.py:452
 msgid "Workflow YAML dosyası veya şablon adı (workflow list)"
 msgstr "Workflow YAML file or template name (workflow list)"
 
@@ -1824,90 +1843,98 @@ msgstr "name=value (for the scope check)"
 msgid "araç sağlığı"
 msgstr "tool health"
 
-#: orbis/cli/commands/workflow.py:426
+#: orbis/cli/commands/workflow.py:317
+msgid "bu adımın tümü"
+msgstr "all of this step"
+
+#: orbis/cli/commands/workflow.py:319
+msgid "sonra"
+msgstr "later"
+
+#: orbis/cli/commands/workflow.py:454
 msgid "ad=değer"
 msgstr "name=value"
 
-#: orbis/cli/commands/workflow.py:428
+#: orbis/cli/commands/workflow.py:456
 msgid "Başlatma onayını atla (adım onayları ayrı)"
 msgstr "Skip the start confirmation (step approvals are separate)"
 
-#: orbis/cli/commands/workflow.py:431
-#: orbis/cli/commands/workflow.py:480
-#: orbis/cli/commands/workflow.py:495
+#: orbis/cli/commands/workflow.py:459
+#: orbis/cli/commands/workflow.py:508
+#: orbis/cli/commands/workflow.py:523
 msgid "Onay gereken adımda dur (workflow approve ile sür)"
 msgstr "Stop at a step that needs approval (continue with workflow approve)"
 
-#: orbis/cli/commands/workflow.py:434
+#: orbis/cli/commands/workflow.py:462
 msgid "Yalnızca önizle: çalışma oluşmaz, hiçbir süreç başlamaz"
 msgstr "Preview only: no run is created, no process starts"
 
-#: orbis/cli/commands/workflow.py:478
+#: orbis/cli/commands/workflow.py:506
 msgid "Çalışma kimliği, ör. R-0001"
 msgstr "Run ID, e.g. R-0001"
 
-#: orbis/cli/commands/workflow.py:490
-#: orbis/cli/commands/workflow.py:525
-#: orbis/cli/commands/workflow.py:575
+#: orbis/cli/commands/workflow.py:518
+#: orbis/cli/commands/workflow.py:553
+#: orbis/cli/commands/workflow.py:603
 msgid "Çalışma kimliği"
 msgstr "Run ID"
 
-#: orbis/cli/commands/workflow.py:491
+#: orbis/cli/commands/workflow.py:519
 msgid "Görev etiketi (adim[öğe]) veya adım kimliği"
 msgstr "Task label (step[item]) or step ID"
 
-#: orbis/cli/commands/workflow.py:492
-#: orbis/cli/commands/workflow.py:527
+#: orbis/cli/commands/workflow.py:520
+#: orbis/cli/commands/workflow.py:555
 msgid "Adımın onay bekleyen tüm öğeleri"
 msgstr "All items of the step waiting for approval"
 
-#: orbis/cli/commands/workflow.py:493
+#: orbis/cli/commands/workflow.py:521
 msgid "Yalnızca onayla, sürdürme"
 msgstr "Approve only, do not resume"
 
-#: orbis/cli/commands/workflow.py:526
+#: orbis/cli/commands/workflow.py:554
 msgid "Görev etiketi veya adım kimliği"
 msgstr "Task label or step ID"
 
-#: orbis/cli/commands/workflow.py:528
+#: orbis/cli/commands/workflow.py:556
 msgid "Yalnızca reddet, sürdürme"
 msgstr "Only decline, do not resume"
 
-#: orbis/cli/commands/workflow.py:539
+#: orbis/cli/commands/workflow.py:567
 msgid "Boşsa tüm çalışmalar"
 msgstr "All runs if empty"
 
-#: orbis/cli/commands/workflow.py:559
-#: orbis/cli/commands/workflow.py:700
+#: orbis/cli/commands/workflow.py:587
+#: orbis/cli/commands/workflow.py:728
 #: orbis/tui/panes/workflows.py:73
 msgid "Henüz workflow çalışması yok."
 msgstr "No workflow runs yet."
 
-#: orbis/cli/commands/workflow.py:580
+#: orbis/cli/commands/workflow.py:608
 msgid "iptal sinyali gönderildi"
 msgstr "cancel signal sent"
 
-#: orbis/cli/commands/workflow.py:580
+#: orbis/cli/commands/workflow.py:608
 msgid "iptal edildi"
 msgstr "cancelled"
 
-#: orbis/cli/commands/workflow.py:670
+#: orbis/cli/commands/workflow.py:698
 msgid "Örnek: orbis workflow show web-recon-basic -i target=10.10.10.5"
 msgstr "Example: orbis workflow show web-recon-basic -i target=10.10.10.5"
 
-#: orbis/cli/commands/workflow.py:467
+#: orbis/cli/commands/workflow.py:495
 msgid "Etkileşimsiz modda başlatma onayı alınamaz."
 msgstr "The start confirmation cannot be asked in non-interactive mode."
 
-#: orbis/cli/commands/workflow.py:469
+#: orbis/cli/commands/workflow.py:497
 msgid "Başlatılsın mı?"
 msgstr "Start it?"
 
-#: orbis/cli/commands/workflow.py:509
+#: orbis/cli/commands/workflow.py:537
 msgid "MÜDAHALECİ görev yalnızca etkileşimli güçlü onayla çalışır."
 msgstr "An INTRUSIVE task only runs with interactive strong approval."
 
-#: orbis/cli/commands/workflow.py:608
+#: orbis/cli/commands/workflow.py:636
 msgid "Kuru çalıştırma — çalışma oluşmadı, hiçbir süreç başlamadı:"
 msgstr "Dry run — no run was created, no process started:"
 
@@ -1919,29 +1946,29 @@ msgstr "Steps: {v0}   Highest risk: {risk}   Required test types: {types}"
 msgid "Onay gerektiren adımlar: "
 msgstr "Steps that need approval: "
 
-#: orbis/cli/commands/workflow.py:297
+#: orbis/cli/commands/workflow.py:305
 msgid "  MÜDAHALECİ: toplu onay yok; tek tek güçlü onay gerekir."
 msgstr "  INTRUSIVE: no bulk approval; each needs strong approval."
 
-#: orbis/cli/commands/workflow.py:366
+#: orbis/cli/commands/workflow.py:394
 #: orbis/tui/actions/workflow.py:298
 msgid "Çalışma {short_id} ({workflow_id} v{workflow_version}): {status}"
 msgstr "Run {short_id} ({workflow_id} v{workflow_version}): {status}"
 
-#: orbis/cli/commands/workflow.py:410
+#: orbis/cli/commands/workflow.py:438
 #: orbis/tui/actions/workflow.py:288
 msgid "İptal edildi: çalışan araçlar süreç gruplarıyla sonlandırıldı."
 msgstr "Cancelled: running tools were terminated with their process groups."
 
-#: orbis/cli/commands/workflow.py:467
+#: orbis/cli/commands/workflow.py:495
 msgid "--yes ile onaylayın."
 msgstr "Approve with --yes."
 
-#: orbis/cli/commands/workflow.py:517
+#: orbis/cli/commands/workflow.py:545
 msgid "✔ Onaylandı: "
 msgstr "✔ Approved: "
 
-#: orbis/cli/commands/workflow.py:708
+#: orbis/cli/commands/workflow.py:736
 #: orbis/cli/render/preview.py:39
 msgid "{n} sn"
 msgstr "{n} s"
@@ -1950,15 +1977,15 @@ msgstr "{n} s"
 msgid "--input ad=değer biçiminde olmalı: {item!r}"
 msgstr "--input must have the form name=value: {item!r}"
 
-#: orbis/cli/commands/workflow.py:284
+#: orbis/cli/commands/workflow.py:292
 msgid "  komut: {argv}"
 msgstr "  command: {argv}"
 
-#: orbis/cli/commands/workflow.py:300
+#: orbis/cli/commands/workflow.py:308
 msgid "  Onaylamak için '{STRONG_CONFIRM}' yazın"
 msgstr "  Type '{STRONG_CONFIRM}' to approve"
 
-#: orbis/cli/commands/workflow.py:392
+#: orbis/cli/commands/workflow.py:420
 msgid "Onay için: orbis workflow approve {short_id} <görev|adım> [--all]"
 msgstr "To approve: orbis workflow approve {short_id} <task|step> [--all]"
 
@@ -1975,7 +2002,7 @@ msgid "her {for_each} öğesi"
 msgstr "each {for_each} item"
 
 #: orbis/cli/commands/workflow.py:166
-#: orbis/cli/commands/workflow.py:457
+#: orbis/cli/commands/workflow.py:485
 #: orbis/core/services/actions.py:184
 msgid "✖ Kapsam: {name}={value} reddedildi ({reasons})"
 msgstr "✖ Scope: {name}={value} denied ({reasons})"
@@ -1984,11 +2011,15 @@ msgstr "✖ Scope: {name}={value} denied ({reasons})"
 msgid "✔ {id} v{version}: {v2} adım, doğrulama geçti"
 msgstr "✔ {id} v{version}: {v2} steps, validation passed"
 
-#: orbis/cli/commands/workflow.py:289
+#: orbis/cli/commands/workflow.py:297
 msgid "  kapsam: {mark} {target} ({reason})"
 msgstr "  scope: {mark} {target} ({reason})"
 
-#: orbis/cli/commands/workflow.py:318
+#: orbis/cli/commands/workflow.py:335
+msgid "  Geçersiz yanıt: {answer!r}. Şunlardan birini yazın: {keys}"
+msgstr "  Invalid answer: {answer!r}. Type one of: {keys}"
+
+#: orbis/cli/commands/workflow.py:346
 #: orbis/tui/actions/workflow.py:190
 msgid ""
 "  y=yeniden dene, a=atla, d=workflow'u durdur, Enter=on_failure politikası"
@@ -1998,11 +2029,11 @@ msgstr "  y=retry, a=skip, d=stop the workflow, Enter=on_failure policy"
 msgid ", her {each} öğesi için"
 msgstr ", for each {each} item"
 
-#: orbis/cli/commands/workflow.py:621
+#: orbis/cli/commands/workflow.py:649
 msgid "    kapsam: {mark} {target} ({reason})"
 msgstr "    scope: {mark} {target} ({reason})"
 
-#: orbis/cli/commands/workflow.py:308
+#: orbis/cli/commands/workflow.py:326
 msgid "  Çalıştırılsın mı? ({choices})"
 msgstr "  Run it? ({choices})"
 
@@ -2802,7 +2833,7 @@ msgid ""
 msgstr ""
 "Pass --wordlist <path> or: orbis config set wordlists.web.standard <path>"
 
-#: orbis/core/services/scan.py:923
+#: orbis/core/services/scan.py:951
 msgid ""
 "Araç sürümü tespit edilemedi — beklenen araç olmayabilir (orbis doctor)."
 msgstr ""
@@ -2840,11 +2871,11 @@ msgstr "{tool_id} does not support import."
 msgid "İçe aktarılacak dosya geçersiz: {src}"
 msgstr "Invalid file to import: {src}"
 
-#: orbis/core/services/scan.py:917
+#: orbis/core/services/scan.py:945
 msgid "{exe} kurulu değil (orbis doctor)."
 msgstr "{exe} is not installed (orbis doctor)."
 
-#: orbis/core/services/scan.py:932
+#: orbis/core/services/scan.py:960
 msgid "{exe} {version} desteklenen aralık dışında ({supported})."
 msgstr "{exe} {version} is outside the supported range ({supported})."
 
@@ -2866,7 +2897,7 @@ msgstr ""
 msgid "Dosya bulunamadı: {source}"
 msgstr "File not found: {source}"
 
-#: orbis/core/services/scan.py:925
+#: orbis/core/services/scan.py:953
 msgid "{exe}: {message} (orbis doctor)."
 msgstr "{exe}: {message} (orbis doctor)."
 

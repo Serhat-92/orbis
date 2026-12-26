@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, cast
 from rich.text import Text
 from textual._context import NoActiveAppError
 from textual.containers import Vertical
+from textual.widget import Widget
 from textual.widgets import DataTable
 
 from orbis.core.exceptions import OrbisError
@@ -80,8 +81,14 @@ class Pane(Vertical):
             return
         for widget in self.query("DataTable, Tree"):
             if getattr(widget, "show_cursor", True) and widget.can_focus:
-                widget.focus()
+                # Odak kuyrukta verilir; sekme o arada değiştiyse gizli tabloya odak verilmez.
+                self.app.call_later(self._focus_if_shown, widget)
                 return
+
+    def _focus_if_shown(self, widget: Widget) -> None:
+        shown = all(n.display for n in self.ancestors_with_self if isinstance(n, Widget))
+        if self.is_attached and shown:
+            widget.screen.set_focus(widget)
 
     @property
     def controller(self) -> Controller:

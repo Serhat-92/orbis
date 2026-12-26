@@ -11,19 +11,19 @@ English: [Outside contributor trial](en/contributor-trial.md)
 
 1. **Temiz bir makinede** (ya da yeni bir kullanıcı hesabında / sanal makinede) Linux,
    Python 3.12+, Docker ve `git` olsun.
-2. orbis'i **PyPI'deki sürüm adayından** kurun (kaynak koddan değil):
+2. orbis'i **PyPI'deki kararlı sürümden** kurun (kaynak koddan değil):
 
    ```bash
    python3 -m venv ~/orbis-trial && . ~/orbis-trial/bin/activate
-   pip install --pre "orbis-recon==1.0.0rc6"
-   orbis --version                     # orbis 1.0.0rc6
+   pip install "orbis-recon==1.0.0"
+   orbis --version                     # orbis 1.0.0
    ```
 
 3. Şablon, laboratuvar ve belgeler için depoyu aynı sürümün etiketinden klonlayın ama
    **`src/` altına bakmayın ve dokunmayın**:
 
    ```bash
-   git clone --branch v1.0.0rc6 https://github.com/Serhat-92/orbis orbis-src
+   git clone --branch v1.0.0 https://github.com/Serhat-92/orbis orbis-src
    export ORBIS_TEMPLATE="$PWD/orbis-src/templates/plugin"
    ```
 
@@ -101,16 +101,15 @@ bildirimin düzeltmeleri ayrı küçük PR'lar olur. `plugin_api` ve `orbis.sdk`
 CI'daki rehber yürüyüşü ve iki topluluk adaptörü, çekirdeğe dokunmadan adaptör yazmanın teknik
 olarak mümkün olduğunu gösterir. Harici katkının yerini tutmaz.
 
-**Bu sayfanın denetimi (2026-12-26):** adımlar temiz bir ortamda (yeni venv, geçici ev dizini)
-PyPI'deki `orbis-recon 1.0.0rc6` ile yürütüldü: kurulum ve `orbis --version`,
-`git clone --branch v1.0.0rc6`, şablon kopyalama ve `rename.py`,
+**Bu sayfanın denetimi (2026-12-27):** adımlar temiz bir ortamda (yeni venv, geçici ev dizini)
+PyPI'deki `orbis-recon 1.0.0` ile yürütüldü: kurulum ve `orbis --version`,
+`git clone --branch v1.0.0`, Docker lab (4. adım; `web-static`
+`http://127.0.0.1:18080/`'de yanıt veriyor), şablon kopyalama ve `rename.py`,
 `orbis plugin test . --verified` (SDK001–SDK015), şablonun testleri, `orbis plugin install`,
 `plugin list` (`yüklendi`), şablonun sahte aracıyla `http://127.0.0.1:18080/` taraması
-(`COMPLETED`), `assets show`, `assets list` ve `findings list`. Docker lab (4. adım) rc6 ile
-yeniden başlatılmadı: 2026-12-23'te `1.0.0rc4` ile denetlendi (`web-static`
-`http://127.0.0.1:18080/`'de yanıt verdi) ve `lab/` o günden beri değişmedi. **Denetlenmedi:**
+(`COMPLETED`), `assets show`, `assets list` ve `findings list`. **Denetlenmedi:**
 6. adım, gerçek araç için adaptör ve onunla tarama; denemenin görevi budur. Notlar:
-`git clone --branch v1.0.0rc6` "uyarı: refs/tags/v1.0.0rc6 … bir işleme değil!" yazar; imzalı
+`git clone --branch v1.0.0` "uyarı: refs/tags/v1.0.0 … bir işleme değil!" yazar; imzalı
 (açıklamalı) etiketlerde bu normaldir ve doğru commit'e geçilir. Yayından sonraki birkaç dakika
 PyPI yeni sürümü henüz listelemeyebilir; bekleyip `pip install`'ı yineleyin. `rename.py` çıktısı
 yalnızca Türkçedir.

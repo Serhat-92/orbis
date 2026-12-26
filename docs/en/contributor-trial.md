@@ -12,19 +12,19 @@ Türkçe: [Harici katkıcı denemesi](../contributor-trial.md)
 
 1. On a **clean machine** (or a new user account / virtual machine): Linux, Python 3.12+,
    Docker and `git`.
-2. Install orbis **from the release candidate on PyPI** (not from the source code):
+2. Install orbis **from the stable release on PyPI** (not from the source code):
 
    ```bash
    python3 -m venv ~/orbis-trial && . ~/orbis-trial/bin/activate
-   pip install --pre "orbis-recon==1.0.0rc6"
-   orbis --version                     # orbis 1.0.0rc6
+   pip install "orbis-recon==1.0.0"
+   orbis --version                     # orbis 1.0.0
    ```
 
 3. Clone the repository at the tag of the same version, for the template, the lab and the
    documentation, but **do not look into or change anything under `src/`**:
 
    ```bash
-   git clone --branch v1.0.0rc6 https://github.com/Serhat-92/orbis orbis-src
+   git clone --branch v1.0.0 https://github.com/Serhat-92/orbis orbis-src
    export ORBIS_TEMPLATE="$PWD/orbis-src/templates/plugin"
    ```
 
@@ -103,16 +103,15 @@ trial closes it. Fixes from feedback come as separate small PRs. The `plugin_api
 The guide walk in CI and the two community adapters show that writing an adapter without
 touching the core is technically possible. They do not replace an outside contribution.
 
-**Check of this page (2026-12-26):** the steps were walked in a clean environment (a new venv,
-a temporary home folder) with `orbis-recon 1.0.0rc6` from PyPI: install and `orbis --version`,
-`git clone --branch v1.0.0rc6`, copying the template and `rename.py`,
+**Check of this page (2026-12-27):** the steps were walked in a clean environment (a new venv,
+a temporary home folder) with `orbis-recon 1.0.0` from PyPI: install and `orbis --version`,
+`git clone --branch v1.0.0`, the Docker lab (step 4; `web-static` answers on
+`http://127.0.0.1:18080/`), copying the template and `rename.py`,
 `orbis plugin test . --verified` (SDK001–SDK015), the template's tests, `orbis plugin install`,
 `plugin list` (`loaded`), a scan of `http://127.0.0.1:18080/` with the template's fake tool
-(`COMPLETED`), `assets show`, `assets list` and `findings list`. The Docker lab (step 4) was not
-started again with rc6: it was checked on 2026-12-23 with `1.0.0rc4` (`web-static` answered on
-`http://127.0.0.1:18080/`), and `lab/` has not changed since. **Not checked:** step 6, an
+(`COMPLETED`), `assets show`, `assets list` and `findings list`. **Not checked:** step 6, an
 adapter for the real tool and a scan with it; that is the task of the trial. Notes:
-`git clone --branch v1.0.0rc6` prints "warning: refs/tags/v1.0.0rc6 … is not a commit!"; this
+`git clone --branch v1.0.0` prints "warning: refs/tags/v1.0.0 … is not a commit!"; this
 is normal for a signed (annotated) tag and the right commit is checked out. For a few minutes
 after a release, PyPI may not list the new version yet; wait and run `pip install` again. The
 output of `rename.py` is in Turkish only.

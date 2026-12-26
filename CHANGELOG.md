@@ -4,6 +4,82 @@ Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/), sürümleme [Se
 
 ## [Unreleased]
 
+## [1.0.0rc6] - 2026-12-26
+
+### Changed (rapor: varsayılan ad `report-<zaman>` (B-10))
+- **Davranış değişikliği:** `orbis report generate` `--name` verilmeden çalışınca rapor artık
+  `reports/report-<UTC zaman>.<biçim>` olarak yazılır (önceden `rapor-<zaman>`); arayüz
+  dilinden bağımsız. Önceki adlara bakan betikler güncellenmeli. Eski raporların adı
+  değişmez. `--name` yardımı, `docs/reports.md` ve CLI başvurusu (tr+en) güncellendi.
+
+### Fixed (workflow: onay tuşları arayüz dilinde (B-01))
+- İngilizce arayüzde workflow onay istemi "e=yes, t=…, h=no" gösteriyordu ve `y` sessizce
+  "hayır" sayılıyordu. Tuşlar artık arayüz dilini izler: İngilizcede `y`/`a`/`n`/`l`, Türkçede
+  `e`/`t`/`h`/`s`. Geçersiz bir yanıtta (öteki dilin tuşu dahil) istem yeniden sorulur;
+  Enter önceki gibi "hayır"dır. `docs/workflows.md` ve hızlı başlangıç (tr+en) güncellendi.
+
+### Fixed (CLI: boş seçenek değeri reddedilir (B-05))
+- `--ports ""` yok sayılıyor ve profilin portları (ör. `--top-ports 1000`) taranıyordu. Artık
+  E1001 ile reddedilir (`--ports cannot be empty.`); yalnızca boşluk da aynı.
+- Aynı kalıp (boş değer = verilmemiş) şu seçeneklerde de vardı, hepsi reddedilir:
+  - `scan … --raw-args ""` (E1000) ve `--timeout 0` (E1000; önceden profilin süresi kullanılıyordu);
+  - `scope add` / `scope candidates accept --tests ""` (veya `","`): önceden **tüm test türlerini,
+    müdahaleci dahil,** veriyordu; artık kullanım hatası (çıkış 2), kural eklenmez;
+  - `report generate --name ""` (E1008; önceden varsayılan ad), `replay run --parser ""`
+    (E5002; önceden taramanın parser'ı) ve `assets suggestions accept --canonical ""` (E1014;
+    önceden öneride A).
+- Değişmeyenler: TUI formlarında boş alan "varsayılan" anlamını korur; `--note ""` not
+  yazmamakla aynıdır.
+
+### Fixed (test: bulgu ayrıntısı)
+- `test_findings_selection_loads_history` seçimi gerçekten denetler: `F-0002` ve
+  `false_positive` bulgu tablosunda zaten göründüğü için ekran metnine dayalı bekleme seçimden
+  önce geçiyordu; CI'da ardından alınan ekran görüntüsü tablo yeniden doldurulurken boş çıktı.
+  Test artık ayrıntı alanını bekler ve denetler (seçim yapılmazsa açık iletiyle başarısız olur).
+  Yalnızca test; ürün kodu değişmedi.
+
+### Fixed (history: risk her zaman şemaya uyar (B-03))
+- Komutu kurulamadan reddedilen tarama (bilinmeyen profil, yasak ham argüman) `risk` alanını
+  boş (`""`) yazıyordu; `orbis --json history` çıktısı `cli-history` şemasındaki enum'a
+  uymuyordu. Şema değişmedi; artık gerçek risk yazılır: profilin riski, ham argümanların
+  manifestteki yükseltmeleriyle (ör. `standard` + `-A` → `active`); bilinmeyen profilde aracın
+  manifest riski.
+- Eski workspace'lerde kayıtlı `""` değerleri `--json` çıktısında saklanan araç ve profilden
+  hesaplanır (veritabanı değişmez); araç artık kurulu değilse "bilinmiyor" anlamında
+  `intrusive`. `docs/stability.md` (tr+en) bunu bir cümleyle yazar.
+- Yeni test (`tests/unit/test_cli_json_states.py`): tamamlanan, zaman aşımına uğrayan,
+  reddedilen, vazgeçilen ve içe aktarılan taramalar, onay bekleyen workflow görevleri ve eski
+  `""` kayıtlarıyla her tarama durumu; 8 `--json` komutunun hepsi şemaya göre doğrulanır.
+
+### Fixed (önizleme: hedef açıklaması kapsam kararını söyler (B-06))
+- Kapsamca reddedilen hedefin parametre açıklaması da "Hedef (kapsam kontrolünden geçti)"
+  diyordu: metni adaptör, kapsam kararından habersiz yazıyordu. Artık çekirdek metni bu
+  önizlemenin kararına bağlar: izinli hedefte önceki metin, reddedilende
+  `Hedef (kapsam dışı: <neden>; çalıştırılmaz)` / `Target (out of scope: <reason>; will not run)`.
+  CLI, TUI ve `--json` önizlemesinin `explanations` alanı aynı metni gösterir.
+- Yerleşik adaptörlerin kendi metni yansız `Hedef`; plugin adaptörlerinin hedef açıklamaları
+  da çekirdekçe karara bağlanır (`orbis.sdk` değişmedi).
+
+### Fixed (TUI: sekme kendiliğinden geri dönmez (R16))
+- Bir sekmeye geçince arayüz nadiren önceki sekmeye (ör. Dashboard) geri dönüyordu; ardından
+  basılan tuşlar yanlış ekrana gidiyordu. Neden: Textual sekme etkinleşme ve odak iletilerini
+  geç gönderebiliyor; bırakılan sekmenin geç iletisi odağı oraya veriyor, Textual da odağı
+  izleyip sekmeyi değiştiriyordu. Artık etkin olmayan sekmenin iletisi işlenmez, gizli
+  sekmeye odak verilmez ve sekmeyi yalnızca kullanıcı değiştirir. CI'da ara sıra görülen
+  `test_scan_detail_command_is_masked` zaman aşımının nedeni buydu.
+
+### Docs (belgeler: iç deneme geri bildirimi (tr+en))
+- Hızlı başlangıç: TUI satırı formun `ctrl+s` ile gönderildiğini yazar (`Scans: n → ctrl+s →
+  önizleme → y`, `Reports: n → ctrl+s`) (B-11); lab'ın bütün dinleyicileri tabloda
+  (`127.0.0.1:{18080,12222,18443,15353}`, `127.0.0.2:{18443,18444}`) ve sayfanın yalnızca
+  ilk ikisini taradığı (K-05).
+- Plugin rehberi: `self.jsonl()` ve `self.json()` imzaları, döndürdükleri ve bozuk girdide
+  davranışları (uyarı + `PARTIAL` / `ValueError`), örnekle (E-02); `consumes`, `produces`,
+  `capabilities` ve `coverage.check` için v1.0'da bilinen değerler ve çekirdeğin onlarla ne
+  yaptığı (E-01; şemaya enum eklenmedi).
+- Plugin şablonu: `pyproject.toml` yorumu SDK001–SDK015 (E-07).
+- Yol haritası: 1.0'a alınmayan iç deneme bulguları v1.1 adayı.
+
 ## [1.0.0rc5] - 2026-12-23
 
 ### Fixed (TUI: odak)

@@ -194,3 +194,11 @@ def test_rc5_section_carries_the_tui_fix_and_closure_docs() -> None:
     m = re.search(r"^## \[1\.0\.0rc5\] - \d{4}-\d{2}-\d{2}\n(.*?)^## \[", text, re.S | re.M)
     assert m is not None
     assert "### Fixed (TUI: odak)" in m[1] and "### Docs (v1.0 kapanış belgeleri)" in m[1]
+
+
+def test_rc6_section_carries_every_trial_fix() -> None:
+    text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    m = re.search(r"^## \[1\.0\.0rc6\] - \d{4}-\d{2}-\d{2}\n(.*?)^## \[", text, re.S | re.M)
+    assert m is not None
+    for item in ("(B-01)", "(B-03)", "(B-05)", "(B-06)", "(B-10)", "(B-11)", "sekme kendiliğinden"):
+        assert item in m[1], item

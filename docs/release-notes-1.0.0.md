@@ -1,6 +1,6 @@
 # orbis 1.0.0 — release notes (DRAFT)
 
-> **Draft, not released.** The version is still `1.0.0rc5`. This text moves into the
+> **Draft, not released.** The version is still `1.0.0rc6`. This text moves into the
 > CHANGELOG `[1.0.0]` section in the "release: 1.0.0" PR (`release/1.0.0` branch, after
 > `scripts/changelog.py build`), after the maintainer decides to ship.
 > **Choose one of the two variants** in "Outside contributor check" and delete the other.
@@ -57,7 +57,15 @@ Details and the tests that guard them: [stability promise](en/stability.md).
   of rule findings that stayed in Turkish are translated. `--json` output and reports are
   unchanged.
 - **TUI:** a late tab-activation event no longer moves the keyboard focus away from the field
-  you chose in the same tab.
+  you chose in the same tab, and no longer takes you back to the tab you just left (1.0.0rc6).
+- **Fixes from an internal trial (1.0.0rc6):**
+  - An empty option value is refused instead of being treated as "not given". Before,
+    `--ports ""` scanned the profile's ports, and `scope add --tests ""` allowed every test
+    type, including intrusive ones.
+  - Workflow approval keys follow the interface language (`y`/`a`/`n`/`l` in English); an
+    invalid answer asks again instead of counting as "no".
+  - `orbis --json history` always gives a risk level from the schema, also for refused scans.
+  - The preview of a refused target says that it is out of scope and why.
 
 ## Breaking changes since 0.6.0
 
@@ -69,6 +77,8 @@ Details and the tests that guard them: [stability promise](en/stability.md).
   - Timestamps in the JSON report are explicit UTC.
   - `workflow status` (list) gives `workflow` as `id@version`, like the single view.
   - A missing `reason` is `null`, not `""`.
+- **Default report name (1.0.0rc6):** without `--name`, `orbis report generate` writes
+  `reports/report-<UTC time>.<format>` (it was `rapor-<time>`). Existing reports keep their name.
 
 - **nmap: no NSE in raw arguments.** `--script` and its relatives, `-sC` and `-A` are refused as
   raw arguments, because NSE scripts can connect to hosts that did not pass the scope decision
@@ -106,7 +116,8 @@ still missing. The trial is open: [contributor-trial.md](en/contributor-trial.md
 - Reports and some `orbis diff` texts are in Turkish only.
 - Only Linux is tested.
 - The optional local AI module is not part of 1.0 (decision of 2026-12-16; ADR-014 draft).
-- Some TUI tests fail rarely under load (R16); the product is not affected.
+- Some TUI tests have failed rarely in CI (R16). Two causes were product bugs and are fixed; at
+  least one rare failure is still unexplained.
 - The `deep` profile's NSE selection relies on the `script.db` of the nmap you installed: a
   script added by hand or tagged with the wrong category is not caught.
 - The core has no intrusive raw-argument path any more (NSE was the only one); intrusive scans
@@ -127,5 +138,8 @@ ve taahhütten önce yapılan `--json` düzeltmeleri; nmap'te ham argümanda NSE
 profili sabit bir betik seçimiyle çalışır). Sürüm öncesi denetimin güvenlik düzeltmeleri (rc3):
 yasak bayrağın tire sayısı ya da önekle aşılamaması, nmap `--proxies`/`--dns-servers` yasağı,
 dışlanmış IP'ye çözülen adın her test türünde reddi. rc4: İngilizce arayüz düzeltmeleri.
+rc6 (iç deneme): boş seçenek değerinin reddi, arayüz dilinde onay tuşları, `history`'de her zaman
+geçerli risk, reddedilen hedefin açıklaması, TUI'de sekmenin kendiliğinden geri dönmemesi;
+varsayılan rapor adı artık `report-<UTC zaman>`.
 Harici katkıcı doğrulaması için yukarıdaki iki
 varyanttan biri seçilir. Bilinen sınırlar yukarıdaki listede.

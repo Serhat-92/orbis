@@ -257,6 +257,59 @@ async def test_late_tab_activation_does_not_steal_focus_within_the_tab(
         assert tui.focused is tui.query_one("#candidates", DataTable)
 
 
+async def test_late_activation_of_another_tab_does_not_switch_back(rich: Application) -> None:
+    """R16 (CI, test_scan_detail_command_is_masked): önceki sekmenin geç gelen etkinleşme iletisi
+    odağı o sekmenin tablosuna veriyor, Textual da odağı izleyip sekmeyi geri değiştiriyordu
+    (CI son durumu: ``sekme=dashboard odak=DataTable#suggestions``)."""
+    from textual.widgets import TabbedContent
+
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "s")
+        table = tui.query_one("#scans-table", DataTable)
+        await focus(tui, pilot, table)
+        tabs = tui.query_one(TabbedContent)
+        tabs.post_message(
+            TabbedContent.TabActivated(tabbed_content=tabs, tab=tabs.get_tab("dashboard"))
+        )
+        await settle(tui, pilot)
+        assert (tui.active_tab, tui.focused) == ("scans", table)
+
+
+async def test_quick_tab_switches_end_on_the_last_tab(rich: Application) -> None:
+    """Arada bekleme olmadan iki sekme değişimi: son istenen sekme açık ve odak onda kalır."""
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await settle(tui, pilot)
+        for first, last, table_id in (
+            ("assets", "scans", "#scans-table"),
+            ("scans", "findings", "#findings-table"),
+        ):
+            tui.action_show_tab(first)
+            tui.action_show_tab(last)
+            await settle(tui, pilot)
+            assert tui.active_tab == last
+            assert tui.focused is tui.query_one(table_id, DataTable)
+
+
+async def test_late_focus_in_a_left_tab_does_not_switch_back(rich: Application) -> None:
+    """Odak ``call_later`` ile verilir: sekme o arada değişirse, bırakılan sekmedeki odak
+    kullanıcıyı geri götürmez; sekmeyi yalnızca kullanıcı değiştirir."""
+    tui = OrbisApp(rich)
+    async with tui.run_test(size=SIZE) as pilot:
+        await open_tab(tui, pilot, "s")
+        await open_tab(tui, pilot, "d")
+        for _ in range(10):
+            tui.set_focus(None)
+            tui.pane("dashboard").focus_main()  # odak kuyrukta
+            tui.action_show_tab("scans")
+            await settle(tui, pilot)
+            assert tui.active_tab == "scans"
+            assert tui.focused is tui.query_one("#scans-table", DataTable)
+            await open_tab(tui, pilot, "d")
+            assert tui.active_tab == "dashboard"
+
+
 async def test_settings_opens_another_workspace_in_session(
     rich: Application, isolated_home: Path
 ) -> None:

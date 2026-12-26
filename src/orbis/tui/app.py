@@ -54,6 +54,17 @@ DATA_EVENTS = (
 )
 
 
+class Tabs(TabbedContent):
+    """Sekmeyi yalnızca kullanıcı değiştirir (tuş, fare); odak değiştirmez.
+
+    Textual, bir sekmedeki widget odak alınca o sekmeye geçer. Odak iletisi geç işlenirse
+    kullanıcı çoktan başka sekmeye geçmiş olabilir ve geri atılırdı (R16)."""
+
+    def on_tab_pane_focused(self, event: TabPane.Focused) -> None:
+        event.stop()
+        event.prevent_default()
+
+
 class OrbisApp(Controller, App[None]):
     TITLE = "orbis"
     CSS = """
@@ -79,7 +90,7 @@ class OrbisApp(Controller, App[None]):
     # ------------------------------------------------------------------ yerleşim
     def compose(self) -> ComposeResult:
         yield TopBar(id="topbar")
-        with TabbedContent(initial="dashboard", id="tabs"):
+        with Tabs(initial="dashboard", id="tabs"):
             for tab, _key, label, pane in TABS:
                 # Etiket düz metin: "[D]" markup olarak yorumlanıp harf kaybolmasın
                 with TabPane(Content(label), id=tab):
@@ -158,6 +169,10 @@ class OrbisApp(Controller, App[None]):
         # yapılacak iş de yok. CI'da kapanışta NoMatches ile uygulama çöktü.
         pane = next(iter(self.query(f"#pane-{tab}").results(Pane)), None)
         if pane is None:
+            return
+        # İleti geç gelebilir: sekme artık etkin değilse işlenmez. Yoksa odak bırakılan sekmeye
+        # veriliyor, kullanıcı oraya geri dönüyordu (R16; CI: sekme=dashboard).
+        if tab != event.tabbed_content.active:
             return
         if not pane.loaded:
             pane.reload()

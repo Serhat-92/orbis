@@ -220,7 +220,7 @@ class ManifestAdapter:
         while i < len(argv):
             tok = argv[i]
             if after_sep or tok in targets:
-                out.append(ParamExplanation(tok, _("Hedef (kapsam kontrolünden geçti)"), None))
+                out.append(ParamExplanation(tok, _("Hedef"), None))  # kapsam kararı: çekirdek
                 i += 1
                 continue
             if tok == "--":

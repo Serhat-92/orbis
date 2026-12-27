@@ -14,9 +14,9 @@
     @keyframes spin      { to { transform: rotate(360deg); } }
     @keyframes spin-back { to { transform: rotate(-360deg); } }
     @keyframes lock {
-      0%      { transform: scale(1.32); opacity: 0.5; }
-      9%      { transform: scale(0.94); opacity: 1; }
-      14%, 100% { transform: scale(1); opacity: 1; }
+      0%      { transform: scale(1.32); }
+      9%      { transform: scale(0.94); }
+      14%, 100% { transform: scale(1); }
     }
     @keyframes tick {
       0%  { opacity: 0; }

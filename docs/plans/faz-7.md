@@ -349,7 +349,7 @@ kurulum sayfasındaki klonlama/`pip install` (yürüyüş wheel'i kendisi kurar)
 **Durum: açık, karşılanmadı.** Süre 2026-12-20 → 2027-01-03 idi (karar 2026-12-20). Bakımcı
 2026-12-27'de süre dolmadan 1.0.0'ı çıkarma kararı aldı; o güne kadar harici geri bildirim gelmedi.
 Yapay zekâ ile yapılan iç deneme (düzeltmeleri rc6'da) harici doğrulama sayılmaz.
-Deneme belgesi PyPI'deki `1.0.0rc2` için güncel ve temiz ortamda adım adım denetlendi
+Deneme belgesi PyPI'deki `1.0.0` için güncel ve temiz ortamda adım adım denetlendi
 ([contributor-trial.md](../contributor-trial.md), [English](../en/contributor-trial.md)).
 Süre içinde geri bildirim gelirse düzeltmeler ayrı küçük PR'lar olur; gelmezse bakımcının
 "süre doldu, A ile çık" kararıyla v1.0.0 bu madde **karşılanmadı** olarak kaydedilip çıkar.
@@ -367,8 +367,13 @@ değiştirilmez.
 
 ### 9. `faz-7/closure` — v1.0.0
 
-**Durum: ◐ "release: 1.0.0" PR'ı; etiket ve yayın bakımcıda.** Bakımcı 2026-12-27'de "1.0.0
-çıkıyoruz" dedi. Son aday `1.0.0rc6`; ondan sonra ürün kodu değişmedi (yalnızca sürüm numarası).
+**Durum: ✔ yayımlandı (2026-12-27).** [#131](https://github.com/Serhat-92/orbis/pull/131); PyPI'de [1.0.0](https://pypi.org/project/orbis-recon/1.0.0/). Son aday `1.0.0rc6`; ondan sonra ürün
+kodu değişmedi (yalnızca sürüm numarası). Harici katkıcı maddesi karşılanmadı (dal G açık).
+- **Etiket düzeltmesi:** `v1.0.0` önce birleştirmeden önceki commit'e atıldı. `release.yml`'in
+  `verify` işi durdurdu, hiçbir şey yayımlanmadı. Bakımcı `etiket-koruma` ruleset'ini geçici
+  olarak kapatıp etiketi doğru commit'e (`3fb39b5`) yeniden attı ve ruleset'i yeniden açtı.
+- **Elle doğrulama:** `verify-pypi` işi kararlı sürümde atlandı. Dosya özetleri, attestation,
+  temiz kurulum ve `release_smoke.sh` elle çalıştırıldı ve geçti.
 
 | 16.3 / dal 9 maddesi | Durum | Kanıt |
 |---|---|---|
@@ -378,14 +383,14 @@ değiştirilmez.
 | Korelasyon Seviye 3 | ✔ | [#65](https://github.com/Serhat-92/orbis/pull/65) |
 | Performans | ✔ | [#66](https://github.com/Serhat-92/orbis/pull/66) |
 | Kapsamlı dokümantasyon | ✔ | dal 8: [#77](https://github.com/Serhat-92/orbis/pull/77)–[#91](https://github.com/Serhat-92/orbis/pull/91) |
-| Kararlı sürüm ve yayın süreci | ✔ | [#92](https://github.com/Serhat-92/orbis/pull/92), [#95](https://github.com/Serhat-92/orbis/pull/95); `1.0.0rc4`'ün iki dosyasının attestation'ı `Serhat-92/orbis`'e karşı doğrulandı; son aday `1.0.0rc6` (2026-12-26) TestPyPI ve PyPI'de |
+| Kararlı sürüm ve yayın süreci | ✔ | [#92](https://github.com/Serhat-92/orbis/pull/92), [#95](https://github.com/Serhat-92/orbis/pull/95); `1.0.0rc4`'ün iki dosyasının attestation'ı `Serhat-92/orbis`'e karşı doğrulandı; [1.0.0](https://pypi.org/project/orbis-recon/1.0.0/) (2026-12-27) PyPI'de, attestation'ları doğrulandı |
 | İsteğe bağlı yerel AI | kapsam dışı (karar 2026-12-16) | ADR-014 taslağı [#87](https://github.com/Serhat-92/orbis/pull/87) |
 | Faz 6 ilk maddesi: harici katkıyla doğrulama (dal G) | ☐ karşılanmadı | harici geri bildirim gelmedi; deneme açık (yukarıda) |
 | Demo | ✔ | [#108](https://github.com/Serhat-92/orbis/pull/108): `docs/demo.md` v1.0.0rc3 kaydı (PyPI paketi, Docker lab, İngilizce arayüz: deep profili, NSE reddi, Seviye 3, replay) |
 | Risk kaydı | ✔ | `docs/risks.md` başlıkları güncellendi; R16 eklendi |
 | Sürüm notları | ✔ | [CHANGELOG `[1.0.0]`](../../CHANGELOG.md) (varyant B: harici doğrulama yok) |
 | Davranış bildirimi iletişimi | ◐ | geçici yol (Security formu, "Conduct report"); ayrı adres bekleniyor |
-| `v1.0.0` etiketi | ☐ | bakımcı; release PR'ından sonra |
+| `v1.0.0` etiketi | ✔ | imzalı, `3fb39b5` (2026-12-27) |
 
 **"release: 1.0.0" PR'ının listesi (dal `release/1.0.0`):**
 - `pyproject.toml` `version = "1.0.0"`, `src/orbis/__init__.py` `__version__ = "1.0.0"`,

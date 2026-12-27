@@ -38,8 +38,8 @@ Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugi
 | 6 `faz-7/performance` — büyük workspace'ler ([performance.md](performance.md)) | ✔ [#66](https://github.com/Serhat-92/orbis/pull/66) |
 | 7 `faz-7/release-process` — PyPI trusted publishing ve attestation (yayın: bakımcı) | ✔ [#92](https://github.com/Serhat-92/orbis/pull/92); `1.0.0rc1` [TestPyPI](https://test.pypi.org/project/orbis-recon/1.0.0rc1/)'de, attestation doğrulandı ([çalışma](https://github.com/Serhat-92/orbis/actions/runs/50631324610)) |
 | 8 `faz-7/docs` — İngilizce çekirdek belgeler | ✔ [#77](https://github.com/Serhat-92/orbis/pull/77), [#78](https://github.com/Serhat-92/orbis/pull/78), [#79](https://github.com/Serhat-92/orbis/pull/79), [#80](https://github.com/Serhat-92/orbis/pull/80), [#81](https://github.com/Serhat-92/orbis/pull/81), [#82](https://github.com/Serhat-92/orbis/pull/82), [#83](https://github.com/Serhat-92/orbis/pull/83), [#86](https://github.com/Serhat-92/orbis/pull/86), [#87](https://github.com/Serhat-92/orbis/pull/87), [#88](https://github.com/Serhat-92/orbis/pull/88), [#89](https://github.com/Serhat-92/orbis/pull/89), [#90](https://github.com/Serhat-92/orbis/pull/90); kabul kanıtı: [plan](plans/faz-7.md#8-faz-7docs--kapsamlı-dokümantasyon) |
-| G `faz-7/guide-feedback` — harici katkıcı geri bildirimi | karşılanmadı; 1.0.0 harici geri bildirim gelmeden çıkar, deneme açık ([deneme](contributor-trial.md)) |
-| 9 `faz-7/closure` — v1.0.0 | ◐ "release: 1.0.0" PR'ı; etiket ve yayın bakımcıda ([plan](plans/faz-7.md#9-faz-7closure--v100)) |
+| G `faz-7/guide-feedback` — harici katkıcı geri bildirimi | karşılanmadı; 1.0.0 harici geri bildirim gelmeden çıktı, deneme açık ([deneme](contributor-trial.md)) |
+| 9 `faz-7/closure` — v1.0.0 | ✔ [#131](https://github.com/Serhat-92/orbis/pull/131); PyPI'de [1.0.0](https://pypi.org/project/orbis-recon/1.0.0/) (2026-12-27) ([plan](plans/faz-7.md#9-faz-7closure--v100)) |
 
 ### v1.1 adayları (kod yok)
 
@@ -48,6 +48,8 @@ Plan: [plans/faz-7.md](plans/faz-7.md). Kararlar (2026-12-16): yerel AI ve plugi
   sınır olarak kalır: raporlar ve bazı `orbis diff` metinleri yalnızca Türkçe), B-04, B-07,
   B-08, B-09, B-12, B-13, E-03–E-06, E-08, K-01–K-04, K-06. 1.0.0rc6'da düzeltilenler: B-01,
   B-03, B-05, B-06, B-10 (kod); B-11, K-05, E-01, E-02, E-07 (belge).
+- **İngilizce arayüzde Türkçe kalan workflow metinleri:** bazı tablo başlıkları ve durum
+  açıklamaları (ör. `ADIM`, `onay bekliyor`; 1.0.0'da bilinen sınır).
 - **nmap NSE izin listesi:** ham argümanda yalnızca tek tek incelenmiş betik **adları** (ör.
   `--script http-headers`); kategori, joker karakter, mantıksal ifade ve dosya yolu kabul
   edilmez. Her ad için kapsam dışına bağlanmadığı ve hedef eklemediği kaynak koddan doğrulanır.

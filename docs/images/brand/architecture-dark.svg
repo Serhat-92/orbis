@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 770" width="900" height="770" role="img" aria-label="orbis flow: scope, preview, run, observations, inventory, report">
+  <title>How a scan flows through orbis</title>
+  <rect width="900" height="770" rx="14" fill="#0B1120"/>
+  <g>
+    <rect x="56" y="56" width="652" height="88" rx="12"
+          fill="#111C33" stroke="#F59E0B" stroke-width="2"/>
+    <circle cx="100" cy="100" r="21" fill="none" stroke="#F59E0B" stroke-width="2.5"/>
+    <text x="100" y="108" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+          font-size="22" font-weight="700" fill="#F59E0B">1</text>
+    <text x="140" y="93" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="25" font-weight="700"
+          fill="#E2E8F0">Scope</text>
+    <text x="140" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="16.5"
+          fill="#94A3B8">Deny by default; every target is checked first.</text>
+  </g>
+  <g stroke="#1E293B" stroke-width="2.5" fill="none">
+    <path d="M100 144 V 164"/>
+    <path d="M93 157 L100 166 L107 157"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <rect x="56" y="170" width="652" height="88" rx="12"
+          fill="#111C33" stroke="#38BDF8" stroke-width="2"/>
+    <circle cx="100" cy="214" r="21" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+    <text x="100" y="222" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+          font-size="22" font-weight="700" fill="#38BDF8">2</text>
+    <text x="140" y="207" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="25" font-weight="700"
+          fill="#E2E8F0">Preview</text>
+    <text x="140" y="238" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="16.5"
+          fill="#94A3B8">Exact command, parameters, coverage - before it runs.</text>
+  </g>
+  <g stroke="#1E293B" stroke-width="2.5" fill="none">
+    <path d="M100 258 V 278"/>
+    <path d="M93 271 L100 280 L107 271"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <rect x="56" y="284" width="652" height="88" rx="12"
+          fill="#111C33" stroke="#38BDF8" stroke-width="2"/>
+    <circle cx="100" cy="328" r="21" fill="none" stroke="#38BDF8" stroke-width="2.5"/>
+    <text x="100" y="336" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+          font-size="22" font-weight="700" fill="#38BDF8">3</text>
+    <text x="140" y="321" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="25" font-weight="700"
+          fill="#E2E8F0">Run</text>
+    <text x="140" y="352" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="16.5"
+          fill="#94A3B8">No shell. argv tuple, process group, timeout.</text>
+  </g>
+  <g stroke="#1E293B" stroke-width="2.5" fill="none">
+    <path d="M100 372 V 392"/>
+    <path d="M93 385 L100 394 L107 385"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <rect x="56" y="398" width="652" height="88" rx="12"
+          fill="#111C33" stroke="#22D3EE" stroke-width="2"/>
+    <circle cx="100" cy="442" r="21" fill="none" stroke="#22D3EE" stroke-width="2.5"/>
+    <text x="100" y="450" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+          font-size="22" font-weight="700" fill="#22D3EE">4</text>
+    <text x="140" y="435" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="25" font-weight="700"
+          fill="#E2E8F0">Observations</text>
+    <text x="140" y="466" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="16.5"
+          fill="#94A3B8">Tool output becomes immutable facts + raw file.</text>
+  </g>
+  <g stroke="#1E293B" stroke-width="2.5" fill="none">
+    <path d="M100 486 V 506"/>
+    <path d="M93 499 L100 508 L107 499"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <rect x="56" y="512" width="652" height="88" rx="12"
+          fill="#111C33" stroke="#22D3EE" stroke-width="2"/>
+    <circle cx="100" cy="556" r="21" fill="none" stroke="#22D3EE" stroke-width="2.5"/>
+    <text x="100" y="564" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+          font-size="22" font-weight="700" fill="#22D3EE">5</text>
+    <text x="140" y="549" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="25" font-weight="700"
+          fill="#E2E8F0">Inventory</text>
+    <text x="140" y="580" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="16.5"
+          fill="#94A3B8">Hosts, services, endpoints, findings - derived.</text>
+  </g>
+  <g stroke="#1E293B" stroke-width="2.5" fill="none">
+    <path d="M100 600 V 620"/>
+    <path d="M93 613 L100 622 L107 613"
+          stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <g>
+    <rect x="56" y="626" width="652" height="88" rx="12"
+          fill="#111C33" stroke="#34D399" stroke-width="2"/>
+    <circle cx="100" cy="670" r="21" fill="none" stroke="#34D399" stroke-width="2.5"/>
+    <text x="100" y="678" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+          font-size="22" font-weight="700" fill="#34D399">6</text>
+    <text x="140" y="663" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="25" font-weight="700"
+          fill="#E2E8F0">Report &amp; diff</text>
+    <text x="140" y="694" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="16.5"
+          fill="#94A3B8">HTML / JSON and scope-aware diff; values link back.</text>
+  </g>
+  <g fill="none" stroke="#34D399" stroke-width="2.5" stroke-dasharray="6 6">
+    <path d="M708 670 H 790 V 442 H 708"/>
+  </g>
+  <g stroke="#34D399" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M717 435 L708 442 L717 449"/>
+  </g>
+  <text x="812" y="534" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="16" fill="#34D399"
+        writing-mode="tb" letter-spacing="1">evidence</text>
+  <text x="140" y="748" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" fill="#94A3B8">
+    Every preview and every run is appended to audit.jsonl.</text>
+</svg>

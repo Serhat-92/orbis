@@ -1,207 +1,288 @@
-# orbis
+<div align="center">
 
-> Modüler siber güvenlik keşif ve orkestrasyon platformu — **yalnızca yetkili hedefler için.**
-> PyPI dağıtım adı `orbis-recon`; komut ve Python paketi `orbis`.
->
-> English: [README.md](README.md)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/banner-light.svg">
+  <img alt="orbis — kapsam kontrollü, önizlemeli ve kanıt bağlantılı keşif orkestrasyonu" src="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/banner-dark.svg" width="860">
+</picture>
 
-orbis, güvenlik araçlarını (Nmap, FFUF, WhatWeb, httpx, Gobuster, DNSx) **kapsam kontrollü**,
-**önizlemeli** ve **kanıt bağlantılı** biçimde çalıştıran bir CLI'dır. Her araç çıktısı
-değişmez gözlemlere dönüştürülür; host, servis, endpoint ve bulgu envanteri bu gözlemlerden
-türetilir ve zaman içinde güvenilir biçimde karşılaştırılır.
+**Keşif araçlarınızı öyle çalıştırın ki kapsam dışında hiçbir şey başlamasın, komutu birebir
+görmeden hiçbir şey koşmasın ve her sonuç onu üreten çıktıya kadar izlenebilsin.**
 
-> ⚠ **Sorumlu kullanım.** orbis yalnızca kendi sistemlerinizde, yazılı izinli testlerde,
-> laboratuvar ve CTF ortamlarında kullanılmalıdır. Kapsam yöneticisi bir korkuluktur;
-> yasal izin belgesi değildir. Yetkisiz tarama Türkiye'de TCK md. 243–245 kapsamında suçtur.
-> orbis istismar modülü içermez ve kendi zafiyet imza veritabanını geliştirmez.
+[![PyPI](https://img.shields.io/pypi/v/orbis-recon?color=38BDF8&label=pypi%20orbis-recon)](https://pypi.org/project/orbis-recon/)
+[![Python](https://img.shields.io/pypi/pyversions/orbis-recon?color=38BDF8)](https://pypi.org/project/orbis-recon/)
+[![Lisans](https://img.shields.io/badge/license-Apache--2.0-34D399)](LICENSE)
+[![CI](https://github.com/Serhat-92/orbis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Serhat-92/orbis/actions/workflows/ci.yml)
 
-## Neden orbis?
+[Çalışırken gör](#çalışırken-gör) · [2 dakikada dene](#2-dakikada-dene) ·
+[Farkı ne](#farkı-ne) · [Nasıl çalışır](#nasıl-çalışır) ·
+[Arayüz](#arayüz) · [Belgeler](#belgeler)
 
-Recon araçlarını zincirleyen başka projeler de var; orbis'i ayıran üç şey var. **Önizleme:**
-çalıştırılacak komut, her parametrenin anlamı, kapsam kararı ve kaydedilecek coverage çalışmadan
-önce gösterilir; çalıştırılan komut önizlenenle birebir aynıdır. **Kanıt:** rapordaki her servis,
-endpoint ve bulgu, onu üreten taramaya, ham çıktı dosyasına, dosya içindeki konuma ve maskelenmiş
-komuta kadar izlenebilir. **Kapsam farkında diff:** bir şey yalnızca yeni çalışma onu gerçekten
-kapsadıysa ve bulamadıysa "kaldırıldı" sayılır; dar bir ikinci tarama "doğrulanamadı" der,
-yanlış alarm vermez.
+[English](README.md) · **Türkçe**
 
-## Durum
+</div>
 
-`v1.0.0`, ilk kararlı sürüm. Faz 6 (Plugin ekosistemi): yeni araç adaptörleri çekirdeğe dokunmadan, ayrı paketler
-olarak yazılır ([plugin rehberi](docs/plugin-guide/README.md), şablon `templates/plugin/`,
-`orbis.sdk`, `orbis plugin test` ile 15 sözleşme kuralı). Örnek topluluk adaptörleri:
-[Subfinder](plugins/orbis-subfinder/README.md) ve [Nuclei](plugins/orbis-nuclei/README.md).
-Faz 5'ten `orbis tui` ([docs/tui.md](docs/tui.md)), HTML/JSON rapor
-([docs/reports.md](docs/reports.md)), Türkçe/İngilizce arayüz; Faz 4'ten workflow'lar
-([docs/workflows.md](docs/workflows.md)); Faz 3'ten kapsam farkında diff, adaylar, korelasyon,
-bulgular. Ayrıntı: [docs/roadmap.md](docs/roadmap.md); gerçek araçlarla uçtan uca kayıtlar:
-[docs/demo.md](docs/demo.md). v1.0'dan itibaren neyin kırılmayacağı (SDK, workspace şeması,
-çıkış ve hata kodları, 8 komutun `--json` çıktısı, JSON rapor):
-[docs/stability.md](docs/stability.md).
+> ⚠ **Yalnızca yetkili hedefler için.** orbis'i kendi sistemlerinizde, yazılı izinli testlerde,
+> laboratuvar ve CTF ortamlarında kullanın. Kapsam yöneticisi bir korkuluktur; yasal izin belgesi
+> değildir. Yetkisiz tarama Türkiye'de TCK md. 243–245 kapsamında suçtur. orbis istismar modülü
+> içermez ve kendi zafiyet imza veritabanını geliştirmez.
 
-> **v0.6.0'da kırıcı değişiklik:** harici plugin'ler (`orbis.plugins` entry point'leri) artık
-> **onay verilmeden içe aktarılmaz** (`orbis plugin install <dağıtım>`); manifestteki `trust:`
-> beyanı yok sayılır; uyumsuz `plugin_api` `E2005` ile reddedilir; `orbis plugin list` çıktısı
-> değişti — [CHANGELOG](CHANGELOG.md).
+orbis; Nmap, FFUF, WhatWeb, httpx, Gobuster ve DNSx'i çalıştıran bir komut satırı aracıdır
+(terminal arayüzü de vardır). Her araç çıktısı değişmez gözlemlere dönüşür; host, servis,
+endpoint ve bulgu envanteri bu gözlemlerden türetilir, böylece zaman içinde güvenilir biçimde
+karşılaştırılabilir. PyPI dağıtım adı `orbis-recon`; komut ve Python paketi `orbis`.
 
-## Kurulum
+## Çalışırken gör
 
-> Kararlı sürüm PyPI'de: `pip install orbis-recon`. Kaynaktan da kurulabilir. v1.x boyunca
-> neyin kırılmayacağı: [docs/stability.md](docs/stability.md).
+`127.0.0.1:8000` üzerindeki yerel bir dinleyiciye karşı gerçek bir oturum: kapsam kuralları,
+komut önizlemesi, kanıt bağlantılı varlık ağacı ve kapsam dışı bir hedefin daha hiçbir şey
+çalışmadan reddedilmesi.
+
+![orbis demo: kapsam, önizleme, kanıt, red](https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/orbis-demo.gif)
+
+## 2 dakikada dene
+
+Docker yok, klonlama yok. orbis dış araçları paketlemez; Nmap'i kendi paket yöneticinizden kurun.
 
 ```bash
-git clone https://github.com/Serhat-92/orbis && cd orbis
-uv sync --extra dev            # veya: python -m venv .venv && pip install -e '.[dev]'
-orbis doctor                   # hangi araçlar kurulu, hangi sürüm, yanlış program var mı?
+pipx install orbis-recon          # ya da: pip install orbis-recon
+sudo pacman -S nmap               # apt/dnf/brew install nmap — sisteminize göre
+orbis doctor                      # hangi araçlar kurulu, hangi sürüm, yanlış program var mı?
 ```
 
-Dış araçlar ve wordlist'ler paketlenmez; sistem paket yöneticinizle kurun (`orbis doctor`
-eksikleri ve yanlış programları — ör. Python `httpx` CLI'ı — gösterir). SecLists varsa
-wordlist'ler otomatik bulunur; yoksa: `orbis config set wordlists.web.standard <yol>`.
-
-## 5 dakikada ilk kullanım (yerel laboratuvar)
-
-Depodaki laboratuvar yalnızca `127.0.0.1` üzerinde iki port açar (nginx `18080`, OpenSSH `12222`).
-Adım adım: [docs/quickstart.md](docs/quickstart.md).
+İkinci bir terminalde, kendinize ait bir hedef başlatın — boş bir klasör yeter:
 
 ```bash
-lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait
-
-orbis init lab                                         # workspace + tek seferlik kullanım beyanı
-orbis scope add 127.0.0.1 --tests active-discovery,active-web
-orbis scope add 12222,18080 --kind port                # yalnızca lab portları
-orbis scan services 127.0.0.1 --ports 12222,18080      # önizle → onayla → çalıştır
-orbis suggest                                          # ör. [1] whatweb → http://127.0.0.1:18080/
-orbis suggest run 1
-orbis scan run ffuf http://127.0.0.1:18080/ --wordlist lab/wordlist-small.txt
-orbis assets show 127.0.0.1                            # tek ağaç, her bilginin kaynağı
-orbis findings list
-orbis report generate --format html                    # reports/…html: tek dosya, CSP, JS yok (md, json da var)
+mkdir -p /tmp/orbis-target && cd /tmp/orbis-target
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Aynı akış terminal arayüzünden, yalnızca klavyeyle (`n` yeni, `Enter` seçili satırda eylem,
-`?` tüm kısayollar):
+Birinci terminale dönün:
 
 ```bash
-orbis tui                      # Scans: n → önizleme → y · Dashboard: öneride Enter · Reports: n
-ORBIS_LANG=en orbis tui        # İngilizce arayüz
+orbis init demo --accept-terms                   # --accept-terms sorumlu kullanım beyanını kabul eder
+orbis scope add 127.0.0.1 --tests active-discovery
+orbis scope add 8000 --kind port                 # yalnızca bu port; makinedeki başka hiçbir şey
+orbis scan services 127.0.0.1 --ports 8000       # önizleme → onayınız → çalıştırma
+orbis assets show 127.0.0.1                      # tek ağaç; her bilgi kaynağını gösterir
 ```
 
-Aynı keşif tek komutla, workflow olarak (FFUF adımı onay ister):
+Son komut envanteri kanıtıyla birlikte yazar:
 
-```bash
-orbis workflow run web-recon-basic -i target=127.0.0.1 -i ports=12222,18080
+```text
+127.0.0.1  localhost
+├── İlk: 2026-12-27 12:03  Son: 2026-12-27 12:03
+└── 8000/tcp http  SimpleHTTPServer 0.6
+    └── kaynak: tarama 0001 · nmap · nmap_xml@1 · scans/0001/raw.xml (/nmaprun/host[1]/ports/port[1])
 ```
 
-Port kuralı varken portları açıkça vermeyen bir tarama (`--profile fast` → en yaygın 100 port)
-çalıştırılmadan reddedilir: aynı makinedeki lab dışı servislere dokunmaz.
+Kapsama koymadığınız bir hedefi deneyin — hiçbir şey çalışmaz:
 
-## Değişiklikleri karşılaştırma
+```text
+$ orbis scan services 10.10.10.5 --ports 8000
+  10.10.10.5    Hedef (kapsam dışı: default-deny; çalıştırılmaz)
+✖ Reddedildi: 10.10.10.5: default-deny
+```
 
-Lab'da `/admin` silinip `/secret` eklendikten ve SSH durdurulduktan sonra, Nmap yalnızca 18080'e
-**daha dar** bir profille tekrar çalıştırıldığında ([tam kayıt](docs/demo.md)):
+Sonraki adım: [hızlı başlangıç](docs/quickstart.md) aynı akışı depodaki laboratuvara karşı
+çalıştırır (loopback üzerinde web, SSH, DNS ve TLS hedefleri), WhatWeb ile FFUF'u ekler ve rapor
+yazar.
+
+## Farkı ne
+
+Keşif araçlarını zincirleyen başka projeler de var. orbis'i üç şey ayırır:
+
+| 🔍 Önizleme | 🧾 Kanıt | 🪢 Kapsam farkında diff |
+|---|---|---|
+| Hiçbir şey çalışmadan önce orbis; çalıştırılacak komutu, her parametrenin anlamını, kapsam kararını ve kaydedilecek coverage'ı gösterir. Çalışan komut, gördüğünüz komutun aynısıdır. | Rapordaki her servis, endpoint ve bulgu; onu üreten taramaya, ham çıktı dosyasına, dosya içindeki konuma ve maskelenmiş komuta kadar izlenir. | Bir şey yalnızca yeni çalışma onu gerçekten kapsadıysa ve bulamadıysa "kaldırıldı" sayılır. Dar bir ikinci tarama yanlış alarm vermez; "doğrulanamadı" der. |
+
+Sonuncusu pratikte şöyle görünür. Laboratuvarda `/admin` silindi, `/secret` eklendi ve SSH
+konteyneri durduruldu; ikinci çalışma **yalnızca** 18080 portunu, aynı wordlist ile kapsadı:
 
 ```text
 $ orbis diff --last 2 --changes-only
-Karşılaştırma: tarama 0001+0002+0003 → 0004+0005+0006
+Karşılaştırma: tarama 0001+0003 → 0004+0005
+  STATÜ         VARLIK                               AYRINTI
   NEW           http://127.0.0.1:18080/secret        301
-  CHANGED       http://127.0.0.1:18080/robots.txt    content_length: 51 → 851
+  CHANGED       http://127.0.0.1:18080/robots.txt    content_length: 51 → 128
   REMOVED       http://127.0.0.1:18080/admin         (aynı wordlist ile kontrol edildi, bulunamadı)
   UNVERIFIED    127.0.0.1  tcp/12222                 (yeni çalışma bu portu tamamlanmış olarak kapsamadı)
-Özet: 1 yeni, 1 değişen, 1 kaldırılan, 1 doğrulanamayan, 8 değişmeyen
+Özet: 1 yeni, 1 değişen, 1 kaldırılan, 1 doğrulanamayan, 6 değişmeyen
 ```
 
-SSH gerçekten durduruldu ama ikinci tarama 12222'yi kapsamadı; orbis bunu "kaldırıldı" değil
-"doğrulanamadı" olarak gösterir. Aynı karşılaştırma raporun "Değişiklikler" bölümündedir.
+`/admin` REMOVED, çünkü aynı wordlist onu kontrol etti ve bulamadı. SSH gerçekten durduruldu ama
+ikinci çalışma 12222'yi kapsamadı; orbis bunu "kaldırıldı" değil UNVERIFIED sayar.
 
-## Komutlar (özet)
+## Nasıl çalışır
 
-Tüm komutlar ve seçenekler: [CLI başvurusu](docs/cli-reference.md) ([English](docs/en/cli-reference.md)).
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/architecture-light.svg">
+  <img alt="orbis akışı: kapsam, önizleme, çalıştırma, gözlem, envanter, rapor ve diff" src="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/architecture-dark.svg" width="680">
+</picture>
+</div>
+
+Diyagramdaki kutular İngilizcedir; ayrıntı:
+[mimari genel bakış](docs/en/architecture.md).
+
+## Arayüz
+
+Aynı işi yalnızca klavyeyle: `orbis tui` ([belge](docs/tui.md)). Aşağıdaki görüntüler İngilizce
+arayüzle (`ORBIS_LANG=en`) alınmıştır; Türkçesi için [docs/tui.md](docs/tui.md).
+
+| Assets: envanter ve kaynakları | Scans: komut, çıkış kodu, kanıt dosyaları |
+|---|---|
+| [![orbis TUI assets](https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/tui-en-assets.png)](docs/images/tui-en-assets.png) | [![orbis TUI scans](https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/tui-en-scans.png)](docs/images/tui-en-scans.png) |
+
+`orbis report generate --format html` tek parça, kendi kendine yeten bir HTML dosyası yazar (CSP,
+JavaScript yok; Markdown ve JSON da var). Her bulgu kanıtını taşır: ham çıktı dosyası, dosyadaki
+konum, SHA-256 ve maskelenmiş komut.
+
+![HTML raporda bir bulgu: kanıt dosyası, SHA-256 ve komut](https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/report-evidence.png)
+
+[Rapor belgesi](docs/reports.md) · [örnek rapor](docs/examples/lab-report.html).
+
+## Durum
+
+`v1.0.0` ilk kararlı sürüm. v1.x boyunca neyin kırılmayacağı — SDK, workspace şeması, çıkış ve
+hata kodları, 8 komutun `--json` çıktısı ve JSON rapor — [docs/stability.md](docs/stability.md)
+içinde. Değişiklikler: [CHANGELOG](CHANGELOG.md). Sırada ne var: [yol haritası](docs/roadmap.md).
+
+Yeni araç adaptörleri çekirdeğe dokunmadan, ayrı paketler olarak yazılır
+([plugin rehberi](docs/plugin-guide/README.md), şablon `templates/plugin/`, `orbis.sdk`,
+`orbis plugin test` ile 15 sözleşme kuralı). Örnek adaptörler:
+[Subfinder](plugins/orbis-subfinder/README.md) ve [Nuclei](plugins/orbis-nuclei/README.md).
+
+Arayüz Türkçe ve İngilizcedir (`ORBIS_LANG=en`). HTML/Markdown rapor ve `diff` çıktısındaki bazı
+etiketler v1.0.0'da yalnızca Türkçedir; çeviri sürüyor.
+
+## Belgeler
+
+- [Kurulum](docs/en/install.md) (İngilizce) · [Hızlı başlangıç](docs/quickstart.md) ·
+  [Laboratuvar](docs/en/lab.md) (İngilizce)
+- [CLI başvurusu](docs/cli-reference.md) · [CLI temelleri](docs/cli.md) ·
+  [Terminal arayüzü](docs/tui.md)
+- [Kararlılık sözü](docs/stability.md) · [Yayınlama](docs/releasing.md) ·
+  [Riskler](docs/risks.md)
+- [Plugin rehberi](docs/plugin-guide/README.md) · [Workflow'lar](docs/workflows.md) ·
+  [Raporlar](docs/reports.md) · [Uçtan uca kayıtlar](docs/demo.md)
+
+<details>
+<summary><b>Tüm komutlar</b></summary>
+
+Her komut ve seçenek: [CLI başvurusu](docs/cli-reference.md).
 
 ```bash
-orbis scope check <hedef>                      # karar ve nedeni (hiçbir şey çalıştırmaz)
+orbis scope check <hedef>                      # karar ve gerekçe (hiçbir şey çalıştırmaz)
 orbis scan services <ip> --ports 22,80 --dry-run
 orbis scan web <url> --tool whatweb|httpx
 orbis scan run ffuf|gobuster|dnsx …
-orbis import nmap ./eski-tarama.xml            # platform dışı tarama (origin=import)
+orbis import nmap ./eski-tarama.xml            # orbis dışında yapılmış tarama (origin=import)
 orbis history · orbis assets list [--type service|endpoint|technology] [--limit N --offset M]
 orbis diff 0001 0004 [--type service] [--changes-only] · orbis diff --last 2 [--tool nmap]
-orbis scope candidates [accept|reject <değer>] # keşfedilen, kapsam kararı bekleyen ad/IP'ler
-orbis assets resolve <ip:tcp/port> --attr product --value nginx   # çelişkide öncelikli değer
-orbis assets merge <kanonik> <takma-ad> · orbis assets unmerge <takma-ad>
+orbis scope candidates [accept|reject <değer>] # bulunan ama henüz kapsamda olmayan ad/IP'ler
+orbis assets resolve <ip:tcp/port> --attr product --value nginx   # kaynaklar çelişince tercih edilen değer
+orbis assets merge <kanonik> <alias> · orbis assets unmerge <alias>
 orbis findings list|show F-0001 · orbis findings status F-0001 false_positive --note "…"
 orbis workflow list                                    # şablonlar: web-recon-basic, quick-inventory, dns-recon
 orbis workflow validate|show web-recon-basic -i target=10.10.10.5   # doğrulama ve risk özeti
-orbis workflow run web-recon-basic -i target=10.10.10.5 [--dry-run]   # özet + onay, sonra görevler (docs/workflows.md)
+orbis workflow run web-recon-basic -i target=10.10.10.5 [--dry-run] # özet + onay, sonra görevler
 orbis workflow approve R-0001 dirs --all · resume · status · history · cancel
-orbis --json <komut>                           # betikler için JSON çıktı (şemalar: docs/stability.md)
-orbis --quiet <komut> · orbis --no-color <komut>  # yalnızca hata/sonuç · renksiz
+orbis --json <komut>                           # script'ler için JSON çıktı (şemalar: docs/stability.md)
+orbis --quiet <komut> · orbis --no-color <komut>      # yalnızca hata/sonuç · renksiz
 orbis report generate -f html|json [-o kopya] [--diff 0001 0004]
-orbis replay 0004 [--parser nmap_xml@2] · orbis replay diff|apply 0004 P-0001   # ham çıktıyı yeniden ayrıştır (docs/replay.md)
-orbis assets suggestions · accept|reject S-0001   # "aynı varlık olabilir" önerileri; kendiliğinden birleştirmez (docs/correlation-l3.md)
-orbis workspace rebuild                        # türetilmiş her şeyi tüm gözlemlerden yeniden hesapla (docs/performance.md)
-orbis tui                                      # terminal arayüzü (docs/tui.md)
+orbis replay 0004 [--parser nmap_xml@2] · orbis replay diff|apply 0004 P-0001   # ham çıktıyı yeniden ayrıştır
+orbis assets suggestions · accept|reject S-0001   # "aynı varlık olabilir" önerileri; kendiliğinden birleştirmez
+orbis workspace rebuild                        # tüm gözlemlerden türetilen her şeyi yeniden hesapla
+orbis tui                                      # terminal arayüzü
 ```
 
-Root gerektiren parametreler (`-sS`, `-O` …) için platform root olarak çalışmaz; yalnızca araç
-süreci tek seferlik yükseltilir:
+Root isteyen parametrelerde (`-sS`, `-O` …) orbis root olarak çalışmaz; yalnızca araç süreci bir
+kez yükseltilir:
 
 ```bash
-sudo -v                                        # kimliği önbelleğe al (parolayı orbis görmez)
+sudo -v                                        # sudo girişinizi önbelleğe alın (orbis parolayı görmez)
 orbis scan services 10.10.10.5 --advanced --raw-args "-sS" --sudo
 ```
 
-## Plugin'ler
+</details>
 
-```bash
-pip install ./plugins/orbis-nuclei          # paketi siz kurarsınız; orbis indirmez
-orbis plugin list                           # kaynak, güven seviyesi, plugin_api, durum
-orbis plugin install orbis-nuclei           # uyarıyı gösterir, onay ister, sonra yükler
-orbis plugin test ./my-plugin --verified    # kendi plugin'iniz için sözleşme testleri
-```
-
-> **Plugin'ler kod çalıştırır.** Bir orbis plugin'ini onayladığınızda (`orbis plugin
-> install`), o paketin kodu orbis ile aynı yetkide çalışır: dosyalarınızı okuyabilir, ağa
-> erişebilir, workspace'inizdeki müşteri verisini görebilir ve tarama sonuçlarını
-> değiştirebilir. `verified` işareti, bakımcıların o sürümü incelediğini gösterir; bir
-> güvenlik sınırı değildir. Yalnızca kaynağını incelediğiniz ya da yayımlayanına
-> güvendiğiniz plugin'leri onaylayın; sürüm değiştiğinde onay yeniden istenir. Hassas
-> müşteri verisi içeren workspace'lerde community plugin kullanmayın.
-
-İzolasyon ve imzalama araştırması: [docs/research/plugin-isolation.md](docs/research/plugin-isolation.md).
-
-## Güvenlik tasarımı (özet)
+<details>
+<summary><b>Güvenlik tasarımı</b></summary>
 
 | Önlem | Nerede |
 |---|---|
-| Varsayılan ret, exclude her zaman kazanır, test türü ve zaman penceresi | `scope/evaluator.py` |
-| Alan adı → çözümlenen IP de kapsamda olmalı (ağ düzeyi işlemler); Nmap'te IP sabitleme | `scope/evaluator.py`, `scope/resolver.py` |
-| `ScopeDecision` olmadan süreç başlatılamaz; karar nesnesi taklit edilemez | `execution/runner.py` |
-| Shell yok, argv tuple, `--` seçenek sonu, `-` ile başlayan hedef reddi (T1/T2) | `execution/`, `adapters/nmap` |
+| Varsayılan ret, exclude her zaman kazanır, test tipi ve zaman penceresi | `scope/evaluator.py` |
+| Alan adı → çözülen IP de kapsamda olmalı (ağ seviyesi eylemler); Nmap'te IP sabitleme | `scope/evaluator.py`, `scope/resolver.py` |
+| `ScopeDecision` olmadan hiçbir süreç başlamaz; karar nesnesi taklit edilemez | `execution/runner.py` |
+| Shell yok, argv tuple, `--` seçenek sonu, `-` ile başlayan hedefler reddedilir (T1/T2) | `execution/`, `adapters/nmap` |
 | `subprocess` yalnızca `execution/` içinde (Ruff banned-api) | `pyproject.toml` |
 | Süreç grubu, SIGTERM→SIGKILL, timeout, çıktı boyutu sınırı | `execution/runner.py` |
-| defusedxml ile XML (T3), workspace adı ve yol doğrulama (T4) | `parsers/`, `workspace/` |
-| Maskeleme (T6), ANSI/OSC temizleme (T9), root olarak çalışmama (T11) | `security/`, `cli/main.py` |
-| Yalnızca eklemeli `audit.jsonl` (önizlemeler dahil) | `security/audit.py` |
-| Web araçlarında yönlendirme takibi kapalı; dosya okuyan/yazan veya komut çalıştıran bayraklar yasak (ffuf `-input-cmd`, WhatWeb `--custom-plugin` …) | `adapters/*/manifest.yaml` |
-| Raporda her değişken kaçışlanır (T8) ve maskelenir (T6); rapor `reports/` altına yazılır (başka yere ek kopya yalnızca `-o` ile istenirse) | `reporting/` |
-| Öneri ve workflow filtrelerinde `eval` yok (ADR-006); adaylar hiçbir zaman öneri girdisi değildir | `workflow/` |
-| Rapordaki komutlarda workspace ve ev dizini yolları kısaltılır (`<workspace>`, `~/`) | `reporting/markdown.py` |
+| XML defusedxml ile (T3), workspace adı ve yol doğrulaması (T4) | `parsers/`, `workspace/` |
+| Maskeleme (T6), ANSI/OSC temizliği (T9), root olarak çalışmayı reddetme (T11) | `security/`, `cli/main.py` |
+| Yalnızca ekleme yapılan `audit.jsonl` (önizlemeler dahil) | `security/audit.py` |
+| Web araçları yönlendirme izlemez; dosya okuyan/yazan ya da komut çalıştıran bayraklar yasak (ffuf `-input-cmd`, WhatWeb `--custom-plugin` …) | `adapters/*/manifest.yaml` |
+| Rapordaki her değer kaçışlanır (T8) ve maskelenir (T6); raporlar `reports/` altına yazılır (başka yere kopya yalnızca `-o` ile) | `reporting/` |
+| Öneri ve workflow filtrelerinde `eval` yok (ADR-006); adaylar önerilere girdi olmaz | `workflow/` |
+| Rapor komutlarında workspace ve ev dizini yolları kısaltılır (`<workspace>`, `~/`) | `reporting/markdown.py` |
 
-Risk durumu: [docs/risks.md](docs/risks.md).
+**Plugin'ler kod çalıştırır.** Bir orbis plugin'ini onayladığınızda (`orbis plugin install`) kodu
+orbis ile aynı haklarla çalışır: dosyalarınızı okuyabilir, ağı kullanabilir, workspace'inizdeki
+müşteri verisini görebilir ve tarama sonuçlarını değiştirebilir. `verified` işareti o sürümün
+bakımcılar tarafından incelendiği anlamına gelir; güvenlik sınırı değildir. Yalnızca kaynağını
+okuduğunuz ya da yayıncısına güvendiğiniz plugin'leri onaylayın; yeni sürüm yeniden onay ister.
 
-## Geliştirme
+Risk durumu: [docs/risks.md](docs/risks.md). Üçüncü taraf araçlar ve lisanslar:
+[docs/third-party.md](docs/third-party.md). İzolasyon ve imzalama araştırması:
+[docs/research/plugin-isolation.md](docs/research/plugin-isolation.md).
+
+</details>
+
+<details>
+<summary><b>Geliştirme ve kaynaktan kurulum</b></summary>
 
 ```bash
+git clone https://github.com/Serhat-92/orbis && cd orbis
+uv sync --extra dev            # ya da: python3 -m venv .venv && . .venv/bin/activate && pip install -e '.[dev]'
+orbis doctor
+
 ruff check . && ruff format --check .
 mypy
-pytest --cov --cov-report=json && python scripts/coverage_gate.py   # birim + özellik + güvenlik + kapsam eşikleri
-lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait   # yalnızca lab adres:port'ları
-ORBIS_LAB_URL=http://127.0.0.1:18080/ ORBIS_LAB_DNS=127.0.0.1:15353 pytest -m integration
+pytest --cov --cov-report=json && python scripts/coverage_gate.py   # birim + property + güvenlik + kapsam eşikleri
 ```
 
-Entegrasyon testleri yalnızca laboratuvara karşı çalışır (CI'da her PR'da).
+Depodaki laboratuvar birkaç Docker konteyneridir ve yalnızca loopback dinler:
+`127.0.0.1:18080` (nginx), `127.0.0.1:12222` (OpenSSH), `127.0.0.1:18443` ve `127.0.0.2:18443`
+(aynı uygulama, TLS), `127.0.0.2:18444` (farklı uygulama, TLS), `127.0.0.1:15353` (DNS, UDP+TCP).
+
+```bash
+lab/gen-certs.sh && docker compose -f lab/docker-compose.yml up -d --wait
+ORBIS_LAB_URL=http://127.0.0.1:18080/ ORBIS_LAB_DNS=127.0.0.1:15353 pytest -m integration
+docker compose -f lab/docker-compose.yml down
+```
+
+Entegrasyon testleri yalnızca bu laboratuvara karşı çalışır (CI'da her PR'da). Katkı:
+[CONTRIBUTING.md](CONTRIBUTING.md). Güvenlik bildirimleri özel olarak
+[GitHub security advisories](https://github.com/Serhat-92/orbis/security/advisories/new)
+üzerinden ([SECURITY.md](SECURITY.md)).
+
+</details>
+
+## Geri bildirim arıyoruz
+
+orbis yeni: v1.0.0 ilk kararlı sürüm ve henüz harici kullanıcısı yok. En faydalı şey, yukarıdaki
+iki dakikalık başlangıcı çalıştırıp nerede ters geldiğini yazmanız: kafa karıştıran bir mesaj,
+eksik bir seçenek, size gerekeni söylemeyen bir önizleme.
+[Issue açın](https://github.com/Serhat-92/orbis/issues/new/choose) — nerede takıldığınızı
+anlatan tek satır bile yeter.
+
+**Adaptör mü yazacaksınız?** Yeni bir araç ayrı bir pakettir; çekirdek değişmez.
+[Plugin rehberi](docs/plugin-guide/README.md) ve `templates/plugin/` şablonuyla başlayın,
+`orbis plugin test ./benim-pluginim` ile doğrulayın. Bunu bakımcılardan yardım almadan, sıfırdan
+yapmaya razıysanız [harici katkıcı denemesi](docs/contributor-trial.md) tam olarak bunun için
+yazıldı: nerede takıldığınıza dair notlarınız asıl çıktıdır.
 
 ## Lisans
 
-Apache-2.0 (bkz. [docs/adr/0007-license.md](docs/adr/0007-license.md)).
+Apache-2.0 — [LICENSE](LICENSE) ve [ADR-0007](docs/adr/0007-license.md).

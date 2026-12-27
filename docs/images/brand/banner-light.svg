@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="orbis - scope-checked, previewed and evidence-linked recon orchestration">
+  <title>orbis</title>
+  <defs>
+    <clipPath id="frame-light"><rect width="1280" height="320" rx="18"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame-light)">
+    <rect width="1280" height="320" fill="#F8FAFC"/>
+    <!-- arka plan: sagda sonen yorunge yaylari -->
+    <g transform="translate(1105 160)" fill="none" stroke="#0284C7" opacity="0.18">
+      <g transform="rotate(-24)">
+        <ellipse rx="230" ry="96" stroke-width="2"/>
+        <ellipse rx="310" ry="130" stroke-width="2"/>
+      </g>
+      <g transform="rotate(34)"><ellipse rx="268" ry="110" stroke-width="2"/></g>
+    </g>
+<g transform="translate(152 188) scale(1.3750)">
+  <g stroke="#B45309" stroke-width="4" stroke-linecap="square" fill="none" opacity="0.9">
+    <path d="M-60 -44 V -60 H -44"/><path d="M44 -60 H 60 V -44"/>
+    <path d="M60 44 V 60 H 44"/><path d="M-44 60 H -60 V 44"/>
+  </g>
+  <g transform="rotate(38)">
+    <ellipse rx="46" ry="19" fill="none" stroke="#0891B2" stroke-width="2.5"
+             stroke-dasharray="7 7" opacity="0.6"/>
+  </g>
+  <g transform="rotate(-20)">
+    <ellipse rx="51" ry="21" fill="none" stroke="#0284C7" stroke-width="5.5"/>
+    <circle cx="-44.2" cy="-10.5" r="6.5" fill="#047857"/>
+    <circle cx="-44.2" cy="-10.5" r="12" fill="none" stroke="#047857"
+            stroke-width="2" opacity="0.5"/>
+  </g>
+  <circle r="17" fill="#F8FAFC" opacity="0.92"/>
+  <circle r="14" fill="none" stroke="#B45309" stroke-width="4.5"/>
+  <g stroke="#B45309" stroke-width="4.5" stroke-linecap="round">
+    <path d="M0 -27 V -19"/><path d="M0 19 V 27"/>
+    <path d="M-27 0 H -19"/><path d="M19 0 H 27"/>
+  </g>
+  <circle r="3.5" fill="#B45309"/>
+</g>
+    <text x="268" y="150" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="76" font-weight="700" fill="#0F172A" letter-spacing="2">orbis</text>
+    <text x="272" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="23" fill="#475569">Scope-checked &#183; previewed &#183; evidence-linked recon orchestration</text>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="21">
+      <text x="272" y="243" fill="#047857">$</text>
+      <text x="296" y="243" fill="#0F172A">orbis scan services 127.0.0.1 --ports 8000</text>
+      <rect x="830" y="226" width="11" height="22" fill="#0284C7"/>
+    </g>
+    <text x="272" y="285" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="18" fill="#B45309">&#9888; for authorized targets only</text>
+    <rect width="1280" height="320" rx="18" fill="none" stroke="#CBD5E1" stroke-width="2"/>
+  </g>
+</svg>

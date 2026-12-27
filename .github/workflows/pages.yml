@@ -1,0 +1,54 @@
+# Tanıtım sayfası (docs/site) -> GitHub Pages.
+#
+# Sayfa statiktir: üçüncü taraf script, font, analitik ve izleyici yoktur. Yayına almak için
+# bir kez: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/site/**"
+      - "docs/images/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Sayfanın kullandığı görseller docs/images'tan kopyalanır (depoda tek kopya durur).
+      - name: Siteyi topla
+        run: |
+          set -euo pipefail
+          mkdir -p _site/images/brand
+          cp docs/site/index.html docs/site/styles.css docs/site/app.js docs/site/session.js _site/
+          cp docs/images/brand/*.svg docs/images/brand/social-preview.png _site/images/brand/
+          cp docs/images/tui-en-assets.png docs/images/report-evidence.png _site/images/
+          test ! -e _site/images/brand/README.md
+          du -sh _site
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

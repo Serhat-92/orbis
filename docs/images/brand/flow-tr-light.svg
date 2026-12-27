@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 196" width="960" height="196" role="img" aria-label="İzin ver - Önizle - Çalıştır - Kanıt">
+  <title>İzin ver - Önizle - Çalıştır - Kanıt</title>
+  <style>
+    .pkt { opacity: 0; animation: pkt 9s linear infinite; }
+    .deny { opacity: 0; animation: deny 9s ease-in infinite; }
+    .lit0 { animation: lit 9s linear infinite; }
+    .lit1 { animation: lit 9s linear infinite 1.4s; }
+    .lit2 { animation: lit 9s linear infinite 2.8s; }
+    .lit3 { animation: lit 9s linear infinite 4.2s; }
+    @keyframes pkt {
+      0%   { transform: translateX(0); opacity: 0; }
+      6%   { opacity: 1; }
+      58%  { transform: translateX(720px); opacity: 1; }
+      70%, 100% { transform: translateX(720px); opacity: 0; }
+    }
+    @keyframes deny {
+      0%, 62%  { transform: translate(0, 0); opacity: 0; }
+      68%      { transform: translate(0, 0); opacity: 1; }
+      86%, 100% { transform: translate(0, 34px); opacity: 0; }
+    }
+    @keyframes lit { 0%, 4% { opacity: 0; } 10%, 22% { opacity: 1; } 30%, 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      .pkt, .deny, .lit0, .lit1, .lit2, .lit3 { animation: none; }
+    }
+  </style>
+  <rect width="960" height="196" rx="14" fill="#F8FAFC"/>
+  <g class="box b0">
+    <rect x="18" y="38" width="196" height="92" rx="12" fill="#E8EEF7"
+          stroke="#CBD5E1" stroke-width="2"/>
+    <text x="34" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="700"
+          fill="#0284C7">1</text>
+    <text x="56" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="19" font-weight="700"
+          fill="#0F172A">İzin ver</text>
+    <text x="34" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14.5"
+          fill="#475569">scope add</text>
+  </g>
+  <g class="box b1">
+    <rect x="258" y="38" width="196" height="92" rx="12" fill="#E8EEF7"
+          stroke="#CBD5E1" stroke-width="2"/>
+    <text x="274" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="700"
+          fill="#0284C7">2</text>
+    <text x="296" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="19" font-weight="700"
+          fill="#0F172A">Önizle</text>
+    <text x="274" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14.5"
+          fill="#475569">çalışacak komut</text>
+  </g>
+  <g class="box b2">
+    <rect x="498" y="38" width="196" height="92" rx="12" fill="#E8EEF7"
+          stroke="#CBD5E1" stroke-width="2"/>
+    <text x="514" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="700"
+          fill="#0284C7">3</text>
+    <text x="536" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="19" font-weight="700"
+          fill="#0F172A">Çalıştır</text>
+    <text x="514" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14.5"
+          fill="#475569">nmap, ffuf, …</text>
+  </g>
+  <g class="box b3">
+    <rect x="738" y="38" width="196" height="92" rx="12" fill="#E8EEF7"
+          stroke="#CBD5E1" stroke-width="2"/>
+    <text x="754" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="700"
+          fill="#0284C7">4</text>
+    <text x="776" y="72" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="19" font-weight="700"
+          fill="#0F172A">Kanıt</text>
+    <text x="754" y="106" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14.5"
+          fill="#475569">rapor ve diff</text>
+  </g>
+  <g stroke="#CBD5E1" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M222 84 H 244"/>
+    <path d="M237 77 L246 84 L237 91"/>
+  </g>
+  <g stroke="#CBD5E1" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M462 84 H 484"/>
+    <path d="M477 77 L486 84 L477 91"/>
+  </g>
+  <g stroke="#CBD5E1" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M702 84 H 724"/>
+    <path d="M717 77 L726 84 L717 91"/>
+  </g>
+  <g>
+    <rect class="lit0" x="18" y="38" width="196" height="92" rx="12" fill="none"
+          stroke="#0284C7" stroke-width="3" opacity="0"/>
+    <rect class="lit1" x="258" y="38" width="196" height="92" rx="12" fill="none"
+          stroke="#0284C7" stroke-width="3" opacity="0"/>
+    <rect class="lit2" x="498" y="38" width="196" height="92" rx="12" fill="none"
+          stroke="#0284C7" stroke-width="3" opacity="0"/>
+    <rect class="lit3" x="738" y="38" width="196" height="92" rx="12" fill="none"
+          stroke="#0284C7" stroke-width="3" opacity="0"/>
+  </g>
+  <g class="pkt">
+    <circle cx="116" cy="154" r="7" fill="#047857"/>
+    <circle cx="116" cy="154" r="13" fill="none" stroke="#047857" stroke-width="2" opacity="0.5"/>
+  </g>
+  <g class="deny">
+    <circle cx="116" cy="154" r="7" fill="#F43F5E"/>
+    <text x="132" y="160" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace"
+          font-size="14" fill="#F43F5E">kapsam dışı &#10006;</text>
+  </g>
+</svg>

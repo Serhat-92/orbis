@@ -6,17 +6,18 @@
   <img alt="orbis — scope-checked, previewed and evidence-linked recon orchestration" src="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/banner-dark.svg" width="860">
 </picture>
 
-**Run your recon tools so that nothing starts outside your scope, nothing runs before you have
-seen the exact command, and every result can be traced back to the output that produced it.**
+**Run your security tools from one place: nothing starts outside the targets you allowed,
+nothing runs before you have seen the exact command, and every result keeps the file it came
+from.**
 
 [![PyPI](https://img.shields.io/pypi/v/orbis-recon?color=38BDF8&label=pypi%20orbis-recon)](https://pypi.org/project/orbis-recon/)
 [![Python](https://img.shields.io/pypi/pyversions/orbis-recon?color=38BDF8)](https://pypi.org/project/orbis-recon/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-34D399)](https://github.com/Serhat-92/orbis/blob/main/LICENSE)
 [![CI](https://github.com/Serhat-92/orbis/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Serhat-92/orbis/actions/workflows/ci.yml)
 
+[What is orbis?](#what-is-orbis) · [How it works](#how-it-works-in-4-steps) ·
 [See it run](#see-it-run) · [Try it in 2 minutes](#try-it-in-2-minutes) ·
-[What makes it different](#what-makes-it-different) · [How it works](#how-it-works) ·
-[The interface](#the-interface) · [Documentation](#documentation)
+[Who it is for](#who-it-is-for) · [Documentation](#documentation)
 
 **English** · [Türkçe](https://github.com/Serhat-92/orbis/blob/main/README.tr.md)
 
@@ -25,20 +26,49 @@ seen the exact command, and every result can be traced back to the output that p
 > ⚠ **For authorized targets only.** Use orbis on your own systems, in tests you have written
 > permission for, in labs and in CTFs. The scope manager is a guard rail, not a legal permit.
 > Unauthorized scanning is a crime in many countries (in Türkiye: TCK articles 243–245).
-> orbis has no exploit modules and does not build its own vulnerability signature database.
 
-orbis is a command-line tool (with a terminal interface) that drives Nmap, FFUF, WhatWeb, httpx,
-Gobuster and DNSx. Every tool output becomes a set of observations that never change; the
-inventory of hosts, services, endpoints and findings is derived from those observations, so you
-can compare it reliably over time. PyPI distribution name `orbis-recon`; the command and the
-Python package are `orbis`.
+## What is orbis?
+
+Checking the security of a system usually means running several separate tools — a port
+scanner, a web scanner, a directory finder — and putting their output together by hand. orbis
+runs those tools from one place: it only touches targets you have added to your allow list, it
+shows you the exact command before anything runs, and it stores the file every result came
+from. The point is not speed; it is that afterwards you can say exactly where each result came
+from, and that nothing ran where it should not have.
+
+| Running the tools yourself | With orbis |
+|---|---|
+| You check yourself that the target is one you are allowed to test | A target that is not on your allow list is refused |
+| You need to know each tool's parameters separately | Every parameter is explained before the command runs |
+| You put the outputs together yourself | They land in one inventory, and each line links to its evidence |
+| You compare two scans by hand | "checked, not there" and "not checked this time" are written separately |
+
+## How it works in 4 steps
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/flow-en-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/flow-en-light.svg">
+  <img alt="Allow → Preview → Run → Evidence; a target outside the scope is refused" src="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/flow-en-dark.svg" width="840">
+</picture>
+</div>
+
+1. **Allow.** You write down what may be touched (`orbis scope add`). Everything else is refused,
+   including a host you mistyped.
+2. **Preview.** orbis prints the command it is about to run, what each parameter does and the
+   scope decision. The command that runs is exactly the one you saw.
+3. **Run.** The tool runs without a shell, with a timeout and an output size limit, and its raw
+   output is stored.
+4. **Evidence.** Hosts, services, endpoints and findings are derived from that output. Each one
+   keeps the scan, the file and the place in the file it came from — in the terminal and in the
+   report.
 
 ## See it run
 
-A real session against a local listener on `127.0.0.1:8000`: scope rules, the command preview,
-the evidence-linked asset tree, and a target outside the scope being refused before anything runs.
+A recording of a real session against a local listener on `127.0.0.1:8000` — nothing is staged,
+the outputs are as they came.
 
-![orbis demo: scope, preview, evidence, refusal](https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/orbis-demo.gif)
+![orbis demo: allow, preview, evidence, refusal](https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/orbis-demo-en.gif)
 
 ## Try it in 2 minutes
 
@@ -72,12 +102,12 @@ The last command prints the inventory with its evidence:
 
 ```text
 127.0.0.1  localhost
-├── First: 2026-12-27 12:03  Last: 2026-12-27 12:03
+├── First: 2026-12-27 13:04  Last: 2026-12-27 13:04
 └── 8000/tcp http  SimpleHTTPServer 0.6
     └── source: scan 0001 · nmap · nmap_xml@1 · scans/0001/raw.xml (/nmaprun/host[1]/ports/port[1])
 ```
 
-Try a target you did not put in scope — nothing runs:
+Try a target you did not allow — nothing runs:
 
 ```text
 $ orbis scan services 10.10.10.5 --ports 8000
@@ -89,47 +119,21 @@ Next: the [quickstart](https://github.com/Serhat-92/orbis/blob/main/docs/en/quic
 the same flow against the repository lab (web, SSH, DNS and TLS targets on loopback), adds
 WhatWeb and FFUF, and writes a report.
 
-## What makes it different
+## Who it is for
 
-Other projects chain recon tools too. Three things set orbis apart:
+For people doing **authorized** security work: your own systems, tests you have written
+permission for, labs, CTFs and training. It helps most when someone will ask later "where did
+this come from?" — a report, a hand-over, a re-test.
 
-| 🔍 Preview | 🧾 Evidence | 🪢 Scope-aware diff |
-|---|---|---|
-| Before anything runs, orbis shows the exact command, what each parameter means, the scope decision and the coverage it will record. The command that runs is exactly the command you saw. | Every service, endpoint and finding traces back to the scan that produced it, the raw output file, the place in that file and the (masked) command. | Something counts as "removed" only if the new run really covered it and did not find it. A narrower second scan says "unverified" instead of raising a false alarm. |
+**What orbis is not:**
 
-What that last one looks like. In the lab, `/admin` was deleted, `/secret` was added and the SSH
-container was stopped; then the second run covered **only** port 18080, with the same wordlist:
-
-```text
-$ orbis diff --last 2 --changes-only
-Comparison: scan 0001+0003 → 0004+0005
-  STATUS        VARLIK                               AYRINTI
-  NEW           http://127.0.0.1:18080/secret        301
-  CHANGED       http://127.0.0.1:18080/robots.txt    content_length: 51 → 128
-  REMOVED       http://127.0.0.1:18080/admin         (aynı wordlist ile kontrol edildi, bulunamadı)
-  UNVERIFIED    127.0.0.1  tcp/12222                 (yeni çalışma bu portu tamamlanmış olarak kapsamadı)
-Summary: 1 yeni, 1 değişen, 1 kaldırılan, 1 doğrulanamayan, 6 değişmeyen
-```
-
-`/admin` is REMOVED because the same wordlist checked it and did not find it. SSH really was
-stopped, but the second run did not cover port 12222, so orbis says UNVERIFIED instead.
-
-> **Note on language.** The CLI and the terminal interface are Turkish and English
-> (`ORBIS_LANG=en`), but a few labels — the ones you can see in the `diff` output above — and the
-> HTML/Markdown report are still Turkish in v1.0.0. Translating them is in progress; the output
-> above is a real English-locale run, not a mock-up.
-
-## How it works
-
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/architecture-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/architecture-light.svg">
-  <img alt="orbis flow: scope, preview, run, observations, inventory, report and diff" src="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/architecture-dark.svg" width="680">
-</picture>
-</div>
-
-More detail: [architecture overview](https://github.com/Serhat-92/orbis/blob/main/docs/en/architecture.md).
+- **Not an exploit tool.** It has no exploit modules and does not try to break into anything.
+- **Not a vulnerability scanner.** It does not keep its own vulnerability signature database;
+  its findings are plain observations like "this admin page answers" or "this version is
+  visible".
+- **Not an automatic "scan everything" button.** Every active step needs a target you allowed
+  and your approval.
+- **Not a permission slip.** The scope manager stops accidents; it does not make a test legal.
 
 ## The interface
 
@@ -145,16 +149,60 @@ place inside it, the SHA-256 and the masked command.
 
 ![A finding in the HTML report, with its evidence file, SHA-256 and command](https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/report-evidence.png)
 
-Reports are Turkish in v1.0.0 (see the note above).
-[Report documentation](https://github.com/Serhat-92/orbis/blob/main/docs/reports.md) ·
-[example report](https://github.com/Serhat-92/orbis/blob/main/docs/examples/lab-report.html).
+> **Note on language.** The CLI and the terminal interface are Turkish and English
+> (`ORBIS_LANG=en`), but the HTML/Markdown report and a few `diff` labels are still Turkish in
+> v1.0.0. Translating them is in progress.
 
-## Status
+<details>
+<summary><b>The details: evidence chain, scope-aware diff, architecture</b></summary>
+
+### Where a result comes from
+
+Each tool output becomes a set of observations that never change. Hosts, services, endpoints and
+findings are derived from those observations, so the inventory can be recomputed
+(`orbis workspace rebuild`) and compared over time. That is why every line can name the scan,
+the raw file, the place in the file and the (masked) command behind it.
+
+### Scope-aware diff
+
+Something counts as "removed" only if the new run really covered it and did not find it. In the
+lab, `/admin` was deleted, `/secret` was added and the SSH container was stopped; then the second
+run covered **only** port 18080, with the same wordlist:
+
+```text
+$ orbis diff --last 2 --changes-only
+Comparison: scan 0001+0003 → 0004+0005
+  STATUS        VARLIK                               AYRINTI
+  NEW           http://127.0.0.1:18080/secret        301
+  CHANGED       http://127.0.0.1:18080/robots.txt    content_length: 51 → 128
+  REMOVED       http://127.0.0.1:18080/admin         (aynı wordlist ile kontrol edildi, bulunamadı)
+  UNVERIFIED    127.0.0.1  tcp/12222                 (yeni çalışma bu portu tamamlanmış olarak kapsamadı)
+Summary: 1 yeni, 1 değişen, 1 kaldırılan, 1 doğrulanamayan, 6 değişmeyen
+```
+
+`/admin` is REMOVED because the same wordlist checked it and did not find it. SSH really was
+stopped, but the second run did not cover port 12222, so orbis says UNVERIFIED instead of raising
+a false alarm. (The Turkish labels above are the real output of an English-locale run; see the
+note on language.)
+
+### How a scan flows
+
+<div align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/architecture-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/architecture-light.svg">
+  <img alt="orbis flow: scope, preview, run, observations, inventory, report and diff" src="https://raw.githubusercontent.com/Serhat-92/orbis/main/docs/images/brand/architecture-dark.svg" width="680">
+</picture>
+</div>
+
+More detail: [architecture overview](https://github.com/Serhat-92/orbis/blob/main/docs/en/architecture.md).
+
+### Status
 
 `v1.0.0` is the first stable release. What will not break during v1.x — the SDK, the workspace
 schema, exit and error codes, the `--json` output of 8 commands and the JSON report — is listed
 in [stability.md](https://github.com/Serhat-92/orbis/blob/main/docs/en/stability.md). Changes:
-[CHANGELOG](https://github.com/Serhat-92/orbis/blob/main/CHANGELOG.md). What is planned next:
+[CHANGELOG](https://github.com/Serhat-92/orbis/blob/main/CHANGELOG.md). Planned next:
 [roadmap](https://github.com/Serhat-92/orbis/blob/main/docs/roadmap.md).
 
 New tool adapters are separate packages and do not touch the core
@@ -163,23 +211,7 @@ template `templates/plugin/`, `orbis.sdk`, 15 contract rules checked by `orbis p
 Example adapters: [Subfinder](https://github.com/Serhat-92/orbis/blob/main/plugins/orbis-subfinder/README.md)
 and [Nuclei](https://github.com/Serhat-92/orbis/blob/main/plugins/orbis-nuclei/README.md).
 
-## Documentation
-
-- [Installation](https://github.com/Serhat-92/orbis/blob/main/docs/en/install.md) ·
-  [Quickstart](https://github.com/Serhat-92/orbis/blob/main/docs/en/quickstart.md) ·
-  [The lab](https://github.com/Serhat-92/orbis/blob/main/docs/en/lab.md)
-- [CLI reference](https://github.com/Serhat-92/orbis/blob/main/docs/en/cli-reference.md) ·
-  [CLI basics](https://github.com/Serhat-92/orbis/blob/main/docs/en/cli.md) ·
-  [Terminal interface](https://github.com/Serhat-92/orbis/blob/main/docs/tui.md)
-- [Architecture](https://github.com/Serhat-92/orbis/blob/main/docs/en/architecture.md) ·
-  [Stability promise](https://github.com/Serhat-92/orbis/blob/main/docs/en/stability.md) ·
-  [Releasing](https://github.com/Serhat-92/orbis/blob/main/docs/en/releasing.md)
-- [Plugin guide](https://github.com/Serhat-92/orbis/blob/main/docs/en/plugin-guide/README.md) ·
-  [Workflows](https://github.com/Serhat-92/orbis/blob/main/docs/workflows.md) ·
-  [Reports](https://github.com/Serhat-92/orbis/blob/main/docs/reports.md) ·
-  [End-to-end records](https://github.com/Serhat-92/orbis/blob/main/docs/demo.md)
-
-Most of the documentation is in Turkish; the core documents above are in English.
+</details>
 
 <details>
 <summary><b>All commands at a glance</b></summary>
@@ -285,6 +317,24 @@ reports: privately through
 [SECURITY.md](https://github.com/Serhat-92/orbis/blob/main/SECURITY.md)).
 
 </details>
+
+## Documentation
+
+- [Installation](https://github.com/Serhat-92/orbis/blob/main/docs/en/install.md) ·
+  [Quickstart](https://github.com/Serhat-92/orbis/blob/main/docs/en/quickstart.md) ·
+  [The lab](https://github.com/Serhat-92/orbis/blob/main/docs/en/lab.md)
+- [CLI reference](https://github.com/Serhat-92/orbis/blob/main/docs/en/cli-reference.md) ·
+  [CLI basics](https://github.com/Serhat-92/orbis/blob/main/docs/en/cli.md) ·
+  [Terminal interface](https://github.com/Serhat-92/orbis/blob/main/docs/tui.md)
+- [Architecture](https://github.com/Serhat-92/orbis/blob/main/docs/en/architecture.md) ·
+  [Stability promise](https://github.com/Serhat-92/orbis/blob/main/docs/en/stability.md) ·
+  [Releasing](https://github.com/Serhat-92/orbis/blob/main/docs/en/releasing.md)
+- [Plugin guide](https://github.com/Serhat-92/orbis/blob/main/docs/en/plugin-guide/README.md) ·
+  [Workflows](https://github.com/Serhat-92/orbis/blob/main/docs/workflows.md) ·
+  [Reports](https://github.com/Serhat-92/orbis/blob/main/docs/reports.md) ·
+  [End-to-end records](https://github.com/Serhat-92/orbis/blob/main/docs/demo.md)
+
+Most of the documentation is in Turkish; the core documents above are in English.
 
 ## We are looking for feedback
 

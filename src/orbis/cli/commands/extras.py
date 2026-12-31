@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import typer
 from rich.text import Text
 
-from orbis.cli.render.console import console, safe
+from orbis.cli.render.console import console, err_console, safe
 from orbis.cli.state import STATE, emit_json
+from orbis.execution.process import minimal_env
 from orbis.i18n import _
 
 report_app = typer.Typer(help=_("Rapor üretimi."), no_args_is_help=True)
@@ -90,6 +92,39 @@ def config_set(
     """Bir ayarı config.toml'a yaz."""
     STATE.app.config.set(key, value)
     console.print(Text(f"✔ {key} = {value}", style="green"))
+    if (warning := _tool_warning(key, value)) is not None:
+        err_console.print(safe(f"⚠ {warning}", "yellow"))
+
+
+def _tool_warning(key: str, value: str) -> str | None:
+    """``tools.<araç>.…`` değeri işe yaramayacaksa nedeni; ayar yine de yazılır (araç sonradan
+    kurulabilir). Araç çalıştırılmaz, yalnızca taramadaki gibi aranır."""
+    if not key.startswith("tools."):
+        return None
+    tool, _sep, setting = key.removeprefix("tools.").rpartition(".")
+    plugins = STATE.app.plugins
+    known = {*STATE.app.adapters, *(p.id for p in (*plugins.pending, *plugins.rejected))}
+    if not tool:  # yalnızca ``tools.nmap``
+        tool, setting = setting, ""
+    if tool not in known:
+        return _("Bilinmeyen araç: {tool}. Bilinenler: {known}").format(
+            tool=tool, known=", ".join(sorted(STATE.app.adapters))
+        )
+    if setting != "executable":
+        return _("Bu ayar kullanılmıyor: {key}. Araç yolu için: tools.{tool}.executable").format(
+            key=key, tool=tool
+        )
+    if "/" in value and not Path(value).is_absolute():
+        return _(
+            "Göreli yol taramada bulunamaz (araç, taramanın klasöründe başlatılır); "
+            "tam yolu verin: {value}"
+        ).format(value=value)
+    if shutil.which(value, path=minimal_env()["PATH"]) is None:
+        return _(
+            "Çalıştırılabilir dosya bulunamadı: {value}. Ayar yazıldı, ama {tool} bu haliyle "
+            "çalışmaz. Denetlemek için: orbis doctor"
+        ).format(value=value, tool=tool)
+    return None
 
 
 @config_app.command("list")

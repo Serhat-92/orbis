@@ -17,7 +17,7 @@ from orbis.core.events import SCAN_PROGRESS, Event
 from orbis.core.exceptions import InputError, InvalidTargetError
 from orbis.core.models.enums import ParseStatus, ScanState
 from orbis.core.services.scan import PreparedScan, ScanOutcome
-from orbis.execution.signals import cancel_on_sigterm
+from orbis.core.signals import cancel_on_hangup, cancel_on_sigterm
 from orbis.i18n import _, ngettext
 
 app = typer.Typer(help=_("Tarama başlat (önizleme + kapsam + onay)."), no_args_is_help=True)
@@ -170,7 +170,7 @@ def _execute(prepared: PreparedScan, via: str) -> ScanOutcome:
             status.update(Text(_("Çalışıyor… {v0}/{v1}").format(v0=d["done"], v1=d["total"])))
 
     async def run() -> ScanOutcome:
-        with cancel_on_sigterm():
+        with cancel_on_sigterm(), cancel_on_hangup():
             return await a.scans.execute(prepared, approved_via=via)
 
     unsubscribe = a.bus.subscribe(SCAN_PROGRESS, on_progress)

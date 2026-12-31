@@ -25,6 +25,7 @@ from orbis.core.services.workflow_executor import (
 )
 from orbis.core.services.workflow_runs import RunView
 from orbis.core.services.workflows import WorkflowReport
+from orbis.core.signals import cancel_on_hangup
 from orbis.i18n import _, language
 from orbis.workflow.loader import Issue, WorkflowError
 from orbis.workflow.state import RunState, TaskState
@@ -431,8 +432,12 @@ def _finish(run: RunView) -> None:
 
 
 def _drive(coro_factory: Callable[[], Coroutine[Any, Any, RunView]], run_id: str | None) -> None:
+    async def drive() -> RunView:
+        with cancel_on_hangup():  # SIGTERM'i yürütücü kendisi bağlar
+            return await coro_factory()
+
     try:
-        run = asyncio.run(coro_factory())
+        run = asyncio.run(drive())
     except (KeyboardInterrupt, asyncio.CancelledError):
         console.print(
             safe(_("İptal edildi: çalışan araçlar süreç gruplarıyla sonlandırıldı."), "yellow")

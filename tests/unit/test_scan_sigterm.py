@@ -18,7 +18,7 @@ import pytest
 
 from orbis.core.application import Application
 from orbis.core.models.enums import ScanState, TestType
-from orbis.execution.signals import cancel_on_sigterm
+from orbis.core.signals import cancel_on_sigterm
 from orbis.scope.rules import RuleAction
 from orbis.tui.actions.scan import PreviewScreen, ScanRunScreen
 from orbis.tui.app import OrbisApp

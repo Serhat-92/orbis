@@ -50,7 +50,7 @@ from orbis.core.services.report import ReportService
 from orbis.core.services.scan import PreparedScan, ScanService
 from orbis.core.services.scope import ScopeService
 from orbis.core.services.workflow_runs import RunView, TaskView, WorkflowRunStore
-from orbis.execution.signals import cancel_on_sigterm
+from orbis.core.signals import cancel_on_sigterm
 from orbis.i18n import _
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database

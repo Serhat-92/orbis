@@ -7,7 +7,15 @@ Geçersiz girdi ``InvalidTargetError`` fırlatır; hiçbir zaman "tahmin" yapıl
 from orbis.normalize.hostname import normalize_hostname
 from orbis.normalize.ip import normalize_cidr, normalize_ip
 from orbis.normalize.port import normalize_port, parse_port_spec
-from orbis.normalize.target import Target, TargetKind, classify_target
+from orbis.normalize.target import (
+    Target,
+    TargetKind,
+    classify_target,
+    port_in_target_message,
+    reject_port_in_target,
+    split_host_port,
+    url_for,
+)
 from orbis.normalize.url import NormalizedUrl, normalize_url
 
 __all__ = [
@@ -21,4 +29,8 @@ __all__ = [
     "normalize_port",
     "normalize_url",
     "parse_port_spec",
+    "port_in_target_message",
+    "reject_port_in_target",
+    "split_host_port",
+    "url_for",
 ]

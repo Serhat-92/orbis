@@ -34,6 +34,54 @@ class Target:
         return None
 
 
+def split_host_port(value: str) -> tuple[str, int] | None:
+    """``192.0.2.10:80``, ``ad.example:80``, ``[2001:db8::1]:80`` → (kanonik host, port).
+
+    Host ya da port geçerli değilse, ya da değer başka bir şeyse (köşeli ayraçsız IPv6, URL)
+    ``None``: "port ayrı verilir" ipucu yalnızca kesin durumda gösterilir."""
+    host, sep, port = value.rpartition(":")
+    if not sep or not (port.isascii() and port.isdigit()) or not 1 <= int(port) <= 65535:
+        return None
+    bracketed = host.startswith("[") and host.endswith("]")
+    if bracketed:
+        host = host[1:-1]
+    if (":" in host) != bracketed:
+        return None
+    try:
+        return normalize_ip(host), int(port)
+    except InvalidTargetError:
+        pass
+    try:
+        return normalize_hostname(host), int(port)
+    except InvalidTargetError:
+        return None
+
+
+def url_for(host: str, port: int) -> str:
+    """İpuçlarında gösterilen örnek URL (443 dışında http varsayılır)."""
+    scheme = "https" if port == 443 else "http"
+    return f"{scheme}://[{host}]:{port}/" if ":" in host else f"{scheme}://{host}:{port}/"
+
+
+def port_in_target_message(value: str) -> str:
+    return _("Hedef port içeremez, port ayrı verilir: {value!r}").format(value=value)
+
+
+def reject_port_in_target(value: str) -> None:
+    """``host:port`` yazımını, doğru komutları gösteren bir iletiyle reddeder (B-13)."""
+    found = split_host_port(value)
+    if found is None:
+        return
+    host, port = found
+    raise InvalidTargetError(
+        port_in_target_message(value),
+        fix=_(
+            "Port taraması: orbis scan services {host} --ports {port}  ·  "
+            "web taraması: orbis scan web {url}"
+        ).format(host=host, port=port, url=url_for(host, port)),
+    )
+
+
 def classify_target(value: str) -> Target:
     """Bir kullanıcı girdisini IP, CIDR, hostname veya URL olarak sınıflandırır.
 
@@ -55,6 +103,7 @@ def classify_target(value: str) -> Target:
         return Target(TargetKind.IP, normalize_ip(value))
     except InvalidTargetError:
         pass
+    reject_port_in_target(value)
     # Yalnızca rakam ve noktadan oluşan, IP olarak geçersiz değerler (ör. 010.0.0.1)
     if all(c.isdigit() or c == "." for c in value):
         raise InvalidTargetError(_("Geçersiz IP adresi: {value!r}").format(value=value))

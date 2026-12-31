@@ -12,7 +12,15 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from orbis.core.exceptions import InvalidTargetError, ScopeRuleError
 from orbis.core.models.enums import TestType
 from orbis.i18n import _
-from orbis.normalize import normalize_cidr, normalize_hostname, normalize_ip, normalize_url
+from orbis.normalize import (
+    normalize_cidr,
+    normalize_hostname,
+    normalize_ip,
+    normalize_url,
+    port_in_target_message,
+    split_host_port,
+    url_for,
+)
 from orbis.normalize.port import format_port_ranges, parse_port_spec
 
 SCOPE_FILE_VERSION = 1
@@ -36,6 +44,15 @@ ALL_TESTS: tuple[TestType, ...] = tuple(TestType)
 
 
 def canonical_rule_value(kind: RuleKind, value: str) -> str:
+    if kind in (RuleKind.DOMAIN, RuleKind.IP) and (found := split_host_port(value)):
+        host, port = found
+        raise ScopeRuleError(
+            port_in_target_message(value),
+            fix=_(
+                "Host ({host}) ve port ({port}) için ayrı kural ekleyin; "
+                "tek bir web adresi için URL verin: {url}"
+            ).format(host=host, port=port, url=url_for(host, port)),
+        )
     try:
         match kind:
             case RuleKind.DOMAIN:

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from orbis.core.exceptions import InputError, InvalidTargetError
 from orbis.i18n import _
-from orbis.normalize import Target, classify_target
+from orbis.normalize import Target, classify_target, reject_port_in_target
 
 # Shell meta karakterleri: shell kullanılmasa bile hedeflerde anlamsızdır ve
 # bir enjeksiyon girişimine işaret eder.
@@ -19,6 +19,8 @@ _SHELL_META = re.compile(r"[;&|`$<>(){}\[\]\\'\"\s*?!#~^]")
 def validate_target(value: str) -> Target:
     if not isinstance(value, str) or not value:
         raise InvalidTargetError(_("Boş hedef."))
+    if value.startswith("["):  # [IPv6]:port — köşeli ayraç aşağıda meta karakter sayılır
+        reject_port_in_target(value)
     # URL'lerde [ ] (IPv6) ve ? # olabilir; normalize_url bunları ayrıştırır.
     probe = value if "://" not in value else value.split("://", 1)[1].split("/", 1)[0]
     if "://" not in value and _SHELL_META.search(probe):

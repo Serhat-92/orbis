@@ -17,6 +17,7 @@ from orbis.core.events import SCAN_PROGRESS, Event
 from orbis.core.exceptions import InputError, InvalidTargetError
 from orbis.core.models.enums import ParseStatus, ScanState
 from orbis.core.services.scan import PreparedScan, ScanOutcome
+from orbis.execution.signals import cancel_on_sigterm
 from orbis.i18n import _, ngettext
 
 app = typer.Typer(help=_("Tarama başlat (önizleme + kapsam + onay)."), no_args_is_help=True)
@@ -168,14 +169,18 @@ def _execute(prepared: PreparedScan, via: str) -> ScanOutcome:
         elif "done" in d:
             status.update(Text(_("Çalışıyor… {v0}/{v1}").format(v0=d["done"], v1=d["total"])))
 
+    async def run() -> ScanOutcome:
+        with cancel_on_sigterm():
+            return await a.scans.execute(prepared, approved_via=via)
+
     unsubscribe = a.bus.subscribe(SCAN_PROGRESS, on_progress)
     try:
         if STATE.json:
-            outcome = asyncio.run(a.scans.execute(prepared, approved_via=via))
+            outcome = asyncio.run(run())
         else:
             with status:
-                outcome = asyncio.run(a.scans.execute(prepared, approved_via=via))
-    except KeyboardInterrupt:
+                outcome = asyncio.run(run())
+    except (KeyboardInterrupt, asyncio.CancelledError):
         err_console.print(
             Text(_("✖ İptal edildi; araç ve alt süreçleri sonlandırıldı."), style="yellow")
         )

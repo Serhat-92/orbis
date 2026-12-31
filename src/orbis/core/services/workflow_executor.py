@@ -50,6 +50,7 @@ from orbis.core.services.report import ReportService
 from orbis.core.services.scan import PreparedScan, ScanService
 from orbis.core.services.scope import ScopeService
 from orbis.core.services.workflow_runs import RunView, TaskView, WorkflowRunStore
+from orbis.execution.signals import cancel_on_sigterm
 from orbis.i18n import _
 from orbis.security.audit import AuditLog
 from orbis.storage.database import Database
@@ -363,17 +364,15 @@ class WorkflowExecutor:
         live.approve_all = {t.step_id for t in view.tasks if t.approved_via in APPROVE_ALL_VIAS}
         limit = min(self.max_parallel, wf.settings.max_parallel)
         sem = asyncio.Semaphore(limit)
-        restore = self._install_sigterm()
-        try:
-            await self._loop(live, sem)
-            if live.stop:  # kullanıcı başarısız görevde "durdur" dedi (11.6)
-                await self._cancel_all(live, "kullanıcı durdurdu")
-                return self.store.get(run_id)
-        except asyncio.CancelledError:
-            await self._cancel_all(live)
-            raise
-        finally:
-            restore()
+        with cancel_on_sigterm():  # başka terminalden ``cancel``: Ctrl+C ile aynı yol
+            try:
+                await self._loop(live, sem)
+                if live.stop:  # kullanıcı başarısız görevde "durdur" dedi (11.6)
+                    await self._cancel_all(live, "kullanıcı durdurdu")
+                    return self.store.get(run_id)
+            except asyncio.CancelledError:
+                await self._cancel_all(live)
+                raise
         return self._finish(live)
 
     async def _loop(self, live: _Live, sem: asyncio.Semaphore) -> None:
@@ -425,22 +424,6 @@ class WorkflowExecutor:
                 )
         self.store.transition_run(live.run, RunState.CANCELLED, reason)
         self.ui.notify(f"{live.run} iptal edildi; çalışan araçlar süreç gruplarıyla sonlandırıldı.")
-
-    def _install_sigterm(self) -> Callable[[], None]:
-        """Başka terminalden ``cancel``: SIGTERM bu yürütmeyi Ctrl+C gibi iptal eder."""
-        loop = asyncio.get_running_loop()
-        current = asyncio.current_task()
-        if current is None:
-            return lambda: None
-        try:
-            loop.add_signal_handler(signal.SIGTERM, current.cancel)
-        except (NotImplementedError, RuntimeError, ValueError):  # pragma: no cover - platform
-            return lambda: None
-
-        def restore() -> None:
-            loop.remove_signal_handler(signal.SIGTERM)
-
-        return restore
 
     # ================================================================== zamanlama
     def _materialize(self, live: _Live) -> RunView:

@@ -10,6 +10,7 @@ from orbis.cli.state import STATE, emit_json
 from orbis.core.services.findings import normalize_finding_id
 from orbis.i18n import _, translate
 from orbis.intelligence.findings import STATUSES
+from orbis.localtime import when
 from orbis.reporting.markdown import shorten_command
 from orbis.security.redaction import redact_argv
 from orbis.storage.tables import Finding
@@ -67,7 +68,7 @@ def list_cmd(
             safe(f.location),
             safe(f.confidence),
             safe(f.status),
-            Text(f.last_seen.strftime("%Y-%m-%d %H:%M")),
+            Text(when(f.last_seen)),
         )
     console.print(t)
 
@@ -118,8 +119,8 @@ def show_cmd(finding_id: str = typer.Argument(..., help=_("Örnek: F-0001"))) ->
     )
     root.add(
         Text(
-            _("İlk: {first_seen:%Y-%m-%d %H:%M}  Son: {last_seen:%Y-%m-%d %H:%M}").format(
-                first_seen=f.first_seen, last_seen=f.last_seen
+            _("İlk: {first_seen}  Son: {last_seen}").format(
+                first_seen=when(f.first_seen), last_seen=when(f.last_seen)
             ),
             "dim",
         )
@@ -146,7 +147,7 @@ def show_cmd(finding_id: str = typer.Argument(..., help=_("Örnek: F-0001"))) ->
     if view.changes:
         hist = root.add(Text(_("Durum geçmişi")))
         for c in view.changes:
-            line = f"{c.created_at:%Y-%m-%d %H:%M} {c.old_status} → {c.new_status} · {c.actor}"
+            line = f"{when(c.created_at)} {c.old_status} → {c.new_status} · {c.actor}"
             if c.note:
                 line += f" · {c.note}"
             hist.add(safe(line))

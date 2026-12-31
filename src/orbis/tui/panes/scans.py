@@ -9,7 +9,8 @@ from textual.widgets import DataTable, Static
 
 from orbis.core.services.views import ScanRow
 from orbis.i18n import _
-from orbis.tui.fmt import state, when
+from orbis.localtime import when
+from orbis.tui.fmt import state
 from orbis.tui.panes.base import Pane, refill, row, table
 from orbis.tui.text import plain
 

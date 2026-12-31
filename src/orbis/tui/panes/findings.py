@@ -9,8 +9,9 @@ from textual.widgets import DataTable, Static
 
 from orbis.core.services.views import FindingDetail, FindingsPage
 from orbis.i18n import _, translate
+from orbis.localtime import when
 from orbis.reporting.model import Finding
-from orbis.tui.fmt import severity, when
+from orbis.tui.fmt import severity
 from orbis.tui.panes.base import Pane, refill, row, table
 from orbis.tui.text import plain
 

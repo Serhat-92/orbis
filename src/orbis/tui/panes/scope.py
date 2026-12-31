@@ -13,9 +13,9 @@ from orbis.core.exceptions import OrbisError
 from orbis.core.models.enums import TestType
 from orbis.core.services.candidates import CandidateList
 from orbis.i18n import _
+from orbis.localtime import when
 from orbis.scope.evaluator import ScopeDecision
 from orbis.scope.rules import RuleAction, ScopeRule
-from orbis.tui.fmt import when
 from orbis.tui.panes.base import Pane, refill, row, table
 from orbis.tui.text import plain
 

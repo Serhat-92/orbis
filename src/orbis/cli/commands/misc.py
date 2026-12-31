@@ -9,6 +9,7 @@ from rich.text import Text
 from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.i18n import _
+from orbis.localtime import when
 from orbis.plugins.health import Health
 
 kb_app = typer.Typer(help=_("Yerleşik bilgi sistemi."), no_args_is_help=True)
@@ -63,7 +64,7 @@ def history_command(
             s.state,
             s.parse_status,
             s.risk or "—",
-            s.created_at.strftime("%Y-%m-%d %H:%M"),
+            when(s.created_at),
         )
     console.print(t)
 

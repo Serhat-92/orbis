@@ -9,6 +9,7 @@ from orbis.cli.render.console import console, safe
 from orbis.cli.state import STATE, emit_json
 from orbis.core.models.enums import TestType
 from orbis.i18n import _
+from orbis.localtime import when
 from orbis.scope.rules import RuleAction, RuleKind
 
 app = typer.Typer(help=_("Yetkili hedef kapsamı."), no_args_is_help=True)
@@ -204,7 +205,7 @@ def candidates_list(ctx: typer.Context) -> None:
                 c.kind,
                 safe(c.value),
                 safe(", ".join(c.related)),
-                Text(c.first_seen.strftime("%Y-%m-%d %H:%M")),
+                Text(when(c.first_seen)),
             )
         console.print(t)
         console.print(

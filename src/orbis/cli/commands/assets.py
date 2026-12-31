@@ -10,6 +10,7 @@ from orbis.cli.state import STATE, emit_json
 from orbis.core.services.correlation_suggestions import SuggestionView
 from orbis.i18n import _, translate
 from orbis.intelligence.correlation import describe
+from orbis.localtime import when
 from orbis.storage.tables import Finding
 
 app = typer.Typer(help=_("Türetilmiş varlık envanteri."), no_args_is_help=True)
@@ -65,7 +66,7 @@ def list_cmd(
                 safe(s.product),
                 safe(s.version),
                 safe(", ".join(s.conflicts or []) or None, "yellow"),
-                Text(s.last_seen.strftime("%Y-%m-%d %H:%M")),
+                Text(when(s.last_seen)),
             )
         console.print(t)
         return
@@ -162,8 +163,8 @@ def list_cmd(
             safe(", ".join(h.hostnames or [])),
             scope,
             Text(str(len(h.services))),
-            Text(h.first_seen.strftime("%Y-%m-%d %H:%M")),
-            Text(h.last_seen.strftime("%Y-%m-%d %H:%M")),
+            Text(when(h.first_seen)),
+            Text(when(h.last_seen)),
         )
     console.print(t)
 
@@ -190,8 +191,8 @@ def show_cmd(ip: str = typer.Argument(..., help=_("IP adresi"))) -> None:
     root = Tree(Text(f"{h.ip}  {', '.join(h.hostnames or [])}", style="bold"))
     root.add(
         Text(
-            _("İlk: {first_seen:%Y-%m-%d %H:%M}  Son: {last_seen:%Y-%m-%d %H:%M}").format(
-                first_seen=h.first_seen, last_seen=h.last_seen
+            _("İlk: {first_seen}  Son: {last_seen}").format(
+                first_seen=when(h.first_seen), last_seen=when(h.last_seen)
             ),
             style="dim",
         )

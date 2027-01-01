@@ -27,7 +27,8 @@ from orbis.core.services.views import (
     TimelineEntry,
 )
 from orbis.i18n import _
-from orbis.tui.fmt import diff_mark, scope_mark, scope_text, when
+from orbis.localtime import when
+from orbis.tui.fmt import diff_mark, scope_mark, scope_text
 from orbis.tui.panes.base import Pane
 from orbis.tui.text import plain
 

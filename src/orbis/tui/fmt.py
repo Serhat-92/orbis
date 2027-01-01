@@ -3,8 +3,6 @@ taşımaz (spec 12.7): her işaretin bir sembolü ve/veya metni vardır."""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 from rich.text import Text
 
 from orbis.i18n import N_, translate
@@ -34,14 +32,6 @@ STATE_STYLE = {
     "PAUSED": "yellow",
     "AWAITING_APPROVAL": "yellow",
 }
-
-
-def when(value: datetime | None) -> str:
-    if value is None:
-        return "—"
-    if value.tzinfo is None:
-        value = value.replace(tzinfo=UTC)
-    return value.astimezone().strftime("%Y-%m-%d %H:%M")
 
 
 def severity(sev: str) -> Text:

@@ -27,6 +27,7 @@ from orbis.core.services.workflow_runs import RunView
 from orbis.core.services.workflows import WorkflowReport
 from orbis.core.signals import cancel_on_hangup
 from orbis.i18n import _, language
+from orbis.localtime import when
 from orbis.workflow.loader import Issue, WorkflowError
 from orbis.workflow.state import RunState, TaskState
 from orbis.workflow.templates import resolve_source, template_names, templates_dir
@@ -739,7 +740,7 @@ def history_cmd(limit: int = typer.Option(20, "--limit", "-n")) -> None:
         duration = "—"
         if r.created_at and r.finished_at:
             duration = _("{n} sn").format(n=f"{(r.finished_at - r.created_at).total_seconds():.0f}")
-        started = r.created_at.strftime("%Y-%m-%d %H:%M") if r.created_at else "—"
+        started = when(r.created_at)
         summary = ", ".join(f"{n} {k.lower()}" for k, n in sorted(counts(r).items()))
         t.add_row(
             safe(r.short_id),

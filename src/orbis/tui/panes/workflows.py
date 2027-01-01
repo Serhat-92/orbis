@@ -11,7 +11,8 @@ from textual.widgets import DataTable, Static
 from orbis.core.services.views import TemplateRow
 from orbis.core.services.workflow_runs import RunView
 from orbis.i18n import _
-from orbis.tui.fmt import state, when
+from orbis.localtime import when
+from orbis.tui.fmt import state
 from orbis.tui.panes.base import Pane, refill, row, table
 
 

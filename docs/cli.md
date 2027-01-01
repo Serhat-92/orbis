@@ -53,7 +53,7 @@ Kaynak dil Türkçedir: `_("…")` içindeki Türkçe metin msgid'dir. Değişke
 | 1 | Genel hata (araç başarısız, zaman aşımı, geçersiz workflow dosyası) |
 | 2 | Kullanım hatası (geçersiz argüman veya girdi, `E1xxx`) |
 | 3 | Kapsam reddi (`E3002`; hiçbir süreç başlamadı) |
-| 4 | Kullanıcı iptali (Ctrl+C, reddedilen onay, iptal edilen workflow) |
+| 4 | Kullanıcı iptali (Ctrl+C, tarama ya da workflow sürerken SIGTERM ya da terminalin kapanması, reddedilen onay, iptal edilen workflow) |
 | 5 | Araç bulunamadı (`E2001`) |
 | 6 | Onay bekliyor: workflow etkileşimsiz modda duraklatıldı (orbis'e özgü) |
 

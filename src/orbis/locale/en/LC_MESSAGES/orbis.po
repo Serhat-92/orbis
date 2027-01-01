@@ -2463,7 +2463,7 @@ msgid "ortam değişkeninde NUL: {key}"
 msgstr "NUL in environment variable: {key}"
 
 #: orbis/core/services/actions.py:85
-#: orbis/execution/validation.py:39
+#: orbis/execution/validation.py:41
 #: orbis/tui/actions/scan.py:75
 msgid "En az bir hedef gerekli."
 msgstr "At least one target is required."
@@ -2793,7 +2793,7 @@ msgid "sudo kimliği önbellekte değil."
 msgstr "The sudo credentials are not cached."
 
 #: orbis/core/services/scan.py:817
-#: orbis/execution/validation.py:125
+#: orbis/execution/validation.py:127
 msgid "Wordlist dosyası bulunamadı."
 msgstr "Wordlist file not found."
 
@@ -3066,71 +3066,71 @@ msgid "`orbis doctor` ile kontrol edin ve {v0} kurun."
 msgstr "Check with `orbis doctor` and install {v0}."
 
 #: orbis/execution/validation.py:21
-#: orbis/normalize/target.py:43
+#: orbis/normalize/target.py:91
 #: orbis/tui/actions/misc.py:55
 msgid "Boş hedef."
 msgstr "Empty target."
 
-#: orbis/execution/validation.py:27
+#: orbis/execution/validation.py:29
 msgid "Shell meta karakterleri bir hedefte geçerli değildir (T2)."
 msgstr "Shell metacharacters are not valid in a target (T2)."
 
-#: orbis/execution/validation.py:66
+#: orbis/execution/validation.py:68
 msgid "Ham argümanda NUL baytı."
 msgstr "NUL byte in a raw argument."
 
-#: orbis/execution/validation.py:26
+#: orbis/execution/validation.py:28
 msgid "Hedef izin verilmeyen karakter içeriyor: {value!r}"
 msgstr "The target contains a character that is not allowed: {value!r}"
 
-#: orbis/execution/validation.py:31
+#: orbis/execution/validation.py:33
 msgid "URL izin verilmeyen karakter içeriyor: {value!r}"
 msgstr "The URL contains a character that is not allowed: {value!r}"
 
-#: orbis/execution/validation.py:70
+#: orbis/execution/validation.py:72
 msgid ""
 "Bu bayrak dosya okur ya da yazar, hedef dışındaki hostlara istek gönderir veya platformun yönettiği bir ayarı değiştirir (T1, T4, kapsam)."
 msgstr ""
 "This flag reads or writes files, sends requests to hosts other than the target, or changes a setting the platform manages (T1, T4, scope)."
 
-#: orbis/execution/validation.py:74
+#: orbis/execution/validation.py:76
 msgid "Bayrağın açıklaması: orbis kb param <araç> <bayrak>"
 msgstr "Flag description: orbis kb param <tool> <flag>"
 
-#: orbis/execution/validation.py:128
+#: orbis/execution/validation.py:130
 msgid "SecLists'i kurun veya: orbis config set wordlists.web.standard <yol>"
 msgstr "Install SecLists or: orbis config set wordlists.web.standard <path>"
 
-#: orbis/execution/validation.py:132
+#: orbis/execution/validation.py:134
 msgid "Wordlist normal bir dosya olmalı: {path}"
 msgstr "The wordlist must be a regular file: {path}"
 
-#: orbis/execution/validation.py:135
+#: orbis/execution/validation.py:137
 msgid "Wordlist okunamıyor: {path}"
 msgstr "The wordlist cannot be read: {path}"
 
-#: orbis/execution/validation.py:137
+#: orbis/execution/validation.py:139
 msgid "Wordlist çok büyük (>1 GiB): {path}"
 msgstr "The wordlist is too large (>1 GiB): {path}"
 
-#: orbis/execution/validation.py:160
+#: orbis/execution/validation.py:162
 msgid "Örnek: 127.0.0.1:15353 veya [::1]:53"
 msgstr "Example: 127.0.0.1:15353 or [::1]:53"
 
-#: orbis/execution/validation.py:163
+#: orbis/execution/validation.py:165
 msgid "Geçersiz çözücü portu: {value!r}"
 msgstr "Invalid resolver port: {value!r}"
 
-#: orbis/execution/validation.py:69
+#: orbis/execution/validation.py:71
 msgid "Bu bayrak ham argüman olarak kullanılamaz: {token!r}"
 msgstr "This flag cannot be used as a raw argument: {token!r}"
 
-#: orbis/execution/validation.py:159
-#: orbis/execution/validation.py:151
+#: orbis/execution/validation.py:161
+#: orbis/execution/validation.py:153
 msgid "Geçersiz çözücü: {value!r}"
 msgstr "Invalid resolver: {value!r}"
 
-#: orbis/execution/validation.py:127
+#: orbis/execution/validation.py:129
 msgid "{value} okunamadı."
 msgstr "{value} could not be read."
 
@@ -3199,7 +3199,7 @@ msgstr "Invalid internationalized domain name: {value!r}"
 
 #: orbis/normalize/ip.py:27
 #: orbis/normalize/ip.py:32
-#: orbis/normalize/target.py:60
+#: orbis/normalize/target.py:109
 msgid "Geçersiz IP adresi: {value!r}"
 msgstr "Invalid IP address: {value!r}"
 
@@ -3245,17 +3245,27 @@ msgstr "Reversed port range: {p!r}"
 msgid "Geçersiz port: {p!r}"
 msgstr "Invalid port: {p!r}"
 
-#: orbis/normalize/target.py:47
+#: orbis/normalize/target.py:67
+msgid "Hedef port içeremez, port ayrı verilir: {value!r}"
+msgstr "A target cannot contain a port, give the port separately: {value!r}"
+
+#: orbis/normalize/target.py:95
 msgid ""
 "Araç bu değeri bir seçenek olarak yorumlayabilir (argüman enjeksiyonu, T1)."
 msgstr ""
 "The tool could interpret this value as an option (argument injection, T1)."
 
-#: orbis/normalize/target.py:48
+#: orbis/normalize/target.py:96
 msgid "Ek parametreler için --raw-args (Advanced Mode) kullanın."
 msgstr "Use --raw-args (Advanced Mode) for extra parameters."
 
-#: orbis/normalize/target.py:46
+#: orbis/normalize/target.py:78
+msgid ""
+"Port taraması: orbis scan services {host} --ports {port}  ·  web taraması: orbis scan web {url}"
+msgstr ""
+"Port scan: orbis scan services {host} --ports {port}  ·  web scan: orbis scan web {url}"
+
+#: orbis/normalize/target.py:94
 msgid "Hedef '-' ile başlayamaz: {value!r}"
 msgstr "A target cannot start with '-': {value!r}"
 
@@ -3557,40 +3567,46 @@ msgstr "Invalid version_regex: {exc}"
 msgid "ScopeDecision yalnızca ScopeEvaluator tarafından üretilebilir."
 msgstr "A ScopeDecision can only be produced by the ScopeEvaluator."
 
-#: orbis/scope/rules.py:61
+#: orbis/scope/rules.py:78
 msgid "Bilinmeyen kural türü: {kind}"
 msgstr "Unknown rule kind: {kind}"
 
-#: orbis/scope/rules.py:83
+#: orbis/scope/rules.py:100
 msgid "valid_from, valid_until'den sonra olamaz"
 msgstr "valid_from cannot be later than valid_until"
 
-#: orbis/scope/rules.py:90
+#: orbis/scope/rules.py:107
 msgid "En az bir test türü gerekli"
 msgstr "At least one test type is required"
 
-#: orbis/scope/rules.py:150
+#: orbis/scope/rules.py:167
 msgid "scope.yaml şema doğrulamasından geçmedi."
 msgstr "scope.yaml failed schema validation."
 
-#: orbis/scope/rules.py:125
+#: orbis/scope/rules.py:51
+msgid ""
+"Host ({host}) ve port ({port}) için ayrı kural ekleyin; tek bir web adresi için URL verin: {url}"
+msgstr ""
+"Add separate rules for the host ({host}) and the port ({port}); for a single web address give the URL: {url}"
+
+#: orbis/scope/rules.py:142
 msgid "Yinelenen kural kimlikleri: {v0}"
 msgstr "Duplicate rule IDs: {v0}"
 
-#: orbis/scope/rules.py:128
+#: orbis/scope/rules.py:145
 msgid "Desteklenmeyen scope.yaml sürümü: {version}"
 msgstr "Unsupported scope.yaml version: {version}"
 
-#: orbis/scope/rules.py:152
+#: orbis/scope/rules.py:169
 msgid ""
 "Dosyayı düzeltin veya `orbis scope list` ile mevcut kuralları inceleyin."
 msgstr "Fix the file or review the current rules with `orbis scope list`."
 
-#: orbis/scope/rules.py:145
+#: orbis/scope/rules.py:162
 msgid "scope.yaml okunamadı: {exc}"
 msgstr "scope.yaml could not be read: {exc}"
 
-#: orbis/scope/rules.py:46
+#: orbis/scope/rules.py:63
 msgid "Wildcard kuralı '*.alan.adi' biçiminde olmalı: {value!r}"
 msgstr "A wildcard rule must have the form '*.domain.name': {value!r}"
 

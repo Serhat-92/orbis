@@ -55,7 +55,7 @@ refused by a test.
 | 1 | General error (the tool failed, timeout, invalid workflow file) |
 | 2 | Usage error (invalid argument or input, `E1xxx`) |
 | 3 | Scope refusal (`E3002`; no process started) |
-| 4 | Cancelled by the user (Ctrl+C, a declined approval, a cancelled workflow) |
+| 4 | Cancelled by the user (Ctrl+C, SIGTERM or a closed terminal while a scan or workflow runs, a declined approval, a cancelled workflow) |
 | 5 | Tool not found (`E2001`) |
 | 6 | Waiting for approval: a workflow paused in non-interactive mode (specific to orbis) |
 

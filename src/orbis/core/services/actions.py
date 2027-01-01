@@ -21,6 +21,7 @@ from orbis.core.services.scan import PreparedScan, ScanOutcome
 from orbis.core.services.views import SuggestionRow
 from orbis.core.services.workflow_executor import ExecutorUI
 from orbis.core.services.workflow_runs import RunView, TaskView
+from orbis.core.signals import cancel_on_sigterm
 from orbis.i18n import _
 from orbis.scope.rules import RuleAction, ScopeRule
 from orbis.workflow.loader import load_workflow
@@ -99,7 +100,8 @@ class ActionService:
         """``via``: ``interactive`` veya ``interactive-strong``. Toplu onay TUI'de yok."""
         if via not in ("interactive", "interactive-strong"):
             raise InputError(f"approval via {via!r}")
-        return await self.app.scans.execute(prepared, approved_via=via)
+        with cancel_on_sigterm():
+            return await self.app.scans.execute(prepared, approved_via=via)
 
     def decline_scan(self, prepared: PreparedScan) -> None:
         self.app.scans.decline(prepared)

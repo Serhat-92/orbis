@@ -14,6 +14,7 @@ from textual.widgets import TabbedContent, TabPane
 
 from orbis.core.application import Application
 from orbis.core.events import SCAN_PROGRESS
+from orbis.core.signals import on_hangup
 from orbis.i18n import _
 from orbis.tui.bridge import BusEvent, ServiceBridge, WorkspaceView
 from orbis.tui.controller import Controller
@@ -98,11 +99,14 @@ class OrbisApp(Controller, App[None]):
         yield StatusBar(id="status")
 
     def on_mount(self) -> None:
+        # Terminal kapandı: uygulama kapanır, süren tarama ya da workflow iptal edilir
+        self._remove_hangup = on_hangup(self.exit)
         self.bridge.attach(self)
         self.load_workspace()
         self.pane("dashboard").reload()
 
     def on_unmount(self) -> None:
+        self._remove_hangup()
         self.bridge.detach()
         for application in self._owned:
             application.close()

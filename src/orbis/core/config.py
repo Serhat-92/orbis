@@ -102,6 +102,15 @@ class Config:
                     fix="Desteklenenler: " + ", ".join(SUPPORTED),
                 )
         data = self.items()
+        # Bir ad hem değer hem tablo olamaz: yazılsaydı config.toml bir daha okunamazdı.
+        clash = next((k for k in data if k.startswith(key + ".") or key.startswith(k + ".")), None)
+        if clash is not None:
+            raise ConfigError(
+                _("{key} ayarı var olan {clash} ile çakışıyor; yazılmadı.").format(
+                    key=key, clash=clash
+                ),
+                fix=_("Örnek: wordlists.web.standard, tools.httpx.executable"),
+            )
         data[key] = value
         self.path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.path.with_suffix(".toml.tmp")
